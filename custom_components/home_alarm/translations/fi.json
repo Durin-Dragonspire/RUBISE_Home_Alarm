@@ -1,0 +1,719 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "RUBISE Home Alarmin määritys",
+        "description": "Valitse yksilöllinen 6–12-numeroinen ylläpitäjän PIN. Sitä ei voi palauttaa tallennustilasta.",
+        "data": {
+          "admin_pin": "Ylläpitäjän PIN",
+          "admin_pin_confirmation": "Vahvista ylläpitäjän PIN"
+        }
+      },
+      "existing_data": {
+        "title": "RUBISE Home Alarmin määritys",
+        "description": "RUBISE löysi aiemman asennuksen tallennetut asetukset. Ne otetaan uudelleen käyttöön, ja nykyiset käyttäjät säilyttävät PIN-koodinsa. Uutta ylläpitäjän PIN-koodia ei aseteta."
+      },
+      "disclaimer": {
+        "title": "Turvallisuusilmoitus ja vastuuvapauslauseke",
+        "description": "RUBISE Home Alarm on ohjelmisto järjestelmään, jonka asennat ja ylläpidät itse. Se ei ole sertifioitu hälytysjärjestelmä eikä valvontapalvelu, eikä kukaan ota puolestasi yhteyttä hätäpalveluihin. Se toimitetaan sellaisenaan ilman minkäänlaista takuuta, olipa se ilmainen tai maksullinen, ja olet yksin vastuussa asennuksestasi, sen testaamisesta ja lain noudattamisesta. Lain sallimassa enimmäislaajuudessa RUBISE ei vastaa mistään menetyksestä tai vahingosta, mukaan lukien hälytys, joka ei soi, tai ilmoitus, joka ei saavu perille.\n\nLue koko [Turvallisuusilmoitus, vastuuvapauslauseke ja vastuunrajoitus]({url}) ennen kuin jatkat. Se on mukana myös integraation mukana tiedostona DISCLAIMER.md.",
+        "data": {
+          "accept_disclaimer": "Olen lukenut turvallisuusilmoituksen ja vastuuvapauslausekkeen ja hyväksyn ne"
+        }
+      }
+    },
+    "error": {
+      "admin_pin_format": "Käytä 6–12 numeroa.",
+      "admin_pin_weak": "Valitse vaikeammin arvattava PIN.",
+      "admin_pin_mismatch": "PIN-vahvistus ei täsmää.",
+      "disclaimer_required": "Sinun on hyväksyttävä turvallisuusilmoitus ja vastuuvapauslauseke, jotta voit määrittää RUBISE Home Alarmin."
+    },
+    "abort": {
+      "single_instance_allowed": "RUBISE Home Alarm on jo määritetty."
+    }
+  },
+  "options": {
+    "error": {
+      "confirmation_required": "Kirjoita RESET CONFIG LOCK täsmälleen näin vahvistaaksesi palautuksen.",
+      "storage_unavailable": "RUBISE-tallennustila ei ole käytettävissä.",
+      "already_exists": "Se on jo olemassa.",
+      "sos_test_confirmation_required": "Valitse ruutu vahvistaaksesi ennen SOS-testin lähettämistä.",
+      "invalid": "Tämä arvo ei kelpaa.",
+      "invalid_admin_pin": "Se ei ole ylläpitäjän PIN.",
+      "invalid_pin": "Käytä 4–10 numeroa.",
+      "invalid_sensor_id": "Käytä pieniä kirjaimia, numeroita ja alaviivoja.",
+      "last_admin": "Viimeistä ylläpitäjää ei voi poistaa eikä alentaa.",
+      "pin_mismatch": "PIN-koodit eivät täsmää.",
+      "pin_not_unique": "Tämä PIN on jo käytössä.",
+      "default_pin_disarms": "Vaihda ensin pakko-PIN. Oletushätä-PINiä ei voi käyttää hälytyksen virityksen poistamiseen.",
+      "required": "Tämä kenttä on pakollinen.",
+      "sensor_id_exists": "Tällä ID:llä on jo anturi."
+    },
+    "abort": {
+      "config_locked": "Asetuslukko estää tämän muutoksen. Käytä palautusnäkymää, jos olet lukittu ulos.",
+      "alarm_unavailable": "Hälytys ei ole nyt käytettävissä.",
+      "no_sensors": "Antureita ei ole määritetty.",
+      "no_sources": "Hätälähteitä ei ole määritetty.",
+      "no_users": "Käyttäjiä ei ole määritetty.",
+      "not_authenticated": "Ylläpitäjän vahvistus epäonnistui.",
+      "sensor_not_found": "Anturia ei enää ole.",
+      "source_not_found": "Hätälähdettä ei enää ole.",
+      "storage_unavailable": "RUBISE-tallennustila ei ole käytettävissä.",
+      "user_not_found": "Käyttäjää ei enää ole.",
+      "zone_not_found": "Vyöhykettä ei enää ole."
+    },
+    "step": {
+      "users_add": {
+        "title": "Lisää käyttäjä",
+        "data": {
+          "name": "Nimi",
+          "pin": "PIN",
+          "confirm_pin": "Vahvista PIN",
+          "role": "Rooli"
+        },
+        "data_description": {
+          "pin": "4–10 numeroa, yksilöllinen käyttäjien ja hätä-PIN-koodien kesken.",
+          "role": "Ylläpitäjät virittävät, poistavat virityksen ja muuttavat asetuksia. Käyttäjät virittävät ja poistavat virityksen. Vieraat voivat vain virittää."
+        }
+      },
+      "users_select": {
+        "title": "Valitse käyttäjä",
+        "data": {
+          "user_id": "Käyttäjä"
+        }
+      },
+      "users_edit": {
+        "title": "Muokkaa käyttäjää",
+        "data": {
+          "name": "Nimi",
+          "role": "Rooli",
+          "enabled": "Käytössä"
+        }
+      },
+      "users_change_pin_auth": {
+        "title": "Vahvista ylläpitäjän PIN-koodilla",
+        "data": {
+          "admin_pin": "Ylläpitäjän PIN"
+        }
+      },
+      "users_change_pin_new": {
+        "title": "Aseta uusi PIN",
+        "data": {
+          "new_pin": "Uusi PIN",
+          "confirm_pin": "Vahvista uusi PIN"
+        }
+      },
+      "users_remove": {
+        "title": "Poista käyttäjä",
+        "description": "Poista tämä käyttäjä ja hänen PIN-koodinsa. Hänen tunnisteensa lakkaavat toimimasta."
+      },
+      "users_lockout": {
+        "title": "PIN-lukitus",
+        "data": {
+          "enabled": "Lukitse toistuvien väärien PIN-koodien jälkeen",
+          "log_failed_attempts": "Tallenna epäonnistuneet yritykset historiaan",
+          "max_failures": "Väärät PIN-koodit ennen lukitusta",
+          "initial_lockout_seconds": "Ensimmäinen lukitus (sekuntia)",
+          "multiplier": "Lukituksen kerroin jokaisella toistolla"
+        }
+      },
+      "users_sos_settings": {
+        "title": "SOS- / pakkoasetukset",
+        "data": {
+          "enabled": "SOS / Pakko käytössä",
+          "pin_enabled": "Pakko-PIN käytössä",
+          "allow_lockout_bypass": "Pakko-PIN toimii PIN-lukituksen aikana",
+          "silent_success": "Näytä tavallinen onnistumisilmoitus pakko-PINin jälkeen",
+          "pin_behavior": "Pakko-PINin toiminta",
+          "source_behavior": "Hätälähteen toiminta",
+          "log_to_history": "Tallenna tapaukset historiaan",
+          "notification_groups": "Ilmoita näille ryhmille",
+          "notification_devices": "Ilmoita näille laitteille",
+          "confirm_default_pin": "Salli oletushätä-PIN (vain testaukseen)"
+        }
+      },
+      "users_sos_change_pin_auth": {
+        "title": "Vahvista ylläpitäjän PIN-koodilla",
+        "data": {
+          "admin_pin": "Ylläpitäjän PIN"
+        }
+      },
+      "users_sos_change_pin_new": {
+        "title": "Aseta pakko-PIN",
+        "data": {
+          "new_pin": "Uusi pakko-PIN",
+          "confirm_pin": "Vahvista pakko-PIN"
+        }
+      },
+      "users_sos_clear_policy_auth": {
+        "title": "Vahvista ylläpitäjän PIN-koodilla",
+        "data": {
+          "admin_pin": "Ylläpitäjän PIN"
+        }
+      },
+      "users_sos_clear_policy": {
+        "title": "Tapausten sulkeminen",
+        "data": {
+          "require_admin_to_clear": "Vaadi ylläpitäjän PIN tapauksen sulkemiseen"
+        }
+      },
+      "users_sos_source_select": {
+        "title": "Valitse hätälähde",
+        "data": {
+          "source_id": "Hätälähde"
+        }
+      },
+      "users_sos_source_add": {
+        "title": "Lisää hätälähde",
+        "data": {
+          "label": "Nimi",
+          "managed_sensor_id": "Anturi",
+          "enabled": "Käytössä"
+        }
+      },
+      "users_sos_source_delete": {
+        "title": "Poista hätälähde",
+        "description": "Poista tämä hätälähde. Se ei enää käynnistä SOS-tapauksia."
+      },
+      "users_sos_test": {
+        "title": "Lähetä SOS-testi",
+        "description": "Tämä luo SOS-testitapauksen ja lähettää hätäilmoituksia SOS- / pakkoyhteyshenkilöillesi. Kerro heille ensin, että kyse on testistä.",
+        "data": {
+          "confirm": "Olen kertonut yhteyshenkilöilleni ja haluan lähettää testin"
+        }
+      },
+      "users_sos_clear_auth": {
+        "title": "Sulje aktiivinen tapaus",
+        "data": {
+          "admin_pin": "Ylläpitäjän PIN"
+        }
+      },
+      "mode_home": {
+        "title": "Kotona-tila",
+        "description": "Vyöhykekohtaiset viivekentät on nimetty vyöhykkeidesi mukaan (ztd_ ja vyöhykkeen ID): -1 käyttää tilan viivettä, 0 on välitön.",
+        "data": {
+          "enabled": "Tila käytössä",
+          "label": "Nimike",
+          "exit_delay": "Poistumisviive (sekuntia)",
+          "entry_delay": "Sisääntuloviive (sekuntia)",
+          "trigger_delay": "Sireenin aika ennen automaattista nollausta (sekuntia)",
+          "trigger_type": "Laukaisutyyppi",
+          "auto_reset_after_timeout": "Automaattinen nollaus sireenin ajan jälkeen",
+          "active_zones": "Suojatut vyöhykkeet"
+        }
+      },
+      "mode_away": {
+        "title": "Poissa-tila",
+        "description": "Vyöhykekohtaiset viivekentät on nimetty vyöhykkeidesi mukaan (ztd_ ja vyöhykkeen ID): -1 käyttää tilan viivettä, 0 on välitön.",
+        "data": {
+          "enabled": "Tila käytössä",
+          "label": "Nimike",
+          "exit_delay": "Poistumisviive (sekuntia)",
+          "entry_delay": "Sisääntuloviive (sekuntia)",
+          "trigger_delay": "Sireenin aika ennen automaattista nollausta (sekuntia)",
+          "trigger_type": "Laukaisutyyppi",
+          "auto_reset_after_timeout": "Automaattinen nollaus sireenin ajan jälkeen",
+          "active_zones": "Suojatut vyöhykkeet"
+        }
+      },
+      "mode_night": {
+        "title": "Yö-tila",
+        "description": "Vyöhykekohtaiset viivekentät on nimetty vyöhykkeidesi mukaan (ztd_ ja vyöhykkeen ID): -1 käyttää tilan viivettä, 0 on välitön.",
+        "data": {
+          "enabled": "Tila käytössä",
+          "label": "Nimike",
+          "exit_delay": "Poistumisviive (sekuntia)",
+          "entry_delay": "Sisääntuloviive (sekuntia)",
+          "trigger_delay": "Sireenin aika ennen automaattista nollausta (sekuntia)",
+          "trigger_type": "Laukaisutyyppi",
+          "auto_reset_after_timeout": "Automaattinen nollaus sireenin ajan jälkeen",
+          "active_zones": "Suojatut vyöhykkeet"
+        }
+      },
+      "mode_vacation": {
+        "title": "Loma-tila",
+        "description": "Vyöhykekohtaiset viivekentät on nimetty vyöhykkeidesi mukaan (ztd_ ja vyöhykkeen ID): -1 käyttää tilan viivettä, 0 on välitön.",
+        "data": {
+          "enabled": "Tila käytössä",
+          "label": "Nimike",
+          "exit_delay": "Poistumisviive (sekuntia)",
+          "entry_delay": "Sisääntuloviive (sekuntia)",
+          "trigger_delay": "Sireenin aika ennen automaattista nollausta (sekuntia)",
+          "trigger_type": "Laukaisutyyppi",
+          "auto_reset_after_timeout": "Automaattinen nollaus sireenin ajan jälkeen",
+          "active_zones": "Suojatut vyöhykkeet"
+        }
+      },
+      "mode_custom_bypass": {
+        "title": "Mukautetun ohituksen tila",
+        "description": "Vyöhykekohtaiset viivekentät on nimetty vyöhykkeidesi mukaan (ztd_ ja vyöhykkeen ID): -1 käyttää tilan viivettä, 0 on välitön.",
+        "data": {
+          "enabled": "Tila käytössä",
+          "label": "Nimike",
+          "exit_delay": "Poistumisviive (sekuntia)",
+          "entry_delay": "Sisääntuloviive (sekuntia)",
+          "trigger_delay": "Sireenin aika ennen automaattista nollausta (sekuntia)",
+          "trigger_type": "Laukaisutyyppi",
+          "auto_reset_after_timeout": "Automaattinen nollaus sireenin ajan jälkeen",
+          "active_zones": "Suojatut vyöhykkeet"
+        }
+      },
+      "alarm_modes_ui": {
+        "title": "Tilojen näyttö",
+        "data": {
+          "hide_disabled_modes": "Piilota käytöstä poistetut tilat ohjaimista"
+        }
+      },
+      "zone_select_edit": {
+        "title": "Valitse muokattava vyöhyke",
+        "data": {
+          "zone_key": "Vyöhyke"
+        }
+      },
+      "zone_edit": {
+        "title": "Muokkaa vyöhykettä",
+        "data": {
+          "name": "Nimi",
+          "sensors": "Anturit"
+        }
+      },
+      "zone_add": {
+        "title": "Lisää vyöhyke",
+        "data": {
+          "name": "Nimi"
+        }
+      },
+      "zone_select_delete": {
+        "title": "Valitse poistettava vyöhyke",
+        "data": {
+          "zone_key": "Vyöhyke"
+        }
+      },
+      "notifications": {
+        "title": "Ilmoitukset",
+        "data": {
+          "enabled": "Lähetä ilmoituksia"
+        }
+      },
+      "notifications_devices": {
+        "title": "Ilmoituslaitteet",
+        "data": {
+          "devices": "Ilmoituksia vastaanottavat laitteet"
+        }
+      },
+      "notifications_configure_menu": {
+        "title": "Valitse laite",
+        "data": {
+          "device": "Laite"
+        }
+      },
+      "notifications_device_settings": {
+        "title": "Laitteen ilmoitusasetukset",
+        "data": {
+          "language": "Kieli",
+          "notification_mode": "Oletustoimitus",
+          "esc_enabled": "Toista, kunnes kuitattu",
+          "esc_interval_seconds": "Toista joka (sekuntia)",
+          "esc_max_repeats": "Toistojen enimmäismäärä (0 = ei rajaa)",
+          "esc_mode_override": "Toistojen toimitus"
+        }
+      },
+      "notifications_groups": {
+        "title": "Ilmoitusryhmät",
+        "data": {
+          "security_admin": "Tietoturvaylläpitäjien ryhmä"
+        }
+      },
+      "notifications_reminder": {
+        "title": "Hälytysmuistutukset",
+        "data": {
+          "reminder_enabled": "Muistuta, kun hälytys pysyy laukaistuna",
+          "require_new_event": "Muistuta vain uuden anturitoiminnan jälkeen",
+          "use_auto_reset_delay": "Käytä tilan automaattisen nollauksen viivettä",
+          "custom_delay_seconds": "Muistutuksen viive (sekuntia)"
+        }
+      },
+      "system": {
+        "title": "Järjestelmäasetukset",
+        "data": {
+          "show_config_panel": "Näytä RUBISE-paneeli sivupalkissa",
+          "reset_config_lock": "Nollaa Asetuslukko (palautus)",
+          "reset_config_lock_confirmation": "Vahvista kirjoittamalla RESET CONFIG LOCK"
+        }
+      },
+      "sensors_add": {
+        "title": "Lisää anturi",
+        "data": {
+          "sensor_id": "Anturin ID",
+          "sensor_name": "Nimi",
+          "sensor_type": "Tyyppi",
+          "enabled": "Käytössä"
+        }
+      },
+      "sensors_select": {
+        "title": "Valitse anturi",
+        "data": {
+          "sensor_id": "Anturi"
+        }
+      },
+      "sensors_edit": {
+        "title": "Muokkaa anturia",
+        "data": {
+          "sensor_name": "Nimi",
+          "sensor_type": "Tyyppi",
+          "enabled": "Käytössä"
+        }
+      },
+      "sensors_remove": {
+        "title": "Poista anturi",
+        "data": {
+          "clear_stats": "Poista myös sen tilastot"
+        }
+      },
+      "recipes_reaction_add": {
+        "title": "Lisää hälytysreaktio",
+        "data": {
+          "label": "Nimi",
+          "trigger_states": "Suorita, kun hälytyksen tilaksi tulee",
+          "domain": "Toiminnon verkkotunnus",
+          "service": "Toiminto",
+          "entity_id": "Kohde-entiteetti"
+        }
+      },
+      "recipes_adapter_add": {
+        "title": "Lisää syöttösovitin",
+        "data": {
+          "label": "Nimi",
+          "entity_id": "Lähde-entiteetti",
+          "active_states": "Tilat, jotka lasketaan aktiivisiksi",
+          "target_sensor_id": "RUBISE-anturi"
+        }
+      },
+      "recipes_schedule_add": {
+        "title": "Lisää lomaaikataulu",
+        "data": {
+          "label": "Nimi",
+          "on_time": "Kytke päälle klo",
+          "off_time": "Kytke pois päältä klo",
+          "entity_id": "Entiteetti",
+          "domain": "Verkkotunnus",
+          "only_when_armed_vacation": "Vain kun viritetty Loma-tilassa"
+        }
+      },
+      "sensor_alerts": {
+        "title": "Anturihuomautukset",
+        "data": {
+          "enabled": "Anturihuomautukset käytössä"
+        }
+      },
+      "sensor_alerts_add": {
+        "title": "Lisää anturihuomautus",
+        "data": {
+          "name": "Nimi",
+          "enabled": "Käytössä",
+          "type": "Tarkkaile",
+          "sensors": "Anturit",
+          "zones": "Vyöhykkeet",
+          "event_types": "Tapahtumat",
+          "cooldown_seconds": "Jäähtymisaika (sekuntia)",
+          "mode_filter_enabled": "Vain joissakin hälytystiloissa",
+          "mode_filter_modes": "Hälytystilat",
+          "target_groups": "Ilmoita ryhmille",
+          "target_devices": "Ilmoita laitteille"
+        }
+      },
+      "sensor_alerts_select": {
+        "title": "Valitse anturihuomautus",
+        "data": {
+          "rule_id": "Anturihuomautus"
+        }
+      },
+      "sensor_alerts_edit": {
+        "title": "Muokkaa anturihuomautusta",
+        "data": {
+          "name": "Nimi",
+          "enabled": "Käytössä",
+          "type": "Tarkkaile",
+          "sensors": "Anturit",
+          "zones": "Vyöhykkeet",
+          "event_types": "Tapahtumat",
+          "cooldown_seconds": "Jäähtymisaika (sekuntia)",
+          "mode_filter_enabled": "Vain joissakin hälytystiloissa",
+          "mode_filter_modes": "Hälytystilat",
+          "target_groups": "Ilmoita ryhmille",
+          "target_devices": "Ilmoita laitteille",
+          "delete": "Poista tämä anturihuomautus"
+        }
+      },
+      "init": {
+        "menu_options": {
+          "system_recovery": "⚙️ Asetuslukon palautus",
+          "users": "👥 Hallitse käyttäjiä",
+          "alarm_modes": "🛡 Hälytystilat",
+          "zones": "📍 Anturivyöhykkeet",
+          "sensors": "📡 Anturienhallinta",
+          "recipes": "⚡ Automaatioreseptit",
+          "notifications": "🔔 Ilmoitukset",
+          "sensor_alerts": "🚨 Anturihuomautukset",
+          "system": "⚙️ Järjestelmäasetukset"
+        }
+      },
+      "users": {
+        "menu_options": {
+          "users_add": "➕ Lisää käyttäjä",
+          "users_select": "✏️ Hallitse olemassa olevaa käyttäjää",
+          "users_lockout": "🔒 Lukitusasetukset",
+          "users_sos": "SOS- / pakkotila"
+        }
+      },
+      "users_manage": {
+        "menu_options": {
+          "users_edit": "✏️ Muokkaa käyttäjän tietoja",
+          "users_change_pin_auth": "🔑 Vaihda PIN",
+          "users_remove": "🗑️ Poista käytöstä / poista käyttäjä"
+        }
+      },
+      "users_sos_source_manage": {
+        "menu_options": {
+          "users_sos_source_edit": "Muokkaa lähdettä",
+          "users_sos_source_delete": "Poista lähde"
+        }
+      },
+      "alarm_modes": {
+        "menu_options": {
+          "mode_home": "🏠 Kotona",
+          "mode_away": "🚶 Poissa",
+          "mode_night": "🌙 Yö",
+          "mode_vacation": "✈️ Loma",
+          "mode_custom_bypass": "⚡ Mukautettu ohitus",
+          "alarm_modes_ui": "🖥 Käyttöliittymäasetukset"
+        }
+      },
+      "sensors_manage": {
+        "menu_options": {
+          "sensors_edit": "✏️ Muokkaa anturia",
+          "sensors_remove": "🗑️ Poista anturi"
+        }
+      },
+      "recipes": {
+        "menu_options": {
+          "recipes_reaction_add": "⚡ Lisää hälytysreaktio",
+          "recipes_adapter_add": "📡 Lisää anturilähde",
+          "recipes_schedule_add": "📅 Lisää lomaaikataulu"
+        }
+      },
+      "sensor_alerts_menu": {
+        "menu_options": {
+          "sensor_alerts_add": "➕ Lisää sääntö",
+          "sensor_alerts_select": "✏️ Muokkaa / poista sääntö"
+        }
+      },
+      "users_sos": {
+        "menu_options": {
+          "users_sos_settings": "Asetukset",
+          "users_sos_change_pin_auth": "Vaihda SOS-PIN",
+          "users_sos_clear_policy_auth": "Tapausten sulkeminen",
+          "users_sos_source_add": "Lisää SOS-lähde",
+          "users_sos_test": "Testaa SOS",
+          "users_sos_source_select": "Hallitse SOS-lähdettä",
+          "users_sos_clear_auth": "Sulje aktiivinen SOS",
+          "users_sos_clear": "Sulje aktiivinen SOS"
+        }
+      },
+      "zones": {
+        "menu_options": {
+          "zone_add": "➕ Lisää vyöhyke",
+          "zone_select_edit": "✏️ Muokkaa vyöhykettä",
+          "zone_select_delete": "🗑️ Poista vyöhyke"
+        }
+      },
+      "sensors": {
+        "menu_options": {
+          "sensors_add": "➕ Lisää anturi",
+          "sensors_select": "✏️ Hallitse olemassa olevaa anturia"
+        }
+      }
+    }
+  },
+  "issues": {
+    "legacy_pin_hashes": {
+      "title": "Jotkin PIN-koodit käyttävät vanhaa tallennusmuotoa",
+      "description": "Nämä PIN-koodit on yhä tallennettu vanhemmassa, heikommassa muodossa: {holders}. Jos Home Assistantin tallennustila vuotaisi, lyhyt PIN tässä muodossa voitaisiin selvittää nopeasti. Jokainen päivittyy automaattisesti, kun se seuraavan kerran syötetään oikein, esimerkiksi virityksen poistamisen yhteydessä. Voit päivittää ne heti pyytämällä jokaista käyttämään PIN-koodiaan kerran tai asettamalla heille uuden PIN-koodin kohdassa Käyttäjät tai SOS / Pakko. Tämä ilmoitus poistuu, kun vanhan muodon PIN-koodeja ei ole enää jäljellä."
+    },
+    "native_notifications_blocked": {
+      "title": "RUBISE-ilmoitukset on piilotettu laitteessa {device}",
+      "description": "Laite {device} vastaanotti RUBISE-ilmoituksen mutta ei näyttänyt sitä, koska ilmoitukset tai vastaava ilmoitusluokka on poistettu käytöstä puhelimen asetuksissa. Hälytykset eivät näy tässä puhelimessa, ennen kuin ne otetaan uudelleen käyttöön. Avaa RUBISE-sovellus kyseisessä puhelimessa ja tarkista Ilmoitukset > Laitteen valmius. Tämä ilmoitus poistuu, kun puhelin seuraavan kerran näyttää RUBISE-ilmoituksen."
+    },
+    "native_alarm_channel_blocked": {
+      "title": "Laite {device} ei voi näyttää hälytyksiä",
+      "description": "Laite {device} yritti näyttää aktiivisen hälytyksen taustatarkistuksen aikana, mutta Android piilottaa RUBISE-ilmoitusluokan, jota tämä hälytys käyttää. Hälytykset eivät näy tässä puhelimessa, ennen kuin se otetaan uudelleen käyttöön. Avaa kyseisessä puhelimessa Asetukset > Ilmoitukset > RUBISE tai avaa RUBISE-sovellus ja tarkista Laitteen valmius. Tämä ilmoitus poistuu puhelimen seuraavalla tarkistuksella, kun ongelma on korjattu."
+    },
+    "rubise_app_notify_name_conflict": {
+      "title": "RUBISE-sovellus ja toinen puhelinsovellus jakavat palvelun {service}",
+      "description": "RUBISE-sovelluksen rekisteröinti ja toinen sovellus laitteessa {device}, yleensä Home Assistant Companion, rekisteröityivät Home Assistantiin samalla laitenimellä. Home Assistant antaa palvelun {service} vain toiselle niistä, joten sitä käyttävät automaatiot voivat tavoittaa väärän sovelluksen tai sovelluksen, joka on poistettu. RUBISE-hälytyksiin tämä ei vaikuta; RUBISE toimittaa aina suoraan omaan rekisteröintiinsä. Korjaa tämä perumalla RUBISE-rekisteröinti, jota et enää käytä, kohdassa RUBISE > Mobiililaitteet, tai nimeä toinen puhelimista uudelleen sen sovelluksessa ja avaa sovellus uudelleen. Tämä ilmoitus poistuu, kun nimet eivät enää täsmää."
+    },
+    "native_location_approximate": {
+      "title": "Laite {device} käyttää likimääräistä sijaintia",
+      "description": "Puhelimen lähtö -sääntö riippuu laitteesta {device}, mutta RUBISE saa kyseisestä puhelimesta vain likimääräisen sijainnin. RUBISE huomaa puhelimen lähteneen vasta, kun se on kaukana kotoa, joten lähellä tapahtuva lähtö ei viritä tätä sääntöä. Avaa RUBISE-sovellus kyseisessä puhelimessa ja tarkista Puhelimen valmius, tai ota Android-asetuksissa käyttöön Käytä tarkkaa sijaintia RUBISEa varten. Tämä ilmoitus poistuu puhelimen seuraavalla tarkistuksella, kun ongelma on korjattu, tai kun mikään käytössä oleva sääntö ei enää riipu siitä."
+    },
+    "native_phone_check_in_overdue": {
+      "title": "Laite {device} on lakannut ilmoittautumasta",
+      "description": "Laite {device} ei ole ilmoittautunut Home Assistantille odotettua pidempään, joten se voi olla sammutettu, offline-tilassa tai Androidin rajoittama. Välittömät hälytykset voivat silti tavoittaa sen. Avaa RUBISE-sovellus kyseisessä puhelimessa ja tarkista Laitteen valmius. Tämä ilmoitus poistuu, kun puhelin seuraavan kerran ilmoittautuu."
+    },
+    "native_notifications_unconfirmed": {
+      "title": "Laite {device} ei vahvista hälytyksiä",
+      "description": "Laite {device} ei vahvistanut viimeisiä hälytyksiä, joten se ei ehkä vastaanota niitä. Avaa RUBISE-sovellus kyseisessä puhelimessa ja tarkista, että se on kirjautunut sisään ja yhdistetty. Jos puhelin on vaihdettu tai sovellus asennettu uudelleen, suorita sen määritys loppuun uudelleen. Tämä ilmoitus poistuu, kun puhelin seuraavan kerran vahvistaa RUBISE-ilmoituksen."
+    },
+    "native_notification_store_recovered": {
+      "title": "RUBISE-ilmoitusten toimituksen tallennustila korjattiin",
+      "description": "RUBISE löysi vioittuneita ilmoitusten toimitustietoja ja hylkäsi {dropped} lukukelvotonta merkintää, jotta sovellusilmoitukset toimivat edelleen. Odottaneita ilmoituksia ei ehkä lähetetä uudelleen. Jos tämä toistuu, tarkista Home Assistant -järjestelmäsi tallennustilan kunto."
+    },
+    "direct_command_receipt_archive_capacity": {
+      "title": "RUBISEn luotettavien komentojen kuittausten tallennustila on {percent} % täynnä",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Hallitse luotettavien komentojen kuittauksia",
+            "description": "RUBISE säilyttää {total} tietuetta: {terminal} päättynyttä kuittausta ja {active} aktiivista komentoa. Vanhin kuittaus on {oldest}; {expiring} kuittauksen odotetaan vanhenevan seuraavan 24 tunnin aikana. Käyttö on {percent} % tavoitteesta ({target} tietuetta), ja ehdoton yläraja on {hard}. Aktiivisia komentoja ei koskaan poisteta.",
+            "data": {
+              "action": "Toiminto"
+            }
+          },
+          "confirm_trim": {
+            "title": "Lyhennetäänkö päättyneet kuittaukset?",
+            "description": "Tämä poistaa vanhimmat valmistuneet kuittaukset, kunnes määritetty tavoite saavutetaan. Poistettujen komentojen myöhästyneiden kuittausten täsmäytys ei ole enää mahdollista. Aktiiviset ja suorituksessa olevat komennot säilytetään."
+          },
+          "change_target": {
+            "title": "Muuta kuittausten tavoitetta",
+            "description": "Uusia komentoja hyväksytään edelleen tämän varoitustavoitteen yli, kunnes ehdoton yläraja 200 % saavutetaan. Suuremmat arvot vievät enemmän levytilaa.",
+            "data": {
+              "target_records": "Säilytettävien tietueiden tavoite"
+            }
+          }
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarmia ei ole ladattu.",
+          "capacity_remains": "Vanhentuneet kuittaukset siivottiin, mutta säilytettävät kuittaukset ylittävät yhä tavoitteen. Käytä Lyhennä tavoitteeseen -toimintoa tai nosta tavoitetta."
+        }
+      }
+    },
+    "safety_disclaimer_acceptance": {
+      "title": "Tarkista ja hyväksy RUBISE-turvallisuusilmoitus",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Turvallisuusilmoitus ja vastuuvapauslauseke",
+            "description": "RUBISE Home Alarm pyytää nyt jokaista asennusta hyväksymään turvallisuusilmoituksensa kerran. RUBISE ei ole sertifioitu hälytysjärjestelmä eikä valvontapalvelu. Se toimitetaan sellaisenaan ilman minkäänlaista takuuta, ja olet yksin vastuussa asennuksestasi ja sen testaamisesta. Lain sallimassa enimmäislaajuudessa RUBISE ei vastaa mistään menetyksestä tai vahingosta.\n\nLue koko [Turvallisuusilmoitus, vastuuvapauslauseke ja vastuunrajoitus]({url}). Hälytys toimii edelleen, vaikka tämä ilmoitus on auki.",
+            "data": {
+              "accept_disclaimer": "Olen lukenut turvallisuusilmoituksen ja vastuuvapauslausekkeen ja hyväksyn ne"
+            }
+          }
+        },
+        "error": {
+          "disclaimer_required": "Valitse ruutu hyväksyäksesi turvallisuusilmoituksen ja vastuuvapauslausekkeen."
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarmia ei ole ladattu."
+        }
+      }
+    }
+  },
+  "selector": {
+    "role": {
+      "options": {
+        "admin": "🔑 Ylläpitäjä — täysi hallinta",
+        "user": "👤 Käyttäjä — virittää ja poistaa viritykset",
+        "guest": "👥 Vieras — vain viritys"
+      }
+    },
+    "sos_behavior": {
+      "options": {
+        "silent_disarm": "Hiljainen virityksen poisto",
+        "standalone_sos": "Itsenäinen SOS"
+      }
+    },
+    "trigger_type": {
+      "options": {
+        "instant": "Välitön — anturi laukaisee hälytyksen heti",
+        "entry": "Sisääntulo — laskenta alkaa ennen laukaisua"
+      }
+    },
+    "notification_mode": {
+      "options": {
+        "silent": "Hiljainen — ei ilmoitusta",
+        "vibrate": "Värinä — vaimea ilmoitus",
+        "sound": "Ääni — täysi ilmoitus"
+      }
+    },
+    "escalation_mode": {
+      "options": {
+        "same": "Sama kuin ilmoitustila",
+        "silent": "Hiljainen — ei ilmoitusta",
+        "vibrate": "Värinä — vaimea ilmoitus",
+        "sound": "Ääni — täysi ilmoitus"
+      }
+    },
+    "sensor_alert_type": {
+      "options": {
+        "sensor": "Tietyt anturit",
+        "zone": "Vyöhyke (kaikki vyöhykkeen anturit)"
+      }
+    },
+    "sensor_event_type": {
+      "options": {
+        "any": "Mikä tahansa aktivoituminen",
+        "motion": "Liike (PIR)",
+        "contact": "Kontakti (ovi/ikkuna)",
+        "signal": "RF-signaali",
+        "vibration": "Tärinä",
+        "smoke": "Savu",
+        "co": "CO",
+        "water": "Vesi",
+        "activity": "Yleinen toiminta"
+      }
+    },
+    "alarm_mode": {
+      "options": {
+        "disarmed": "Viritys poistettu",
+        "armed_home": "Kotona",
+        "armed_away": "Poissa",
+        "armed_night": "Yö",
+        "armed_vacation": "Loma",
+        "armed_custom_bypass": "Mukautettu ohitus"
+      }
+    },
+    "notification_group": {
+      "options": {
+        "all": "Kaikki laitteet",
+        "security_admin": "Turvallisuusylläpitäjä"
+      }
+    },
+    "sensor_type": {
+      "options": {
+        "pir": "Liike (PIR)",
+        "door": "Ovi",
+        "contact": "Kontakti",
+        "window": "Ikkuna",
+        "rf": "RF-signaali",
+        "vibration": "Tärinä",
+        "smoke": "Savu",
+        "co": "CO",
+        "water": "Vesi",
+        "unknown": "Tuntematon"
+      }
+    },
+    "alarm_state": {
+      "options": {
+        "triggered": "Hälytys laukaistu",
+        "armed_home": "Viritetty: kotona",
+        "armed_away": "Viritetty: poissa",
+        "armed_night": "Viritetty: yö",
+        "armed_vacation": "Viritetty: loma",
+        "armed_custom_bypass": "Viritetty: mukautettu ohitus",
+        "disarmed": "Viritys poistettu",
+        "pending": "Sisääntuloviive",
+        "sos_triggered": "SOS / pakko laukaistu",
+        "sos_cleared": "SOS / pakko suljettu"
+      }
+    }
+  }
+}

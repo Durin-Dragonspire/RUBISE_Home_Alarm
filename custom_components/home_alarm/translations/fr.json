@@ -1,0 +1,719 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer RUBISE Home Alarm",
+        "description": "Choisissez un code PIN administrateur unique de 6–12 chiffres. Il ne peut pas être récupéré depuis le stockage.",
+        "data": {
+          "admin_pin": "Code PIN administrateur",
+          "admin_pin_confirmation": "Confirmer le code PIN administrateur"
+        }
+      },
+      "existing_data": {
+        "title": "Configurer RUBISE Home Alarm",
+        "description": "RUBISE a trouvé les réglages enregistrés d'une installation précédente. Ils sont réutilisés et les utilisateurs existants conservent leur code PIN. Aucun nouveau code PIN administrateur n'est défini."
+      },
+      "disclaimer": {
+        "title": "Avis de sécurité et clause de non-responsabilité",
+        "description": "RUBISE Home Alarm est un logiciel destiné à un système que vous installez et entretenez vous-même. Ce n'est ni un système d'alarme certifié ni un service de télésurveillance, et personne ne contactera les services d'urgence à votre place. Il est fourni « tel quel », sans aucune garantie, qu'il soit gratuit ou payant, et vous êtes seul responsable de votre installation, de ses tests et du respect de la loi. Dans toute la mesure permise par la loi, RUBISE n'accepte aucune responsabilité pour toute perte ou tout dommage, y compris une alarme qui ne retentit pas ou une alerte qui n'arrive pas.\n\nLisez l'intégralité de l'[Avis de sécurité, clause de non-responsabilité et limitation de responsabilité]({url}) avant de continuer. Il est également inclus dans l'intégration sous le nom DISCLAIMER.md.",
+        "data": {
+          "accept_disclaimer": "J'ai lu et j'accepte l'avis de sécurité et la clause de non-responsabilité"
+        }
+      }
+    },
+    "error": {
+      "admin_pin_format": "Utilisez 6–12 chiffres.",
+      "admin_pin_weak": "Choisissez un code PIN moins prévisible.",
+      "admin_pin_mismatch": "La confirmation du code PIN ne correspond pas.",
+      "disclaimer_required": "Vous devez accepter l'avis de sécurité et la clause de non-responsabilité pour configurer RUBISE Home Alarm."
+    },
+    "abort": {
+      "single_instance_allowed": "RUBISE Home Alarm est déjà configuré."
+    }
+  },
+  "options": {
+    "error": {
+      "confirmation_required": "Saisissez exactement RESET CONFIG LOCK pour confirmer la récupération.",
+      "storage_unavailable": "Le stockage RUBISE n'est pas disponible.",
+      "already_exists": "Cet élément existe déjà.",
+      "sos_test_confirmation_required": "Cochez la case pour confirmer avant d'envoyer le test SOS.",
+      "invalid": "Cette valeur n'est pas valide.",
+      "invalid_admin_pin": "Ce n'est pas un code PIN administrateur.",
+      "invalid_pin": "Utilisez de 4 à 10 chiffres.",
+      "invalid_sensor_id": "Utilisez des lettres minuscules, des chiffres et des tirets bas.",
+      "last_admin": "Le dernier administrateur ne peut être ni supprimé ni rétrogradé.",
+      "pin_mismatch": "Les codes PIN ne correspondent pas.",
+      "pin_not_unique": "Ce code PIN est déjà utilisé.",
+      "default_pin_disarms": "Changez d'abord le code PIN de contrainte. Un code PIN d'urgence par défaut ne peut pas servir à désarmer l'alarme.",
+      "required": "Ce champ est obligatoire.",
+      "sensor_id_exists": "Un capteur avec cet ID existe déjà."
+    },
+    "abort": {
+      "config_locked": "Le verrouillage de la configuration bloque cette modification. Utilisez l'écran de récupération si vous êtes verrouillé.",
+      "alarm_unavailable": "L'alarme n'est pas disponible pour le moment.",
+      "no_sensors": "Aucun capteur n'est configuré.",
+      "no_sources": "Aucune source d'urgence n'est configurée.",
+      "no_users": "Aucun utilisateur n'est configuré.",
+      "not_authenticated": "La confirmation de l'administrateur a échoué.",
+      "sensor_not_found": "Ce capteur n'existe plus.",
+      "source_not_found": "Cette source d'urgence n'existe plus.",
+      "storage_unavailable": "Le stockage RUBISE n'est pas disponible.",
+      "user_not_found": "Cet utilisateur n'existe plus.",
+      "zone_not_found": "Cette zone n'existe plus."
+    },
+    "step": {
+      "users_add": {
+        "title": "Ajouter un utilisateur",
+        "data": {
+          "name": "Nom",
+          "pin": "Code PIN",
+          "confirm_pin": "Confirmer le code PIN",
+          "role": "Rôle"
+        },
+        "data_description": {
+          "pin": "De 4 à 10 chiffres, uniques parmi les utilisateurs et les codes PIN d'urgence.",
+          "role": "Les administrateurs arment, désarment et modifient les paramètres. Les utilisateurs arment et désarment. Les invités peuvent seulement armer."
+        }
+      },
+      "users_select": {
+        "title": "Choisir un utilisateur",
+        "data": {
+          "user_id": "Utilisateur"
+        }
+      },
+      "users_edit": {
+        "title": "Modifier l'utilisateur",
+        "data": {
+          "name": "Nom",
+          "role": "Rôle",
+          "enabled": "Activé"
+        }
+      },
+      "users_change_pin_auth": {
+        "title": "Confirmer avec le code PIN administrateur",
+        "data": {
+          "admin_pin": "Code PIN administrateur"
+        }
+      },
+      "users_change_pin_new": {
+        "title": "Définir un nouveau code PIN",
+        "data": {
+          "new_pin": "Nouveau code PIN",
+          "confirm_pin": "Confirmer le nouveau code PIN"
+        }
+      },
+      "users_remove": {
+        "title": "Supprimer l'utilisateur",
+        "description": "Supprimez cet utilisateur et son code PIN. Ses identifiants d'accès cessent de fonctionner."
+      },
+      "users_lockout": {
+        "title": "Blocage du code PIN",
+        "data": {
+          "enabled": "Bloquer après plusieurs codes PIN erronés",
+          "log_failed_attempts": "Enregistrer les tentatives échouées dans l'historique",
+          "max_failures": "Codes PIN erronés avant blocage",
+          "initial_lockout_seconds": "Premier blocage (secondes)",
+          "multiplier": "Multiplicateur de blocage à chaque récidive"
+        }
+      },
+      "users_sos_settings": {
+        "title": "Paramètres SOS / Contrainte",
+        "data": {
+          "enabled": "SOS / Contrainte activé",
+          "pin_enabled": "Code PIN de contrainte activé",
+          "allow_lockout_bypass": "Le code PIN de contrainte fonctionne pendant un blocage du code PIN",
+          "silent_success": "Afficher un succès normal après un code PIN de contrainte",
+          "pin_behavior": "Comportement du code PIN de contrainte",
+          "source_behavior": "Comportement de la source d'urgence",
+          "log_to_history": "Enregistrer les incidents dans l'historique",
+          "notification_groups": "Notifier ces groupes",
+          "notification_devices": "Notifier ces appareils",
+          "confirm_default_pin": "Autoriser le code PIN d'urgence par défaut (test uniquement)"
+        }
+      },
+      "users_sos_change_pin_auth": {
+        "title": "Confirmer avec le code PIN administrateur",
+        "data": {
+          "admin_pin": "Code PIN administrateur"
+        }
+      },
+      "users_sos_change_pin_new": {
+        "title": "Définir le code PIN de contrainte",
+        "data": {
+          "new_pin": "Nouveau code PIN de contrainte",
+          "confirm_pin": "Confirmer le code PIN de contrainte"
+        }
+      },
+      "users_sos_clear_policy_auth": {
+        "title": "Confirmer avec le code PIN administrateur",
+        "data": {
+          "admin_pin": "Code PIN administrateur"
+        }
+      },
+      "users_sos_clear_policy": {
+        "title": "Clôture des incidents",
+        "data": {
+          "require_admin_to_clear": "Exiger un code PIN administrateur pour clôturer un incident"
+        }
+      },
+      "users_sos_source_select": {
+        "title": "Choisir une source d'urgence",
+        "data": {
+          "source_id": "Source d'urgence"
+        }
+      },
+      "users_sos_source_add": {
+        "title": "Ajouter une source d'urgence",
+        "data": {
+          "label": "Nom",
+          "managed_sensor_id": "Capteur",
+          "enabled": "Activé"
+        }
+      },
+      "users_sos_source_delete": {
+        "title": "Supprimer la source d'urgence",
+        "description": "Supprimez cette source d'urgence. Elle ne déclenchera plus d'incidents SOS."
+      },
+      "users_sos_test": {
+        "title": "Envoyer un test SOS",
+        "description": "Cela crée un incident SOS de test et envoie des notifications d'urgence à vos contacts SOS / Contrainte. Prévenez-les d'abord qu'il s'agit d'un test.",
+        "data": {
+          "confirm": "J'ai prévenu mes contacts et je veux envoyer le test"
+        }
+      },
+      "users_sos_clear_auth": {
+        "title": "Clôturer l'incident actif",
+        "data": {
+          "admin_pin": "Code PIN administrateur"
+        }
+      },
+      "mode_home": {
+        "title": "Mode domicile",
+        "description": "Les champs de délai par zone portent le nom de vos zones (ztd_ suivi de l'ID de la zone) : -1 utilise le délai du mode, 0 est immédiat.",
+        "data": {
+          "enabled": "Mode activé",
+          "label": "Libellé",
+          "exit_delay": "Délai de sortie (secondes)",
+          "entry_delay": "Délai d'entrée (secondes)",
+          "trigger_delay": "Durée de la sirène avant réinitialisation automatique (secondes)",
+          "trigger_type": "Type de déclenchement",
+          "auto_reset_after_timeout": "Réinitialisation automatique après la durée de la sirène",
+          "active_zones": "Zones protégées"
+        }
+      },
+      "mode_away": {
+        "title": "Mode absence",
+        "description": "Les champs de délai par zone portent le nom de vos zones (ztd_ suivi de l'ID de la zone) : -1 utilise le délai du mode, 0 est immédiat.",
+        "data": {
+          "enabled": "Mode activé",
+          "label": "Libellé",
+          "exit_delay": "Délai de sortie (secondes)",
+          "entry_delay": "Délai d'entrée (secondes)",
+          "trigger_delay": "Durée de la sirène avant réinitialisation automatique (secondes)",
+          "trigger_type": "Type de déclenchement",
+          "auto_reset_after_timeout": "Réinitialisation automatique après la durée de la sirène",
+          "active_zones": "Zones protégées"
+        }
+      },
+      "mode_night": {
+        "title": "Mode nuit",
+        "description": "Les champs de délai par zone portent le nom de vos zones (ztd_ suivi de l'ID de la zone) : -1 utilise le délai du mode, 0 est immédiat.",
+        "data": {
+          "enabled": "Mode activé",
+          "label": "Libellé",
+          "exit_delay": "Délai de sortie (secondes)",
+          "entry_delay": "Délai d'entrée (secondes)",
+          "trigger_delay": "Durée de la sirène avant réinitialisation automatique (secondes)",
+          "trigger_type": "Type de déclenchement",
+          "auto_reset_after_timeout": "Réinitialisation automatique après la durée de la sirène",
+          "active_zones": "Zones protégées"
+        }
+      },
+      "mode_vacation": {
+        "title": "Mode vacances",
+        "description": "Les champs de délai par zone portent le nom de vos zones (ztd_ suivi de l'ID de la zone) : -1 utilise le délai du mode, 0 est immédiat.",
+        "data": {
+          "enabled": "Mode activé",
+          "label": "Libellé",
+          "exit_delay": "Délai de sortie (secondes)",
+          "entry_delay": "Délai d'entrée (secondes)",
+          "trigger_delay": "Durée de la sirène avant réinitialisation automatique (secondes)",
+          "trigger_type": "Type de déclenchement",
+          "auto_reset_after_timeout": "Réinitialisation automatique après la durée de la sirène",
+          "active_zones": "Zones protégées"
+        }
+      },
+      "mode_custom_bypass": {
+        "title": "Mode contournement personnalisé",
+        "description": "Les champs de délai par zone portent le nom de vos zones (ztd_ suivi de l'ID de la zone) : -1 utilise le délai du mode, 0 est immédiat.",
+        "data": {
+          "enabled": "Mode activé",
+          "label": "Libellé",
+          "exit_delay": "Délai de sortie (secondes)",
+          "entry_delay": "Délai d'entrée (secondes)",
+          "trigger_delay": "Durée de la sirène avant réinitialisation automatique (secondes)",
+          "trigger_type": "Type de déclenchement",
+          "auto_reset_after_timeout": "Réinitialisation automatique après la durée de la sirène",
+          "active_zones": "Zones protégées"
+        }
+      },
+      "alarm_modes_ui": {
+        "title": "Affichage des modes",
+        "data": {
+          "hide_disabled_modes": "Masquer les modes désactivés dans les commandes"
+        }
+      },
+      "zone_select_edit": {
+        "title": "Choisir une zone à modifier",
+        "data": {
+          "zone_key": "Zone"
+        }
+      },
+      "zone_edit": {
+        "title": "Modifier la zone",
+        "data": {
+          "name": "Nom",
+          "sensors": "Capteurs"
+        }
+      },
+      "zone_add": {
+        "title": "Ajouter une zone",
+        "data": {
+          "name": "Nom"
+        }
+      },
+      "zone_select_delete": {
+        "title": "Choisir une zone à supprimer",
+        "data": {
+          "zone_key": "Zone"
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "data": {
+          "enabled": "Envoyer des notifications"
+        }
+      },
+      "notifications_devices": {
+        "title": "Appareils de notification",
+        "data": {
+          "devices": "Appareils qui reçoivent les notifications"
+        }
+      },
+      "notifications_configure_menu": {
+        "title": "Choisir un appareil",
+        "data": {
+          "device": "Appareil"
+        }
+      },
+      "notifications_device_settings": {
+        "title": "Paramètres de notification de l'appareil",
+        "data": {
+          "language": "Langue",
+          "notification_mode": "Envoi par défaut",
+          "esc_enabled": "Répéter jusqu'à acquittement",
+          "esc_interval_seconds": "Répéter toutes les (secondes)",
+          "esc_max_repeats": "Nombre maximal de répétitions (0 = illimité)",
+          "esc_mode_override": "Envoi des répétitions"
+        }
+      },
+      "notifications_groups": {
+        "title": "Groupes de notification",
+        "data": {
+          "security_admin": "Groupe Administration de la sécurité"
+        }
+      },
+      "notifications_reminder": {
+        "title": "Rappels d'alarme",
+        "data": {
+          "reminder_enabled": "Rappeler tant que l'alarme reste déclenchée",
+          "require_new_event": "Rappeler uniquement après une nouvelle activité des capteurs",
+          "use_auto_reset_delay": "Utiliser le délai de réinitialisation automatique du mode",
+          "custom_delay_seconds": "Délai de rappel (secondes)"
+        }
+      },
+      "system": {
+        "title": "Paramètres système",
+        "data": {
+          "show_config_panel": "Afficher le panneau RUBISE dans la barre latérale",
+          "reset_config_lock": "Réinitialiser le verrouillage de la configuration (récupération)",
+          "reset_config_lock_confirmation": "Saisissez RESET CONFIG LOCK pour confirmer"
+        }
+      },
+      "sensors_add": {
+        "title": "Ajouter un capteur",
+        "data": {
+          "sensor_id": "ID du capteur",
+          "sensor_name": "Nom",
+          "sensor_type": "Type",
+          "enabled": "Activé"
+        }
+      },
+      "sensors_select": {
+        "title": "Choisir un capteur",
+        "data": {
+          "sensor_id": "Capteur"
+        }
+      },
+      "sensors_edit": {
+        "title": "Modifier le capteur",
+        "data": {
+          "sensor_name": "Nom",
+          "sensor_type": "Type",
+          "enabled": "Activé"
+        }
+      },
+      "sensors_remove": {
+        "title": "Supprimer le capteur",
+        "data": {
+          "clear_stats": "Supprimer aussi ses statistiques"
+        }
+      },
+      "recipes_reaction_add": {
+        "title": "Ajouter une réaction d'alarme",
+        "data": {
+          "label": "Nom",
+          "trigger_states": "Exécuter quand l'alarme passe à",
+          "domain": "Domaine de l'action",
+          "service": "Action",
+          "entity_id": "Entité cible"
+        }
+      },
+      "recipes_adapter_add": {
+        "title": "Ajouter un adaptateur d'entrée",
+        "data": {
+          "label": "Nom",
+          "entity_id": "Entité source",
+          "active_states": "États considérés comme actifs",
+          "target_sensor_id": "Capteur RUBISE"
+        }
+      },
+      "recipes_schedule_add": {
+        "title": "Ajouter une planification de vacances",
+        "data": {
+          "label": "Nom",
+          "on_time": "Activer à",
+          "off_time": "Désactiver à",
+          "entity_id": "Entité",
+          "domain": "Domaine",
+          "only_when_armed_vacation": "Uniquement lorsque l'alarme est armée en mode Vacances"
+        }
+      },
+      "sensor_alerts": {
+        "title": "Alertes de capteur",
+        "data": {
+          "enabled": "Alertes de capteur activées"
+        }
+      },
+      "sensor_alerts_add": {
+        "title": "Ajouter une alerte de capteur",
+        "data": {
+          "name": "Nom",
+          "enabled": "Activé",
+          "type": "Surveiller",
+          "sensors": "Capteurs",
+          "zones": "Zones",
+          "event_types": "Événements",
+          "cooldown_seconds": "Pause entre alertes (secondes)",
+          "mode_filter_enabled": "Uniquement dans certains modes d'alarme",
+          "mode_filter_modes": "Modes d'alarme",
+          "target_groups": "Notifier les groupes",
+          "target_devices": "Notifier les appareils"
+        }
+      },
+      "sensor_alerts_select": {
+        "title": "Choisir une alerte de capteur",
+        "data": {
+          "rule_id": "Alerte de capteur"
+        }
+      },
+      "sensor_alerts_edit": {
+        "title": "Modifier l'alerte de capteur",
+        "data": {
+          "name": "Nom",
+          "enabled": "Activé",
+          "type": "Surveiller",
+          "sensors": "Capteurs",
+          "zones": "Zones",
+          "event_types": "Événements",
+          "cooldown_seconds": "Pause entre alertes (secondes)",
+          "mode_filter_enabled": "Uniquement dans certains modes d'alarme",
+          "mode_filter_modes": "Modes d'alarme",
+          "target_groups": "Notifier les groupes",
+          "target_devices": "Notifier les appareils",
+          "delete": "Supprimer cette alerte de capteur"
+        }
+      },
+      "init": {
+        "menu_options": {
+          "system_recovery": "⚙️ Récupération du verrouillage de la configuration",
+          "users": "👥 Gérer les utilisateurs",
+          "alarm_modes": "🛡 Modes d'alarme",
+          "zones": "📍 Zones de capteurs",
+          "sensors": "📡 Gestion des capteurs",
+          "recipes": "⚡ Recettes d'automatisation",
+          "notifications": "🔔 Notifications",
+          "sensor_alerts": "🚨 Alertes de capteur",
+          "system": "⚙️ Paramètres du système"
+        }
+      },
+      "users": {
+        "menu_options": {
+          "users_add": "➕ Ajouter un utilisateur",
+          "users_select": "✏️ Gérer un utilisateur existant",
+          "users_lockout": "🔒 Paramètres de blocage",
+          "users_sos": "Mode SOS / Contrainte"
+        }
+      },
+      "users_manage": {
+        "menu_options": {
+          "users_edit": "✏️ Modifier les infos de l'utilisateur",
+          "users_change_pin_auth": "🔑 Changer le code PIN",
+          "users_remove": "🗑️ Désactiver / supprimer l'utilisateur"
+        }
+      },
+      "users_sos_source_manage": {
+        "menu_options": {
+          "users_sos_source_edit": "Modifier la source",
+          "users_sos_source_delete": "Supprimer la source"
+        }
+      },
+      "alarm_modes": {
+        "menu_options": {
+          "mode_home": "🏠 Domicile",
+          "mode_away": "🚶 Absence",
+          "mode_night": "🌙 Nuit",
+          "mode_vacation": "✈️ Vacances",
+          "mode_custom_bypass": "⚡ Contournement personnalisé",
+          "alarm_modes_ui": "🖥 Paramètres de l'interface"
+        }
+      },
+      "sensors_manage": {
+        "menu_options": {
+          "sensors_edit": "✏️ Modifier le capteur",
+          "sensors_remove": "🗑️ Supprimer le capteur"
+        }
+      },
+      "recipes": {
+        "menu_options": {
+          "recipes_reaction_add": "⚡ Ajouter une réaction d'alarme",
+          "recipes_adapter_add": "📡 Ajouter une source de capteur",
+          "recipes_schedule_add": "📅 Ajouter une planification de vacances"
+        }
+      },
+      "sensor_alerts_menu": {
+        "menu_options": {
+          "sensor_alerts_add": "➕ Ajouter une règle",
+          "sensor_alerts_select": "✏️ Modifier / supprimer la règle"
+        }
+      },
+      "users_sos": {
+        "menu_options": {
+          "users_sos_settings": "Paramètres",
+          "users_sos_change_pin_auth": "Changer le code PIN SOS",
+          "users_sos_clear_policy_auth": "Clôture des incidents",
+          "users_sos_source_add": "Ajouter une source SOS",
+          "users_sos_test": "Tester le SOS",
+          "users_sos_source_select": "Gérer la source SOS",
+          "users_sos_clear_auth": "Effacer le SOS actif",
+          "users_sos_clear": "Effacer le SOS actif"
+        }
+      },
+      "zones": {
+        "menu_options": {
+          "zone_add": "➕ Ajouter une zone",
+          "zone_select_edit": "✏️ Modifier la zone",
+          "zone_select_delete": "🗑️ Supprimer la zone"
+        }
+      },
+      "sensors": {
+        "menu_options": {
+          "sensors_add": "➕ Ajouter un capteur",
+          "sensors_select": "✏️ Gérer un capteur existant"
+        }
+      }
+    }
+  },
+  "issues": {
+    "legacy_pin_hashes": {
+      "title": "Certains codes PIN utilisent un ancien format de stockage",
+      "description": "Ces codes PIN sont encore stockés dans un format plus ancien et plus faible : {holders}. Si le stockage de Home Assistant venait à fuiter, un code PIN court dans ce format serait rapide à retrouver. Chacun est mis à niveau automatiquement la prochaine fois qu'il est saisi correctement, par exemple pour désarmer. Pour les mettre à niveau maintenant, demandez à chaque personne d'utiliser son code PIN une fois, ou définissez-lui un nouveau code PIN dans Utilisateurs ou SOS / Contrainte. Cet avis disparaît lorsqu'il ne reste plus aucun code PIN à l'ancien format."
+    },
+    "native_notifications_blocked": {
+      "title": "Les notifications RUBISE sont masquées sur {device}",
+      "description": "{device} a reçu une notification RUBISE mais ne l'a pas affichée, car les notifications ou la catégorie de notification correspondante sont désactivées dans les paramètres du téléphone. Les alertes d'alarme n'apparaîtront pas sur ce téléphone tant qu'elles ne seront pas réactivées. Ouvrez l'application RUBISE sur ce téléphone et vérifiez Notifications > Préparation de l'appareil. Cet avis disparaît lorsque le téléphone affichera à nouveau une notification RUBISE."
+    },
+    "native_alarm_channel_blocked": {
+      "title": "{device} ne peut pas afficher les alertes d'alarme",
+      "description": "{device} a tenté d'afficher une alarme active lors d'une vérification en arrière-plan, mais Android masque la catégorie de notification RUBISE utilisée par cette alerte. Les alertes d'alarme n'apparaîtront pas sur ce téléphone tant que cette catégorie ne sera pas réactivée. Sur ce téléphone, ouvrez Paramètres > Notifications > RUBISE, ou ouvrez l'application RUBISE et vérifiez Préparation de l'appareil. Cet avis disparaît à la prochaine vérification du téléphone après la correction."
+    },
+    "rubise_app_notify_name_conflict": {
+      "title": "L'application RUBISE et une autre application du téléphone partagent {service}",
+      "description": "Un enregistrement de l'application RUBISE et une autre application sur {device}, généralement Home Assistant Companion, se sont enregistrés auprès de Home Assistant sous le même nom d'appareil. Home Assistant attribue {service} à une seule des deux, de sorte que les automatisations qui l'utilisent peuvent atteindre la mauvaise application, ou une application désinstallée. Les alertes RUBISE ne sont pas affectées : RUBISE envoie toujours directement vers son propre enregistrement. Pour corriger cela, révoquez l'enregistrement RUBISE que vous n'utilisez plus dans RUBISE > Appareils mobiles, ou renommez l'un des téléphones dans son application et rouvrez-la. Cet avis disparaît dès que les noms ne correspondent plus."
+    },
+    "native_location_approximate": {
+      "title": "{device} utilise une position approximative",
+      "description": "Une règle Départ du téléphone dépend de {device}, mais RUBISE ne dispose que de la position approximative de ce téléphone. RUBISE ne peut détecter le départ du téléphone que lorsqu'il est loin du domicile ; un départ proche n'armera donc pas cette règle. Sur ce téléphone, ouvrez l'application RUBISE et vérifiez Préparation du téléphone, ou activez Utiliser la position précise pour RUBISE dans les paramètres Android. Cet avis disparaît à la prochaine vérification du téléphone après la correction, ou lorsqu'aucune règle activée n'en dépend."
+    },
+    "native_phone_check_in_overdue": {
+      "title": "{device} n'effectue plus de vérification",
+      "description": "{device} n'a pas effectué de vérification auprès de Home Assistant depuis plus longtemps que prévu ; il est peut-être éteint, hors ligne ou restreint par Android. Les alertes instantanées peuvent encore l'atteindre. Ouvrez l'application RUBISE sur ce téléphone et vérifiez Préparation de l'appareil. Cet avis disparaît lors de la prochaine vérification du téléphone."
+    },
+    "native_notifications_unconfirmed": {
+      "title": "{device} ne confirme pas les alertes d'alarme",
+      "description": "{device} n'a pas confirmé les dernières alertes d'alarme ; il se peut qu'il ne les reçoive pas. Ouvrez l'application RUBISE sur ce téléphone et vérifiez qu'elle est connectée à votre compte. Si le téléphone a été remplacé ou l'application réinstallée, terminez à nouveau sa configuration. Cet avis disparaît lorsque le téléphone confirmera la prochaine notification RUBISE."
+    },
+    "native_notification_store_recovered": {
+      "title": "Le stockage d'envoi des notifications RUBISE a été réparé",
+      "description": "RUBISE a trouvé des données d'envoi de notifications endommagées et a écarté {dropped} entrées illisibles afin que les notifications de l'application continuent de fonctionner. Les notifications en attente à ce moment-là peuvent ne pas être renvoyées. Si cela se reproduit, vérifiez l'état du stockage de votre système Home Assistant."
+    },
+    "direct_command_receipt_archive_capacity": {
+      "title": "Le stockage des accusés de commandes fiables RUBISE est à {percent}%",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Gérer les accusés de commandes fiables",
+            "description": "RUBISE conserve {total} enregistrements : {terminal} accusés terminaux et {active} commandes actives. Le plus ancien accusé date de {oldest} ; {expiring} accusés devraient expirer dans les prochaines 24 heures. L'utilisation est de {percent}% de l'objectif de {target} enregistrements, avec un plafond strict de {hard}. Les commandes actives ne sont jamais supprimées.",
+            "data": {
+              "action": "Action"
+            }
+          },
+          "confirm_trim": {
+            "title": "Réduire les accusés terminaux ?",
+            "description": "Cela supprime les accusés terminés les plus anciens jusqu'à ce que l'objectif configuré soit atteint. Le rapprochement tardif des accusés pour les commandes supprimées ne sera plus disponible. Les commandes actives et en cours d'exécution sont conservées."
+          },
+          "change_target": {
+            "title": "Modifier l'objectif des accusés",
+            "description": "Les nouvelles commandes continuent d'être acceptées au-delà de cet objectif d'avertissement, jusqu'au plafond strict de 200%. Des valeurs plus élevées utilisent plus d'espace disque.",
+            "data": {
+              "target_records": "Nombre d'enregistrements à conserver"
+            }
+          }
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarm n'est pas chargé.",
+          "capacity_remains": "Les accusés expirés ont été nettoyés, mais les accusés conservés restent au-dessus de l'objectif. Utilisez Réduire jusqu'à l'objectif ou augmentez l'objectif."
+        }
+      }
+    },
+    "safety_disclaimer_acceptance": {
+      "title": "Examiner et accepter l'avis de sécurité RUBISE",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Avis de sécurité et clause de non-responsabilité",
+            "description": "RUBISE Home Alarm demande désormais à chaque installation d'accepter une fois son avis de sécurité. RUBISE n'est ni un système d'alarme certifié ni un service de télésurveillance. Il est fourni « tel quel », sans aucune garantie, et vous êtes seul responsable de votre installation et de ses tests. Dans toute la mesure permise par la loi, RUBISE n'accepte aucune responsabilité pour toute perte ou tout dommage.\n\nLisez l'intégralité de l'[Avis de sécurité, clause de non-responsabilité et limitation de responsabilité]({url}). L'alarme continue de fonctionner tant que cet avis est ouvert.",
+            "data": {
+              "accept_disclaimer": "J'ai lu et j'accepte l'avis de sécurité et la clause de non-responsabilité"
+            }
+          }
+        },
+        "error": {
+          "disclaimer_required": "Cochez la case pour accepter l'avis de sécurité et la clause de non-responsabilité."
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarm n'est pas chargé."
+        }
+      }
+    }
+  },
+  "selector": {
+    "role": {
+      "options": {
+        "admin": "🔑 Administrateur — contrôle total",
+        "user": "👤 Utilisateur — armer et désarmer",
+        "guest": "👥 Invité — armer uniquement"
+      }
+    },
+    "sos_behavior": {
+      "options": {
+        "silent_disarm": "Désarmement silencieux",
+        "standalone_sos": "SOS autonome"
+      }
+    },
+    "trigger_type": {
+      "options": {
+        "instant": "Instantané — le capteur déclenche immédiatement l'alarme",
+        "entry": "Entrée — un compte à rebours démarre avant le déclenchement"
+      }
+    },
+    "notification_mode": {
+      "options": {
+        "silent": "Silencieux — aucune alerte",
+        "vibrate": "Vibration — alerte discrète",
+        "sound": "Sonore — alerte complète"
+      }
+    },
+    "escalation_mode": {
+      "options": {
+        "same": "Identique au mode de notification",
+        "silent": "Silencieux — aucune alerte",
+        "vibrate": "Vibration — alerte discrète",
+        "sound": "Sonore — alerte complète"
+      }
+    },
+    "sensor_alert_type": {
+      "options": {
+        "sensor": "Capteur(s) spécifique(s)",
+        "zone": "Zone (tous les capteurs de la zone)"
+      }
+    },
+    "sensor_event_type": {
+      "options": {
+        "any": "Toute activation",
+        "motion": "Mouvement (PIR)",
+        "contact": "Contact (porte/fenêtre)",
+        "signal": "Signal RF",
+        "vibration": "Vibration",
+        "smoke": "Fumée",
+        "co": "CO",
+        "water": "Eau",
+        "activity": "Activité générique"
+      }
+    },
+    "alarm_mode": {
+      "options": {
+        "disarmed": "Désarmée",
+        "armed_home": "Domicile",
+        "armed_away": "Absence",
+        "armed_night": "Nuit",
+        "armed_vacation": "Vacances",
+        "armed_custom_bypass": "Contournement personnalisé"
+      }
+    },
+    "notification_group": {
+      "options": {
+        "all": "Tous les appareils",
+        "security_admin": "Administrateur de la sécurité"
+      }
+    },
+    "sensor_type": {
+      "options": {
+        "pir": "Mouvement (PIR)",
+        "door": "Porte",
+        "contact": "Contact",
+        "window": "Fenêtre",
+        "rf": "Signal RF",
+        "vibration": "Vibration",
+        "smoke": "Fumée",
+        "co": "CO",
+        "water": "Eau",
+        "unknown": "Inconnu"
+      }
+    },
+    "alarm_state": {
+      "options": {
+        "triggered": "Alarme déclenchée",
+        "armed_home": "Armée : domicile",
+        "armed_away": "Armée : absence",
+        "armed_night": "Armée : nuit",
+        "armed_vacation": "Armée : vacances",
+        "armed_custom_bypass": "Armée : contournement personnalisé",
+        "disarmed": "Désarmée",
+        "pending": "Délai d'entrée",
+        "sos_triggered": "SOS / Contrainte déclenché",
+        "sos_cleared": "SOS / Contrainte effacé"
+      }
+    }
+  }
+}
