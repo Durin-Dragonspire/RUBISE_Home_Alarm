@@ -2,8 +2,6 @@
 
 # RUBISE Home Alarm
 
-**Protect what is precious.**
-
 RUBISE turns Home Assistant into a complete home alarm: a card everyone in the
 house can use, and a panel where you set up everything else without writing
 YAML. It works with the sensors you already own.
