@@ -2376,7 +2376,7 @@ class HomeAlarmSystem extends LitElement {
     const text = (key, fallback) => this._backupText(`system.pushServices.errors.${key}`, fallback);
     if (code.includes("home_firebase_project_mismatch")) return text("projectMismatch", "The two files belong to different Firebase projects.");
     if (code.includes("home_firebase_key_invalid")) return text("keyInvalid", "That isn't a Firebase service-account key file.");
-    if (code.includes("home_firebase_client_invalid")) return text("clientInvalid", "That google-services.json has no Android app for com.rubisehomealarm.mobile.");
+    if (code.includes("home_firebase_client_invalid")) return text("clientInvalid", "That google-services.json has no Android app for eu.rubise.homealarm.");
     return text("failed", "Push services could not be changed. Try again.");
   }
 

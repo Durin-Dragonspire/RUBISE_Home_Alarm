@@ -2,7 +2,7 @@ import {
   createTranslator,
   getPanelLanguages,
   normalizePanelLanguage,
-} from "../home_alarm/i18n/index.js?v=250";
+} from "../home_alarm/i18n/index.js?v=251";
 
 export const CARD_LANGUAGE_AUTO = "auto";
 

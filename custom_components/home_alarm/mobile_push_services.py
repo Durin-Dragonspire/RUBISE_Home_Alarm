@@ -21,7 +21,7 @@ UNIFIEDPUSH = "unifiedpush"
 SERVICE_TYPES = (RUBISE_CLOUD, HOME_FIREBASE, UNIFIEDPUSH)
 GATEWAY_SERVICES = frozenset({RUBISE_CLOUD})
 # Package the phones' Firebase client settings are read for.
-ANDROID_PACKAGE = "com.rubisehomealarm.mobile"
+ANDROID_PACKAGE = "eu.rubise.homealarm"
 
 _PROJECT_ID = re.compile(r"^[a-z][a-z0-9-]{4,28}[a-z0-9]$")
 _PROJECT_NUMBER = re.compile(r"^[0-9]{6,20}$")

@@ -3775,7 +3775,7 @@ export default {
         "testWouldNotArm": "테스트에서 경비를 설정하지 않음",
         "testArmAccepted": "테스트 경비 설정 수락됨",
         "testArmFailed": "테스트 경비 설정 실패",
-        "safetyNote": "휴대폰 이탈 경비 설정은 선택 사항이며 보수적으로 동작합니다. 해제하지 않으며, GPS 위치를 저장하지 않고, 경비 설정을 요청하기 전에 경보가 여전히 해제 상태인지 확인합니다.",
+        "safetyNote": "휴대폰 이탈 경비 설정은 선택 사항이며 보수적으로 동작합니다. 해제하지 않으며, GPS 위치는 해당 옵션을 켠 경우에만 저장하고, 경비 설정을 요청하기 전에 경보가 여전히 해제 상태인지 확인합니다.",
         "armOnlyWarning": "이 기능은 경비 설정만 할 수 있습니다. 경보를 해제하지 않으며 일반 경보 파이프라인을 우회하지 않습니다.",
         "policyHelp": "특정 사람은 선택한 한 사람을 감시합니다. 선택한 사람 중 하나는 집을 떠나는 첫 번째 선택 엔티티를 감시합니다. 선택한 모두는 선택한 모든 엔티티가 외출 상태가 될 때까지 기다립니다.",
         "noPresenceEntities": "person 또는 device_tracker 엔티티를 찾지 못했습니다. 먼저 Home Assistant person 또는 기기 추적기를 만드세요.",
@@ -4992,7 +4992,7 @@ export default {
         "errors": {
           "projectMismatch": "두 파일이 서로 다른 Firebase 프로젝트에 속합니다.",
           "keyInvalid": "Firebase 서비스 계정 키 파일이 아닙니다.",
-          "clientInvalid": "이 google-services.json에는 com.rubisehomealarm.mobile용 Android 앱이 없습니다.",
+          "clientInvalid": "이 google-services.json에는 eu.rubise.homealarm용 Android 앱이 없습니다.",
           "failed": "푸시 서비스를 변경할 수 없었습니다. 다시 시도하세요.",
           "filesRequired": "두 파일을 모두 선택하세요.",
           "fileTooLarge": "이 파일은 64KB를 넘지 않습니다.",

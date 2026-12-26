@@ -7449,7 +7449,7 @@ export default {
         "testWouldNotArm": "Test would not arm",
         "testArmAccepted": "Test arm accepted",
         "testArmFailed": "Test arm failed",
-        "safetyNote": "Optional and conservative, phone departure arming is. Disarm it never does, never GPS locations stores, and that still disarmed the alarm is, checks before arming it requests.",
+        "safetyNote": "Optional and conservative, phone departure arming is. Disarm it never does, GPS locations only if that you turn on it stores, and that still disarmed the alarm is, checks before arming it requests.",
         "armOnlyWarning": "Only arm, this feature can. Disarm the alarm it never does, and bypass the normal alarm pipeline it never does.",
         "policyHelp": "One selected person Specific person watches. The first selected entity that Home leaves, Any selected watches. Until away all selected entities are, Everyone selected waits.",
         "behavior": {
@@ -9039,7 +9039,7 @@ export default {
         "errors": {
           "projectMismatch": "To different Firebase projects, the two files belong.",
           "keyInvalid": "A Firebase service-account key file, that is not.",
-          "clientInvalid": "No Android app for com.rubisehomealarm.mobile, that google-services.json has.",
+          "clientInvalid": "No Android app for eu.rubise.homealarm, that google-services.json has.",
           "failed": "Changed, push services could not be. Again try.",
           "filesRequired": "Both files, choose.",
           "fileTooLarge": "Larger than 64 KB, these files never are.",

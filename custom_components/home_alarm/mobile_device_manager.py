@@ -2550,6 +2550,7 @@ class MobileDeviceManager:
             from .notification_targets import RUBISE_NATIVE_APP_IDS
         except ImportError:
             RUBISE_NATIVE_APP_IDS = frozenset({
+                "eu.rubise.homealarm",
                 "com.rubisehomealarm.mobile",
                 "io.rubisehomealarm.app",
                 "com.spikehomealarm.mobile",

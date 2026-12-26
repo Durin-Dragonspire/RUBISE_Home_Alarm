@@ -3,7 +3,7 @@ import {
   loadCatalog,
   normalizePanelLanguage,
   SUPPORTED_PANEL_LANGUAGES,
-} from "./i18n/index.js?v=250";
+} from "./i18n/index.js?v=251";
 import { ConfigMutationCoordinator } from "./components/config_mutation_coordinator.js?v=13";
 import { PanelStateCoordinator } from "./components/panel_state_coordinator.js?v=11";
 import { findAlarmEntityId, formatLocalizedApiError, normalizeClockFormat } from "./utils.js?v=32";
@@ -205,21 +205,21 @@ window.customPanelElement = "home-alarm-panel";
   // Import independently so one bad optional tab cannot blank the whole panel.
   const COMPONENT_IMPORTS = [
     { id: "overview", url: "./components/overview.js?v=54" },
-    { id: "users", url: "./components/users.js?v=117" },
-    { id: "credential_manager", url: "./components/users.js?v=117" },
+    { id: "users", url: "./components/users.js?v=118" },
+    { id: "credential_manager", url: "./components/users.js?v=118" },
     { id: "modes", url: "./components/modes.js?v=52" },
     { id: "zones", url: "./components/zones.js?v=44" },
-    { id: "notifications", url: "./components/notifications.js?v=95" },
+    { id: "notifications", url: "./components/notifications.js?v=96" },
     { id: "sensor_alerts", url: "./components/sensor_alerts.js?v=58" },
     { id: "sos", url: "./components/sos.js?v=103" },
     { id: "mqtt_manager", url: "./components/mqtt_manager.js?v=33" },
     { id: "alarm_card", url: "./components/alarm_card.js?v=15" },
-    { id: "history", url: "../history/view.js?v=15" },
-    { id: "system", url: "./components/system.js?v=81" },
+    { id: "history", url: "../history/view.js?v=16" },
+    { id: "system", url: "./components/system.js?v=82" },
     { id: "sensors", url: "./components/sensors.js?v=104" },
     { id: "rf_bridge", url: "./components/rf_bridge.js?v=47" },
     { id: "devices", url: "./components/devices.js?v=109" },
-    { id: "recipes", url: "./components/recipes.js?v=55" },
+    { id: "recipes", url: "./components/recipes.js?v=56" },
     { id: "esphome_builder", url: "./components/esphome_builder.js?v=72" },
     { id: "esphome_manager", url: "./components/esphome_manager.js?v=45" },
     { id: "setup_wizard", url: "./components/setup_wizard.js?v=20" },

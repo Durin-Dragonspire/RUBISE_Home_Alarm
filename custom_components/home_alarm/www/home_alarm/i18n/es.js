@@ -3829,7 +3829,7 @@ export default {
         "testWouldNotArm": "La prueba no armaría",
         "testArmAccepted": "Armado de prueba aceptado",
         "testArmFailed": "Armado de prueba fallido",
-        "safetyNote": "El armado por salida del teléfono es opcional y prudente. Nunca desarma, nunca guarda ubicaciones GPS y comprueba que la alarma siga desarmada antes de solicitar armar.",
+        "safetyNote": "El armado por salida del teléfono es opcional y prudente. Nunca desarma, solo guarda ubicaciones GPS si se activa esa opción y comprueba que la alarma siga desarmada antes de solicitar armar.",
         "armOnlyWarning": "Esta función solo puede armar. Nunca desarma la alarma ni se salta el flujo normal de la alarma.",
         "policyHelp": "Persona concreta vigila a una persona elegida. Cualquiera de las elegidas vigila la primera entidad elegida que sale de casa. Todas las elegidas espera a que todas las entidades elegidas estén fuera.",
         "noPresenceEntities": "No se encontraron entidades person ni device_tracker. Crea primero una persona o un rastreador de dispositivo de Home Assistant.",
@@ -5047,7 +5047,7 @@ export default {
         "errors": {
           "projectMismatch": "Los dos archivos pertenecen a proyectos de Firebase distintos.",
           "keyInvalid": "Ese no es un archivo de clave de cuenta de servicio de Firebase.",
-          "clientInvalid": "Ese google-services.json no tiene ninguna aplicación de Android para com.rubisehomealarm.mobile.",
+          "clientInvalid": "Ese google-services.json no tiene ninguna aplicación de Android para eu.rubise.homealarm.",
           "failed": "No se pudieron cambiar los servicios push. Inténtalo de nuevo.",
           "filesRequired": "Elige los dos archivos.",
           "fileTooLarge": "Estos archivos nunca superan los 64 KB.",

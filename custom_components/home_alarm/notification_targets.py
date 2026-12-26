@@ -31,15 +31,19 @@ CAPABILITY_UNKNOWN = "unknown"
 
 TARGET_MOBILE_APP = "mobile_app"
 TARGET_RUBISE_NATIVE_APP = "rubise_native_app"
-RUBISE_NATIVE_APP_ID = "com.rubisehomealarm.mobile"
+RUBISE_NATIVE_APP_ID = "eu.rubise.homealarm"
 # Earlier app IDs, including the SPIKE Home Alarm app from before the RUBISE
 # rebrand, so their registrations are listed (and can be removed) as native apps.
 RUBISE_NATIVE_LEGACY_APP_IDS = frozenset({
+    "com.rubisehomealarm.mobile",
     "io.rubisehomealarm.app",
     "com.spikehomealarm.mobile",
     "io.spikehomealarm.app",
 })
 RUBISE_NATIVE_APP_IDS = frozenset({RUBISE_NATIVE_APP_ID, *RUBISE_NATIVE_LEGACY_APP_IDS})
+# Registrations that can still be set up as a phone: the store app and the RUBISE
+# app as it was installed before it moved to its store ID.
+RUBISE_NATIVE_ACTIVE_APP_IDS = frozenset({RUBISE_NATIVE_APP_ID, "com.rubisehomealarm.mobile"})
 TARGET_HTML5_PUSH = "html5_push"
 TARGET_NOTIFY_ENTITY = "notify_entity"
 TARGET_LEGACY_NOTIFY = "legacy_notify_service"

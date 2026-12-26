@@ -3812,7 +3812,9 @@ class HomeAlarmRecipes extends LitElement {
             </div>
             <div class="history-timeline-column">
               <div class="history-selected-day">
-                <strong>${t("recipes.locationAware.history.selectedDay")}: ${filters.date ? this._dayLabel(filters.date) : t(`recipes.locationAware.history.ranges.${filters.days || "1"}`)}</strong>
+                <strong>${t("recipes.locationAware.history.selectedDay", {
+                  day: filters.date ? this._dayLabel(filters.date) : t(`recipes.locationAware.history.ranges.${filters.days || "1"}`),
+                })}</strong>
               </div>
               ${this._phoneDepartureHistoryLoading && !records.length ? html`<div class="empty-row">${t("common.loading")}</div>` : ""}
               ${!this._phoneDepartureHistoryLoading && history && !records.length ? html`<div class="empty-row">${t("recipes.locationAware.history.noActivityForDay")}</div>` : ""}

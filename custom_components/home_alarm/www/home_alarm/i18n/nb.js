@@ -3829,7 +3829,7 @@ export default {
         "testWouldNotArm": "Testen ville ikke aktivert",
         "testArmAccepted": "Testarmering godtatt",
         "testArmFailed": "Testarmering mislyktes",
-        "safetyNote": "Aktivering ved telefonavreise er valgfri og konservativ. Den deaktiverer aldri, lagrer aldri GPS-posisjoner, og kontrollerer at alarmen fortsatt er deaktivert før den ber om aktivering.",
+        "safetyNote": "Aktivering ved telefonavreise er valgfri og konservativ. Den deaktiverer aldri, lagrer bare GPS-posisjoner hvis det er slått på, og kontrollerer at alarmen fortsatt er deaktivert før den ber om aktivering.",
         "armOnlyWarning": "Denne funksjonen kan bare aktivere. Den deaktiverer aldri alarmen og omgår aldri den vanlige alarmkjeden.",
         "policyHelp": "Bestemt person overvåker én valgt person. Hvilken som helst valgt overvåker den første valgte entiteten som forlater Hjemme. Alle valgte venter til alle valgte entiteter er borte.",
         "noPresenceEntities": "Ingen person- eller device_tracker-entiteter ble funnet. Opprett først en Home Assistant-person eller -enhetssporer.",
@@ -5047,7 +5047,7 @@ export default {
         "errors": {
           "projectMismatch": "De to filene tilhører ulike Firebase-prosjekter.",
           "keyInvalid": "Det er ikke en nøkkelfil for en Firebase-tjenestekonto.",
-          "clientInvalid": "Den google-services.json-filen har ingen Android-app for com.rubisehomealarm.mobile.",
+          "clientInvalid": "Den google-services.json-filen har ingen Android-app for eu.rubise.homealarm.",
           "failed": "Push-tjenestene kunne ikke endres. Prøv igjen.",
           "filesRequired": "Velg begge filene.",
           "fileTooLarge": "Disse filene er aldri større enn 64 KB.",

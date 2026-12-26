@@ -3829,7 +3829,7 @@ export default {
         "testWouldNotArm": "Testen ville ikke tilkoble",
         "testArmAccepted": "Testtilkoblingen blev accepteret",
         "testArmFailed": "Testtilkoblingen mislykkedes",
-        "safetyNote": "Tilkobling ved telefonafgang er valgfri og forsigtig. Den frakobler aldrig, gemmer aldrig GPS-placeringer og kontrollerer, at alarmen stadig er frakoblet, før den anmoder om tilkobling.",
+        "safetyNote": "Tilkobling ved telefonafgang er valgfri og forsigtig. Den frakobler aldrig, gemmer kun GPS-placeringer, hvis det er slået til, og kontrollerer, at alarmen stadig er frakoblet, før den anmoder om tilkobling.",
         "armOnlyWarning": "Denne funktion kan kun tilkoble. Den frakobler aldrig alarmen og omgår aldrig den normale alarmpipeline.",
         "policyHelp": "Bestemt person overvåger én valgt person. Enhver valgt overvåger den første valgte entitet, der forlader Hjemme. Alle valgte venter, indtil alle valgte entiteter er ude.",
         "noPresenceEntities": "Der blev ikke fundet nogen person- eller device_tracker-entiteter. Opret først en Home Assistant-person eller -enhedssporer.",
@@ -5047,7 +5047,7 @@ export default {
         "errors": {
           "projectMismatch": "De to filer hører til forskellige Firebase-projekter.",
           "keyInvalid": "Det er ikke en nøglefil til en Firebase-tjenestekonto.",
-          "clientInvalid": "Den google-services.json har ingen Android-app til com.rubisehomealarm.mobile.",
+          "clientInvalid": "Den google-services.json har ingen Android-app til eu.rubise.homealarm.",
           "failed": "Push-tjenester kunne ikke ændres. Prøv igen.",
           "filesRequired": "Vælg begge filer.",
           "fileTooLarge": "Disse filer er aldrig større end 64 KB.",

@@ -3983,7 +3983,7 @@ export default {
         "testWouldNotArm": "Test nie uzbroiłby alarmu",
         "testArmAccepted": "Testowe uzbrojenie przyjęte",
         "testArmFailed": "Testowe uzbrojenie nie powiodło się",
-        "safetyNote": "Uzbrajanie po wyjściu telefonu jest opcjonalne i ostrożne. Nigdy nie rozbraja, nigdy nie przechowuje lokalizacji GPS i sprawdza, czy alarm nadal jest rozbrojony, zanim zażąda uzbrojenia.",
+        "safetyNote": "Uzbrajanie po wyjściu telefonu jest opcjonalne i ostrożne. Nigdy nie rozbraja, przechowuje lokalizacje GPS tylko wtedy, gdy ta opcja jest włączona, i sprawdza, czy alarm nadal jest rozbrojony, zanim zażąda uzbrojenia.",
         "armOnlyWarning": "Ta funkcja może tylko uzbrajać. Nigdy nie rozbraja alarmu i nigdy nie omija zwykłego toru obsługi alarmu.",
         "policyHelp": "„Konkretna osoba wychodzi” obserwuje jedną wybraną osobę. „Dowolna wybrana osoba wychodzi” obserwuje pierwszą wybraną encję, która opuści Dom. „Wszyscy wybrani są poza domem” czeka, aż wszystkie wybrane encje będą poza domem.",
         "noPresenceEntities": "Nie znaleziono encji person ani device_tracker. Najpierw utwórz w Home Assistant osobę lub urządzenie śledzące.",
@@ -5203,7 +5203,7 @@ export default {
         "errors": {
           "projectMismatch": "Oba pliki należą do różnych projektów Firebase.",
           "keyInvalid": "To nie jest plik klucza konta usługi Firebase.",
-          "clientInvalid": "Ten google-services.json nie zawiera aplikacji Android dla com.rubisehomealarm.mobile.",
+          "clientInvalid": "Ten google-services.json nie zawiera aplikacji Android dla eu.rubise.homealarm.",
           "failed": "Nie udało się zmienić usług push. Spróbuj ponownie.",
           "filesRequired": "Wybierz oba pliki.",
           "fileTooLarge": "Te pliki nigdy nie są większe niż 64 KB.",

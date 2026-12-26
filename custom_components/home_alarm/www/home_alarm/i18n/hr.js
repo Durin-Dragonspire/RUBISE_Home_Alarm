@@ -3906,7 +3906,7 @@ export default {
         "testWouldNotArm": "Test ne bi naoružao",
         "testArmAccepted": "Probno naoružavanje prihvaćeno",
         "testArmFailed": "Probno naoružavanje nije uspjelo",
-        "safetyNote": "Naoružavanje pri odlasku telefona je neobavezna i konzervativna. Nikad ne razoružava, nikad ne sprema GPS lokacije i provjerava je li alarm još razoružan prije traženja naoružavanja.",
+        "safetyNote": "Naoružavanje pri odlasku telefona je neobavezna i konzervativna. Nikad ne razoružava, sprema GPS lokacije samo ako je to uključeno i provjerava je li alarm još razoružan prije traženja naoružavanja.",
         "armOnlyWarning": "Ova značajka može samo naoružati. Nikad ne razoružava alarm i nikad ne zaobilazi uobičajeni alarmni cjevovod.",
         "policyHelp": "Određena osoba prati jednu odabranu osobu. Bilo koja odabrana prati prvi odabrani entitet koji napusti Kuću. Svi odabrani čeka dok svi odabrani entiteti nisu odsutni.",
         "noPresenceEntities": "Nisu pronađeni entiteti person ili device_tracker. Prvo stvorite osobu ili praćenje uređaja u Home Assistantu.",
@@ -5125,7 +5125,7 @@ export default {
         "errors": {
           "projectMismatch": "Dvije datoteke pripadaju različitim Firebase projektima.",
           "keyInvalid": "To nije datoteka ključa Firebase servisnog računa.",
-          "clientInvalid": "Taj google-services.json nema Android aplikaciju za com.rubisehomealarm.mobile.",
+          "clientInvalid": "Taj google-services.json nema Android aplikaciju za eu.rubise.homealarm.",
           "failed": "Push usluge nisu mogle biti promijenjene. Pokušajte ponovno.",
           "filesRequired": "Odaberite obje datoteke.",
           "fileTooLarge": "Ove datoteke nikad nisu veće od 64 KB.",

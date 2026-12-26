@@ -7449,7 +7449,7 @@ export default {
         "testWouldNotArm": "Test would not set guard",
         "testArmAccepted": "Test guard taken",
         "testArmFailed": "Test guard failed",
-        "safetyNote": "Phone leavin' guard is extra an' careful. It never disarms, never stores GPS spots, an' checks da alarm is still disarmed before askin'.",
+        "safetyNote": "Phone leavin' guard is extra an' careful. It never disarms, only stores GPS spots if ya turn dat on, an' checks da alarm is still disarmed before askin'.",
         "armOnlyWarning": "Dis bit only sets guard. It never disarms da alarm an' never skips da normal alarm pipe.",
         "policyHelp": "Specific person watches one picked folk. Any selected watches da first picked entity dat leaves Home. Everyone selected waits till all picked entities are away.",
         "behavior": {
@@ -9039,7 +9039,7 @@ export default {
         "errors": {
           "projectMismatch": "Da two files belong to diff'rent Firebase projects.",
           "keyInvalid": "Dat ain't a Firebase service-account key file.",
-          "clientInvalid": "Dat google-services.json got no Android app fer com.rubisehomealarm.mobile.",
+          "clientInvalid": "Dat google-services.json got no Android app fer eu.rubise.homealarm.",
           "failed": "Push services couldn't be changed. Have anuvver go.",
           "filesRequired": "Pick both files.",
           "fileTooLarge": "Dese files are never bigger dan 64 KB.",

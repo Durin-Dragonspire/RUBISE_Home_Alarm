@@ -3906,7 +3906,7 @@ export default {
         "testWouldNotArm": "Testul nu ar arma",
         "testArmAccepted": "Armarea de test a fost acceptată",
         "testArmFailed": "Armarea de test a eșuat",
-        "safetyNote": "Armarea la plecarea telefonului este opțională și prudentă. Nu dezarmează niciodată, nu stochează niciodată locații GPS și verifică dacă alarma este încă dezarmată înainte de a cere armarea.",
+        "safetyNote": "Armarea la plecarea telefonului este opțională și prudentă. Nu dezarmează niciodată, stochează locații GPS doar dacă această opțiune este activată și verifică dacă alarma este încă dezarmată înainte de a cere armarea.",
         "armOnlyWarning": "Această funcție poate doar arma. Nu dezarmează niciodată alarma și nu ocolește niciodată fluxul normal al alarmei.",
         "policyHelp": "Persoană specifică urmărește o singură persoană selectată. Oricare selectat urmărește prima entitate selectată care părăsește Acasă. Toți cei selectați așteaptă până când toate entitățile selectate sunt plecate.",
         "noPresenceEntities": "Nu s-au găsit entități person sau device_tracker. Creează mai întâi o persoană sau un tracker de dispozitiv Home Assistant.",
@@ -5125,7 +5125,7 @@ export default {
         "errors": {
           "projectMismatch": "Cele două fișiere aparțin unor proiecte Firebase diferite.",
           "keyInvalid": "Acesta nu este un fișier cu cheia unui cont de serviciu Firebase.",
-          "clientInvalid": "Acel google-services.json nu are nicio aplicație Android pentru com.rubisehomealarm.mobile.",
+          "clientInvalid": "Acel google-services.json nu are nicio aplicație Android pentru eu.rubise.homealarm.",
           "failed": "Serviciile push nu au putut fi modificate. Încearcă din nou.",
           "filesRequired": "Alege ambele fișiere.",
           "fileTooLarge": "Aceste fișiere nu depășesc niciodată 64 KB.",

@@ -45,10 +45,12 @@ NOTIFICATION_HISTORY_INVALIDATED_EVENT = (
     "home_alarm_notification_history_invalidated"
 )
 MAX_IDEMPOTENCY_RECORDS = 512
-RUBISE_NATIVE_APP_ID = "com.rubisehomealarm.mobile"
-# Includes the SPIKE Home Alarm app IDs from before the RUBISE rebrand.
+RUBISE_NATIVE_APP_ID = "eu.rubise.homealarm"
+# Includes the ID before the store release and the SPIKE Home Alarm app IDs
+# from before the RUBISE rebrand.
 RUBISE_NATIVE_APP_IDS = frozenset({
     RUBISE_NATIVE_APP_ID,
+    "com.rubisehomealarm.mobile",
     "io.rubisehomealarm.app",
     "com.spikehomealarm.mobile",
     "io.spikehomealarm.app",

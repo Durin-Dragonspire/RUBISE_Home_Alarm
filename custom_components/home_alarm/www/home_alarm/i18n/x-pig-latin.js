@@ -7449,7 +7449,7 @@ export default {
         "testWouldNotArm": "Esttay ouldway otnay armway",
         "testArmAccepted": "Esttay armway acceptedway",
         "testArmFailed": "Esttay armway ailedfay",
-        "safetyNote": "Onephay epartureday armingway is optionalway andway onservativecay. It evernay isarmsday, evernay oresstay GPS ocationslay, andway eckschay ethay alarmway is illstay isarmedday eforebay equestingray armingway.",
+        "safetyNote": "Onephay epartureday armingway is optionalway andway onservativecay. It evernay isarmsday, onlyway oresstay GPS ocationslay ifway ouyay urntay atthay onway, andway eckschay ethay alarmway is illstay isarmedday eforebay equestingray armingway.",
         "armOnlyWarning": "Isthay eaturefay ancay armway onlyway. It evernay isarmsday ethay alarmway andway evernay ypassesbay ethay ormalnay alarmway ipelinepay.",
         "policyHelp": "Ecificspay ersonpay atchesway oneway electedsay ersonpay. Anyway electedsay atchesway ethay irstfay electedsay entityway atthay eaveslay Omehay. Everyoneway electedsay aitsway untilway allway electedsay entitiesway areway awayway.",
         "behavior": {
@@ -9039,7 +9039,7 @@ export default {
         "errors": {
           "projectMismatch": "Ethay otway ilesfay elongbay to ifferentday Firebase ojectspray.",
           "keyInvalid": "Atthay isn'tway a Firebase ervice-accountsay eykay ilefay.",
-          "clientInvalid": "Atthay google-services.json ashay no Android appway orfay com.rubisehomealarm.mobile.",
+          "clientInvalid": "Atthay google-services.json ashay no Android appway orfay eu.rubise.homealarm.",
           "failed": "Ushpay ervicessay ouldcay otnay be angedchay. Ytray againway.",
           "filesRequired": "Oosechay othbay ilesfay.",
           "fileTooLarge": "Esethay ilesfay areway evernay argerlay anthay 64 KB.",

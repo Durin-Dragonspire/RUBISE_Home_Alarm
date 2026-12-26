@@ -3829,7 +3829,7 @@ export default {
         "testWouldNotArm": "Le test n'armerait pas",
         "testArmAccepted": "Armement de test accepté",
         "testArmFailed": "Échec de l'armement de test",
-        "safetyNote": "L'armement au départ du téléphone est facultatif et prudent. Il ne désarme jamais, n'enregistre jamais de positions GPS et vérifie que l'alarme est toujours désarmée avant de demander l'armement.",
+        "safetyNote": "L'armement au départ du téléphone est facultatif et prudent. Il ne désarme jamais, n'enregistre les positions GPS que si cette option est activée et vérifie que l'alarme est toujours désarmée avant de demander l'armement.",
         "armOnlyWarning": "Cette fonction ne peut qu'armer. Elle ne désarme jamais l'alarme et ne contourne jamais le circuit d'alarme habituel.",
         "policyHelp": "« Une personne précise part » surveille une seule personne choisie. « L'une des personnes choisies part » surveille la première entité choisie qui quitte la maison. « Toutes les personnes choisies sont absentes » attend que toutes les entités choisies soient absentes.",
         "noPresenceEntities": "Aucune entité person ou device_tracker trouvée. Créez d'abord une personne ou un suivi d'appareil dans Home Assistant.",
@@ -5047,7 +5047,7 @@ export default {
         "errors": {
           "projectMismatch": "Les deux fichiers appartiennent à des projets Firebase différents.",
           "keyInvalid": "Ce n'est pas un fichier de clé de compte de service Firebase.",
-          "clientInvalid": "Ce google-services.json ne contient aucune application Android pour com.rubisehomealarm.mobile.",
+          "clientInvalid": "Ce google-services.json ne contient aucune application Android pour eu.rubise.homealarm.",
           "failed": "Les services push n'ont pas pu être modifiés. Réessayez.",
           "filesRequired": "Choisissez les deux fichiers.",
           "fileTooLarge": "Ces fichiers ne dépassent jamais 64 Ko.",

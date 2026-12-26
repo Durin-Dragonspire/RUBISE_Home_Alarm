@@ -3829,7 +3829,7 @@ export default {
         "testWouldNotArm": "La prova non inserirebbe l'allarme",
         "testArmAccepted": "Inserimento di prova accettato",
         "testArmFailed": "Inserimento di prova non riuscito",
-        "safetyNote": "L'inserimento all'uscita del telefono è facoltativo e prudente. Non disinserisce mai, non memorizza mai le posizioni GPS e controlla che l'allarme sia ancora disinserito prima di richiedere l'inserimento.",
+        "safetyNote": "L'inserimento all'uscita del telefono è facoltativo e prudente. Non disinserisce mai, memorizza le posizioni GPS solo se questa opzione è attiva e controlla che l'allarme sia ancora disinserito prima di richiedere l'inserimento.",
         "armOnlyWarning": "Questa funzione può solo inserire. Non disinserisce mai l'allarme e non aggira mai la normale pipeline dell'allarme.",
         "policyHelp": "Persona specifica controlla una sola persona selezionata. Una qualsiasi delle selezionate controlla la prima entità selezionata che lascia Casa. Tutte le selezionate attende che tutte le entità selezionate siano fuori casa.",
         "noPresenceEntities": "Non sono state trovate entità person o device_tracker. Crea prima una persona o un device tracker in Home Assistant.",
@@ -5047,7 +5047,7 @@ export default {
         "errors": {
           "projectMismatch": "I due file appartengono a progetti Firebase diversi.",
           "keyInvalid": "Non è un file di chiave di account di servizio Firebase.",
-          "clientInvalid": "Questo google-services.json non contiene alcuna app Android per com.rubisehomealarm.mobile.",
+          "clientInvalid": "Questo google-services.json non contiene alcuna app Android per eu.rubise.homealarm.",
           "failed": "Non è stato possibile modificare i servizi push. Riprova.",
           "filesRequired": "Scegli entrambi i file.",
           "fileTooLarge": "Questi file non superano mai i 64 KB.",

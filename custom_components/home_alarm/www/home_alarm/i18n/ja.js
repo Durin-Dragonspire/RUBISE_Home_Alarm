@@ -3775,7 +3775,7 @@ export default {
         "testWouldNotArm": "テストでは警戒されません",
         "testArmAccepted": "テストの警戒が受理されました",
         "testArmFailed": "テストの警戒に失敗しました",
-        "safetyNote": "スマートフォンの外出による警戒は任意で、慎重に動作します。解除は行わず、GPS の位置情報は保存せず、警戒を要求する前にアラームがまだ解除されていることを確認します。",
+        "safetyNote": "スマートフォンの外出による警戒は任意で、慎重に動作します。解除は行わず、GPS の位置情報は有効にした場合にのみ保存し、警戒を要求する前にアラームがまだ解除されていることを確認します。",
         "armOnlyWarning": "この機能は警戒のみ可能です。アラームを解除することはなく、通常のアラームの処理を回避することもありません。",
         "policyHelp": "「特定の人」は、選択した一人を監視します。「選択した誰か」は、最初に自宅を離れた選択済みのエンティティを監視します。「選択した全員」は、選択したすべてのエンティティが外出中になるまで待ちます。",
         "noPresenceEntities": "person や device_tracker のエンティティが見つかりません。先に Home Assistant の人物またはデバイストラッカーを作成してください。",
@@ -4992,7 +4992,7 @@ export default {
         "errors": {
           "projectMismatch": "二つのファイルは、異なる Firebase プロジェクトのものです。",
           "keyInvalid": "これは Firebase のサービスアカウントのキーファイルではありません。",
-          "clientInvalid": "その google-services.json には、com.rubisehomealarm.mobile の Android アプリがありません。",
+          "clientInvalid": "その google-services.json には、eu.rubise.homealarm の Android アプリがありません。",
           "failed": "プッシュサービスを変更できませんでした。もう一度お試しください。",
           "filesRequired": "両方のファイルを選択してください。",
           "fileTooLarge": "これらのファイルが 64 KB を超えることはありません。",

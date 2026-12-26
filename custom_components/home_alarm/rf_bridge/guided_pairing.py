@@ -57,7 +57,11 @@ def detected_pairing_type(result: Any) -> str:
         return classification
     if classification in {"motion", "stateless"}:
         return SENSOR_TYPE_PIR
-    if profile.get("door_inference_close_but_failed") or profile.get("door_inference_attempted"):
+    if profile.get("door_inference_close_but_failed"):
+        return SENSOR_TYPE_DOOR
+    # The analysis always looks for a second side, so having looked means nothing
+    # once it settled on a stateless sensor (one code: motion, button or remote).
+    if classification != "stateless_simple" and profile.get("door_inference_attempted"):
         return SENSOR_TYPE_DOOR
     if len(profile.get("seed_bucket_a_codes") or []) and len(profile.get("seed_bucket_b_codes") or []):
         return SENSOR_TYPE_DOOR

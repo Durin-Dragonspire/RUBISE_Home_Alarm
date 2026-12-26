@@ -3829,7 +3829,7 @@ export default {
         "testWouldNotArm": "A teszt nem élesítene",
         "testArmAccepted": "A tesztélesítés elfogadva",
         "testArmFailed": "A tesztélesítés sikertelen",
-        "safetyNote": "Az élesítés telefon távozásakor opcionális és konzervatív. Soha nem hatástalanít, soha nem tárol GPS-helyzeteket, és élesítés kérése előtt ellenőrzi, hogy a riasztó még hatástalanítva van-e.",
+        "safetyNote": "Az élesítés telefon távozásakor opcionális és konzervatív. Soha nem hatástalanít, GPS-helyzeteket csak akkor tárol, ha ez be van kapcsolva, és élesítés kérése előtt ellenőrzi, hogy a riasztó még hatástalanítva van-e.",
         "armOnlyWarning": "Ez a funkció csak élesíthet. Soha nem hatástalanítja a riasztót, és soha nem kerüli meg a szokásos riasztási csatornát.",
         "policyHelp": "A Meghatározott személy egy kiválasztott személyt figyel. A Bármelyik kiválasztott az első kiválasztott entitást figyeli, amely elhagyja az Otthont. A Mindenki kiválasztott megvárja, amíg az összes kiválasztott entitás távol van.",
         "noPresenceEntities": "Nem található person vagy device_tracker entitás. Először hozzon létre egy Home Assistant személyt vagy eszközkövetőt.",
@@ -5047,7 +5047,7 @@ export default {
         "errors": {
           "projectMismatch": "A két fájl különböző Firebase-projektekhez tartozik.",
           "keyInvalid": "Ez nem Firebase szolgáltatásfiók-kulcsfájl.",
-          "clientInvalid": "Ebben a google-services.json fájlban nincs Android-alkalmazás a com.rubisehomealarm.mobile számára.",
+          "clientInvalid": "Ebben a google-services.json fájlban nincs Android-alkalmazás a eu.rubise.homealarm számára.",
           "failed": "A push-szolgáltatásokat nem sikerült módosítani. Próbálja újra.",
           "filesRequired": "Válassza ki mindkét fájlt.",
           "fileTooLarge": "Ezek a fájlok soha nem nagyobbak 64 KB-nál.",

@@ -3829,7 +3829,7 @@ export default {
         "testWouldNotArm": "Testet skulle inte larma på",
         "testArmAccepted": "Testpåslaget godkändes",
         "testArmFailed": "Testpåslaget misslyckades",
-        "safetyNote": "Påslag vid telefonavresa är valfritt och försiktigt. Det larmar aldrig av, lagrar aldrig GPS-platser och kontrollerar att larmet fortfarande är avlarmat innan det begär påslag.",
+        "safetyNote": "Påslag vid telefonavresa är valfritt och försiktigt. Det larmar aldrig av, lagrar bara GPS-platser om det är aktiverat och kontrollerar att larmet fortfarande är avlarmat innan det begär påslag.",
         "armOnlyWarning": "Den här funktionen kan bara larma på. Den larmar aldrig av och går aldrig förbi den vanliga larmkedjan.",
         "policyHelp": "Specifik person bevakar en vald person. Valfri vald bevakar den första valda entiteten som lämnar Hemma. Alla valda väntar tills alla valda entiteter är borta.",
         "noPresenceEntities": "Inga person- eller device_tracker-entiteter hittades. Skapa först en person eller spårare i Home Assistant.",
@@ -5047,7 +5047,7 @@ export default {
         "errors": {
           "projectMismatch": "De två filerna tillhör olika Firebase-projekt.",
           "keyInvalid": "Det är inte en nyckelfil för ett Firebase-tjänstkonto.",
-          "clientInvalid": "Den google-services.json har ingen Android-app för com.rubisehomealarm.mobile.",
+          "clientInvalid": "Den google-services.json har ingen Android-app för eu.rubise.homealarm.",
           "failed": "Pushtjänsterna kunde inte ändras. Försök igen.",
           "filesRequired": "Välj båda filerna.",
           "fileTooLarge": "Dessa filer är aldrig större än 64 KB.",

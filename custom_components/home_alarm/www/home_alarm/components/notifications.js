@@ -949,7 +949,8 @@ class HomeAlarmNotifications extends LitElement {
     const enabledDevices = devices.filter(device => device?.enabled === true).length;
     const groups = this._groupOptions().length;
     const rules = Object.values(notifications.rules || {}).filter(Boolean).length;
-    const escalation = [notifications.escalation?.alarm, notifications.escalation?.sos]
+    const { alarm, sos } = this._escalationConfig();
+    const escalation = [alarm, sos]
       .filter(item => item?.enabled === true).length;
     return [
       { value: String(enabledDevices), label: t("notifications.devices.label") },

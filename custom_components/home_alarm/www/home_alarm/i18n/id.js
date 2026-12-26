@@ -3775,7 +3775,7 @@ export default {
         "testWouldNotArm": "Uji tidak akan menyiagakan",
         "testArmAccepted": "Uji siaga diterima",
         "testArmFailed": "Uji siaga gagal",
-        "safetyNote": "Penyiagaan keberangkatan ponsel bersifat opsional dan konservatif. Fitur ini tidak pernah mematikan siaga, tidak pernah menyimpan lokasi GPS, dan memeriksa bahwa alarm masih tidak siaga sebelum meminta penyiagaan.",
+        "safetyNote": "Penyiagaan keberangkatan ponsel bersifat opsional dan konservatif. Fitur ini tidak pernah mematikan siaga, hanya menyimpan lokasi GPS jika opsi itu diaktifkan, dan memeriksa bahwa alarm masih tidak siaga sebelum meminta penyiagaan.",
         "armOnlyWarning": "Fitur ini hanya dapat menyiagakan. Fitur ini tidak pernah mematikan siaga alarm dan tidak pernah melewati alur alarm normal.",
         "policyHelp": "Orang tertentu memantau satu orang yang dipilih. Salah satu yang dipilih memantau entitas pertama yang dipilih yang meninggalkan Rumah. Semua yang dipilih menunggu sampai semua entitas yang dipilih pergi.",
         "noPresenceEntities": "Tidak ditemukan entitas person atau device_tracker. Buat person atau device tracker Home Assistant terlebih dahulu.",
@@ -4992,7 +4992,7 @@ export default {
         "errors": {
           "projectMismatch": "Kedua file milik proyek Firebase yang berbeda.",
           "keyInvalid": "Itu bukan file kunci akun layanan Firebase.",
-          "clientInvalid": "google-services.json itu tidak memiliki aplikasi Android untuk com.rubisehomealarm.mobile.",
+          "clientInvalid": "google-services.json itu tidak memiliki aplikasi Android untuk eu.rubise.homealarm.",
           "failed": "Layanan push tidak dapat diubah. Coba lagi.",
           "filesRequired": "Pilih kedua file.",
           "fileTooLarge": "File ini tidak pernah lebih besar dari 64 KB.",

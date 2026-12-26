@@ -3906,7 +3906,7 @@ export default {
         "testWouldNotArm": "Test by nezastrážil",
         "testArmAccepted": "Testovacie zastrážení prijaté",
         "testArmFailed": "Testovacie zastrážení zlyhalo",
-        "safetyNote": "Zastrážanie pri odchode telefónu je voliteľné a opatrné. Nikdy neodstráži, nikdy neukladá polohy GPS a pred žiadosťou o zastrážanie skontroluje, či je alarm stále odstrážený.",
+        "safetyNote": "Zastrážanie pri odchode telefónu je voliteľné a opatrné. Nikdy neodstráži, polohy GPS ukladá, len ak je to zapnuté, a pred žiadosťou o zastrážanie skontroluje, či je alarm stále odstrážený.",
         "armOnlyWarning": "Táto funkcia môže iba zastrážiť. Nikdy neodstráži alarm a nikdy neobchádza bežný reťazec alarmu.",
         "policyHelp": "Konkrétna osoba sleduje jednu vybranú osobu. Ktorákoľvek vybraná sleduje prvú vybranú entitu, ktorá opustí Domov. Všetky vybrané čaká, kým nie sú preč všetky vybrané entity.",
         "noPresenceEntities": "Nenašli sa žiadne entity person ani device_tracker. Najprv vytvorte osobu alebo sledovač zariadenia Home Assistant.",
@@ -5125,7 +5125,7 @@ export default {
         "errors": {
           "projectMismatch": "Tieto dva súbory patria rôznym projektom Firebase.",
           "keyInvalid": "Toto nie je súbor kľúča servisného účtu Firebase.",
-          "clientInvalid": "Tento google-services.json neobsahuje aplikáciu pre Android pre com.rubisehomealarm.mobile.",
+          "clientInvalid": "Tento google-services.json neobsahuje aplikáciu pre Android pre eu.rubise.homealarm.",
           "failed": "Push služby sa nepodarilo zmeniť. Skúste to znova.",
           "filesRequired": "Vyberte oba súbory.",
           "fileTooLarge": "Tieto súbory nikdy nie sú väčšie ako 64 KB.",

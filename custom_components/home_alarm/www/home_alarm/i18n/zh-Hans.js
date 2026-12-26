@@ -3775,7 +3775,7 @@ export default {
         "testWouldNotArm": "测试不会布防",
         "testArmAccepted": "测试布防已接受",
         "testArmFailed": "测试布防失败",
-        "safetyNote": "手机离开布防是可选且保守的。它绝不会撤防，绝不会存储 GPS 位置，并会在请求布防之前检查警报是否仍处于撤防状态。",
+        "safetyNote": "手机离开布防是可选且保守的。它绝不会撤防，只有在开启该选项后才会存储 GPS 位置，并会在请求布防之前检查警报是否仍处于撤防状态。",
         "armOnlyWarning": "此功能只能布防。它绝不会撤防，也绝不会绕过常规的警报管道。",
         "policyHelp": "“特定人员”监视某一位所选人员。“任一所选”监视第一个离开“家”的所选实体。“所有所选”则等待所有所选实体都离开。",
         "noPresenceEntities": "未找到 person 或 device_tracker 实体。请先创建 Home Assistant 的 person 或设备追踪器。",
@@ -4992,7 +4992,7 @@ export default {
         "errors": {
           "projectMismatch": "这两个文件属于不同的 Firebase 项目。",
           "keyInvalid": "这不是 Firebase 服务账号密钥文件。",
-          "clientInvalid": "该 google-services.json 中没有 com.rubisehomealarm.mobile 的 Android 应用。",
+          "clientInvalid": "该 google-services.json 中没有 eu.rubise.homealarm 的 Android 应用。",
           "failed": "无法更改推送服务。请重试。",
           "filesRequired": "请选择这两个文件。",
           "fileTooLarge": "这些文件的大小绝不会超过 64 KB。",

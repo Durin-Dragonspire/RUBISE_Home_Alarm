@@ -3829,7 +3829,7 @@ export default {
         "testWouldNotArm": "Der Test würde nicht scharf schalten",
         "testArmAccepted": "Test-Scharfschaltung angenommen",
         "testArmFailed": "Test fehlgeschlagen",
-        "safetyNote": "Das Scharfschalten beim Abgang des Telefons ist optional und vorsichtig ausgelegt. Es schaltet nie unscharf, speichert nie GPS-Standorte und prüft vor der Anforderung, dass der Alarm noch unscharf ist.",
+        "safetyNote": "Das Scharfschalten beim Abgang des Telefons ist optional und vorsichtig ausgelegt. Es schaltet nie unscharf, speichert GPS-Standorte nur, wenn dies eingeschaltet ist, und prüft vor der Anforderung, dass der Alarm noch unscharf ist.",
         "armOnlyWarning": "Diese Funktion kann nur scharf schalten. Sie schaltet den Alarm nie unscharf und umgeht die normale Alarmverarbeitung nie.",
         "policyHelp": "„Bestimmte Person“ beobachtet eine ausgewählte Person. „Jede Ausgewählte“ beobachtet die erste ausgewählte Entität, die „Zu Hause“ verlässt. „Alle Ausgewählten“ wartet, bis alle ausgewählten Entitäten abwesend sind.",
         "noPresenceEntities": "Es wurden keine person- oder device_tracker-Entitäten gefunden. Lege zuerst eine Person oder einen Device Tracker in Home Assistant an.",
@@ -5047,7 +5047,7 @@ export default {
         "errors": {
           "projectMismatch": "Die beiden Dateien gehören zu verschiedenen Firebase-Projekten.",
           "keyInvalid": "Das ist keine Schlüsseldatei eines Firebase-Dienstkontos.",
-          "clientInvalid": "Diese google-services.json enthält keine Android-App für com.rubisehomealarm.mobile.",
+          "clientInvalid": "Diese google-services.json enthält keine Android-App für eu.rubise.homealarm.",
           "failed": "Die Push-Dienste konnten nicht geändert werden. Versuche es erneut.",
           "filesRequired": "Wähle beide Dateien aus.",
           "fileTooLarge": "Diese Dateien sind nie größer als 64 KB.",

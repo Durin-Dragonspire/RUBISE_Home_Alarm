@@ -7449,7 +7449,7 @@ export default {
         "testWouldNotArm": "Test would not guard",
         "testArmAccepted": "Test guard taken",
         "testArmFailed": "Test guard failed",
-        "safetyNote": "Phone leave guard is if-want and careful. It never stop guard, never keep GPS places, and check guard still sleeping before ask guard.",
+        "safetyNote": "Phone leave guard is if-want and careful. It never stop guard, only keep GPS places if told to, and check guard still sleeping before ask guard.",
         "armOnlyWarning": "This only guard. It never stop guard and never skip normal alarm path.",
         "policyHelp": "One person watch one picked person. Any picked watch first picked thing to leave Home. All picked wait until every picked thing away.",
         "behavior": {
@@ -9039,7 +9039,7 @@ export default {
         "errors": {
           "projectMismatch": "Two files belong to other Firebase projects.",
           "keyInvalid": "That not Firebase service-account key file.",
-          "clientInvalid": "That google-services.json has no Android app for com.rubisehomealarm.mobile.",
+          "clientInvalid": "That google-services.json has no Android app for eu.rubise.homealarm.",
           "failed": "Push helpers could not be changed. Try again.",
           "filesRequired": "Pick both files.",
           "fileTooLarge": "These files never bigger than 64 KB.",

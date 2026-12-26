@@ -3983,7 +3983,7 @@ export default {
         "testWouldNotArm": "Preizkus ne bi vklopil",
         "testArmAccepted": "Preizkusni vklop sprejet",
         "testArmFailed": "Preizkusni vklop ni uspel",
-        "safetyNote": "Vklop ob odhodu telefona je neobvezna in previdna. Nikoli ne izklopi, nikoli ne shranjuje lokacij GPS in pred zahtevo za vklop preveri, ali je alarm še vedno izklopljen.",
+        "safetyNote": "Vklop ob odhodu telefona je neobvezna in previdna. Nikoli ne izklopi, lokacije GPS shranjuje le, če je to omogočeno, in pred zahtevo za vklop preveri, ali je alarm še vedno izklopljen.",
         "armOnlyWarning": "Ta funkcija lahko samo vklopi. Nikoli ne izklopi alarma in nikoli ne obide običajnega postopka alarma.",
         "policyHelp": "Določena oseba spremlja eno izbrano osebo. Katera koli izbrana spremlja prvo izbrano entiteto, ki zapusti Dom. Vse izbrane počaka, da so vse izbrane entitete stran.",
         "noPresenceEntities": "Ni najdenih entitet person ali device_tracker. Najprej ustvarite osebo ali sledilnik naprave Home Assistant.",
@@ -5203,7 +5203,7 @@ export default {
         "errors": {
           "projectMismatch": "Obe datoteki pripadata različnima projektoma Firebase.",
           "keyInvalid": "To ni datoteka ključa storitvenega računa Firebase.",
-          "clientInvalid": "Ta google-services.json nima aplikacije Android za com.rubisehomealarm.mobile.",
+          "clientInvalid": "Ta google-services.json nima aplikacije Android za eu.rubise.homealarm.",
           "failed": "Storitev potisnih obvestil ni bilo mogoče spremeniti. Poskusite znova.",
           "filesRequired": "Izberite obe datoteki.",
           "fileTooLarge": "Te datoteke nikoli niso večje od 64 KB.",

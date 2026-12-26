@@ -3829,7 +3829,7 @@ export default {
         "testWouldNotArm": "Test kurmazdı",
         "testArmAccepted": "Test kurma kabul edildi",
         "testArmFailed": "Test kurma başarısız oldu",
-        "safetyNote": "Telefon ayrılışıyla kurma isteğe bağlı ve temkinlidir. Asla devre dışı bırakmaz, GPS konumlarını asla saklamaz ve kurma istemeden önce alarmın hâlâ devre dışı olduğunu denetler.",
+        "safetyNote": "Telefon ayrılışıyla kurma isteğe bağlı ve temkinlidir. Asla devre dışı bırakmaz, GPS konumlarını yalnızca bu seçenek açıksa saklar ve kurma istemeden önce alarmın hâlâ devre dışı olduğunu denetler.",
         "armOnlyWarning": "Bu özellik yalnızca kurabilir. Alarmı asla devre dışı bırakmaz ve normal alarm hattını asla atlamaz.",
         "policyHelp": "Belirli kişi, seçilen tek bir kişiyi izler. Herhangi biri, Evden ayrılan ilk seçili varlığı izler. Seçilenlerin hepsi, tüm seçili varlıklar uzaklaşana kadar bekler.",
         "noPresenceEntities": "Kişi veya device_tracker varlığı bulunamadı. Önce bir Home Assistant kişisi veya cihaz izleyicisi oluşturun.",
@@ -5047,7 +5047,7 @@ export default {
         "errors": {
           "projectMismatch": "İki dosya farklı Firebase projelerine ait.",
           "keyInvalid": "Bu bir Firebase hizmet hesabı anahtar dosyası değil.",
-          "clientInvalid": "Bu google-services.json dosyasında com.rubisehomealarm.mobile için Android uygulaması yok.",
+          "clientInvalid": "Bu google-services.json dosyasında eu.rubise.homealarm için Android uygulaması yok.",
           "failed": "Push hizmetleri değiştirilemedi. Yeniden deneyin.",
           "filesRequired": "Her iki dosyayı da seçin.",
           "fileTooLarge": "Bu dosyalar asla 64 KB'tan büyük değildir.",

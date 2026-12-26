@@ -12575,7 +12575,7 @@ class AlarmStorage:
     # Alarm trigger logging
     # ─────────────────────────────────────────────
 
-    async def start_trigger(self, mode: str, sensor_id: str, *, defer_save: bool = False,
+    async def start_trigger(self, mode: str | None, sensor_id: str, *, defer_save: bool = False,
                             incident_id: str | None = None):
         now = utcnow().isoformat(timespec="seconds")
 
@@ -12587,7 +12587,8 @@ class AlarmStorage:
         self.data["alarm_triggers"].append(
             {
                 "start": now,
-                "mode": mode,
+                # No armed mode: an always-on zone or SOS sounded while disarmed.
+                "mode": mode or "disarmed",
                 "initial_sensor": sensor_id,
                 "events": [{"ts": now, "sensor": sensor_id}],
                 **({"incident_id": incident_id} if incident_id else {}),

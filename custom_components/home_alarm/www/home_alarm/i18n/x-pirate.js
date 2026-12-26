@@ -7445,7 +7445,7 @@ export default {
         "testWouldNotArm": "Test wouldn't arm",
         "testArmAccepted": "Test arm taken",
         "testArmFailed": "Test arm flopped",
-        "safetyNote": "Departure armin' is optional and careful. It never disarms or stores GPS, and checks it's still disarmed before askin'.",
+        "safetyNote": "Departure armin' is optional and careful. It never disarms, only stores GPS if ye turn that on, and checks it's still disarmed before askin'.",
         "armOnlyWarning": "This only arms. It never disarms and never skips the normal alarm way.",
         "policyHelp": "Specific person watches one matey. Any selected watches the first picked entity to leave Home. Everyone selected waits till all are away.",
         "behavior": {
@@ -9035,7 +9035,7 @@ export default {
         "errors": {
           "projectMismatch": "The two files belong to different Firebase projects.",
           "keyInvalid": "That ain't a Firebase service-account key file.",
-          "clientInvalid": "That google-services.json has no Android app for com.rubisehomealarm.mobile.",
+          "clientInvalid": "That google-services.json has no Android app for eu.rubise.homealarm.",
           "failed": "Couldn't change push services. Try again.",
           "filesRequired": "Pick both files.",
           "fileTooLarge": "These files are never over 64 KB.",

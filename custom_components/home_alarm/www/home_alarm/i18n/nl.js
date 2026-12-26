@@ -3829,7 +3829,7 @@ export default {
         "testWouldNotArm": "De test zou niet inschakelen",
         "testArmAccepted": "Testinschakeling geaccepteerd",
         "testArmFailed": "Testinschakeling mislukt",
-        "safetyNote": "Inschakelen bij vertrek van de telefoon is optioneel en voorzichtig. Het schakelt nooit uit, slaat nooit gps-locaties op en controleert of het alarm nog is uitgeschakeld voordat het inschakelen wordt aangevraagd.",
+        "safetyNote": "Inschakelen bij vertrek van de telefoon is optioneel en voorzichtig. Het schakelt nooit uit, slaat gps-locaties alleen op als die optie aanstaat en controleert of het alarm nog is uitgeschakeld voordat het inschakelen wordt aangevraagd.",
         "armOnlyWarning": "Deze functie kan alleen inschakelen. Het schakelt het alarm nooit uit en omzeilt de normale alarmpijplijn nooit.",
         "policyHelp": "Specifieke persoon bewaakt één geselecteerde persoon. Elke geselecteerde bewaakt de eerste geselecteerde entiteit die Thuis verlaat. Iedereen geselecteerd wacht totdat alle geselecteerde entiteiten weg zijn.",
         "noPresenceEntities": "Er zijn geen person- of device_tracker-entiteiten gevonden. Maak eerst een Home Assistant-persoon of apparaattracker aan.",
@@ -5047,7 +5047,7 @@ export default {
         "errors": {
           "projectMismatch": "De twee bestanden horen bij verschillende Firebase-projecten.",
           "keyInvalid": "Dat is geen sleutelbestand van een Firebase-serviceaccount.",
-          "clientInvalid": "Die google-services.json heeft geen Android-app voor com.rubisehomealarm.mobile.",
+          "clientInvalid": "Die google-services.json heeft geen Android-app voor eu.rubise.homealarm.",
           "failed": "De pushservices konden niet worden gewijzigd. Probeer het opnieuw.",
           "filesRequired": "Kies beide bestanden.",
           "fileTooLarge": "Deze bestanden zijn nooit groter dan 64 KB.",

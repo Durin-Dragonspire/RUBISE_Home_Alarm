@@ -168,7 +168,7 @@ from .notifications import (
     sensor_alert_rule_expired,
     stamp_companion_secure_setup,
 )
-from .notification_targets import RUBISE_NATIVE_APP_ID
+from .notification_targets import RUBISE_NATIVE_ACTIVE_APP_IDS
 from .secure_notification_actions import secure_action_registry
 from .mobile_device_manager import MobileDeviceError
 from .storage import history_retention_patch, prune_sensor_alert_recent_alerts
@@ -357,7 +357,7 @@ CARD_PIN_CANCEL_ACTIONS = {
     "sos_clear",
 }
 CARD_PIN_CANCEL_REASONS = {"user_cancelled", "timeout"}
-SMART_CARD_RESOURCE_URL = "/home_alarm_static/card/rubise-alarm-card.js?v=69"
+SMART_CARD_RESOURCE_URL = "/home_alarm_static/card/rubise-alarm-card.js?v=70"
 SMART_CARD_RESOURCE_TYPE = "module"
 SMART_CARD_TYPE = "custom:rubise-alarm-card"
 SMART_CARD_DEFAULT_DASHBOARD = "lovelace"
@@ -13541,6 +13541,11 @@ class AlarmStatusView(HomeAssistantView):
         )
 
 
+def _history_trigger_mode(trigger: dict) -> str | None:
+    """The mode an alarm started in; older records left it empty while disarmed."""
+    return trigger.get("mode") or ("disarmed" if "mode" in trigger else None)
+
+
 class AlarmTriggersView(HomeAssistantView):
     url = "/api/home_alarm/triggers"
     name = "api:home_alarm:triggers"
@@ -13562,7 +13567,7 @@ class AlarmTriggersView(HomeAssistantView):
         for t in raw:
             trigger = {
                 "start": _convert_utc_to_local(t.get("start")),
-                "mode": t.get("mode"),
+                "mode": _history_trigger_mode(t),
                 "initial_sensor": t.get("initial_sensor"),
                 "events": [
                     {**e, "ts": _convert_utc_to_local(e.get("ts"))}
@@ -14267,11 +14272,11 @@ class AlarmTimelineView(HomeAssistantView):
             add(t.get("start"), 1, {
                 "ts": ts,
                 "type": "trigger",
-                "title": f"Alarm triggered — {t.get('mode', '?')} — {t.get('initial_sensor', '?')}",
+                "title": f"Alarm triggered — {_history_trigger_mode(t) or '?'} — {t.get('initial_sensor', '?')}",
                 "icon": "🚨",
                 "data": {
                     "start": ts,
-                    "mode": t.get("mode"),
+                    "mode": _history_trigger_mode(t),
                     "initial_sensor": t.get("initial_sensor"),
                     "closed": _convert_utc_to_local(t.get("closed")),
                     "events": loc_events,
@@ -20998,11 +21003,11 @@ def _is_companion_notification_target(target_id: str, device: dict) -> bool:
         or str(device.get("target_type") or "").strip() == "rubise_native_app"
         or str(device.get("source") or "").strip() == "rubise_registration"
     ):
-        return app_id in {"", RUBISE_NATIVE_APP_ID}
+        return not app_id or app_id in RUBISE_NATIVE_ACTIVE_APP_IDS
     return (
         str(device.get("target_type") or "").strip() == "rubise_native_app"
         and str(device.get("service") or "").strip() == "mobile_app"
-        and app_id == RUBISE_NATIVE_APP_ID
+        and app_id in RUBISE_NATIVE_ACTIVE_APP_IDS
         and bool(str(device.get("mobile_app_config_entry_id") or "").strip())
         and bool(str(device.get("mobile_app_webhook_id") or "").strip())
     )
@@ -21675,7 +21680,7 @@ class AlarmCompanionDeviceSetupView(HomeAssistantView):
                 and (
                     not registration_webhook_id
                     or registration_webhook_id not in target_webhook_ids
-                    or target_app_id != RUBISE_NATIVE_APP_ID
+                    or target_app_id not in RUBISE_NATIVE_ACTIVE_APP_IDS
                 )
             ):
                 return _no_cache_json({

@@ -17,7 +17,7 @@ import {
   targetStateForCommand,
 } from "./rubise-alarm-card-helpers.js?v=18";
 import { CARD_CSS } from "./rubise-alarm-card-styles.js?v=26";
-import "./rubise-alarm-card-editor.js?v=50";
+import "./rubise-alarm-card-editor.js?v=51";
 import { formatTime } from "../home_alarm/utils.js?v=27";
 import { heartguard } from "../home_alarm/components/rubise_brand.js?v=1";
 import {
@@ -29,7 +29,7 @@ import {
   resolveSensorStateLabel,
   resolveSensorTypeLabel,
   resolveStateDisplayLabel,
-} from "./rubise-alarm-card-i18n.js?v=52";
+} from "./rubise-alarm-card-i18n.js?v=53";
 
 const Lit = window.LitElement
   ? { LitElement: window.LitElement, html: window.html, css: window.css }

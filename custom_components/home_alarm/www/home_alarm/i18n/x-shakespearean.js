@@ -7449,7 +7449,7 @@ export default {
         "testWouldNotArm": "Test would not arm",
         "testArmAccepted": "Test arm accepted",
         "testArmFailed": "Test arm failed",
-        "safetyNote": "Phone departure arming is a free and cautious craft. It never disarmeth, never storeth GPS places, and proveth the alarm yet disarmed ere it asketh for arming.",
+        "safetyNote": "Phone departure arming is a free and cautious craft. It never disarmeth, storeth GPS places only if thou biddest it, and proveth the alarm yet disarmed ere it asketh for arming.",
         "armOnlyWarning": "This craft doth only arm. It never disarmeth the alarm and never passeth by the common alarm passage.",
         "policyHelp": "Specific person watcheth one chosen. Any selected watcheth the first chosen entity to quit Home. Everyone selected waiteth till all chosen are away.",
         "behavior": {
@@ -9039,7 +9039,7 @@ export default {
         "errors": {
           "projectMismatch": "The two files belong not to one Firebase project.",
           "keyInvalid": "That is no Firebase service-account key file.",
-          "clientInvalid": "That google-services.json holdeth no Android app for com.rubisehomealarm.mobile.",
+          "clientInvalid": "That google-services.json holdeth no Android app for eu.rubise.homealarm.",
           "failed": "The push services could not be changed. Try again.",
           "filesRequired": "Choose both files.",
           "fileTooLarge": "These files are never greater than 64 KB.",

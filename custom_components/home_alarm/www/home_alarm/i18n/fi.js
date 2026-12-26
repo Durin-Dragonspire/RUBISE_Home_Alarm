@@ -3829,7 +3829,7 @@ export default {
         "testWouldNotArm": "Testi ei virittäisi",
         "testArmAccepted": "Testiviritys hyväksytty",
         "testArmFailed": "Testiviritys epäonnistui",
-        "safetyNote": "Puhelimen lähtöviritys on valinnainen ja varovainen. Se ei koskaan poista virityksen, ei koskaan tallenna GPS-sijainteja ja tarkistaa, että hälytyksen viritys on yhä poistettu, ennen kuin se pyytää virittämistä.",
+        "safetyNote": "Puhelimen lähtöviritys on valinnainen ja varovainen. Se ei koskaan poista virityksen, tallentaa GPS-sijainteja vain, jos se on otettu käyttöön, ja tarkistaa, että hälytyksen viritys on yhä poistettu, ennen kuin se pyytää virittämistä.",
         "armOnlyWarning": "Tämä ominaisuus voi vain virittää. Se ei koskaan poista hälytyksen viritystä eikä koskaan ohita normaalia hälytysputkea.",
         "policyHelp": "Tietty henkilö seuraa yhtä valittua henkilöä. Mikä tahansa valittu seuraa ensimmäistä valittua entiteettiä, joka poistuu Kotoa. Kaikki valitut odottaa, kunnes kaikki valitut entiteetit ovat poissa.",
         "noPresenceEntities": "Henkilö- tai device_tracker-entiteettejä ei löytynyt. Luo ensin Home Assistant -henkilö tai laiteseuraaja.",
@@ -5047,7 +5047,7 @@ export default {
         "errors": {
           "projectMismatch": "Nämä kaksi tiedostoa kuuluvat eri Firebase-projekteihin.",
           "keyInvalid": "Tämä ei ole Firebase-palvelutilin avaintiedosto.",
-          "clientInvalid": "Tässä google-services.json-tiedostossa ei ole Android-sovellusta tunnukselle com.rubisehomealarm.mobile.",
+          "clientInvalid": "Tässä google-services.json-tiedostossa ei ole Android-sovellusta tunnukselle eu.rubise.homealarm.",
           "failed": "Push-palveluita ei voitu muuttaa. Yritä uudelleen.",
           "filesRequired": "Valitse molemmat tiedostot.",
           "fileTooLarge": "Nämä tiedostot eivät ole koskaan yli 64 kt.",
