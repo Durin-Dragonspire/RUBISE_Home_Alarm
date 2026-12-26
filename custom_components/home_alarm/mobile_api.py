@@ -489,7 +489,7 @@ async def websocket_profile_discovery(hass, connection, msg) -> None:
     vol.Required("type"): "home_alarm/mobile/profile_challenge",
     **_PROFILE_CONTEXT_SCHEMA,
     vol.Required("operation"): vol.In((
-        "login", "linked_login", "renew", "shared_terminal", "setup",
+        "login", "linked_login", "renew", "shared_terminal", "panel_enroll", "setup",
         "location_activation",
     )),
     vol.Optional("user_id", default=""): str,
@@ -511,6 +511,7 @@ async def websocket_profile_challenge(hass, connection, msg) -> None:
     vol.Required("user_id"): str,
     vol.Optional("credential"): str,
     vol.Optional("linked", default=False): bool,
+    vol.Optional("requested_role"): vol.In(("personal", "notification_only")),
     vol.Required("authorization"): dict,
 })
 @websocket_api.async_response
@@ -520,7 +521,8 @@ async def websocket_profile_login(hass, connection, msg) -> None:
         authority = _profile_auth(hass)
         result = await authority.async_login(
             **context, user_id=msg["user_id"], credential=msg.get("credential"),
-            linked=msg["linked"], authorization=msg["authorization"],
+            linked=msg["linked"], requested_role=msg.get("requested_role"),
+            authorization=msg["authorization"],
         )
         authority.bind_connection(connection, result["access_token"], **context)
         connection.send_result(msg["id"], result)
@@ -583,6 +585,69 @@ async def websocket_profile_terminal_login(hass, connection, msg) -> None:
         connection.send_result(msg["id"], result)
     except (MobileDeviceError, MobileProtocolError) as error:
         _send_safe_error(connection, msg["id"], error)
+
+
+def _panel_admin_check(hass, ha_user_id: str, *, method: str, credential: str):
+    """The administrator check for setting up a panel, run by the authority."""
+    from .mobile_admin_access import admin_access_for
+
+    access = admin_access_for(_manager(hass))
+
+    async def verify(principal):
+        return await access.verify(principal, ha_user_id, method=method, credential=credential,
+                                   attempted_action="alarm_panel_setup")
+    return verify
+
+
+def _panel_enrollment_offer(hass, record: dict | None) -> dict:
+    """What the app needs to ask which kind of device this is.
+
+    ``ask`` is true while nobody has set the device up, and for a panel that
+    was signed out: neither has a person whose sign-in should come first. A
+    panel left for another role goes on to that role's sign-in, and a request
+    that waits for an administrator is not asked again.
+    """
+    from .mobile_admin_access import admin_access_for
+
+    record = record if isinstance(record, dict) else {}
+    signed_out_panel = (record.get("status") == "signed_out"
+                        and record.get("usage_profile") == "shared_alarm_interface"
+                        and not record.get("role_transition_requested"))
+    waiting = (record.get("role_request") or {}).get("status") == "pending_approval"
+    return {
+        "methods": admin_access_for(_manager(hass)).methods(),
+        "ask": not waiting and (signed_out_panel or (
+            record.get("status") == "pending" and not record.get("assigned_user_id"))),
+        "suggested_role": "shared_alarm_interface" if signed_out_panel else None,
+    }
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "home_alarm/mobile/panel_enroll",
+    **_PROFILE_CONTEXT_SCHEMA,
+    vol.Required("method"): vol.In(("admin_pin", "config_lock_password")),
+    vol.Required("credential"): str,
+    vol.Required("authorization"): dict,
+})
+@websocket_api.async_response
+async def websocket_panel_enroll(hass, connection, msg) -> None:
+    """Set this device up as an Alarm Panel with an administrator's PIN."""
+    try:
+        context = _profile_context(connection, msg)
+        result = await _profile_auth(hass).async_enroll_panel(
+            connection, authorization=msg["authorization"], **context,
+            verify_admin=_panel_admin_check(
+                hass, context["ha_user_id"], method=msg["method"], credential=msg["credential"]),
+        )
+        connection.send_result(msg["id"], result)
+        # Ends what this socket had open as a person, after its answer.
+        _manager(hass).revoke_profile_connection(connection, reason="security_changed")
+        _schedule_native_target_reconciliation(hass)
+    except _recipes_errors() as error:
+        _send_safe_error(connection, msg["id"], error)
+    except Exception:
+        _LOGGER.exception("RUBISE Alarm Panel setup failed")
+        connection.send_error(msg["id"], "panel_enrollment_failed", "RUBISE Alarm Panel setup could not be completed.")
 
 
 @websocket_api.websocket_command({
@@ -838,6 +903,10 @@ async def websocket_register_pending_device(hass, connection, msg) -> None:
             device_name=msg["device_name"],
             ha_registration_id=msg.get("ha_registration_id"),
         )
+        # Here and not in profile discovery: released apps refuse a discovery
+        # answer with a key they don't know.
+        result = {**result, "panel_enrollment": _panel_enrollment_offer(
+            hass, _devices(hass).get_by_profile(msg["profile_id"]))}
         connection.send_result(msg["id"], result)
         _schedule_native_target_reconciliation(hass)
     except (MobileDeviceError, MobileProtocolError) as error:
@@ -850,7 +919,7 @@ async def websocket_register_pending_device(hass, connection, msg) -> None:
 @websocket_api.websocket_command({
     vol.Required("type"): "home_alarm/mobile/reenrollment",
     vol.Required("schema_version"): vol.Coerce(int),
-    vol.Required("operation"): vol.In(("begin", "challenge", "setup", "authenticate", "preview", "commit", "status", "cancel")),
+    vol.Required("operation"): vol.In(("begin", "challenge", "setup", "authenticate", "enroll_panel", "preview", "commit", "status", "cancel")),
     vol.Required("request_id"): str,
     vol.Optional("payload", default=dict): dict,
     vol.Optional("authorization"): dict,
@@ -871,10 +940,22 @@ async def websocket_mobile_reenrollment(hass, connection, msg):
             if not required <= set(payload) or set(payload) - required - {"replace_active"}:
                 raise MobileDeviceError("invalid_reenrollment_request")
             result = await service.begin(**context, **payload)
+            from .mobile_admin_access import admin_access_for
+            result["panel_enrollment"] = {
+                "methods": admin_access_for(_manager(hass)).methods(),
+                "panel_only": result.pop("panel_only"),
+                "suggested_role": result.pop("previous_role"),
+            }
         elif operation == "challenge":
             if set(payload) != {"operation", "payload"}:
                 raise MobileDeviceError("invalid_reenrollment_request")
             result = await service.challenge(**context, **payload)
+        elif operation == "enroll_panel":
+            result = await service.enroll_panel(
+                **context, payload=payload, authorization=msg.get("authorization"),
+                verify_admin=_panel_admin_check(
+                    hass, context["ha_user_id"], method=str(payload.get("method") or ""),
+                    credential=payload.get("credential")))
         else:
             result = await service.execute(**context, operation=operation, payload=payload,
                                            authorization=msg.get("authorization"))
@@ -887,7 +968,7 @@ async def websocket_mobile_reenrollment(hass, connection, msg):
         connection.send_result(msg["id"], result)
         if result.get("status") == "committed":
             _schedule_native_target_reconciliation(hass)
-    except (MobileDeviceError, MobileProtocolError) as error:
+    except _recipes_errors() as error:
         _send_safe_error(connection, msg["id"], error)
     except Exception:
         _LOGGER.exception("RUBISE mobile re-enrollment failed")
@@ -4052,6 +4133,7 @@ async def async_register_mobile_api(hass) -> None:
         websocket_register_pending_device,
         websocket_mobile_location_activation,
         websocket_mobile_reenrollment,
+        websocket_panel_enroll,
         websocket_mobile_session_start,
         websocket_mobile_role_state,
         websocket_mobile_request_role,

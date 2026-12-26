@@ -258,7 +258,10 @@ def _active_device(
     devices: MobileDeviceManager, profile_id: str, ha_user_id: str
 ) -> dict:
     record = devices.require_for_connection(profile_id, ha_user_id)
-    if record.get("status") != "active" or not record.get("assigned_user_id"):
+    # An approved Alarm Panel belongs to the home, not to a person.
+    panel = (record.get("usage_profile") == "shared_alarm_interface"
+             and record.get("approved_usage_profile") == "shared_alarm_interface")
+    if record.get("status") != "active" or not (record.get("assigned_user_id") or panel):
         raise MobileProtocolError("device_not_active")
     return record
 
@@ -341,6 +344,9 @@ def _sensor_activity_projection(storage) -> list[dict]:
 
 
 def _user_activity_projection(storage, assigned_user_id: str) -> list[dict]:
+    # A panel has nobody assigned; an empty id would match unattributed rows.
+    if not assigned_user_id:
+        return []
     items: list[dict] = []
     seen_correlations: set[str] = set()
     for day, rows in (storage.data.get("user_activity_log") or {}).items():
@@ -447,12 +453,12 @@ def mobile_activity_feed(
     page_cursor: object | None = None,
     home_timezone: str = "UTC",
 ) -> dict:
-    """Return sensor activity plus this device's assigned-user actions."""
+    """Return sensor activity plus the assigned user's actions (none on a panel)."""
     device = _active_device(devices, profile_id, ha_user_id)
     # Normalize before reading the generation; config defaults affect coalescing.
     if hasattr(storage, "get_activity_coalescing"):
         storage.get_activity_coalescing()
-    items = _activity_projections(storage, str(device["assigned_user_id"]))
+    items = _activity_projections(storage, str(device.get("assigned_user_id") or ""))
     if start_at is not None or end_at is not None:
         if start_at is None or end_at is None:
             raise MobileProtocolError("invalid_activity_range")

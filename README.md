@@ -3,7 +3,7 @@
 # RUBISE Home Alarm
 
 A home alarm that runs inside Home Assistant. You get an alarm card for the
-dashboard and a panel in the sidebar where everything is set up, without YAML.
+dashboard and a panel in the sidebar where everything is set up, **without YAML**.
 
 [![HACS custom repository](https://img.shields.io/badge/HACS-Custom-650E28)](https://hacs.xyz/)
 [![Home Assistant 2026.10 or newer](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-650E28)](https://www.home-assistant.io/)
@@ -20,44 +20,32 @@ dashboard and a panel in the sidebar where everything is set up, without YAML.
 [Phone app](#the-phone-app-coming-soon) ·
 [Hardware](#hardware-and-integrations) ·
 [Other features](#other-features) ·
+[About the project](#about-the-project) ·
 [Website and documentation](https://rubise.eu/)
 
 ![A Home Assistant dashboard in dark mode with the RUBISE alarm card armed in Away mode, beside the doors, windows and motion sensors](images/dashboard.webp)
 
-## Why I made this
-
-This project started because my cheap home alarm began to malfunction, and I
-didn't want to spend 70 euros on another low-quality one that uses the Smart Life
-app. I couldn't find a mid-range alarm that supported Home Assistant, or one that
-could grow with cheap sensors. There seemed to be a gap in the market for people
-who don't care about top-of-the-line encrypted sensors and proprietary software.
-
-It was meant to be a simple automation that mimicked an alarm, and I knew little
-about RF. But I'm too much of a perfectionist to rely on automations that need
-manual maintenance for something long-term. I had been working with Python for
-more than five years, so I decided to write an integration. That way I knew the
-alarm logic would keep working.
-
-I started in December 2025 and only had a good enough prototype by March. Then the
-feature ideas started flowing. In May I called version 120 the "pretty much done
-build". It obviously wasn't: it worked, but it lacked much of the refinement that
-came in the months after.
-
-I made RUBISE for my own personal use, and it will be maintained because I use it
-myself. I wouldn't call it feature complete yet, but it's close, and I listen to
-[feedback](https://github.com/Durin-Dragonspire/RUBISE_Home_Alarm/issues).
-
 ## What you get
 
-RUBISE uses the sensors you already have in Home Assistant. MQTT, ESPHome and
-433 MHz sensors can share the same zones. Everyone in the house gets their own PIN
-and role, and guests can have access that ends on a date you set.
+RUBISE uses the sensors you already have in Home Assistant, together with MQTT,
+ESPHome and 433 MHz sensors. It can:
 
-It all runs on your own Home Assistant, with no RUBISE account to create. To the
-rest of the system it's one standard alarm entity, so dashboards, automations,
-Apple Home and Google Home can use it.
+- **arm itself** when the last person leaves home
+- **notify other people** if nobody responds to an alarm
+- send a **silent call for help** when you disarm with a duress PIN
+- disarm with **NFC tags, RFID cards, key fobs and fingerprints**
+- message you about a **garage or shed door**, even when the alarm is off
+- **replay an alarm** step by step to show what started it
+- keep **ESPHome keypads and readers** in sync with the alarm, without automations
 
-The panel and the notifications are translated into 29 languages. There are also
+Everyone in the house can have their own PIN and role, and guests can have access
+that ends on a date you set.
+
+It all runs **on your own Home Assistant**, with no RUBISE account to create. To the
+rest of the system it's one standard alarm entity, so dashboards, automations, Apple
+Home and Google Home can use it.
+
+The panel and the notifications are translated into **29 languages**. There are also
 eight joke styles, including Pirate and Shakespearean. More than 5,500 automated
 tests run before each release.
 
@@ -68,12 +56,12 @@ and entry delays.
 
 ![The alarm card in four states: arming with a countdown, armed, entry delay and triggered](images/alarm-card.webp)
 
-There are seven themes, each in light and dark. You can also turn the glow behind
-the color down or off.
+There are **seven themes**, each in light and dark. You can also turn the glow
+behind the color down or off.
 
 ![The alarm card in seven themes: RUBISE, Blue, Noir, Red, Gold, Green and Pink, plus RUBISE with full glow](images/card-themes.webp)
 
-It comes in four layouts, from a compact one for a phone to a wall panel with
+It comes in **four layouts**, from a compact one for a phone to a wall panel with
 large buttons:
 
 ![The alarm card in four layouts: Standard, Compact, Monitor with active sensors first, and Wall panel with large buttons](images/card-layouts.webp)
@@ -92,9 +80,10 @@ Companion app.
 ![Phone departure arming with a rule for the whole household and a reminder for one person](images/departure.webp)
 
 After someone leaves, RUBISE waits a few minutes and looks for a location that
-confirms they're really gone. It doesn't arm while someone else is home, and it
-stops if the person comes back during the countdown. A phone coming home never
-disarms the alarm. Coordinates aren't stored unless you ask for them.
+confirms they're really gone. By default it doesn't arm while someone else in the
+household is home, and it stops if the person comes back during the countdown. A
+phone coming home **never disarms the alarm**. Coordinates aren't stored unless you
+ask for them.
 
 If you don't trust it yet, have it ask you first, or only record what it would have
 done. You can also simulate a departure without arming anything. How quickly it
@@ -102,43 +91,41 @@ notices that you left depends on how often the phone reports its location.
 
 ## Notifications
 
-You decide who hears about what. An alarm, an SOS or a sensor that went offline can
-each go to different groups or phones. If nobody responds to an alarm, RUBISE can
-send reminders, and after a time you set it can tell someone else, such as a
-neighbor. Disarming stops it.
+You decide who hears about what. Alarms, SOS calls and offline sensors can each go
+to different groups or phones. If nobody responds to an alarm, RUBISE can send
+reminders, and after a time you set it can tell someone else, such as a neighbor.
+Disarming stops both.
 
 ![Escalation settings: ten minutes after an unanswered alarm, the neighbor is told on their phone](images/notifications.webp)
 
 For an SOS or an escalation you can pick a person by name, and every phone assigned
-to them gets the message. Reminders wait for new movement by default, so you don't
-get ten messages about one opened door.
+to them gets the message. Reminders wait for new sensor activity by default, so you
+don't get ten messages about one opened door.
 
 ![An unanswered alarm, step by step: the family is told with Disarm, Silence siren and False alarm buttons, a reminder follows new movement, and after ten minutes the neighbor is told](images/escalation.webp)
 
 Notifications can have buttons to disarm, silence the siren or mark a false alarm.
-At first you approved them by replying to the notification with your PIN. I found
-that pretty smart, but a friend told me it looked unprofessional and users might
-not like it, so I took the advice and kept it as a fallback. A phone linked to your
-user can now approve the button with its own screen lock, with no PIN to type.
+A phone linked to your user can approve them with its own screen lock, so there's
+no PIN to type. Replying with your PIN also works.
 
-You can rewrite the messages, and set the language and sound for each phone,
-including whether a real alarm gets through Do Not Disturb. The history shows what
-was sent to whom.
+You can rewrite the messages, and set the language and sound for each phone. A real
+alarm can ask to get past Do Not Disturb, if the phone's own settings allow it. The
+history shows what was sent to whom.
 
-Reminders, escalation and buttons are off until you turn them on. Notifications go
-through what Home Assistant already offers, such as the Companion app.
+Reminders, escalation and buttons are **off until you turn them on**. Notifications
+go through what Home Assistant already offers, such as the Companion app.
 
 ## SOS and duress
 
-The duress PIN is for when someone forces you to disarm. You type it instead of
+The **duress PIN** is for when someone forces you to disarm. You type it instead of
 your own PIN, the alarm switches off as usual, and the people you chose get an
 emergency message. The phone it was typed on isn't alerted, and duress messages
 never use the alarm sound.
 
 ![SOS and duress: who gets told, the readiness check and the PIN settings](images/sos.webp)
 
-You can raise an SOS with a panic button, an SOS PIN, a wall keypad, or a button or
-hidden gesture on the alarm card. It can stay silent, sound the sirens, tell only
+You can raise an **SOS** with a panic button, an SOS PIN, a wall keypad, or a button
+or hidden gesture on the alarm card. It can stay silent, sound the sirens, tell only
 your contacts, or trigger the full alarm.
 
 The incident stays open until someone clears it. Before you rely on any of this,
@@ -146,9 +133,8 @@ the readiness check lists what's missing and a preview shows who would be told.
 
 ## Tags and fingerprints
 
-At first, PINs were the only way to disarm. Now you can also use NFC tags, RFID
-cards, key fobs and fingerprints. Each one belongs to a person, so the history
-shows who used it.
+You can disarm with NFC tags, RFID cards, key fobs and fingerprints as well as a
+PIN. Each one belongs to a person, so the history shows who used it.
 
 ![Credential Manager: tags and cards grouped under the household member who owns them](images/credentials.webp)
 
@@ -156,24 +142,22 @@ A scan can arm or disarm straight away, approve the next button press on the wal
 tablet, or only record who came home. You can limit it to one reader or to certain
 controls. If a tag gets lost, you switch off that one and the others keep working.
 
-The fingerprint reader was an interesting over-engineering problem. These modules
-usually store fingerprints in numbered slots inside the module itself. I found out
-that if you replace the module with a similar one, the fingerprints saved in the
-new one are accepted as valid, and that nearly all of them have this issue. So I
-reworked ESPHome's fingerprint component. When you set up the reader, RUBISE gives
-the module its own random password and address. Both are checked every time a
-finger matches, before the match counts, so a swapped module is refused. The code
-is in
+Most fingerprint modules store fingerprints in numbered slots inside the module
+itself. If someone replaces the module with a similar one, the fingerprints saved
+in the new one can be accepted as valid. By default, RUBISE prevents this with its
+own version of ESPHome's fingerprint component. During setup the module gets a
+**random password and address**, and both are checked every time a finger matches,
+before the match counts. The code is in
 [rubise-esphome-components](https://github.com/Durin-Dragonspire/rubise-esphome-components).
 
-You can build a reader with ESPHome, use one that works over MQTT, or scan tags
-with a phone. QR codes and barcodes will come with the phone app. Tag numbers and
-fingerprint data are never shown, logged or put in a backup.
+You can build a reader with ESPHome, use one that works over MQTT, or scan tags with
+a phone. QR codes and barcodes will come with the phone app. Tag numbers and
+fingerprint data are **never shown, logged or put in a backup**.
 
 ## Sensor Alerts
 
 Sensor Alerts send you a message when a sensor changes, whether or not the alarm is
-armed. They never set off the alarm.
+armed. They **never set off the alarm**.
 
 ![Alert rules for water leaks, smoke, the garage at night, an open window and the garden shed](images/sensor-alerts.webp)
 
@@ -192,17 +176,17 @@ Reaction, for example to turn on the light when the shed opens.
 
 ## Alarm History
 
-The history records when the alarm was armed and disarmed, which sensors opened,
-and who or what was behind it. You can search and filter it, or replay an alarm
-step by step to see what started it.
+The history records when the alarm was armed and disarmed, which sensors were
+active, and who or what was behind it. You can search and filter it, or replay an
+alarm step by step to see what started it.
 
 | Timeline | Users |
 | :---: | :---: |
 | ![The history timeline with sensor events and filters](images/history-timeline.webp) | ![The Users view with who armed and disarmed, day by day](images/history-users.webp) |
 | Events in order, with filters. | Who armed, disarmed or got the PIN wrong. |
 
-The heatmap shows how active each sensor was per day, which makes it easy to spot
-one that has gone quiet or is too sensitive.
+The **heatmap** shows how active each sensor was per day, which makes it easy to
+spot one that has gone quiet or is too sensitive.
 
 ![A heatmap of activity for each sensor over the last 14 days](images/history-heatmap.webp)
 
@@ -212,15 +196,15 @@ six color themes, and a Barebones mode for slow tablets.
 ![The history timeline in six themes: Blue, Noir, Red, Gold, Green and Pink](images/history-themes.webp)
 
 You can export it to CSV or print a range of dates. Security events are kept until
-you clean them up. Sensor activity is kept for 30 days unless you change that. PINs
-and raw card numbers are never written to it.
+you clean them up. Sensor activity is kept for **30 days** unless you change that.
+PINs and raw card numbers are never written to it.
 
 ## The phone app (coming soon)
 
-I decided to make an app for RUBISE because the Companion app limits what I can do
-with notifications and alerts. It also let me flesh out phone departure and the
-sensor controls, and turn an Android tablet into a full alarm panel. It will be
-released once its reliability testing is finished.
+The RUBISE app is being built for what the Companion app can't do with notifications
+and alerts. It also has its own phone departure rules and more sensor controls, and
+turns an Android tablet into a full alarm panel. It will be released once its
+reliability testing is finished.
 
 ![The RUBISE phone app in three states: armed away, the entry delay with its countdown, and the alarm triggered with a Disarm button](images/app-screens.webp)
 
@@ -243,7 +227,7 @@ It has its own siren, and it reads NFC tags, QR codes and barcodes.
 ![The app as a wall panel on a tablet, with the clock, the alarm state, recent activity and a PIN keypad](images/app-wall-panel.webp)
 
 These pictures come from the app in development, so details may still change. You
-don't need the app to use RUBISE. Apart from QR codes and barcodes, everything
+**don't need the app** to use RUBISE. Apart from QR codes and barcodes, everything
 outside this section already works with Home Assistant and the Companion app.
 
 ## Install
@@ -304,16 +288,15 @@ it full size.
 
 ## Hardware and integrations
 
-These three tabs are optional. RUBISE works with the sensors Home Assistant already
-has.
+The ESPHome Manager, RF Bridge and MQTT Manager tabs are optional. RUBISE works with
+the sensors Home Assistant already has.
 
 ### ESPHome Manager
 
-I used to program my own ESPHome relays with custom YAML, and each one needed its
-own changes. That wasn't really viable, so I built the ESPHome Manager. It writes
-the YAML and handles the communication between the device and Home Assistant.
+The ESPHome Manager writes the YAML for your device and handles the communication
+between it and Home Assistant.
 
-That communication goes both ways. A keypad has to know what the alarm is doing,
+That communication **goes both ways**. A keypad has to know what the alarm is doing,
 and the alarm has to know what was typed on the keypad. Normally you'd build an
 automation for every message in each direction.
 
@@ -336,7 +319,7 @@ after a restart or a lost connection.
 | **Alarm Panel** | A keypad with a display: arm, disarm and call for help, with live status and countdowns. |
 | **Credential Reader** | Reads tags or fingerprints, shows the result, and helps you enroll new ones. |
 | **State Checker** | A status display with lights for your sensors. It listens and never controls the alarm. |
-| **RF receiver** | Passes 433 MHz codes on to the RF Bridge. It mainly sends. |
+| **RF receiver** | Passes 433 MHz codes on to the RF Bridge. |
 
 Your own YAML works too, as long as it keeps the same service names and fields.
 ESPHome devices need the option **Allow the device to perform Home Assistant
@@ -350,8 +333,8 @@ work like any other sensor.
 
 To pair one, choose its type, trigger it and review the result. For a door, RUBISE
 wants to see both open and closed before it trusts the sensor. Codes it doesn't
-recognize go to a review list and can't set off the alarm, and neither can battery
-and tamper codes. There's also a live view of what the receiver picks up.
+recognize go to a review list and **can't set off the alarm**, and neither can
+battery and tamper codes. There's also a live view of what the receiver picks up.
 
 | Overview | Pairing |
 | :---: | :---: |
@@ -359,10 +342,10 @@ and tamper codes. There's also a live view of what the receiver picks up.
 
 ### MQTT Manager
 
-I found out that most people in Home Assistant rely on Zigbee or other sensors that
-come in over MQTT, so I decided it was worth supporting. You tell RUBISE what kind
-of device it is and open the door, and it finds the sensor and confirms both
-states. Sensors from Zigbee2MQTT can be imported as a list.
+Zigbee and other sensors that come in over MQTT can be added by triggering them.
+You tell RUBISE what kind of device it is and open the door, and it finds the
+sensor and confirms both states. Sensors from Zigbee2MQTT can be imported as a
+list.
 
 There are presets for Zigbee2MQTT, Tasmota, Tasmota RF bridges, ESPHome, Shelly,
 OpenMQTTGateway and rtl_433, and other devices can be added too.
@@ -374,16 +357,16 @@ OpenMQTTGateway and rtl_433, and other devices can be added too.
 RUBISE can also publish the alarm's state for other systems, accept commands from an
 MQTT keypad with a PIN, and read tags from MQTT readers. When a message doesn't do
 what you expected, the diagnostics say why it was ignored or rejected. It uses the
-MQTT connection Home Assistant already has, and it's off until you turn it on.
+MQTT connection Home Assistant already has, and it's **off until you turn it on**.
 
 ## Other features
 
 - Rules for sensors that are open or offline when you arm
 - Always-on zones for smoke, water and CO sensors
 - Lockout after wrong PINs, and separate PIN rules for Apple Home and Google Home
-- Alarm Scheduler to arm and disarm at set times, plus Vacation Schedules
-- Smart Arm Triggers that arm from a sensor or another Home Assistant entity
-- Alarm Reactions and Action Schedules for lights, sirens, locks, scripts and scenes
+- **Alarm Scheduler** to arm and disarm at set times, plus **Vacation Schedules**
+- **Smart Arm Triggers** that arm from a sensor or another Home Assistant entity
+- **Alarm Reactions** and **Action Schedules** for lights, sirens, locks, scripts and scenes
 - Guided sensor tests
 - Alarm events for your own automations
 
@@ -415,15 +398,57 @@ You can do the same without YAML, with an **Alarm Reaction** in Recipes.
 > for your installation. Don't rely on it alone for fire, medical or police
 > response. Read the [disclaimer](DISCLAIMER.md) before you rely on it.
 
-Choose your own SOS and duress PINs; RUBISE won't let a default PIN disarm the
-alarm. Test your sensors, delays, sirens and notifications before you count on
-them, and again after larger changes. When you're done, turn on the configuration
-lock and export a backup.
+Change the default SOS and duress PINs before you use them. RUBISE won't let a
+default PIN disarm the alarm. Test your sensors, delays, sirens and notifications
+before you count on them, and again after larger changes. When you're done, turn on
+the configuration lock and export a backup.
 
 **Need help?** Report problems in the
 [issue tracker](https://github.com/Durin-Dragonspire/RUBISE_Home_Alarm/issues)
 with your Home Assistant and RUBISE versions. Never post PINs, tokens or other
 credentials.
+
+## About the project
+
+I started this project because my cheap home alarm began to malfunction, and I
+didn't want to spend 70 euros on another low-quality one that uses the Smart Life
+app. I couldn't find a mid-range alarm that supported Home Assistant, or one that
+could grow with cheap sensors. There seemed to be a gap in the market for people
+who don't care about top-of-the-line encrypted sensors and proprietary software.
+
+It was meant to be a simple automation that mimicked an alarm, and I knew little
+about RF. But I'm too much of a perfectionist to rely on automations that need
+manual maintenance for something long-term. I had been working with Python for
+more than five years, so I decided to write an integration. That way I knew the
+alarm logic would keep working.
+
+I started in December 2025. It took a lot of time to get right, and only by March
+did I have a good enough prototype. Then the feature ideas started flowing.
+Programming every ESPHome relay myself with custom YAML wasn't really viable, so the
+ESPHome Manager was born. By then I had grown to enjoy working on the project. I
+found out that most people in Home Assistant rely on Zigbee or other sensors over
+MQTT, so I added support for those too.
+
+In May I called version 120 the "pretty much done build". It obviously wasn't. It
+worked, but it lacked much of the refinement that came in the months after. Tag and
+fingerprint readers came next, and the fingerprint one was an interesting
+over-engineering problem: I found out that you could swap the module for a similar
+one and the fingerprints saved in the new one would be accepted. That's why RUBISE
+has its own version of the component.
+
+By July it was really "done", until a friend told me that replying to a
+notification with your PIN looked unprofessional. I found it pretty smart, but I
+took the advice and kept it as a fallback. That also led me to make my own app, so
+I'm not limited by what the Companion app can do with notifications and alerts.
+
+My own setup has been running on RUBISE since March. The same storage has carried
+over through every version I've installed since then, and it still works, including
+sensors I paired in the early days. I think that says a lot about how reliable it
+is.
+
+I made RUBISE for my own personal use, and it will be maintained because I use it
+myself. I wouldn't call it feature complete yet, but it's close, and I listen to
+[feedback](https://github.com/Durin-Dragonspire/RUBISE_Home_Alarm/issues).
 
 ## License
 

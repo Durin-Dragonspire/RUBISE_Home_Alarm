@@ -5,7 +5,7 @@ import "./rubise_button.js?v=3";
 import "./form_controls.js?v=10";
 
 import { formatApiError, formatDateTime, formatLocalDate, formatNotificationGroupLabel, formatTime, getLit } from "../utils.js?v=31";
-import { notificationPeople, notificationTargetAppKey, notificationTargetCatalog, notificationTargetDisplayName, notificationTargetEntries } from "../notification_targets_ui.js?v=3";
+import { notificationPeople, notificationTargetAppKey, notificationTargetCatalog, notificationTargetDisplayName, notificationTargetEntries } from "../notification_targets_ui.js?v=4";
 import mobileSetupLabels from "../mobile_setup_labels.js?v=1";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
 import { rubiseStyles } from "./ui_theme.js?v=5";

@@ -21,6 +21,7 @@ from .notification_subscriptions import direct_event_opted_out
 from .notification_targets import (
     TARGET_MOBILE_APP,
     TARGET_RUBISE_NATIVE_APP,
+    alarm_panel_target_ids,
     normalize_target_type,
     resolve_duress_origin,
     same_phone_target_ids,
@@ -208,6 +209,8 @@ def _check_way(storage, way: dict, devices: dict, enabled: bool, rule_override) 
     # Nothing is sent while notifications are off, so no escalation can fire.
     escalation = _escalation_contacts(storage, devices, way) if enabled else set()
     fewest: int | None = None
+    # A wall panel is nobody's phone, and duress is never shown on one.
+    panels = alarm_panel_target_ids(devices)
     for phone in origins:
         origin: set[str] = set()
         if phone is not None:
@@ -220,7 +223,7 @@ def _check_way(storage, way: dict, devices: dict, enabled: bool, rule_override) 
                 storage, "sos_triggered", context,
                 # Only duress leaves its origin out; an ordinary SOS still
                 # tells the phone that raised it, which is not "someone else".
-                excluded_ids=origin if way["profile"] == "duress" else (),
+                excluded_ids=origin | panels if way["profile"] == "duress" else (),
                 read_only=True,
                 rule_override=rule_override,
             )
@@ -230,9 +233,11 @@ def _check_way(storage, way: dict, devices: dict, enabled: bool, rule_override) 
             }
         routed |= route_ids
         reached = route_ids | (escalation - origin)
+        if way["profile"] == "duress":
+            reached -= panels
         owners = {_target_owner(devices.get(target_id)) for target_id in origin} - {""}
         others = {
-            target_id for target_id in reached - origin
+            target_id for target_id in reached - origin - panels
             if not owners or _target_owner(devices.get(target_id)) not in owners
         }
         fewest = len(others) if fewest is None else min(fewest, len(others))

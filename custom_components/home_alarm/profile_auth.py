@@ -721,7 +721,7 @@ class ProfileAuthAuthority:
     def challenge(self, *, profile_id: str, ha_user_id: str, installation_id: str,
                   operation: str, user_id: str = "") -> dict:
         self._ready()
-        if operation not in {"login", "linked_login", "renew", "shared_terminal", "setup",
+        if operation not in {"login", "linked_login", "renew", "shared_terminal", "panel_enroll", "setup",
                              "notification_sync", "notification_catchup", "notification_action",
                              "location_activation"}:
             raise ProfileAuthError()
@@ -933,7 +933,12 @@ class ProfileAuthAuthority:
                 "refresh_expires_at": now + REMEMBER_TTL}
 
     async def async_login(self, *, user_id: str, credential: str | None = None,
-                          linked: bool = False, **proof) -> dict:
+                          linked: bool = False, requested_role: str | None = None,
+                          **proof) -> dict:
+        """Sign a person in. ``requested_role`` applies only while this sign-in
+        activates the device; an active device keeps its role."""
+        if requested_role not in {None, "personal", "notification_only"}:
+            raise ProfileAuthError()
         async with self._lock:
             user_id = _bounded_string(user_id)
             binding = self._proof(operation="linked_login" if linked else "login",
@@ -989,7 +994,13 @@ class ProfileAuthAuthority:
                     expected = {**binding, "device_epoch": binding["device_epoch"] + 1}
                     await self.devices.async_assign(
                         record["device_id"], assigned_user_id=user_id,
-                        usage_profile=(transition_role if shared_role_transition else record["usage_profile"]),
+                        usage_profile=(
+                            # Choosing the type needs the same permission as
+                            # changing it later on the device.
+                            requested_role if requested_role
+                            and user.get("allow_personal_device_registration", True) is True
+                            else transition_role if shared_role_transition
+                            else record["usage_profile"]),
                     )
                     binding = self._binding(
                         binding["profile_id"], binding["ha_user_id"], binding["installation_id"]
@@ -1940,6 +1951,34 @@ class ProfileAuthAuthority:
             or (record.get("role_request") or {}).get("status") == "pending_approval"):
             raise ProfileAuthError()
         return {"kind": "shared_terminal", "binding": binding, "user_id": None}
+
+    async def async_enroll_panel(self, connection, *, verify_admin, **proof) -> dict:
+        """Make this proven device an Alarm Panel on an administrator's word.
+
+        A panel belongs to nobody, so no RUBISE user signs in. The device
+        proves its own key and ``verify_admin`` checks the credential typed
+        on it. ``verify_admin`` charges the sign-in throttle, which takes this
+        lock, so it runs between the proof and the change.
+        """
+        async with self._lock:
+            binding = self._proof(operation="panel_enroll", user_id="", **proof)
+        context = {key: binding[key] for key in ("profile_id", "ha_user_id", "installation_id")}
+        admin = await verify_admin(ProfilePrincipal(
+            user_id="", scope="shared_terminal", login_method="device",
+            device_id=binding["device_id"], **context))
+        async with self._lock:
+            async with storage_config_transaction(self.storage):
+                if self._binding(**context) != binding:
+                    raise ProfileAuthError()
+                await self.devices.async_enroll_panel(binding["device_id"], admin=admin)
+        # The new epoch and role already refuse every earlier personal session.
+        # This socket is told only after its own answer; the others right away.
+        self.unbind_connection(connection)
+        await self.async_invalidate_device(binding["device_id"])
+        self._bind_connection(connection, {
+            "kind": "shared_terminal", "binding": self._binding(**context), "context": context,
+        })
+        return {"schema_version": 1, "scope": "shared_terminal", "device_id": binding["device_id"]}
 
     def bind_shared_terminal(self, connection, **proof) -> dict:
         result = self.authenticate_shared_terminal(**proof)

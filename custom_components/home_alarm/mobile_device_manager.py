@@ -1071,6 +1071,65 @@ class MobileDeviceManager:
                 raise
             return self.public_record(self.data["devices"][device_id])
 
+    async def async_enroll_panel(self, device_id: str, *, admin: dict | None) -> dict:
+        """Turn a device into an approved Alarm Panel, whatever it was before.
+
+        The caller has proven the device and an administrator's credential.
+        """
+        async with storage_config_transaction(
+            self.storage, fallback_lock=self._role_request_lock
+        ):
+            record = self.data["devices"].get(_required_id(device_id, "invalid_device_id"))
+            if not isinstance(record, dict) or record.get("status") not in {
+                "pending", "active", "signed_out"
+            }:
+                raise MobileDeviceError("device_not_active")
+            rollback = capture_containers(self.storage.data, (
+                "mobile_app", "notifications", "audit_log", "_history_projection_outbox"))
+            before = self.audit_record(record)
+            try:
+                self.assign_in_memory(
+                    device_id, assigned_user_id=None, usage_profile="shared_alarm_interface")
+                for key in (
+                    "role_boundary_signed_out", "signed_out_at", "enrollment_user_id",
+                    "notification_action_key", "notification_handle_hash",
+                ):
+                    record.pop(key, None)
+                self._audit_panel_enrolled(record, admin, before=before)
+                task = create_config_transaction_task(self._persist(
+                    "mobile_panel_enrolled",
+                    changed_domains={"mobile_app", "notifications", "credentials"}))
+                try:
+                    await asyncio.shield(task)
+                except asyncio.CancelledError:
+                    await finish_config_transaction_task(task)
+                    raise
+            except Exception:
+                rollback()
+                raise
+            return self.public_record(self.data["devices"][device_id])
+
+    def _audit_panel_enrolled(self, record: dict, admin: dict | None, *, before: dict | None) -> None:
+        audit = getattr(self.storage, "append_config_audit", None)
+        if not callable(audit):
+            return
+        audit(
+            category="mobile_app_registration",
+            action="panel_enrolled",
+            target_type="mobile_app_registration",
+            target_id=str(record.get("device_id") or ""),
+            target_name=str(record.get("admin_alias") or record.get("device_name") or "RUBISE mobile device"),
+            before=before,
+            after=self.audit_record(record),
+            actor={
+                "source": "alarm_panel_setup",
+                **({"user_id": str(admin.get("id") or ""), "user_name": str(admin.get("name") or "")}
+                   if isinstance(admin, dict) else {}),
+            },
+            metadata={},
+            force=True,
+        )
+
     async def async_set_status(self, device_id: str, status: str) -> dict:
         async with storage_config_transaction(self.storage, fallback_lock=self._role_request_lock):
             task = create_config_transaction_task(self._commit_status(device_id, status))

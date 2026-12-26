@@ -8,7 +8,7 @@ import "./context_help_dialog.js?v=13";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
 
 import { formatDateTime, formatNotificationGroupLabel, getLit } from "../utils.js?v=31";
-import { notificationPeople, notificationTargetAppKey, notificationTargetCatalog, notificationTargetDisplayName } from "../notification_targets_ui.js?v=3";
+import { notificationPeople, notificationTargetAppKey, notificationTargetCatalog, notificationTargetDisplayName } from "../notification_targets_ui.js?v=4";
 import { rubiseStyles } from "./ui_theme.js?v=5";
 import "./rubise_dialog.js?v=3";
 

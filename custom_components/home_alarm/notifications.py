@@ -91,6 +91,7 @@ from .notification_targets import (
     is_synthesized_rubise_app_target,
     normalize_target_type,
     replaced_companion_id,
+    alarm_panel_target_ids,
     same_phone_target_ids,
     html5_notification_tag,
     notification_target_matches_rubise_transport,
@@ -5682,10 +5683,17 @@ def _duress_origin(storage_data: dict | None, context: dict | None) -> tuple[boo
 
 
 def duress_origin_target_ids(storage, event_type: str, context: dict | None) -> set[str]:
-    """Notification targets that must not be told about this duress incident."""
+    """Notification targets that must not be told about this duress incident.
+
+    The device that raised it, and every Alarm Panel: whoever is forcing the
+    person can see a wall panel.
+    """
     if not is_duress_notification(event_type, context):
         return set()
-    return _duress_origin(getattr(storage, "data", None), context)[1]
+    data = getattr(storage, "data", None)
+    notifications = data.get("notifications") if isinstance(data, dict) else None
+    devices = notifications.get("devices") if isinstance(notifications, dict) else None
+    return _duress_origin(data, context)[1] | alarm_panel_target_ids(devices)
 
 
 def resolve_emergency_override(
@@ -8384,10 +8392,15 @@ class HomeAlarmNotificationManager:
     async def async_resolve_sos_clear(self, data) -> None:
         """Take a cleared incident's alerts off every device."""
         duress = is_duress_notification("", data)
+        devices = self._storage.data.get("notifications", {}).get("devices")
         unalerted = same_phone_target_ids(
-            self._storage.data.get("notifications", {}).get("devices"),
+            devices,
             (self.__dict__.get("_unalerted_origins") or {}).pop(data.get("incident_id"), ()),
         )
+        if duress:
+            # A panel holds an alert only if this began as an ordinary SOS.
+            unalerted |= alarm_panel_target_ids(devices) - set(
+                incident_recipient_ids(self._storage, str(data.get("incident_id") or "")))
         await async_clear_actionable_incident_notifications(
             self._hass,
             self._storage,

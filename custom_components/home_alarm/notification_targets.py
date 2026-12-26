@@ -805,7 +805,7 @@ def reconcile_rubise_native_app_targets(
             target["enabled"] = False
             target["availability_reason"] = f"rubise_mobile_device_{status}"
         elif str(target.get("availability_reason") or "").startswith(
-            "rubise_mobile_device_"
+            ("rubise_mobile_device_", "rubise_native_registration_mismatch")
         ):
             target.pop("availability_reason", None)
         record["native_target_id"] = target_id
@@ -988,6 +988,14 @@ def resolve_duress_origin(devices: Any, trigger_type: Any, trigger_source: Any) 
             )
     fixed_hardware = str(trigger_type or "") in {"esphome", "source"} or channel == "esphome_alarm_panel"
     return bool(found) or fixed_hardware, sorted(found)
+
+
+def alarm_panel_target_ids(devices: Any) -> set[str]:
+    """RUBISE Alarm Panels, in either app: screens anyone in the house can see."""
+    return same_phone_target_ids(devices, {
+        str(target_id) for target_id, target in (devices.items() if isinstance(devices, dict) else ())
+        if isinstance(target, dict) and target.get("rubise_usage_profile") == "shared_alarm_interface"
+    })
 
 
 def replaced_companion_id(devices: Any, target_id: Any) -> str:

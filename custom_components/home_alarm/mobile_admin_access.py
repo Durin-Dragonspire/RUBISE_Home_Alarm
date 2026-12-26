@@ -160,24 +160,7 @@ class MobileAdminAccess:
         authority = self._authority()
         principal = authority.require_connection(connection, profile_id=profile_id)
         shared = getattr(principal, "scope", "") == "shared_terminal"
-        allowed = self.methods(None if shared else principal)
-        if method not in allowed:
-            if "config_lock_password" in allowed and "admin_pin" not in allowed:
-                raise self._error("config_lock_password_required")
-            if method == "own_credential" and not self._lock_methods():
-                raise self._error("phone_departure_admin_required")
-            raise self._error("invalid_elevation_method")
-        admin = None
-        if self._lock_methods():
-            admin = await self._verify_config_lock(authority, principal, ha_user_id, method, credential)
-        elif method == "own_credential":
-            await authority.async_reconfirm_credential(
-                user_id=principal.user_id, ha_user_id=ha_user_id, credential=credential
-            )
-            admin = self.storage.find_user_by_id(principal.user_id)
-        else:
-            admin = await self.verify_admin_pin(authority, principal, ha_user_id, credential,
-                                                attempted_action="phone_departure_admin")
+        admin = await self.verify(principal, ha_user_id, method=method, credential=credential)
         key = (profile_id, record["device_id"])
         connection_id = id(connection)
         self._grants[key] = {
@@ -201,6 +184,34 @@ class MobileAdminAccess:
             subscriptions[f"phone_departure_elevation:{profile_id}"] = _end
         return self.view(profile_id, record["device_id"], connection, include_shared=shared)
 
+    async def verify(self, principal, ha_user_id: str, *, method: str, credential: str,
+                     attempted_action: str = "phone_departure_admin") -> dict | None:
+        """Check an administrator credential once, without granting anything.
+
+        Returns the administrator, or None for the shared Config Lock password.
+        """
+        if not isinstance(credential, str) or not credential or len(credential) > 256:
+            raise self._error("invalid_credential")
+        authority = self._authority()
+        shared = getattr(principal, "scope", "") == "shared_terminal"
+        allowed = self.methods(None if shared else principal)
+        if method not in allowed:
+            if "config_lock_password" in allowed and "admin_pin" not in allowed:
+                raise self._error("config_lock_password_required")
+            if method == "own_credential" and not self._lock_methods():
+                raise self._error("phone_departure_admin_required")
+            raise self._error("invalid_elevation_method")
+        if self._lock_methods():
+            return await self._verify_config_lock(authority, principal, ha_user_id, method, credential,
+                                                  attempted_action=attempted_action)
+        if method == "own_credential":
+            await authority.async_reconfirm_credential(
+                user_id=principal.user_id, ha_user_id=ha_user_id, credential=credential
+            )
+            return self.storage.find_user_by_id(principal.user_id)
+        return await self.verify_admin_pin(authority, principal, ha_user_id, credential,
+                                           attempted_action=attempted_action)
+
     @staticmethod
     def _throttle_id(principal) -> str:
         """Whose step-up throttle a guess is charged to.
@@ -212,14 +223,15 @@ class MobileAdminAccess:
             return "shared_terminal:" + str(getattr(principal, "device_id", "") or "")
         return principal.user_id
 
-    async def _verify_config_lock(self, authority, principal, ha_user_id: str, method: str, credential: str):
+    async def _verify_config_lock(self, authority, principal, ha_user_id: str, method: str, credential: str,
+                                  *, attempted_action: str = "phone_departure_admin"):
         from .config_lock import async_authorize_config_lock_secret
 
         await authority.async_charge_step_up(user_id=self._throttle_id(principal), ha_user_id=ha_user_id)
         outcome = await async_authorize_config_lock_secret(
             self.storage, credential,
             "admin_pin" if method == "admin_pin" else "password",
-            "mobile_phone_departure_admin_access",
+            f"mobile_{attempted_action}_access",
         )
         if not outcome.get("ok"):
             if outcome.get("error") == "config_lock_locked_out":

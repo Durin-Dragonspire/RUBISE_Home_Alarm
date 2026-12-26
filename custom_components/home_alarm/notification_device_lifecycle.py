@@ -83,6 +83,16 @@ def notification_target_is_active(device: object) -> bool:
     ).strip().lower() != LIFECYCLE_EXCLUDED
 
 
+def _native_target_has_owner(device: dict) -> bool:
+    """A person's phone needs its person; an Alarm Panel belongs to the home.
+
+    Reconciliation only turns on the target of a panel that is approved.
+    """
+    return bool(device.get("rubise_assigned_user_id")) or (
+        device.get("rubise_usage_profile") == "shared_alarm_interface"
+    )
+
+
 def notification_target_is_enabled(device: object) -> bool:
     """Return whether a target is active, explicitly enabled and authorized."""
     if not notification_target_is_active(device) or device.get("enabled") is not True:
@@ -90,7 +100,7 @@ def notification_target_is_enabled(device: object) -> bool:
     if device.get("target_type") == "rubise_native_app":
         return (
             device.get("rubise_mobile_status") == "active"
-            and bool(device.get("rubise_assigned_user_id"))
+            and _native_target_has_owner(device)
             and bool(device.get("rubise_mobile_device_id"))
             and bool(device.get("mobile_app_webhook_id"))
         )
@@ -105,7 +115,7 @@ def notification_target_inactive_reason(device: object) -> str:
         return "target_excluded"
     if device.get("target_type") == "rubise_native_app":
         status = str(device.get("rubise_mobile_status") or "unlinked").strip()
-        if status != "active" or not device.get("rubise_assigned_user_id"):
+        if status != "active" or not _native_target_has_owner(device):
             return f"rubise_native_device_{status}"
         if not device.get("mobile_app_webhook_id"):
             return "rubise_native_registration_unlinked"

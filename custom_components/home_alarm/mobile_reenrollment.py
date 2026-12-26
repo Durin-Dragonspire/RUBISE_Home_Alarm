@@ -21,7 +21,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 
 from .mobile_device_manager import MobileDeviceError, _utc_iso
 from .mobile_secure_actions import _verify_es256
-from .profile_auth import ProfileAuthError, _bounded_string, _fingerprint
+from .profile_auth import ProfileAuthError, ProfilePrincipal, _bounded_string, _fingerprint
 from .storage_transaction import (
     capture_containers, create_config_transaction_task, finish_config_transaction_task,
     storage_config_transaction,
@@ -34,7 +34,7 @@ REPLACEMENT_DOMAINS = (
     "mobile_app", "notifications", "device_sensor_alerts", "sensor_manager",
     "sensor_alerts", "security", "escalation", "audit_log", "_history_projection_outbox",
 )
-OPERATIONS = frozenset({"setup", "authenticate", "preview", "commit", "status", "cancel"})
+OPERATIONS = frozenset({"setup", "authenticate", "enroll_panel", "preview", "commit", "status", "cancel"})
 
 
 def departure_root(data):
@@ -63,6 +63,12 @@ class MobileReenrollment:
         for record in matches:
             if record.get("status") == "revoked":
                 continue
+            if replace_active and self._is_panel(record):
+                # A panel belongs to nobody, so only an administrator's
+                # credential may replace it, never a person's sign-in.
+                if owner is not None:
+                    raise MobileDeviceError("installation_already_registered")
+                continue
             if (not replace_active or record.get("status") not in {"active", "signed_out"}
                     or record.get("usage_profile") not in {"personal", "notification_only"}
                     or not record.get("assigned_user_id")):
@@ -75,6 +81,11 @@ class MobileReenrollment:
         if len({row.get("usage_profile") for row in matches if row.get("status") != "revoked"}) > 1:
             raise MobileDeviceError("installation_already_registered")
         return matches
+
+    @staticmethod
+    def _is_panel(record):
+        return (record.get("status") in {"active", "signed_out"}
+                and record.get("usage_profile") == "shared_alarm_interface")
 
     def _request_matches(self, request, *, owner=None):
         matches = self._matches(request["ha_user_id"], request["installation_id"],
@@ -200,7 +211,13 @@ class MobileReenrollment:
                                        expires_at=now + REQUEST_TTL,
                                        source_ids=[row["device_id"] for row in matches])
                 await self.auth._commit(state)
+            sources = [self.devices.data["devices"].get(item) or {}
+                       for item in self._request(request_id, ha_user_id)["source_ids"]]
+            latest = max(sources, key=lambda row: str(row.get("updated_at") or ""), default={})
             return {"schema_version": 1, "profiles": self.auth.discovery(),
+                    # A panel still registered can only come back as a panel.
+                    "panel_only": any(self._is_panel(row) for row in sources),
+                    "previous_role": latest.get("usage_profile"),
                     "request_id": request_id, "expires_at": self._request(request_id, ha_user_id)["expires_at"]}
 
     async def challenge(self, *, ha_user_id, request_id, operation, payload):
@@ -208,7 +225,7 @@ class MobileReenrollment:
             request = self._request(request_id, ha_user_id)
             if operation not in OPERATIONS or not isinstance(payload, dict):
                 raise ProfileAuthError()
-            fields = {"setup": {"user_id", "setup_code", "password"}, "authenticate": {"user_id", "credential"}, "commit": {"choice", "revision"}}.get(operation, set())
+            fields = {"setup": {"user_id", "setup_code", "password"}, "authenticate": {"user_id", "credential"}, "enroll_panel": {"method", "credential"}, "commit": {"choice", "revision"}}.get(operation, set())
             if set(payload) != fields or any(not isinstance(value, str) or len(value) > 256 for value in payload.values()):
                 raise ProfileAuthError("invalid_reenrollment_request")
             now = self.auth._clock()
@@ -233,17 +250,100 @@ class MobileReenrollment:
             return {"schema_version": 1, "challenge_id": challenge_id,
                     "challenge": base64.b64encode(canonical).decode(), "expires_at": now + 90}
 
+    def _prove(self, request, request_id, operation, payload, authorization):
+        if not isinstance(authorization, dict):
+            raise ProfileAuthError()
+        challenge = self.challenges.pop(authorization.get("challenge_id"), None)
+        if (not challenge or challenge.get("request_id") != request_id
+                or challenge.get("operation") != operation or challenge.get("payload") != payload
+                or challenge["expires_at"] <= self.auth._clock()
+                or _verify_es256(request["metadata"]["key"], challenge["canonical"], authorization.get("signature", ""))):
+            raise ProfileAuthError("reenrollment_proof_invalid")
+
+    async def enroll_panel(self, *, ha_user_id, request_id, payload, authorization, verify_admin):
+        """Add a removed or reinstalled device again as an Alarm Panel.
+
+        Nothing is restored: a panel's settings belong to the household, and
+        the administrator who types the credential sets it up afresh.
+        """
+        async with self.auth._lock:
+            request = self._request(request_id, ha_user_id)
+            self._prove(request, request_id, "enroll_panel", payload, authorization)
+        # Charges the sign-in throttle, which takes the lock itself.
+        admin = await verify_admin(ProfilePrincipal(
+            user_id="", scope="shared_terminal", login_method="device",
+            device_id="installation:" + request["installation_id"], ha_user_id=ha_user_id,
+            installation_id=request["installation_id"], profile_id=request["profile_id"]))
+        async with self.auth._lock:
+            request = self._request(request_id, ha_user_id)
+            task = create_config_transaction_task(self._commit_panel(request, admin))
+            try:
+                await asyncio.shield(task)
+            except asyncio.CancelledError:
+                await finish_config_transaction_task(task)
+                raise
+            record = self._committed(request)
+            self._retire_source_connections(request)
+            return {"schema_version": 1, "status": "committed", "profile_id": request["profile_id"],
+                    "device_id": record["device_id"], "choice": "fresh", "session": None}
+
+    async def _commit_panel(self, request, admin):
+        async with storage_config_transaction(self.storage):
+            existing = self._committed(request)
+            if existing is not None:
+                if not self._is_panel(existing):
+                    raise ProfileAuthError("reenrollment_already_committed")
+                return
+            sources = self._request_matches(request)
+            if self.devices.get_by_profile(request["profile_id"]) is not None:
+                raise ProfileAuthError("reenrollment_fresh_profile_required")
+            rollback = capture_containers(self.storage.data, REPLACEMENT_DOMAINS)
+            try:
+                metadata = request["metadata"]
+                now, device_id = _utc_iso(), "mobile_" + uuid4().hex
+                revoked = []
+                for old in sources:
+                    if old.get("status") != "revoked":
+                        self.devices._set_status_in_memory(old["device_id"], "revoked")
+                        old["revocation_reason"] = "authenticated_replacement"
+                        revoked.append(old)
+                record = {key: metadata[key] for key in (
+                    "profile_id", "ha_user_id", "installation_id", "platform",
+                    "app_version", "device_name", "ha_registration_id")}
+                target_id = "rubise_app_" + device_id
+                record.update(device_id=device_id, assigned_user_id=None,
+                              native_target_id=target_id, native_target_enabled=False,
+                              usage_profile="shared_alarm_interface",
+                              approved_usage_profile="shared_alarm_interface", status="active",
+                              mobile_setup_required=True, security_epoch=1,
+                              notification_setup_defaults_eligible=True,
+                              device_anchor_key=copy.deepcopy(metadata["key"]),
+                              identity_key=copy.deepcopy(metadata["identity_key"]),
+                              created_at=now, updated_at=now, last_seen_at=now,
+                              last_trusted_activity_at=now, trusted_unlocked_actions_enabled=False,
+                              reenrollment={"request_digest": _fingerprint(metadata), "choice": "fresh",
+                                            "committed_at": self.auth._clock()})
+                self.devices.data["devices"][device_id] = record
+                # A re-added device never adopts an old target, so it needs its
+                # own. Reconciliation turns it on once the app is reachable.
+                self.storage.data.setdefault("notifications", {}).setdefault("devices", {})[target_id] = {
+                    "name": metadata["device_name"], "target_type": "rubise_native_app",
+                    "source": "rubise_registration", "lifecycle_state": "active",
+                    "enabled": False, "available": False, "delivery_preference_configured": False,
+                    "rubise_mobile_device_id": device_id, "settings": {}}
+                self._detach_targets(revoked, now)
+                self.devices._audit_panel_enrolled(record, admin, before=None)
+                await self.devices._persist(
+                    "mobile_panel_reenrolled",
+                    changed_domains=set(REPLACEMENT_DOMAINS) - {"audit_log", "_history_projection_outbox"})
+            except BaseException:
+                rollback()
+                raise
+
     async def execute(self, *, ha_user_id, request_id, operation, payload, authorization):
         async with self.auth._lock:
             request = self._request(request_id, ha_user_id)
-            if not isinstance(authorization, dict):
-                raise ProfileAuthError()
-            challenge = self.challenges.pop(authorization.get("challenge_id"), None)
-            if (not challenge or challenge.get("request_id") != request_id
-                    or challenge.get("operation") != operation or challenge.get("payload") != payload
-                    or challenge["expires_at"] <= self.auth._clock()
-                    or _verify_es256(request["metadata"]["key"], challenge["canonical"], authorization.get("signature", ""))):
-                raise ProfileAuthError("reenrollment_proof_invalid")
+            self._prove(request, request_id, operation, payload, authorization)
             if operation == "setup":
                 if self._committed(request):
                     raise ProfileAuthError("reenrollment_already_committed")
@@ -492,24 +592,7 @@ class MobileReenrollment:
                         record["departure_evidence_after"] = now
                     # Transfer only reviewed routes first, then detach all remaining
                     # references to obsolete authority, including administrator routes.
-                    from .notification_device_lifecycle import exclude_notification_target
-                    for old in revoked:
-                        old_target_id = old.get("native_target_id")
-                        old_target = self.storage.data["notifications"]["devices"].get(old_target_id)
-                        if isinstance(old_target, dict):
-                            exclude_notification_target(self.storage.data, old_target_id, excluded_at=now)
-                            old_target.update(available=False, rubise_mobile_status="revoked",
-                                              availability_reason="rubise_mobile_device_revoked")
-                            security = old_target.get("companion_security")
-                            if isinstance(security, dict):
-                                security.update(assigned_user_id="", usage_profile="notification_only",
-                                                secure_action_enabled=False, default_policy="inherit",
-                                                pin_fallback=False, action_overrides={},
-                                                assigned_at=None, updated_at=now)
-                            for field in ("rubise_mobile_device_id", "rubise_profile_id", "rubise_installation_id",
-                                          "rubise_assigned_user_id", "rubise_usage_profile", "mobile_app_device_id",
-                                          "mobile_app_webhook_id", "push_registration_linked"):
-                                old_target.pop(field, None)
+                    self._detach_targets(revoked, now)
                     self.devices._mark_departure_reconciliation_pending()
                     self.devices.data["revision"] += 1
                     audit = getattr(self.storage, "append_config_audit", None)
@@ -544,6 +627,27 @@ class MobileReenrollment:
                     else:
                         self._retire_source_connections(request)
                     raise
+
+    def _detach_targets(self, revoked, now):
+        from .notification_device_lifecycle import exclude_notification_target
+        for old in revoked:
+            old_target_id = old.get("native_target_id")
+            old_target = self.storage.data.get("notifications", {}).get("devices", {}).get(old_target_id)
+            if not isinstance(old_target, dict):
+                continue
+            exclude_notification_target(self.storage.data, old_target_id, excluded_at=now)
+            old_target.update(available=False, rubise_mobile_status="revoked",
+                              availability_reason="rubise_mobile_device_revoked")
+            security = old_target.get("companion_security")
+            if isinstance(security, dict):
+                security.update(assigned_user_id="", usage_profile="notification_only",
+                                secure_action_enabled=False, default_policy="inherit",
+                                pin_fallback=False, action_overrides={},
+                                assigned_at=None, updated_at=now)
+            for field in ("rubise_mobile_device_id", "rubise_profile_id", "rubise_installation_id",
+                          "rubise_assigned_user_id", "rubise_usage_profile", "mobile_app_device_id",
+                          "mobile_app_webhook_id", "push_registration_linked"):
+                old_target.pop(field, None)
 
     def _retire_source_connections(self, request):
         for source_id in request["source_ids"]:

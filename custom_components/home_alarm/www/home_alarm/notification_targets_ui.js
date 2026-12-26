@@ -15,7 +15,9 @@ function targetType(id, target) {
 function targetReadiness(target, isRubiseApp) {
   if (isRubiseApp && (
     String(target?.rubise_mobile_status || "").trim().toLowerCase() !== "active"
-    || !String(target?.rubise_assigned_user_id || "").trim()
+    // An Alarm Panel belongs to the home, not to a person.
+    || (!String(target?.rubise_assigned_user_id || "").trim()
+      && target?.rubise_usage_profile !== "shared_alarm_interface")
     || !String(target?.mobile_app_webhook_id || "").trim()
   )) return "needs_attention";
   if (target?.enabled !== true) return "disabled";
