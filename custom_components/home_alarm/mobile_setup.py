@@ -127,6 +127,8 @@ class MobileSetupService:
                 # Tells the app this Home Assistant keeps alarm_presentation.siren_minutes;
                 # an older one refuses the whole alarm_presentation with an unknown key.
                 "siren_minutes_choices": list(ALARM_SIREN_MINUTES),
+                # Likewise for alarm_presentation.vibration.
+                "alarm_vibration": True,
                 "action_input_default": default_action_input(record.get("usage_profile")),
                 "configuration_editable": not shared,
                 "language_editable": True,

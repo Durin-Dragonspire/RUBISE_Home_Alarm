@@ -99,6 +99,15 @@ def _siren_minutes(value):
     return value
 
 
+def _vibration_ms(low, high):
+    """Same limits as notification_targets.ALARM_VIBRATION_LIMITS."""
+    def check(value):
+        if type(value) is not int or not low <= value <= high:
+            raise vol.Invalid("expected a vibration time in milliseconds")
+        return value
+    return check
+
+
 _DEVICE_SETUP_COMMON = {
     vol.Required("request_id"): str,
     vol.Required("security_epoch"): _strict_nonnegative_int,
@@ -143,6 +152,12 @@ _DEVICE_SETUP_REQUEST_SCHEMA = vol.Any(
                     vol.Optional("persistent"): bool,
                     vol.Optional("repeat_sound"): bool,
                     vol.Optional("siren_minutes"): _siren_minutes,
+                    vol.Optional("vibration"): {
+                        vol.Required("style"): vol.In(("pulsing", "short")),
+                        vol.Required("total_ms"): _vibration_ms(2000, 60000),
+                        vol.Required("pulse_ms"): _vibration_ms(200, 2000),
+                        vol.Required("pause_ms"): _vibration_ms(200, 3000),
+                    },
                 },
             },
         },

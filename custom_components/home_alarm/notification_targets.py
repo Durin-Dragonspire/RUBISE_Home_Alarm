@@ -1380,6 +1380,21 @@ _ALARM_PRESENTATION_FLAGS = ("persistent", "repeat_sound")
 # How long a phone's own siren may ring; 0 rings until the incident ends.
 # The phone treats a missing value as 30. Home Assistant only stores it.
 ALARM_SIREN_MINUTES = (0, 1, 5, 10, 15, 30)
+# How a phone vibrates for an alarm: "pulsing" for total_ms, or "short" like any
+# notification. The phone treats a missing value as pulsing for 5 seconds.
+ALARM_VIBRATION_STYLES = ("pulsing", "short")
+ALARM_VIBRATION_LIMITS = {"total_ms": (2000, 60000), "pulse_ms": (200, 2000), "pause_ms": (200, 3000)}
+
+
+def validate_alarm_vibration(value) -> dict:
+    """Validate a complete vibration choice."""
+    if not isinstance(value, dict) or set(value) != {"style", *ALARM_VIBRATION_LIMITS} or (
+            value["style"] not in ALARM_VIBRATION_STYLES):
+        raise ValueError("invalid_alarm_presentation")
+    for key, (low, high) in ALARM_VIBRATION_LIMITS.items():
+        if type(value[key]) is not int or not low <= value[key] <= high:
+            raise ValueError("invalid_alarm_presentation")
+    return dict(value)
 
 
 def default_alarm_presentation(usage_profile: str | None) -> dict:
@@ -1392,7 +1407,7 @@ def default_alarm_presentation(usage_profile: str | None) -> dict:
 def validate_alarm_presentation(value) -> dict:
     """Validate a saved choice; any subset of the fields may be given."""
     if not isinstance(value, dict) or not value or set(value) - {
-            "style", "sound", "siren_minutes", *_ALARM_PRESENTATION_FLAGS}:
+            "style", "sound", "siren_minutes", "vibration", *_ALARM_PRESENTATION_FLAGS}:
         raise ValueError("invalid_alarm_presentation")
     if "siren_minutes" in value and (
             type(value["siren_minutes"]) is not int or value["siren_minutes"] not in ALARM_SIREN_MINUTES):
@@ -1413,6 +1428,8 @@ def validate_alarm_presentation(value) -> dict:
             clean[key] = value[key]
     if "siren_minutes" in value:
         clean["siren_minutes"] = value["siren_minutes"]
+    if "vibration" in value:
+        clean["vibration"] = validate_alarm_vibration(value["vibration"])
     return clean
 
 
