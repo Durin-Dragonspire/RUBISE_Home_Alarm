@@ -23,7 +23,9 @@ dashboard and a panel in the sidebar where everything is set up, **without YAML*
 [Other features](#other-features) ·
 [About the project](#about-the-project) ·
 [Videos](https://rubise.eu/videos/) ·
-[Website and documentation](https://rubise.eu/)
+[Website](https://rubise.eu/) ·
+[Manual](https://rubise.eu/docs/manual/) ·
+[All guides](https://rubise.eu/docs/)
 
 ![A Home Assistant dashboard in dark mode with the RUBISE alarm card armed in Away mode, beside the doors, windows and motion sensors](images/dashboard.webp)
 
