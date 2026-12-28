@@ -261,20 +261,21 @@ departure rules and more sensor controls, and turns an Android tablet into a ful
 alarm panel. It will be released once its reliability testing is finished. You can
 [join the waiting list](https://rubise.eu/app/#waiting-list) on the website.
 
-![The RUBISE phone app in three states: armed away, the entry delay with its countdown, and the alarm triggered with a Disarm button](images/app-screens.webp)
+![The RUBISE phone app in three states, each with a large status panel and a Disarm button: armed away, the amber entry delay with its countdown, and the red alarm](images/app-screens.webp)
 
 On Android, an alarm can take over the whole screen and ring like a phone call. You
 can arm and disarm from anywhere and put widgets on your home screen. A phone can
 also be set up to only receive alerts.
 
 It has eight color themes in light and dark, or you can build one from your own
-colors:
+colors. Each picture shows the light version on the left and the dark one on the
+right:
 
-![The app's alarm screen in the RUBISE, Merlot, Green, Blue, Violet, Graphite, Burgundy and Emerald themes, and in a custom theme](images/app-themes.webp)
+![The app's alarm screen in the RUBISE, Merlot, Green, Blue, Violet, Graphite, Burgundy and Emerald themes, and in a custom theme, each half light and half dark](images/app-themes.webp)
 
-There are sixteen layouts for the alarm screen. These are four of them:
+There are sixteen layouts for the alarm screen. These are six of them:
 
-![The alarm screen in four of its layouts: Status dial, Color block, Compact and Activity first](images/app-layouts.webp)
+![The alarm screen in six of its layouts: Clear Status, State-in-Dial, Color-Block Status, Timeline First, Bottom-Reach Controls and Compact Control Desk](images/app-layouts.webp)
 
 On a tablet by the door, Alarm Panel mode shows the time, the alarm and a keypad.
 It has its own siren, and it reads NFC tags, QR codes and barcodes.
