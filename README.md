@@ -1,4 +1,4 @@
-![RUBISE Home Alarm: the emblem, a red bird in a beret holding a ruby inside a gold-edged shield, beside the name](images/banner.webp)
+![RUBISE Home Alarm: the crest, a penguin in red holding a ruby inside a gold-edged shield, beside the name](images/banner.webp)
 
 # RUBISE Home Alarm
 
@@ -21,6 +21,7 @@ dashboard and a panel in the sidebar where everything is set up, **without YAML*
 [Hardware](#hardware-and-integrations) ·
 [Other features](#other-features) ·
 [About the project](#about-the-project) ·
+[Videos](https://rubise.eu/videos/) ·
 [Website and documentation](https://rubise.eu/)
 
 ![A Home Assistant dashboard in dark mode with the RUBISE alarm card armed in Away mode, beside the doors, windows and motion sensors](images/dashboard.webp)
@@ -171,8 +172,8 @@ never use the alarm sound.
 ![Animation: a robber forces someone to switch off the alarm, they type the duress PIN, the card says Disarmed, and a friend gets the message and calls the police](images/calm-screen.gif)
 
 You can raise an **SOS** with a panic button, an SOS PIN, a wall keypad, or a button
-or hidden gesture on the alarm card. It can stay silent, sound the sirens, tell only
-your contacts, or trigger the full alarm.
+or hidden gesture on the alarm card. It can stay silent, tell only your contacts, or
+trigger the full alarm. An Alarm Reaction can also sound a siren for it.
 
 ![SOS and duress: who gets told, the readiness check and the PIN settings](images/sos.webp)
 
@@ -253,16 +254,18 @@ PINs and raw card numbers are never written to it.
 
 ## The phone app (coming soon)
 
-The RUBISE app is being built for what the Companion app can't do with notifications
-and alerts. It also has its own phone departure rules and more sensor controls, and
-turns an Android tablet into a full alarm panel. It will be released once its
-reliability testing is finished.
+The RUBISE app is coming to **Android and iPhone**. It's being built for what the
+Companion app can't do with notifications and alerts. It also has its own phone
+departure rules and more sensor controls, and turns an Android tablet into a full
+alarm panel. It's a separate commercial product, and it will be released once its
+reliability testing is finished. You can
+[join the waiting list](https://rubise.eu/app/#waiting-list) on the website.
 
 ![The RUBISE phone app in three states: armed away, the entry delay with its countdown, and the alarm triggered with a Disarm button](images/app-screens.webp)
 
-An alarm can take over the whole screen and ring like a phone call. You can arm and
-disarm from anywhere and put widgets on your home screen. A phone can also be set
-up to only receive alerts.
+On Android, an alarm can take over the whole screen and ring like a phone call. You
+can arm and disarm from anywhere and put widgets on your home screen. A phone can
+also be set up to only receive alerts.
 
 It has eight color themes in light and dark, or you can build one from your own
 colors:
@@ -364,7 +367,7 @@ after a restart or a lost connection.
 | YAML Builder | Wiring preview |
 | :---: | :---: |
 | ![The YAML Builder with an entrance keypad, an RF receiver and a garage status display](images/esphome-builder.webp) | ![The wiring preview for the entrance keypad](images/esphome-wiring.webp) |
-| Pick a role and a board to get a starting file. | Check the pins before you solder. |
+| Pick a role and a board to get a starting file. | Move wires, fix pin problems and tick off each connection before you solder. |
 
 | Role | What it does |
 | --- | --- |
@@ -398,6 +401,11 @@ battery and tamper codes. There's also a live view of what the receiver picks up
 | Overview | Pairing |
 | :---: | :---: |
 | ![RF Bridge quick actions and the latest activity of paired sensors](images/rf-overview.webp) | ![Choosing a sensor type for guided 433 MHz pairing](images/rf-pairing.webp) |
+
+These sensors aren't encrypted, so someone nearby can listen to them, copy their
+codes or jam them. They're good enough for a shed, a garage or a second sensor, but
+use something better for the front door. The website explains
+[the risks and what to use instead](https://rubise.eu/docs/articles/433-mhz-alarm-sensors/).
 
 ### MQTT Manager
 
@@ -494,7 +502,12 @@ actions:
       brightness_pct: 100
 ```
 
-You can do the same without YAML, with an **Alarm Reaction** in Recipes.
+You can do the same without YAML, with an **Alarm Reaction** in Recipes. The
+[automations guide](https://rubise.eu/docs/automations/) lists the services and events.
+
+An AI agent with access to your Home Assistant can also do much of the setup. Guided
+setup is still the best place to start, but there's
+[a page for you and your agent](https://rubise.eu/docs/ai-agents/).
 
 ## Good to know
 
@@ -560,6 +573,33 @@ My own setup has been running on it since March. The same storage has carried
 over through every version I've installed since then, and it still works,
 including sensors I paired in the early days. I think that says a lot about how
 reliable it is.
+
+It has had three names. `home_alarm` was the working name, when it was only meant
+for my own home. **SPIKE Home Alarm** came from Spike, an old poodle who made a lot
+of noise every time he heard something outside. He was a good alarm. Unfortunately,
+too many things already share his name. **RUBISE** comes from the precious stone.
+It's also a capital city I invented for another creative work. The penguin in the
+logo is Pinguini, a character of mine, holding a ruby.
+
+<details>
+<summary><b>A year of work</b></summary>
+
+| When | What |
+| --- | --- |
+| December 2025 | The first code, two days before Christmas. By New Year's Eve, 433 MHz sensors can be paired. |
+| March 2026 | The prototype is good enough to run in my own home. It still does. |
+| April 2026 | The panel and Alarm History take shape, and the ESPHome Manager replaces hand-written YAML. |
+| May 2026 | The 433 MHz bridge becomes part of the alarm, and MQTT follows. The project is now called SPIKE Home Alarm. |
+| July 2026 | The Credential Manager and a guided test of the whole alarm. Deployment 120 goes in on the last day of the month. |
+| August 2026 | Tag and fingerprint readers. Work on the phone app begins. |
+| September 2026 | Cameras, and backup delivery for alerts when Home Assistant can't reach a phone. |
+| October 2026 | MQTT sensors can be added by triggering them, and arming warns about doors and windows left open. |
+| November 2026 | Notification delivery is rebuilt and checks for alerts a phone missed. Phones can have an SOS button. |
+| December 2026 | Zones that are always on, zones that wait for a second sensor, and absent household members. After 226 deployments, the project is renamed RUBISE. |
+
+The [website](https://rubise.eu/about/) shows the panel in April beside today's.
+
+</details>
 
 I made RUBISE for my own personal use, and it will be maintained because I use
 it myself. I wouldn't call it feature complete yet, but it's close, and I listen
