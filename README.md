@@ -257,8 +257,7 @@ PINs and raw card numbers are never written to it.
 The RUBISE app is coming to **Android and iPhone**. It's being built for what the
 Companion app can't do with notifications and alerts. It also has its own phone
 departure rules and more sensor controls, and turns an Android tablet into a full
-alarm panel. It's a separate commercial product, and it will be released once its
-reliability testing is finished. You can
+alarm panel. It will be released once its reliability testing is finished. You can
 [join the waiting list](https://rubise.eu/app/#waiting-list) on the website.
 
 ![The RUBISE phone app in three states: armed away, the entry delay with its countdown, and the alarm triggered with a Disarm button](images/app-screens.webp)
