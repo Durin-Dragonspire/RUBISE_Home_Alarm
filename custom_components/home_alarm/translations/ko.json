@@ -1,0 +1,719 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "RUBISE Home Alarm 설정",
+        "description": "6–12자리의 고유한 관리자 PIN을 선택하세요. 저장소에서는 복구할 수 없습니다.",
+        "data": {
+          "admin_pin": "관리자 PIN",
+          "admin_pin_confirmation": "관리자 PIN 확인"
+        }
+      },
+      "existing_data": {
+        "title": "RUBISE Home Alarm 설정",
+        "description": "RUBISE가 이전 설치의 저장된 설정을 찾았습니다. 이 설정이 다시 사용되며 기존 사용자의 PIN은 그대로 유지됩니다. 새 관리자 PIN은 설정되지 않습니다."
+      },
+      "disclaimer": {
+        "title": "안전 고지 및 면책 조항",
+        "description": "RUBISE Home Alarm은 직접 설치하고 관리하는 시스템용 소프트웨어입니다. 인증된 경보 시스템이나 관제 서비스가 아니며, 사용자를 대신해 긴급 구조 기관에 연락해 주는 사람은 없습니다. 무료이든 유료이든 어떠한 보증 없이 있는 그대로 제공되며, 설치, 테스트 및 법규 준수에 대한 책임은 전적으로 사용자에게 있습니다. 법률이 허용하는 최대 한도 내에서 RUBISE는 알람이 울리지 않거나 알림이 도착하지 않는 경우를 포함하여 어떠한 손실이나 손해에 대해서도 책임을 지지 않습니다.\n\n계속하기 전에 [안전 고지, 면책 조항 및 책임 제한 전문]({url})을 읽어 보세요. 이 문서는 통합 구성요소에도 DISCLAIMER.md 파일로 포함되어 있습니다.",
+        "data": {
+          "accept_disclaimer": "안전 고지 및 면책 조항을 읽었으며 이에 동의합니다"
+        }
+      }
+    },
+    "error": {
+      "admin_pin_format": "6–12자리를 사용하세요.",
+      "admin_pin_weak": "더 예측하기 어려운 PIN을 선택하세요.",
+      "admin_pin_mismatch": "PIN 확인이 일치하지 않습니다.",
+      "disclaimer_required": "RUBISE Home Alarm을 설정하려면 안전 고지 및 면책 조항에 동의해야 합니다."
+    },
+    "abort": {
+      "single_instance_allowed": "RUBISE Home Alarm은 이미 구성되어 있습니다."
+    }
+  },
+  "options": {
+    "error": {
+      "confirmation_required": "복구를 확인하려면 RESET CONFIG LOCK을 정확히 입력하세요.",
+      "storage_unavailable": "RUBISE 저장소를 사용할 수 없습니다.",
+      "already_exists": "이미 존재합니다.",
+      "sos_test_confirmation_required": "SOS 테스트를 보내기 전에 확인란을 선택하여 확인하세요.",
+      "invalid": "올바르지 않은 값입니다.",
+      "invalid_admin_pin": "관리자 PIN이 아닙니다.",
+      "invalid_pin": "4~10자리를 사용하세요.",
+      "invalid_sensor_id": "소문자, 숫자, 밑줄을 사용하세요.",
+      "last_admin": "마지막 관리자는 삭제하거나 권한을 낮출 수 없습니다.",
+      "pin_mismatch": "PIN이 일치하지 않습니다.",
+      "pin_not_unique": "이미 사용 중인 PIN입니다.",
+      "default_pin_disarms": "먼저 강압 PIN을 변경하세요. 기본 비상 PIN으로는 경비를 해제할 수 없습니다.",
+      "required": "필수 항목입니다.",
+      "sensor_id_exists": "해당 ID의 센서가 이미 있습니다."
+    },
+    "abort": {
+      "config_locked": "Config Lock이 이 변경을 차단합니다. 잠겨서 접근할 수 없는 경우 복구 화면을 사용하세요.",
+      "alarm_unavailable": "지금은 알람을 사용할 수 없습니다.",
+      "no_sensors": "구성된 센서가 없습니다.",
+      "no_sources": "구성된 비상 소스가 없습니다.",
+      "no_users": "구성된 사용자가 없습니다.",
+      "not_authenticated": "관리자 확인에 실패했습니다.",
+      "sensor_not_found": "해당 센서가 더 이상 존재하지 않습니다.",
+      "source_not_found": "해당 비상 소스가 더 이상 존재하지 않습니다.",
+      "storage_unavailable": "RUBISE 저장소를 사용할 수 없습니다.",
+      "user_not_found": "해당 사용자가 더 이상 존재하지 않습니다.",
+      "zone_not_found": "해당 구역이 더 이상 존재하지 않습니다."
+    },
+    "step": {
+      "users_add": {
+        "title": "사용자 추가",
+        "data": {
+          "name": "이름",
+          "pin": "PIN",
+          "confirm_pin": "PIN 확인",
+          "role": "역할"
+        },
+        "data_description": {
+          "pin": "4~10자리이며 사용자 PIN 및 비상 PIN 사이에서 중복될 수 없습니다.",
+          "role": "관리자는 경비 설정, 경비 해제 및 설정 변경이 가능합니다. 사용자는 경비 설정과 경비 해제가 가능합니다. 게스트는 경비 설정만 가능합니다."
+        }
+      },
+      "users_select": {
+        "title": "사용자 선택",
+        "data": {
+          "user_id": "사용자"
+        }
+      },
+      "users_edit": {
+        "title": "사용자 편집",
+        "data": {
+          "name": "이름",
+          "role": "역할",
+          "enabled": "사용"
+        }
+      },
+      "users_change_pin_auth": {
+        "title": "관리자 PIN으로 확인",
+        "data": {
+          "admin_pin": "관리자 PIN"
+        }
+      },
+      "users_change_pin_new": {
+        "title": "새 PIN 설정",
+        "data": {
+          "new_pin": "새 PIN",
+          "confirm_pin": "새 PIN 확인"
+        }
+      },
+      "users_remove": {
+        "title": "사용자 삭제",
+        "description": "이 사용자와 해당 PIN을 삭제합니다. 사용자의 인증 정보는 더 이상 작동하지 않습니다."
+      },
+      "users_lockout": {
+        "title": "PIN 잠금",
+        "data": {
+          "enabled": "PIN을 반복해서 잘못 입력하면 잠금",
+          "log_failed_attempts": "실패한 시도를 기록에 남기기",
+          "max_failures": "잠금 전 허용되는 PIN 오류 횟수",
+          "initial_lockout_seconds": "첫 잠금 시간(초)",
+          "multiplier": "반복할 때마다 잠금 시간에 곱할 배수"
+        }
+      },
+      "users_sos_settings": {
+        "title": "SOS / 강압 설정",
+        "data": {
+          "enabled": "SOS / 강압 사용",
+          "pin_enabled": "강압 PIN 사용",
+          "allow_lockout_bypass": "PIN 잠금 중에도 강압 PIN 작동",
+          "silent_success": "강압 PIN 입력 후 정상 성공 화면 표시",
+          "pin_behavior": "강압 PIN 동작",
+          "source_behavior": "비상 소스 동작",
+          "log_to_history": "사건을 기록에 남기기",
+          "notification_groups": "알림을 받을 그룹",
+          "notification_devices": "알림을 받을 기기",
+          "confirm_default_pin": "기본 비상 PIN 허용(테스트 전용)"
+        }
+      },
+      "users_sos_change_pin_auth": {
+        "title": "관리자 PIN으로 확인",
+        "data": {
+          "admin_pin": "관리자 PIN"
+        }
+      },
+      "users_sos_change_pin_new": {
+        "title": "강압 PIN 설정",
+        "data": {
+          "new_pin": "새 강압 PIN",
+          "confirm_pin": "강압 PIN 확인"
+        }
+      },
+      "users_sos_clear_policy_auth": {
+        "title": "관리자 PIN으로 확인",
+        "data": {
+          "admin_pin": "관리자 PIN"
+        }
+      },
+      "users_sos_clear_policy": {
+        "title": "사건 종료",
+        "data": {
+          "require_admin_to_clear": "사건을 종료하려면 관리자 PIN 필요"
+        }
+      },
+      "users_sos_source_select": {
+        "title": "비상 소스 선택",
+        "data": {
+          "source_id": "비상 소스"
+        }
+      },
+      "users_sos_source_add": {
+        "title": "비상 소스 추가",
+        "data": {
+          "label": "이름",
+          "managed_sensor_id": "센서",
+          "enabled": "사용"
+        }
+      },
+      "users_sos_source_delete": {
+        "title": "비상 소스 삭제",
+        "description": "이 비상 소스를 삭제합니다. 더 이상 SOS 사건을 시작하지 않습니다."
+      },
+      "users_sos_test": {
+        "title": "SOS 테스트 보내기",
+        "description": "테스트 SOS 사건을 생성하고 SOS / 강압 연락처에 긴급 알림을 보냅니다. 먼저 연락처에 테스트라고 알려 주세요.",
+        "data": {
+          "confirm": "연락처에 알렸으며 테스트를 보내겠습니다"
+        }
+      },
+      "users_sos_clear_auth": {
+        "title": "진행 중인 사건 종료",
+        "data": {
+          "admin_pin": "관리자 PIN"
+        }
+      },
+      "mode_home": {
+        "title": "재택 모드",
+        "description": "구역별 지연 필드는 구역 이름을 따라 지정됩니다(ztd_ 뒤에 구역 ID). -1은 모드의 지연 시간을 사용하고, 0은 즉시를 의미합니다.",
+        "data": {
+          "enabled": "모드 사용",
+          "label": "레이블",
+          "exit_delay": "퇴장 지연(초)",
+          "entry_delay": "진입 지연(초)",
+          "trigger_delay": "자동 초기화 전 사이렌 울림 시간(초)",
+          "trigger_type": "알람 발생 유형",
+          "auto_reset_after_timeout": "사이렌 시간이 지난 후 자동 초기화",
+          "active_zones": "보호 구역"
+        }
+      },
+      "mode_away": {
+        "title": "외출 모드",
+        "description": "구역별 지연 필드는 구역 이름을 따라 지정됩니다(ztd_ 뒤에 구역 ID). -1은 모드의 지연 시간을 사용하고, 0은 즉시를 의미합니다.",
+        "data": {
+          "enabled": "모드 사용",
+          "label": "레이블",
+          "exit_delay": "퇴장 지연(초)",
+          "entry_delay": "진입 지연(초)",
+          "trigger_delay": "자동 초기화 전 사이렌 울림 시간(초)",
+          "trigger_type": "알람 발생 유형",
+          "auto_reset_after_timeout": "사이렌 시간이 지난 후 자동 초기화",
+          "active_zones": "보호 구역"
+        }
+      },
+      "mode_night": {
+        "title": "야간 모드",
+        "description": "구역별 지연 필드는 구역 이름을 따라 지정됩니다(ztd_ 뒤에 구역 ID). -1은 모드의 지연 시간을 사용하고, 0은 즉시를 의미합니다.",
+        "data": {
+          "enabled": "모드 사용",
+          "label": "레이블",
+          "exit_delay": "퇴장 지연(초)",
+          "entry_delay": "진입 지연(초)",
+          "trigger_delay": "자동 초기화 전 사이렌 울림 시간(초)",
+          "trigger_type": "알람 발생 유형",
+          "auto_reset_after_timeout": "사이렌 시간이 지난 후 자동 초기화",
+          "active_zones": "보호 구역"
+        }
+      },
+      "mode_vacation": {
+        "title": "휴가 모드",
+        "description": "구역별 지연 필드는 구역 이름을 따라 지정됩니다(ztd_ 뒤에 구역 ID). -1은 모드의 지연 시간을 사용하고, 0은 즉시를 의미합니다.",
+        "data": {
+          "enabled": "모드 사용",
+          "label": "레이블",
+          "exit_delay": "퇴장 지연(초)",
+          "entry_delay": "진입 지연(초)",
+          "trigger_delay": "자동 초기화 전 사이렌 울림 시간(초)",
+          "trigger_type": "알람 발생 유형",
+          "auto_reset_after_timeout": "사이렌 시간이 지난 후 자동 초기화",
+          "active_zones": "보호 구역"
+        }
+      },
+      "mode_custom_bypass": {
+        "title": "맞춤형 우회 모드",
+        "description": "구역별 지연 필드는 구역 이름을 따라 지정됩니다(ztd_ 뒤에 구역 ID). -1은 모드의 지연 시간을 사용하고, 0은 즉시를 의미합니다.",
+        "data": {
+          "enabled": "모드 사용",
+          "label": "레이블",
+          "exit_delay": "퇴장 지연(초)",
+          "entry_delay": "진입 지연(초)",
+          "trigger_delay": "자동 초기화 전 사이렌 울림 시간(초)",
+          "trigger_type": "알람 발생 유형",
+          "auto_reset_after_timeout": "사이렌 시간이 지난 후 자동 초기화",
+          "active_zones": "보호 구역"
+        }
+      },
+      "alarm_modes_ui": {
+        "title": "모드 표시",
+        "data": {
+          "hide_disabled_modes": "컨트롤에서 사용 안 함 모드 숨기기"
+        }
+      },
+      "zone_select_edit": {
+        "title": "편집할 구역 선택",
+        "data": {
+          "zone_key": "구역"
+        }
+      },
+      "zone_edit": {
+        "title": "구역 편집",
+        "data": {
+          "name": "이름",
+          "sensors": "센서"
+        }
+      },
+      "zone_add": {
+        "title": "구역 추가",
+        "data": {
+          "name": "이름"
+        }
+      },
+      "zone_select_delete": {
+        "title": "삭제할 구역 선택",
+        "data": {
+          "zone_key": "구역"
+        }
+      },
+      "notifications": {
+        "title": "알림",
+        "data": {
+          "enabled": "알림 보내기"
+        }
+      },
+      "notifications_devices": {
+        "title": "알림 기기",
+        "data": {
+          "devices": "알림을 받을 기기"
+        }
+      },
+      "notifications_configure_menu": {
+        "title": "기기 선택",
+        "data": {
+          "device": "기기"
+        }
+      },
+      "notifications_device_settings": {
+        "title": "기기 알림 설정",
+        "data": {
+          "language": "언어",
+          "notification_mode": "기본 전달 방식",
+          "esc_enabled": "확인할 때까지 반복",
+          "esc_interval_seconds": "반복 간격(초)",
+          "esc_max_repeats": "최대 반복 횟수(0 = 제한 없음)",
+          "esc_mode_override": "반복 알림의 전달 방식"
+        }
+      },
+      "notifications_groups": {
+        "title": "알림 그룹",
+        "data": {
+          "security_admin": "보안 관리자 그룹"
+        }
+      },
+      "notifications_reminder": {
+        "title": "알람 리마인더",
+        "data": {
+          "reminder_enabled": "알람이 계속 발생 중인 동안 리마인더 보내기",
+          "require_new_event": "새로운 센서 활동이 있은 후에만 리마인더 보내기",
+          "use_auto_reset_delay": "모드의 자동 초기화 지연 시간 사용",
+          "custom_delay_seconds": "리마인더 지연 시간(초)"
+        }
+      },
+      "system": {
+        "title": "시스템 설정",
+        "data": {
+          "show_config_panel": "사이드바에 RUBISE 패널 표시",
+          "reset_config_lock": "Config Lock 초기화(복구)",
+          "reset_config_lock_confirmation": "확인하려면 RESET CONFIG LOCK 입력"
+        }
+      },
+      "sensors_add": {
+        "title": "센서 추가",
+        "data": {
+          "sensor_id": "센서 ID",
+          "sensor_name": "이름",
+          "sensor_type": "유형",
+          "enabled": "사용"
+        }
+      },
+      "sensors_select": {
+        "title": "센서 선택",
+        "data": {
+          "sensor_id": "센서"
+        }
+      },
+      "sensors_edit": {
+        "title": "센서 편집",
+        "data": {
+          "sensor_name": "이름",
+          "sensor_type": "유형",
+          "enabled": "사용"
+        }
+      },
+      "sensors_remove": {
+        "title": "센서 삭제",
+        "data": {
+          "clear_stats": "통계도 함께 삭제"
+        }
+      },
+      "recipes_reaction_add": {
+        "title": "알람 반응 추가",
+        "data": {
+          "label": "이름",
+          "trigger_states": "알람이 다음 상태가 되면 실행",
+          "domain": "동작 도메인",
+          "service": "동작",
+          "entity_id": "대상 엔티티"
+        }
+      },
+      "recipes_adapter_add": {
+        "title": "입력 어댑터 추가",
+        "data": {
+          "label": "이름",
+          "entity_id": "소스 엔티티",
+          "active_states": "활성으로 간주할 상태",
+          "target_sensor_id": "RUBISE 센서"
+        }
+      },
+      "recipes_schedule_add": {
+        "title": "휴가 일정 추가",
+        "data": {
+          "label": "이름",
+          "on_time": "켜는 시각",
+          "off_time": "끄는 시각",
+          "entity_id": "엔티티",
+          "domain": "도메인",
+          "only_when_armed_vacation": "휴가 경비 중일 때만"
+        }
+      },
+      "sensor_alerts": {
+        "title": "센서 알림",
+        "data": {
+          "enabled": "센서 알림 사용"
+        }
+      },
+      "sensor_alerts_add": {
+        "title": "센서 알림 추가",
+        "data": {
+          "name": "이름",
+          "enabled": "사용",
+          "type": "감시 대상",
+          "sensors": "센서",
+          "zones": "구역",
+          "event_types": "이벤트",
+          "cooldown_seconds": "대기 시간(초)",
+          "mode_filter_enabled": "일부 알람 모드에서만",
+          "mode_filter_modes": "알람 모드",
+          "target_groups": "알림을 받을 그룹",
+          "target_devices": "알림을 받을 기기"
+        }
+      },
+      "sensor_alerts_select": {
+        "title": "센서 알림 선택",
+        "data": {
+          "rule_id": "센서 알림"
+        }
+      },
+      "sensor_alerts_edit": {
+        "title": "센서 알림 편집",
+        "data": {
+          "name": "이름",
+          "enabled": "사용",
+          "type": "감시 대상",
+          "sensors": "센서",
+          "zones": "구역",
+          "event_types": "이벤트",
+          "cooldown_seconds": "대기 시간(초)",
+          "mode_filter_enabled": "일부 알람 모드에서만",
+          "mode_filter_modes": "알람 모드",
+          "target_groups": "알림을 받을 그룹",
+          "target_devices": "알림을 받을 기기",
+          "delete": "이 센서 알림 삭제"
+        }
+      },
+      "init": {
+        "menu_options": {
+          "system_recovery": "⚙️ Config Lock 복구",
+          "users": "👥 사용자 관리",
+          "alarm_modes": "🛡 알람 모드",
+          "zones": "📍 센서 구역",
+          "sensors": "📡 센서 관리자",
+          "recipes": "⚡ 자동화 레시피",
+          "notifications": "🔔 알림",
+          "sensor_alerts": "🚨 센서 알림",
+          "system": "⚙️ 시스템 설정"
+        }
+      },
+      "users": {
+        "menu_options": {
+          "users_add": "➕ 사용자 추가",
+          "users_select": "✏️ 기존 사용자 관리",
+          "users_lockout": "🔒 잠금 설정",
+          "users_sos": "SOS / 강압 모드"
+        }
+      },
+      "users_manage": {
+        "menu_options": {
+          "users_edit": "✏️ 사용자 정보 편집",
+          "users_change_pin_auth": "🔑 PIN 변경",
+          "users_remove": "🗑️ 사용자 비활성화 / 삭제"
+        }
+      },
+      "users_sos_source_manage": {
+        "menu_options": {
+          "users_sos_source_edit": "소스 편집",
+          "users_sos_source_delete": "소스 삭제"
+        }
+      },
+      "alarm_modes": {
+        "menu_options": {
+          "mode_home": "🏠 재택",
+          "mode_away": "🚶 외출",
+          "mode_night": "🌙 야간",
+          "mode_vacation": "✈️ 휴가",
+          "mode_custom_bypass": "⚡ 맞춤형 우회",
+          "alarm_modes_ui": "🖥 UI 설정"
+        }
+      },
+      "sensors_manage": {
+        "menu_options": {
+          "sensors_edit": "✏️ 센서 편집",
+          "sensors_remove": "🗑️ 센서 삭제"
+        }
+      },
+      "recipes": {
+        "menu_options": {
+          "recipes_reaction_add": "⚡ 알람 동작 추가",
+          "recipes_adapter_add": "📡 센서 소스 추가",
+          "recipes_schedule_add": "📅 휴가 일정 추가"
+        }
+      },
+      "sensor_alerts_menu": {
+        "menu_options": {
+          "sensor_alerts_add": "➕ 규칙 추가",
+          "sensor_alerts_select": "✏️ 규칙 편집 / 삭제"
+        }
+      },
+      "users_sos": {
+        "menu_options": {
+          "users_sos_settings": "설정",
+          "users_sos_change_pin_auth": "SOS PIN 변경",
+          "users_sos_clear_policy_auth": "사건 종료",
+          "users_sos_source_add": "SOS 소스 추가",
+          "users_sos_test": "SOS 테스트",
+          "users_sos_source_select": "SOS 소스 관리",
+          "users_sos_clear_auth": "활성 SOS 해제",
+          "users_sos_clear": "활성 SOS 해제"
+        }
+      },
+      "zones": {
+        "menu_options": {
+          "zone_add": "➕ 구역 추가",
+          "zone_select_edit": "✏️ 구역 편집",
+          "zone_select_delete": "🗑️ 구역 삭제"
+        }
+      },
+      "sensors": {
+        "menu_options": {
+          "sensors_add": "➕ 센서 추가",
+          "sensors_select": "✏️ 기존 센서 관리"
+        }
+      }
+    }
+  },
+  "issues": {
+    "legacy_pin_hashes": {
+      "title": "일부 PIN이 이전 저장 형식을 사용합니다",
+      "description": "다음 PIN은 아직 이전의 더 취약한 형식으로 저장되어 있습니다: {holders}. Home Assistant 저장소가 유출될 경우, 이 형식의 짧은 PIN은 빠르게 복구될 수 있습니다. 각 PIN은 경비 해제 등으로 올바르게 입력될 때 다음번에 자동으로 업그레이드됩니다. 지금 업그레이드하려면 각 사용자가 PIN을 한 번씩 사용하거나, 사용자 또는 SOS / 강압에서 새 PIN을 설정하세요. 이전 형식의 PIN이 남아 있지 않으면 이 알림은 사라집니다."
+    },
+    "native_notifications_blocked": {
+      "title": "{device}에서 RUBISE 알림이 숨겨져 있습니다",
+      "description": "{device}에서 RUBISE 알림을 받았지만, 휴대전화 설정에서 알림 또는 해당 알림 카테고리가 꺼져 있어 표시하지 않았습니다. 다시 켜기 전까지 이 휴대전화에는 알람 알림이 표시되지 않습니다. 해당 휴대전화에서 RUBISE 앱을 열고 알림 > 기기 준비 상태를 확인하세요. 해당 휴대전화에 다음 RUBISE 알림이 표시되면 이 알림은 사라집니다."
+    },
+    "native_alarm_channel_blocked": {
+      "title": "{device}에서 알람 알림을 표시할 수 없습니다",
+      "description": "{device}에서 백그라운드 확인 중 활성 알람을 표시하려 했지만, Android가 해당 알림이 사용하는 RUBISE 알림 카테고리를 숨기고 있습니다. 다시 켜기 전까지 이 휴대전화에는 알람 알림이 표시되지 않습니다. 해당 휴대전화에서 설정 > 알림 > RUBISE를 열거나, RUBISE 앱을 열어 기기 준비 상태를 확인하세요. 문제를 해결한 뒤 휴대전화가 다음에 확인하면 이 알림은 사라집니다."
+    },
+    "rubise_app_notify_name_conflict": {
+      "title": "RUBISE 앱과 다른 휴대전화 앱이 같은 서비스({service})를 공유합니다",
+      "description": "{device}에서 RUBISE 앱 등록과 다른 앱(대개 Home Assistant Companion)이 같은 기기 이름으로 Home Assistant에 등록되었습니다. Home Assistant는 서비스({service})를 둘 중 하나에만 부여하므로, 이 서비스를 사용하는 자동화가 잘못된 앱이나 이미 제거된 앱에 도달할 수 있습니다. RUBISE 알림은 영향을 받지 않으며, RUBISE는 항상 자체 등록으로 직접 전달합니다. 해결하려면 RUBISE > 모바일 기기에서 더 이상 사용하지 않는 RUBISE 등록을 취소하거나, 휴대전화 중 하나의 앱에서 이름을 바꾼 뒤 앱을 다시 여세요. 이름이 더 이상 일치하지 않으면 이 알림은 사라집니다."
+    },
+    "native_location_approximate": {
+      "title": "{device}에서 대략적인 위치를 사용하고 있습니다",
+      "description": "휴대전화 외출 감지 규칙이 {device}에 의존하고 있지만, RUBISE는 해당 휴대전화의 대략적인 위치만 알고 있습니다. RUBISE는 휴대전화가 집에서 멀리 떨어진 뒤에야 외출한 것을 알 수 있으므로, 가까운 곳으로 나가면 이 규칙으로 경비가 설정되지 않습니다. 해당 휴대전화에서 RUBISE 앱을 열어 휴대전화 준비 상태를 확인하거나, Android 설정에서 RUBISE에 대해 정확한 위치 사용을 켜세요. 문제를 해결한 뒤 휴대전화가 다음에 확인하거나, 이에 의존하는 활성 규칙이 없으면 이 알림은 사라집니다."
+    },
+    "native_phone_check_in_overdue": {
+      "title": "{device}의 상태 확인이 중단되었습니다",
+      "description": "{device}에서 Home Assistant로 예상보다 오래 확인이 오지 않았습니다. 전원이 꺼졌거나, 오프라인이거나, Android에서 제한되었을 수 있습니다. 즉시 알림은 여전히 도착할 수 있습니다. 해당 휴대전화에서 RUBISE 앱을 열고 기기 준비 상태를 확인하세요. 휴대전화가 다음에 확인하면 이 알림은 사라집니다."
+    },
+    "native_notifications_unconfirmed": {
+      "title": "{device}에서 알람 알림을 확인하지 않고 있습니다",
+      "description": "{device}에서 최근 몇 건의 알람 알림에 대해 확인 응답이 없어 알림을 받지 못하고 있을 수 있습니다. 해당 휴대전화에서 RUBISE 앱을 열고 로그인되어 연결되어 있는지 확인하세요. 휴대전화를 교체했거나 앱을 다시 설치했다면 설정을 다시 완료하세요. 휴대전화가 다음 RUBISE 알림을 확인하면 이 알림은 사라집니다."
+    },
+    "native_notification_store_recovered": {
+      "title": "RUBISE 알림 전달 저장소를 복구했습니다",
+      "description": "RUBISE에서 손상된 알림 전달 데이터를 발견하여, 앱 알림이 계속 작동하도록 읽을 수 없는 항목 {dropped}개를 삭제했습니다. 당시 대기 중이던 알림은 다시 전송되지 않을 수 있습니다. 이 문제가 계속되면 Home Assistant 시스템의 저장소 상태를 확인하세요."
+    },
+    "direct_command_receipt_archive_capacity": {
+      "title": "RUBISE 신뢰할 수 있는 명령 수신 확인 저장소 사용량 {percent}%",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "신뢰할 수 있는 명령 수신 확인 관리",
+            "description": "RUBISE에서 레코드 {total}개를 보관 중입니다: 완료된 수신 확인 {terminal}개와 활성 명령 {active}개. 가장 오래된 수신 확인은 {oldest}이며, 수신 확인 {expiring}개가 앞으로 24시간 이내에 만료될 예정입니다. 사용량은 목표 레코드 {target}개의 {percent}%이며, 상한은 {hard}개입니다. 활성 명령은 절대 삭제되지 않습니다.",
+            "data": {
+              "action": "동작"
+            }
+          },
+          "confirm_trim": {
+            "title": "완료된 수신 확인을 정리할까요?",
+            "description": "구성된 목표에 도달할 때까지 가장 오래된 완료 수신 확인을 삭제합니다. 삭제된 명령에 대한 늦은 수신 확인 조정은 더 이상 사용할 수 없습니다. 활성 및 실행 중인 명령은 유지됩니다."
+          },
+          "change_target": {
+            "title": "수신 확인 목표 변경",
+            "description": "새 명령은 상한인 200%에 도달할 때까지 이 경고 목표를 넘어서도 계속 처리됩니다. 값이 높을수록 디스크 공간을 더 많이 사용합니다.",
+            "data": {
+              "target_records": "보관할 레코드 목표"
+            }
+          }
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarm이 로드되지 않았습니다.",
+          "capacity_remains": "만료된 수신 확인은 정리되었지만, 보관 중인 수신 확인이 여전히 목표를 초과합니다. 목표까지 정리를 사용하거나 목표를 높이세요."
+        }
+      }
+    },
+    "safety_disclaimer_acceptance": {
+      "title": "RUBISE 안전 고지를 검토하고 동의하세요",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "안전 고지 및 면책 조항",
+            "description": "RUBISE Home Alarm은 이제 모든 설치에서 안전 고지에 한 번 동의하도록 요청합니다. RUBISE는 인증된 경보 시스템이나 관제 서비스가 아닙니다. 어떠한 보증 없이 있는 그대로 제공되며, 설치 및 테스트에 대한 책임은 전적으로 사용자에게 있습니다. 법률이 허용하는 최대 한도 내에서 RUBISE는 어떠한 손실이나 손해에 대해서도 책임을 지지 않습니다.\n\n[안전 고지, 면책 조항 및 책임 제한 전문]({url})을 읽어 보세요. 이 고지가 열려 있는 동안에도 알람은 계속 작동합니다.",
+            "data": {
+              "accept_disclaimer": "안전 고지 및 면책 조항을 읽었으며 이에 동의합니다"
+            }
+          }
+        },
+        "error": {
+          "disclaimer_required": "안전 고지 및 면책 조항에 동의하려면 확인란을 선택하세요."
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarm이 로드되지 않았습니다."
+        }
+      }
+    }
+  },
+  "selector": {
+    "role": {
+      "options": {
+        "admin": "🔑 관리자 — 전체 제어",
+        "user": "👤 사용자 — 경비 설정 및 해제",
+        "guest": "👥 게스트 — 경비 설정만 가능"
+      }
+    },
+    "sos_behavior": {
+      "options": {
+        "silent_disarm": "무음 해제",
+        "standalone_sos": "독립형 SOS"
+      }
+    },
+    "trigger_type": {
+      "options": {
+        "instant": "즉시 — 센서가 즉시 알람을 발생시킴",
+        "entry": "진입 — 알람 발생 전 카운트다운 시작"
+      }
+    },
+    "notification_mode": {
+      "options": {
+        "silent": "무음 — 알림 없음",
+        "vibrate": "진동 — 조용한 알림",
+        "sound": "소리 — 전체 알림"
+      }
+    },
+    "escalation_mode": {
+      "options": {
+        "same": "알림 모드와 동일",
+        "silent": "무음 — 알림 없음",
+        "vibrate": "진동 — 조용한 알림",
+        "sound": "소리 — 전체 알림"
+      }
+    },
+    "sensor_alert_type": {
+      "options": {
+        "sensor": "특정 센서",
+        "zone": "구역(구역 내 모든 센서)"
+      }
+    },
+    "sensor_event_type": {
+      "options": {
+        "any": "모든 작동",
+        "motion": "모션(PIR)",
+        "contact": "접점(문/창문)",
+        "signal": "RF 신호",
+        "vibration": "진동",
+        "smoke": "연기",
+        "co": "CO",
+        "water": "누수",
+        "activity": "일반 활동"
+      }
+    },
+    "alarm_mode": {
+      "options": {
+        "disarmed": "경비 해제됨",
+        "armed_home": "재택",
+        "armed_away": "외출",
+        "armed_night": "야간",
+        "armed_vacation": "휴가",
+        "armed_custom_bypass": "맞춤형 우회"
+      }
+    },
+    "notification_group": {
+      "options": {
+        "all": "모든 기기",
+        "security_admin": "보안 관리자"
+      }
+    },
+    "sensor_type": {
+      "options": {
+        "pir": "모션(PIR)",
+        "door": "문",
+        "contact": "접점",
+        "window": "창문",
+        "rf": "RF 신호",
+        "vibration": "진동",
+        "smoke": "연기",
+        "co": "CO",
+        "water": "누수",
+        "unknown": "알 수 없음"
+      }
+    },
+    "alarm_state": {
+      "options": {
+        "triggered": "알람 발생",
+        "armed_home": "경비 설정: 재택",
+        "armed_away": "경비 설정: 외출",
+        "armed_night": "경비 설정: 야간",
+        "armed_vacation": "경비 설정: 휴가",
+        "armed_custom_bypass": "경비 설정: 맞춤형 우회",
+        "disarmed": "경비 해제됨",
+        "pending": "진입 지연",
+        "sos_triggered": "SOS / 강압 발생",
+        "sos_cleared": "SOS / 강압 해제됨"
+      }
+    }
+  }
+}

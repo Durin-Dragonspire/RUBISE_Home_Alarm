@@ -1,0 +1,719 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Opsætning af RUBISE Home Alarm",
+        "description": "Vælg en unik administrator-PIN på 6–12 cifre. Den kan ikke gendannes fra lageret.",
+        "data": {
+          "admin_pin": "Administrator-PIN",
+          "admin_pin_confirmation": "Bekræft administrator-PIN"
+        }
+      },
+      "existing_data": {
+        "title": "Opsætning af RUBISE Home Alarm",
+        "description": "RUBISE fandt gemte indstillinger fra en tidligere installation. De bruges igen, og de eksisterende brugere beholder deres PIN-koder. Der angives ingen ny administrator-PIN."
+      },
+      "disclaimer": {
+        "title": "Sikkerhedsmeddelelse og ansvarsfraskrivelse",
+        "description": "RUBISE Home Alarm er software til et system, som du selv installerer og vedligeholder. Det er hverken et certificeret alarmsystem eller en overvågningstjeneste, og ingen kontakter nødtjenesterne for dig. Det leveres som det er og forefindes, uden nogen form for garanti, hvad enten det er gratis eller betalt, og du alene er ansvarlig for din installation, for at teste den og for at overholde lovgivningen. I videst muligt omfang, som loven tillader, påtager RUBISE sig intet ansvar for tab eller skade, herunder en alarm, der ikke lyder, eller en advarsel, der ikke ankommer.\n\nLæs hele [sikkerhedsmeddelelsen, ansvarsfraskrivelsen og ansvarsbegrænsningen]({url}), før du fortsætter. Den følger også med integrationen som DISCLAIMER.md.",
+        "data": {
+          "accept_disclaimer": "Jeg har læst og accepterer sikkerhedsmeddelelsen og ansvarsfraskrivelsen"
+        }
+      }
+    },
+    "error": {
+      "admin_pin_format": "Brug 6–12 cifre.",
+      "admin_pin_weak": "Vælg en PIN, der er sværere at gætte.",
+      "admin_pin_mismatch": "PIN-bekræftelsen stemmer ikke overens.",
+      "disclaimer_required": "Du skal acceptere sikkerhedsmeddelelsen og ansvarsfraskrivelsen for at konfigurere RUBISE Home Alarm."
+    },
+    "abort": {
+      "single_instance_allowed": "RUBISE Home Alarm er allerede konfigureret."
+    }
+  },
+  "options": {
+    "error": {
+      "confirmation_required": "Skriv præcis RESET CONFIG LOCK for at bekræfte gendannelsen.",
+      "storage_unavailable": "RUBISE-lageret er ikke tilgængeligt.",
+      "already_exists": "Det findes allerede.",
+      "sos_test_confirmation_required": "Sæt kryds i feltet for at bekræfte, før SOS-testen sendes.",
+      "invalid": "Denne værdi er ikke gyldig.",
+      "invalid_admin_pin": "Det er ikke en administrator-PIN.",
+      "invalid_pin": "Brug 4 til 10 cifre.",
+      "invalid_sensor_id": "Brug små bogstaver, tal og understregninger.",
+      "last_admin": "Den sidste administrator kan ikke fjernes eller degraderes.",
+      "pin_mismatch": "PIN-koderne stemmer ikke overens.",
+      "pin_not_unique": "Denne PIN er allerede i brug.",
+      "default_pin_disarms": "Skift først tvangs-PIN'en. En standardnødsituations-PIN kan ikke bruges til at frakoble alarmen.",
+      "required": "Dette felt er påkrævet.",
+      "sensor_id_exists": "Der findes allerede en sensor med det ID."
+    },
+    "abort": {
+      "config_locked": "Konfigurationslås blokerer denne ændring. Brug gendannelsesskærmen, hvis du er blevet låst ude.",
+      "alarm_unavailable": "Alarmen er ikke tilgængelig lige nu.",
+      "no_sensors": "Der er ikke konfigureret nogen sensorer.",
+      "no_sources": "Der er ikke konfigureret nogen nødsituationskilder.",
+      "no_users": "Der er ikke konfigureret nogen brugere.",
+      "not_authenticated": "Administratorbekræftelsen mislykkedes.",
+      "sensor_not_found": "Den sensor findes ikke længere.",
+      "source_not_found": "Den nødsituationskilde findes ikke længere.",
+      "storage_unavailable": "RUBISE-lageret er ikke tilgængeligt.",
+      "user_not_found": "Den bruger findes ikke længere.",
+      "zone_not_found": "Den zone findes ikke længere."
+    },
+    "step": {
+      "users_add": {
+        "title": "Tilføj bruger",
+        "data": {
+          "name": "Navn",
+          "pin": "PIN",
+          "confirm_pin": "Bekræft PIN",
+          "role": "Rolle"
+        },
+        "data_description": {
+          "pin": "4 til 10 cifre, unik blandt brugere og nødsituations-PIN-koder.",
+          "role": "Administratorer tilkobler, frakobler og ændrer indstillinger. Brugere tilkobler og frakobler. Gæster kan kun tilkoble."
+        }
+      },
+      "users_select": {
+        "title": "Vælg en bruger",
+        "data": {
+          "user_id": "Bruger"
+        }
+      },
+      "users_edit": {
+        "title": "Rediger bruger",
+        "data": {
+          "name": "Navn",
+          "role": "Rolle",
+          "enabled": "Aktiveret"
+        }
+      },
+      "users_change_pin_auth": {
+        "title": "Bekræft med administrator-PIN",
+        "data": {
+          "admin_pin": "Administrator-PIN"
+        }
+      },
+      "users_change_pin_new": {
+        "title": "Angiv en ny PIN",
+        "data": {
+          "new_pin": "Ny PIN",
+          "confirm_pin": "Bekræft ny PIN"
+        }
+      },
+      "users_remove": {
+        "title": "Fjern bruger",
+        "description": "Fjern denne bruger og vedkommendes PIN. Brugerens legitimationsoplysninger holder op med at virke."
+      },
+      "users_lockout": {
+        "title": "PIN-udelukkelse",
+        "data": {
+          "enabled": "Udeluk efter gentagne forkerte PIN-koder",
+          "log_failed_attempts": "Registrer mislykkede forsøg i historikken",
+          "max_failures": "Forkerte PIN-koder før udelukkelse",
+          "initial_lockout_seconds": "Første udelukkelse (sekunder)",
+          "multiplier": "Multiplikator for udelukkelse ved hver gentagelse"
+        }
+      },
+      "users_sos_settings": {
+        "title": "SOS- / tvangsindstillinger",
+        "data": {
+          "enabled": "SOS / Tvang aktiveret",
+          "pin_enabled": "Tvangs-PIN aktiveret",
+          "allow_lockout_bypass": "Tvangs-PIN virker under en PIN-udelukkelse",
+          "silent_success": "Vis en normal succes efter en tvangs-PIN",
+          "pin_behavior": "Tvangs-PIN-adfærd",
+          "source_behavior": "Adfærd for nødsituationskilde",
+          "log_to_history": "Registrer hændelser i historikken",
+          "notification_groups": "Underret disse grupper",
+          "notification_devices": "Underret disse enheder",
+          "confirm_default_pin": "Tillad standardnødsituations-PIN (kun til test)"
+        }
+      },
+      "users_sos_change_pin_auth": {
+        "title": "Bekræft med administrator-PIN",
+        "data": {
+          "admin_pin": "Administrator-PIN"
+        }
+      },
+      "users_sos_change_pin_new": {
+        "title": "Angiv tvangs-PIN'en",
+        "data": {
+          "new_pin": "Ny tvangs-PIN",
+          "confirm_pin": "Bekræft tvangs-PIN"
+        }
+      },
+      "users_sos_clear_policy_auth": {
+        "title": "Bekræft med administrator-PIN",
+        "data": {
+          "admin_pin": "Administrator-PIN"
+        }
+      },
+      "users_sos_clear_policy": {
+        "title": "Afslutning af hændelser",
+        "data": {
+          "require_admin_to_clear": "Kræv en administrator-PIN for at afslutte en hændelse"
+        }
+      },
+      "users_sos_source_select": {
+        "title": "Vælg en nødsituationskilde",
+        "data": {
+          "source_id": "Nødsituationskilde"
+        }
+      },
+      "users_sos_source_add": {
+        "title": "Tilføj nødsituationskilde",
+        "data": {
+          "label": "Navn",
+          "managed_sensor_id": "Sensor",
+          "enabled": "Aktiveret"
+        }
+      },
+      "users_sos_source_delete": {
+        "title": "Fjern nødsituationskilde",
+        "description": "Fjern denne nødsituationskilde. Den starter ikke længere SOS-hændelser."
+      },
+      "users_sos_test": {
+        "title": "Send en SOS-test",
+        "description": "Dette opretter en SOS-testhændelse og sender nødunderretninger til dine SOS- / tvangskontakter. Fortæl dem først, at det er en test.",
+        "data": {
+          "confirm": "Jeg har informeret mine kontakter og vil sende testen"
+        }
+      },
+      "users_sos_clear_auth": {
+        "title": "Afslut den aktive hændelse",
+        "data": {
+          "admin_pin": "Administrator-PIN"
+        }
+      },
+      "mode_home": {
+        "title": "Hjemmetilstand",
+        "description": "Forsinkelsesfelter for de enkelte zoner er opkaldt efter dine zoner (ztd_ efterfulgt af zone-ID'et): -1 bruger tilstandens forsinkelse, 0 er øjeblikkelig.",
+        "data": {
+          "enabled": "Tilstand aktiveret",
+          "label": "Navn",
+          "exit_delay": "Udgangsforsinkelse (sekunder)",
+          "entry_delay": "Indgangsforsinkelse (sekunder)",
+          "trigger_delay": "Sirenetid før automatisk nulstilling (sekunder)",
+          "trigger_type": "Udløsertype",
+          "auto_reset_after_timeout": "Automatisk nulstilling efter sirenetiden",
+          "active_zones": "Beskyttede zoner"
+        }
+      },
+      "mode_away": {
+        "title": "Udetilstand",
+        "description": "Forsinkelsesfelter for de enkelte zoner er opkaldt efter dine zoner (ztd_ efterfulgt af zone-ID'et): -1 bruger tilstandens forsinkelse, 0 er øjeblikkelig.",
+        "data": {
+          "enabled": "Tilstand aktiveret",
+          "label": "Navn",
+          "exit_delay": "Udgangsforsinkelse (sekunder)",
+          "entry_delay": "Indgangsforsinkelse (sekunder)",
+          "trigger_delay": "Sirenetid før automatisk nulstilling (sekunder)",
+          "trigger_type": "Udløsertype",
+          "auto_reset_after_timeout": "Automatisk nulstilling efter sirenetiden",
+          "active_zones": "Beskyttede zoner"
+        }
+      },
+      "mode_night": {
+        "title": "Nattetilstand",
+        "description": "Forsinkelsesfelter for de enkelte zoner er opkaldt efter dine zoner (ztd_ efterfulgt af zone-ID'et): -1 bruger tilstandens forsinkelse, 0 er øjeblikkelig.",
+        "data": {
+          "enabled": "Tilstand aktiveret",
+          "label": "Navn",
+          "exit_delay": "Udgangsforsinkelse (sekunder)",
+          "entry_delay": "Indgangsforsinkelse (sekunder)",
+          "trigger_delay": "Sirenetid før automatisk nulstilling (sekunder)",
+          "trigger_type": "Udløsertype",
+          "auto_reset_after_timeout": "Automatisk nulstilling efter sirenetiden",
+          "active_zones": "Beskyttede zoner"
+        }
+      },
+      "mode_vacation": {
+        "title": "Ferietilstand",
+        "description": "Forsinkelsesfelter for de enkelte zoner er opkaldt efter dine zoner (ztd_ efterfulgt af zone-ID'et): -1 bruger tilstandens forsinkelse, 0 er øjeblikkelig.",
+        "data": {
+          "enabled": "Tilstand aktiveret",
+          "label": "Navn",
+          "exit_delay": "Udgangsforsinkelse (sekunder)",
+          "entry_delay": "Indgangsforsinkelse (sekunder)",
+          "trigger_delay": "Sirenetid før automatisk nulstilling (sekunder)",
+          "trigger_type": "Udløsertype",
+          "auto_reset_after_timeout": "Automatisk nulstilling efter sirenetiden",
+          "active_zones": "Beskyttede zoner"
+        }
+      },
+      "mode_custom_bypass": {
+        "title": "Tilstand med tilpasset omgåelse",
+        "description": "Forsinkelsesfelter for de enkelte zoner er opkaldt efter dine zoner (ztd_ efterfulgt af zone-ID'et): -1 bruger tilstandens forsinkelse, 0 er øjeblikkelig.",
+        "data": {
+          "enabled": "Tilstand aktiveret",
+          "label": "Navn",
+          "exit_delay": "Udgangsforsinkelse (sekunder)",
+          "entry_delay": "Indgangsforsinkelse (sekunder)",
+          "trigger_delay": "Sirenetid før automatisk nulstilling (sekunder)",
+          "trigger_type": "Udløsertype",
+          "auto_reset_after_timeout": "Automatisk nulstilling efter sirenetiden",
+          "active_zones": "Beskyttede zoner"
+        }
+      },
+      "alarm_modes_ui": {
+        "title": "Visning af tilstande",
+        "data": {
+          "hide_disabled_modes": "Skjul deaktiverede tilstande i betjeningen"
+        }
+      },
+      "zone_select_edit": {
+        "title": "Vælg en zone, der skal redigeres",
+        "data": {
+          "zone_key": "Zone"
+        }
+      },
+      "zone_edit": {
+        "title": "Rediger zone",
+        "data": {
+          "name": "Navn",
+          "sensors": "Sensorer"
+        }
+      },
+      "zone_add": {
+        "title": "Tilføj zone",
+        "data": {
+          "name": "Navn"
+        }
+      },
+      "zone_select_delete": {
+        "title": "Vælg en zone, der skal slettes",
+        "data": {
+          "zone_key": "Zone"
+        }
+      },
+      "notifications": {
+        "title": "Underretninger",
+        "data": {
+          "enabled": "Send underretninger"
+        }
+      },
+      "notifications_devices": {
+        "title": "Underretningsenheder",
+        "data": {
+          "devices": "Enheder, der modtager underretninger"
+        }
+      },
+      "notifications_configure_menu": {
+        "title": "Vælg en enhed",
+        "data": {
+          "device": "Enhed"
+        }
+      },
+      "notifications_device_settings": {
+        "title": "Enhedens underretningsindstillinger",
+        "data": {
+          "language": "Sprog",
+          "notification_mode": "Standardlevering",
+          "esc_enabled": "Gentag, indtil der er kvitteret",
+          "esc_interval_seconds": "Gentag hvert (sekunder)",
+          "esc_max_repeats": "Maksimalt antal gentagelser (0 = ingen grænse)",
+          "esc_mode_override": "Levering af gentagelser"
+        }
+      },
+      "notifications_groups": {
+        "title": "Underretningsgrupper",
+        "data": {
+          "security_admin": "Gruppen Sikkerhedsadministratorer"
+        }
+      },
+      "notifications_reminder": {
+        "title": "Alarmpåmindelser",
+        "data": {
+          "reminder_enabled": "Påmind, mens alarmen forbliver udløst",
+          "require_new_event": "Påmind kun efter ny sensoraktivitet",
+          "use_auto_reset_delay": "Brug tilstandens forsinkelse for automatisk nulstilling",
+          "custom_delay_seconds": "Påmindelsesforsinkelse (sekunder)"
+        }
+      },
+      "system": {
+        "title": "Systemindstillinger",
+        "data": {
+          "show_config_panel": "Vis RUBISE-panelet i sidepanelet",
+          "reset_config_lock": "Nulstil Konfigurationslås (gendannelse)",
+          "reset_config_lock_confirmation": "Skriv RESET CONFIG LOCK for at bekræfte"
+        }
+      },
+      "sensors_add": {
+        "title": "Tilføj sensor",
+        "data": {
+          "sensor_id": "Sensor-ID",
+          "sensor_name": "Navn",
+          "sensor_type": "Type",
+          "enabled": "Aktiveret"
+        }
+      },
+      "sensors_select": {
+        "title": "Vælg en sensor",
+        "data": {
+          "sensor_id": "Sensor"
+        }
+      },
+      "sensors_edit": {
+        "title": "Rediger sensor",
+        "data": {
+          "sensor_name": "Navn",
+          "sensor_type": "Type",
+          "enabled": "Aktiveret"
+        }
+      },
+      "sensors_remove": {
+        "title": "Fjern sensor",
+        "data": {
+          "clear_stats": "Slet også dens statistik"
+        }
+      },
+      "recipes_reaction_add": {
+        "title": "Tilføj alarmreaktion",
+        "data": {
+          "label": "Navn",
+          "trigger_states": "Kør, når alarmen bliver",
+          "domain": "Handlingsdomæne",
+          "service": "Handling",
+          "entity_id": "Målentitet"
+        }
+      },
+      "recipes_adapter_add": {
+        "title": "Tilføj inputadapter",
+        "data": {
+          "label": "Navn",
+          "entity_id": "Kildeentitet",
+          "active_states": "Tilstande, der tæller som aktive",
+          "target_sensor_id": "RUBISE-sensor"
+        }
+      },
+      "recipes_schedule_add": {
+        "title": "Tilføj ferieplan",
+        "data": {
+          "label": "Navn",
+          "on_time": "Tænd kl.",
+          "off_time": "Sluk kl.",
+          "entity_id": "Entitet",
+          "domain": "Domæne",
+          "only_when_armed_vacation": "Kun mens tilkoblet i ferietilstand"
+        }
+      },
+      "sensor_alerts": {
+        "title": "Sensoradvarsler",
+        "data": {
+          "enabled": "Sensoradvarsler aktiveret"
+        }
+      },
+      "sensor_alerts_add": {
+        "title": "Tilføj sensoradvarsel",
+        "data": {
+          "name": "Navn",
+          "enabled": "Aktiveret",
+          "type": "Overvåg",
+          "sensors": "Sensorer",
+          "zones": "Zoner",
+          "event_types": "Hændelser",
+          "cooldown_seconds": "Ventetid (sekunder)",
+          "mode_filter_enabled": "Kun i nogle alarmtilstande",
+          "mode_filter_modes": "Alarmtilstande",
+          "target_groups": "Underret grupper",
+          "target_devices": "Underret enheder"
+        }
+      },
+      "sensor_alerts_select": {
+        "title": "Vælg en sensoradvarsel",
+        "data": {
+          "rule_id": "Sensoradvarsel"
+        }
+      },
+      "sensor_alerts_edit": {
+        "title": "Rediger sensoradvarsel",
+        "data": {
+          "name": "Navn",
+          "enabled": "Aktiveret",
+          "type": "Overvåg",
+          "sensors": "Sensorer",
+          "zones": "Zoner",
+          "event_types": "Hændelser",
+          "cooldown_seconds": "Ventetid (sekunder)",
+          "mode_filter_enabled": "Kun i nogle alarmtilstande",
+          "mode_filter_modes": "Alarmtilstande",
+          "target_groups": "Underret grupper",
+          "target_devices": "Underret enheder",
+          "delete": "Slet denne sensoradvarsel"
+        }
+      },
+      "init": {
+        "menu_options": {
+          "system_recovery": "⚙️ Gendannelse af Konfigurationslås",
+          "users": "👥 Administrer brugere",
+          "alarm_modes": "🛡 Alarmtilstande",
+          "zones": "📍 Sensorzoner",
+          "sensors": "📡 Sensorstyring",
+          "recipes": "⚡ Automatiseringsopskrifter",
+          "notifications": "🔔 Underretninger",
+          "sensor_alerts": "🚨 Sensoradvarsler",
+          "system": "⚙️ Systemindstillinger"
+        }
+      },
+      "users": {
+        "menu_options": {
+          "users_add": "➕ Tilføj bruger",
+          "users_select": "✏️ Administrer eksisterende bruger",
+          "users_lockout": "🔒 Udelukkelsesindstillinger",
+          "users_sos": "SOS- / tvangstilstand"
+        }
+      },
+      "users_manage": {
+        "menu_options": {
+          "users_edit": "✏️ Rediger brugeroplysninger",
+          "users_change_pin_auth": "🔑 Skift PIN",
+          "users_remove": "🗑️ Deaktiver / fjern bruger"
+        }
+      },
+      "users_sos_source_manage": {
+        "menu_options": {
+          "users_sos_source_edit": "Rediger kilde",
+          "users_sos_source_delete": "Slet kilde"
+        }
+      },
+      "alarm_modes": {
+        "menu_options": {
+          "mode_home": "🏠 Hjemme",
+          "mode_away": "🚶 Ude",
+          "mode_night": "🌙 Nat",
+          "mode_vacation": "✈️ Ferie",
+          "mode_custom_bypass": "⚡ Tilpasset omgåelse",
+          "alarm_modes_ui": "🖥 Brugerfladeindstillinger"
+        }
+      },
+      "sensors_manage": {
+        "menu_options": {
+          "sensors_edit": "✏️ Rediger sensor",
+          "sensors_remove": "🗑️ Slet sensor"
+        }
+      },
+      "recipes": {
+        "menu_options": {
+          "recipes_reaction_add": "⚡ Tilføj alarmreaktion",
+          "recipes_adapter_add": "📡 Tilføj sensorkilde",
+          "recipes_schedule_add": "📅 Tilføj ferieplan"
+        }
+      },
+      "sensor_alerts_menu": {
+        "menu_options": {
+          "sensor_alerts_add": "➕ Tilføj regel",
+          "sensor_alerts_select": "✏️ Rediger / slet regel"
+        }
+      },
+      "users_sos": {
+        "menu_options": {
+          "users_sos_settings": "Indstillinger",
+          "users_sos_change_pin_auth": "Skift SOS-PIN",
+          "users_sos_clear_policy_auth": "Afslutning af hændelser",
+          "users_sos_source_add": "Tilføj SOS-kilde",
+          "users_sos_test": "Test SOS",
+          "users_sos_source_select": "Administrer SOS-kilde",
+          "users_sos_clear_auth": "Afslut aktiv SOS",
+          "users_sos_clear": "Afslut aktiv SOS"
+        }
+      },
+      "zones": {
+        "menu_options": {
+          "zone_add": "➕ Tilføj zone",
+          "zone_select_edit": "✏️ Rediger zone",
+          "zone_select_delete": "🗑️ Slet zone"
+        }
+      },
+      "sensors": {
+        "menu_options": {
+          "sensors_add": "➕ Tilføj sensor",
+          "sensors_select": "✏️ Administrer eksisterende sensor"
+        }
+      }
+    }
+  },
+  "issues": {
+    "legacy_pin_hashes": {
+      "title": "Nogle PIN-koder bruger et gammelt lagringsformat",
+      "description": "Disse PIN-koder er stadig gemt i et ældre og svagere format: {holders}. Hvis Home Assistants lager nogensinde blev lækket, ville en kort PIN i dette format hurtigt kunne gendannes. Hver enkelt opgraderes automatisk, næste gang den indtastes korrekt, for eksempel ved frakobling. For at opgradere dem nu skal hver person bruge sin PIN én gang, eller du kan angive en ny PIN til dem under Brugere eller SOS / Tvang. Denne meddelelse forsvinder, når der ikke er flere PIN-koder i det gamle format."
+    },
+    "native_notifications_blocked": {
+      "title": "RUBISE-underretninger er skjult på {device}",
+      "description": "{device} modtog en RUBISE-underretning, men viste den ikke, fordi underretninger eller den tilhørende underretningskategori er slået fra i telefonens indstillinger. Alarmadvarsler vises ikke på denne telefon, før de er slået til igen. Åbn RUBISE-appen på den telefon, og tjek Underretninger > Enhedsparathed. Denne meddelelse forsvinder, næste gang telefonen viser en RUBISE-underretning."
+    },
+    "native_alarm_channel_blocked": {
+      "title": "{device} kan ikke vise alarmadvarsler",
+      "description": "{device} forsøgte at vise en aktiv alarm under et baggrundstjek, men Android skjuler den RUBISE-underretningskategori, som advarslen bruger. Alarmadvarsler vises ikke på denne telefon, før den er slået til igen. Åbn Indstillinger > Underretninger > RUBISE på den telefon, eller åbn RUBISE-appen og tjek Enhedsparathed. Denne meddelelse forsvinder ved telefonens næste tjek-ind, efter at det er rettet."
+    },
+    "rubise_app_notify_name_conflict": {
+      "title": "RUBISE-appen og en anden telefonapp deler {service}",
+      "description": "En RUBISE-app-registrering og en anden app på {device}, som oftest Home Assistant Companion, blev registreret hos Home Assistant under samme enhedsnavn. Home Assistant giver kun {service} til én af dem, så automatiseringer, der bruger den, kan ramme den forkerte app eller en app, der er afinstalleret. RUBISE-advarsler påvirkes ikke; RUBISE leverer altid direkte til sin egen registrering. Du kan rette det ved at tilbagekalde den RUBISE-registrering, du ikke længere bruger, under RUBISE > Mobile enheder, eller ved at omdøbe en af telefonerne i dens app og åbne den igen. Denne meddelelse forsvinder, når navnene ikke længere er ens."
+    },
+    "native_location_approximate": {
+      "title": "{device} bruger omtrentlig placering",
+      "description": "En Telefonafgang-regel afhænger af {device}, men RUBISE har kun omtrentlig placering for den telefon. RUBISE kan først se, at telefonen er rejst, når den er langt hjemmefra, så en afgang tæt på hjemmet vil ikke tilkoble denne regel. Åbn RUBISE-appen på den telefon og tjek Telefonparathed, eller slå Brug præcis placering for RUBISE til i Android-indstillingerne. Denne meddelelse forsvinder ved telefonens næste tjek-ind, efter at det er rettet, eller når ingen aktiveret regel afhænger af den."
+    },
+    "native_phone_check_in_overdue": {
+      "title": "{device} er holdt op med at tjekke ind",
+      "description": "{device} har ikke tjekket ind hos Home Assistant i længere tid end forventet, så den kan være slukket, offline eller begrænset af Android. Øjeblikkelige advarsler kan stadig nå frem. Åbn RUBISE-appen på den telefon, og tjek Enhedsparathed. Denne meddelelse forsvinder, næste gang telefonen tjekker ind."
+    },
+    "native_notifications_unconfirmed": {
+      "title": "{device} bekræfter ikke alarmadvarsler",
+      "description": "{device} bekræftede ikke de seneste alarmadvarsler, så den modtager dem måske ikke. Åbn RUBISE-appen på den telefon, og tjek, at den er logget ind og forbundet. Hvis telefonen er blevet udskiftet eller appen geninstalleret, skal du gennemføre opsætningen igen. Denne meddelelse forsvinder, næste gang telefonen bekræfter en RUBISE-underretning."
+    },
+    "native_notification_store_recovered": {
+      "title": "Lageret til levering af RUBISE-underretninger er blevet repareret",
+      "description": "RUBISE fandt beskadigede data om levering af underretninger og kasserede {dropped} ulæselige poster, så app-underretninger fortsat virker. Underretninger, der ventede på det tidspunkt, bliver muligvis ikke sendt igen. Hvis det bliver ved, så tjek lagringens tilstand på dit Home Assistant-system."
+    },
+    "direct_command_receipt_archive_capacity": {
+      "title": "RUBISE-lageret til pålidelige kommandokvitteringer er fyldt til {percent} %",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Administrer pålidelige kommandokvitteringer",
+            "description": "RUBISE gemmer {total} poster: {terminal} afsluttede kvitteringer og {active} aktive kommandoer. Den ældste kvittering er {oldest}; {expiring} kvitteringer forventes at udløbe inden for de næste 24 timer. Forbruget er {percent} % af målet på {target} poster, med et fast loft på {hard}. Aktive kommandoer fjernes aldrig.",
+            "data": {
+              "action": "Handling"
+            }
+          },
+          "confirm_trim": {
+            "title": "Beskær afsluttede kvitteringer?",
+            "description": "Dette fjerner de ældste gennemførte kvitteringer, indtil det konfigurerede mål er nået. Afstemning af sene kvitteringer for fjernede kommandoer vil ikke længere være tilgængelig. Aktive og igangværende kommandoer bevares."
+          },
+          "change_target": {
+            "title": "Skift kvitteringsmål",
+            "description": "Nye kommandoer fortsætter over dette advarselsmål, indtil det faste loft ved 200 % nås. Højere værdier bruger mere diskplads.",
+            "data": {
+              "target_records": "Mål for gemte poster"
+            }
+          }
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarm er ikke indlæst.",
+          "capacity_remains": "Udløbne kvitteringer blev ryddet, men de gemte kvitteringer ligger stadig over målet. Brug Beskær til målet, eller hæv målet."
+        }
+      }
+    },
+    "safety_disclaimer_acceptance": {
+      "title": "Gennemgå og accepter RUBISE-sikkerhedsmeddelelsen",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Sikkerhedsmeddelelse og ansvarsfraskrivelse",
+            "description": "RUBISE Home Alarm beder nu hver installation om at acceptere sin sikkerhedsmeddelelse én gang. RUBISE er hverken et certificeret alarmsystem eller en overvågningstjeneste. Det leveres som det er og forefindes, uden nogen form for garanti, og du alene er ansvarlig for din installation og for at teste den. I videst muligt omfang, som loven tillader, påtager RUBISE sig intet ansvar for tab eller skade.\n\nLæs hele [sikkerhedsmeddelelsen, ansvarsfraskrivelsen og ansvarsbegrænsningen]({url}). Alarmen fungerer fortsat, mens denne meddelelse er åben.",
+            "data": {
+              "accept_disclaimer": "Jeg har læst og accepterer sikkerhedsmeddelelsen og ansvarsfraskrivelsen"
+            }
+          }
+        },
+        "error": {
+          "disclaimer_required": "Sæt kryds i feltet for at acceptere sikkerhedsmeddelelsen og ansvarsfraskrivelsen."
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarm er ikke indlæst."
+        }
+      }
+    }
+  },
+  "selector": {
+    "role": {
+      "options": {
+        "admin": "🔑 Administrator — fuld kontrol",
+        "user": "👤 Bruger — tilkobl og frakobl",
+        "guest": "👥 Gæst — kun tilkobling"
+      }
+    },
+    "sos_behavior": {
+      "options": {
+        "silent_disarm": "Stille frakobling",
+        "standalone_sos": "Selvstændig SOS"
+      }
+    },
+    "trigger_type": {
+      "options": {
+        "instant": "Øjeblikkelig — sensoren udløser straks alarmen",
+        "entry": "Indgang — nedtælling starter før udløsning"
+      }
+    },
+    "notification_mode": {
+      "options": {
+        "silent": "Lydløs — ingen advarsel",
+        "vibrate": "Vibration — diskret advarsel",
+        "sound": "Lyd — fuld advarsel"
+      }
+    },
+    "escalation_mode": {
+      "options": {
+        "same": "Samme som underretningstilstand",
+        "silent": "Lydløs — ingen advarsel",
+        "vibrate": "Vibration — diskret advarsel",
+        "sound": "Lyd — fuld advarsel"
+      }
+    },
+    "sensor_alert_type": {
+      "options": {
+        "sensor": "Bestemte sensorer",
+        "zone": "Zone (alle sensorer i zonen)"
+      }
+    },
+    "sensor_event_type": {
+      "options": {
+        "any": "Enhver aktivering",
+        "motion": "Bevægelse (PIR)",
+        "contact": "Kontakt (dør/vindue)",
+        "signal": "RF-signal",
+        "vibration": "Vibration",
+        "smoke": "Røg",
+        "co": "CO",
+        "water": "Vand",
+        "activity": "Generel aktivitet"
+      }
+    },
+    "alarm_mode": {
+      "options": {
+        "disarmed": "Frakoblet",
+        "armed_home": "Hjemme",
+        "armed_away": "Ude",
+        "armed_night": "Nat",
+        "armed_vacation": "Ferie",
+        "armed_custom_bypass": "Tilpasset omgåelse"
+      }
+    },
+    "notification_group": {
+      "options": {
+        "all": "Alle enheder",
+        "security_admin": "Sikkerhedsadministrator"
+      }
+    },
+    "sensor_type": {
+      "options": {
+        "pir": "Bevægelse (PIR)",
+        "door": "Dør",
+        "contact": "Kontakt",
+        "window": "Vindue",
+        "rf": "RF-signal",
+        "vibration": "Vibration",
+        "smoke": "Røg",
+        "co": "CO",
+        "water": "Vand",
+        "unknown": "Ukendt"
+      }
+    },
+    "alarm_state": {
+      "options": {
+        "triggered": "Alarm udløst",
+        "armed_home": "Tilkoblet: hjemme",
+        "armed_away": "Tilkoblet: ude",
+        "armed_night": "Tilkoblet: nat",
+        "armed_vacation": "Tilkoblet: ferie",
+        "armed_custom_bypass": "Tilkoblet: tilpasset omgåelse",
+        "disarmed": "Frakoblet",
+        "pending": "Indgangsforsinkelse",
+        "sos_triggered": "SOS / tvang udløst",
+        "sos_cleared": "SOS / tvang afsluttet"
+      }
+    }
+  }
+}
