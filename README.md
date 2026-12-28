@@ -605,8 +605,12 @@ I made RUBISE for my own personal use, and it will be maintained because I use
 it myself. I wouldn't call it feature complete yet, but it's close, and I listen
 to [feedback](https://github.com/Durin-Dragonspire/RUBISE_Home_Alarm/issues).
 
-If RUBISE is useful to you and you'd like to support my work, you can
-[buy me a coffee](https://buymeacoffee.com/durindragoo).
+If RUBISE is useful to you and you'd like to support my work, you can buy me a
+coffee:
+
+[![Support RUBISE: buy me a coffee](images/buy-me-a-coffee.webp)][coffee]
+
+[coffee]: https://buymeacoffee.com/durindragoo
 
 ## License
 
