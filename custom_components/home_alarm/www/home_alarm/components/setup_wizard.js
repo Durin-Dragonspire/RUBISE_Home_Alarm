@@ -1,7 +1,7 @@
 export {};
 
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
 
 import {
   ARM_MODES,
@@ -11,8 +11,8 @@ import {
   formatZone,
   getLit,
   visibleZoneEntries,
-} from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
+} from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
 import { heartguard, stackedLockup } from "./rubise_brand.js?v=1";
 
 const { LitElement, html, css } = getLit();
@@ -251,7 +251,7 @@ class HomeAlarmSetupWizard extends LitElement {
       border-radius: var(--rubise-radius-md);
       display: grid;
       place-items: center;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
     }
     .step-icon ha-icon { --mdc-icon-size: 26px; }

@@ -1,10 +1,10 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
-import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=14";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
+import "./context_help_button.js?v=6";
+import "./context_help_dialog.js?v=15";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
 
 import {
@@ -18,10 +18,10 @@ import {
   formatApiError,
   isHiddenZone,
   getLit,
-} from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import "./rubise_dialog.js?v=5";
-import "./mqtt_sensor_wizard.js?v=9";
+} from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import "./rubise_dialog.js?v=6";
+import "./mqtt_sensor_wizard.js?v=10";
 import { modePolicySummary, sensorModePolicy, typeCanTriggerAlarm } from "./zone_policy.js?v=6";
 
 const { LitElement, html, css } = getLit();
@@ -290,7 +290,7 @@ class HomeAlarmSensors extends LitElement {
       outline: none; box-shadow: var(--rubise-focus-ring);
     }
     .source-icon {
-      color: var(--rubise-accent); --mdc-icon-size: 22px;
+      color: var(--rubise-accent-text); --mdc-icon-size: 22px;
       width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
       border-radius: var(--rubise-radius-sm); background: var(--rubise-accent-tint);
     }
@@ -417,12 +417,27 @@ class HomeAlarmSensors extends LitElement {
     this._sensorSearch  = "";
     this._sourceFilter  = "all";
     this._statusFilter  = "all";
-    this._expandedGroups = new Set(["integrated_rf_bridge"]);
+    this._expandedGroups = new Set();
+    this._groupsChosen = false;
     this._expandedSensors = new Set();
     this._mqttWizard = null;
     this._mqttDeviceHealth = {};
     this._mqttRecent = {};
     this._mqttHealthLoadedAt = 0;
+  }
+
+  willUpdate(changed) {
+    super.willUpdate?.(changed);
+    if (!this._groupsChosen && changed.has("config")) this._openFirstUsedGroup();
+  }
+
+  // Once, so no group opens or closes by itself after that.
+  _openFirstUsedGroup() {
+    const sensors = Object.values(this.config?.sensor_manager?.sensors ?? {});
+    const used = this._modernSourceGroups(sensors).find(group => group.sensors.length);
+    if (!used) return;
+    this._groupsChosen = true;
+    this._expandedGroups = new Set([used.key]);
   }
 
   updated(changed) {
@@ -521,7 +536,7 @@ class HomeAlarmSensors extends LitElement {
 
   async openGuidedTest(view = "setup") {
     try {
-      const module = await import("./guided_test_dialog.js?v=15");
+      const module = await import("./guided_test_dialog.js?v=16");
       await module.openGuidedTestDialog({ hass: this.hass, t: this.t, language: this.language, clockFormat: this.clockFormat, view });
     } catch (error) {
       this._error = formatApiError(error, (this.t || ((key) => key))("errors.actionFailed"));
@@ -2222,6 +2237,7 @@ class HomeAlarmSensors extends LitElement {
       || sensors.find(item => entityId && (item.bindings ?? []).some(binding => binding?.config?.entity_id === entityId));
     if (!sensor) return;
     this._sourceFilter = "all";
+    this._groupsChosen = true;
     this._expandedGroups = new Set([...this._expandedGroups, this._sensorSource(sensor)]);
     this._expandedSensors = new Set([...this._expandedSensors, sensor.sensor_id]);
     await this.updateComplete;
@@ -2231,6 +2247,7 @@ class HomeAlarmSensors extends LitElement {
   }
 
   _toggleModernGroup(key) {
+    this._groupsChosen = true;
     const next = new Set(this._expandedGroups);
     next.has(key) ? next.delete(key) : next.add(key);
     this._expandedGroups = next;

@@ -1,16 +1,16 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
-import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=14";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
+import "./context_help_button.js?v=6";
+import "./context_help_dialog.js?v=15";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
 
-import { formatDateTime, formatNotificationGroupLabel, getLit } from "../utils.js?v=33";
+import { formatDateTime, formatNotificationGroupLabel, getLit } from "../utils.js?v=34";
 import { notificationPeople, notificationTargetAppKey, notificationTargetCatalog, notificationTargetDisplayName } from "../notification_targets_ui.js?v=4";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import "./rubise_dialog.js?v=5";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import "./rubise_dialog.js?v=6";
 
 const { LitElement, html, css } = getLit();
 
@@ -147,9 +147,9 @@ class HomeAlarmSos extends LitElement {
       background:var(--rubise-surface);
     }
     .readiness-item ha-icon { width:20px; height:20px; margin-top:1px; --mdc-icon-size:20px; }
-    .readiness-item.ok ha-icon { color:var(--rubise-success); }
-    .readiness-item.warning ha-icon { color:var(--rubise-warning); }
-    .readiness-item.info ha-icon { color:var(--rubise-accent); }
+    .readiness-item.ok ha-icon { color:var(--rubise-success-text); }
+    .readiness-item.warning ha-icon { color:var(--rubise-warning-text); }
+    .readiness-item.info ha-icon { color:var(--rubise-accent-text); }
     .readiness-title { font:var(--rubise-font-label); font-weight:600; color:var(--rubise-text); }
     .readiness-desc { font:var(--rubise-font-meta); color:var(--rubise-text-2); margin-top:2px; }
     .preview-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:var(--rubise-space-2); margin-top:var(--rubise-space-3); }

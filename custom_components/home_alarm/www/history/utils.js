@@ -7,7 +7,7 @@ import {
   formatDateTime as formatSharedDateTime,
   formatLocalDate as formatSharedLocalDate,
   formatTime as formatSharedTime,
-} from "../home_alarm/utils.js?v=33";
+} from "../home_alarm/utils.js?v=34";
 
 // ── Lit accessor ─────────────────────────────────────────────────────────────
 // panel.js back-fills window.LitElement / html / css before importing us.
@@ -58,6 +58,13 @@ export function formatDate(isoStr, options = {}) {
     isoLike: true,
     fallback: "",
   });
+}
+
+/** Enter and Space on a clickable row; keys pressed on a button inside it stay the button's. */
+export function rowKey(event, action) {
+  if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+  event.preventDefault();
+  action();
 }
 
 /** "14:35:07" from any ISO string (local time) */

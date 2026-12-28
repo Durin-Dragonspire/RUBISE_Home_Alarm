@@ -299,6 +299,7 @@ class EntityRenameManager:
             ("smart_arm_triggers", "async_reload", {"preserve_location_episodes": True}),
             ("recipe_engine", "async_reload", {}),
             ("camera_manager", "async_reload", {"force": False}),
+            ("mqtt_manager", "async_reload", {}),
             ("notification_manager", "async_schedule_sensor_alert_reload", {}),
             ("alarm_entity", "_watch_open_sensor_bypass", {}),
         ]

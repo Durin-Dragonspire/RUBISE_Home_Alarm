@@ -1,4 +1,4 @@
-import { formatModeLabel, formatNotificationGroupLabel, getLit } from "../utils.js?v=33";
+import { formatModeLabel, formatNotificationGroupLabel, getLit } from "../utils.js?v=34";
 import {
   isHazardType, modePolicySummary, placementFromKey, placementKey, placementModePolicy,
   selectableZones, suggestedPlacement, typeCanTriggerAlarm,

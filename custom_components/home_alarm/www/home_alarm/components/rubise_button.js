@@ -1,6 +1,6 @@
 export {};
 
-import { getLit } from "../utils.js?v=33";
+import { getLit } from "../utils.js?v=34";
 
 const { LitElement, html, css } = getLit();
 

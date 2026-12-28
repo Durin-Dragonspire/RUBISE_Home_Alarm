@@ -53,15 +53,15 @@ if (!customElements.get("home-alarm-history")) {
 
   // ── Load components ──────────────────────────────────────────────────────────
   await Promise.all([
-    loadModule("./components/tab-timeline.js?v=33"),
-    loadModule("./components/tab-alarms.js?v=15"),
-    loadModule("./components/tab-sensors.js?v=15"),
-    loadModule("./components/tab-users.js?v=14"),
-    loadModule("./components/tab-heatmap.js?v=29"),
-    loadModule("./components/tab-maintenance.js?v=14"),
-    loadModule("./components/dialog-replay.js?v=7"),
-    loadModule("./components/dialog-calendar.js?v=9"),
-    loadModule("./components/dialog-heatmap-detail.js?v=9"),
+    loadModule("./components/tab-timeline.js?v=34"),
+    loadModule("./components/tab-alarms.js?v=16"),
+    loadModule("./components/tab-sensors.js?v=16"),
+    loadModule("./components/tab-users.js?v=15"),
+    loadModule("./components/tab-heatmap.js?v=30"),
+    loadModule("./components/tab-maintenance.js?v=15"),
+    loadModule("./components/dialog-replay.js?v=8"),
+    loadModule("./components/dialog-calendar.js?v=10"),
+    loadModule("./components/dialog-heatmap-detail.js?v=10"),
   ]);
 
   // ── Imports ───────────────────────────────────────────────────────────────────
@@ -73,7 +73,7 @@ if (!customElements.get("home-alarm-history")) {
 
   const {
     normalizeClockFormat,
-  } = await loadModule("../home_alarm/utils.js?v=33");
+  } = await loadModule("../home_alarm/utils.js?v=34");
 
   const { heartguard } = await loadModule("../home_alarm/components/rubise_brand.js?v=1");
 
@@ -88,7 +88,7 @@ if (!customElements.get("home-alarm-history")) {
     formatContextLabel,
     formatModeLabel,
     humanizeToken,
-  } = await loadModule("./utils.js?v=12");
+  } = await loadModule("./utils.js?v=13");
 
   const {
     getSavedPreference,
@@ -854,6 +854,7 @@ if (!customElements.get("home-alarm-history")) {
         justify-content: center;
       }
       :host([narrow]) .dialog-backdrop { align-items: flex-end; }
+      .dialog-backdrop > :focus { outline: none; }
       .print-dialog-backdrop {
         z-index: 1200;
         align-items: center !important;
@@ -1191,6 +1192,48 @@ if (!customElements.get("home-alarm-history")) {
 
     updated(changedProps) {
       if (changedProps.has("hass")) this._initializeHistory();
+      this._followDialog();
+    }
+
+    /** Focus moves into a dialog that opens, and back to where it was afterwards. */
+    _followDialog() {
+      const backdrop = this.renderRoot.querySelector(".dialog-backdrop");
+      if (Boolean(backdrop) === Boolean(this._dialogOpen)) return;
+      this._dialogOpen = Boolean(backdrop);
+      if (backdrop) {
+        let opener = document.activeElement;
+        while (opener?.shadowRoot?.activeElement) opener = opener.shadowRoot.activeElement;
+        this._dialogOpener = opener;
+        const dialog = backdrop.firstElementChild;
+        dialog.setAttribute("role", "dialog");
+        dialog.setAttribute("aria-modal", "true");
+        dialog.tabIndex = -1;
+        dialog.focus({ preventScroll: true });
+      } else {
+        this._dialogOpener?.focus?.({ preventScroll: true });
+        this._dialogOpener = null;
+      }
+    }
+
+    _dialogKeydown(event, close) {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        close.call(this);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const dialog = event.currentTarget.firstElementChild;
+      const root = dialog.shadowRoot ?? dialog;
+      const stops = [...root.querySelectorAll("button, input, select, textarea, a[href], [tabindex='0']")]
+        .filter(node => !node.disabled && node.getClientRects().length);
+      const first = stops[0];
+      const last = stops.at(-1);
+      if (!first) return;
+      const current = event.composedPath()[0];
+      if (event.shiftKey ? (current === first || current === dialog) : current === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
     }
 
     _initializeHistory() {
@@ -2327,7 +2370,7 @@ if (!customElements.get("home-alarm-history")) {
         </div>
 
         ${this._appearanceOpen ? html`
-          <div class="dialog-backdrop" @click=${e => { if (e.target === e.currentTarget) this._closeAppearance(); }}>
+          <div class="dialog-backdrop" @click=${e => { if (e.target === e.currentTarget) this._closeAppearance(); }} @keydown=${e => this._dialogKeydown(e, this._closeAppearance)}>
             <div class="print-dialog appearance-dialog" role="dialog" aria-modal="true" aria-label=${t("history.appearance")}>
               <div class="print-dialog-head">
                 <div class="print-dialog-title">${t("history.appearance")}</div>
@@ -2372,8 +2415,8 @@ if (!customElements.get("home-alarm-history")) {
 
         <!-- Print filter dialog -->
         ${this._printDialog ? html`
-          <div class="dialog-backdrop print-dialog-backdrop" @click=${e => { if (e.target === e.currentTarget) this._closePrintDialog(); }}>
-            <div class="print-dialog" @click=${e => e.stopPropagation()}>
+          <div class="dialog-backdrop print-dialog-backdrop" @click=${e => { if (e.target === e.currentTarget) this._closePrintDialog(); }} @keydown=${e => this._dialogKeydown(e, this._closePrintDialog)}>
+            <div class="print-dialog" aria-label=${t("history.printDialog.title", { title: this._printDialog.title })} @click=${e => e.stopPropagation()}>
               <div class="print-dialog-head">
                 <div>
                   <div class="print-dialog-title">${t("history.printDialog.title", { title: this._printDialog.title })}</div>
@@ -2474,8 +2517,9 @@ if (!customElements.get("home-alarm-history")) {
 
         <!-- Replay dialog -->
         ${this._replayData ? html`
-          <div class="dialog-backdrop" @click=${e => { if (e.target === e.currentTarget) this._closeReplay(); }}>
+          <div class="dialog-backdrop" @click=${e => { if (e.target === e.currentTarget) this._closeReplay(); }} @keydown=${e => this._dialogKeydown(e, this._closeReplay)}>
             <ha-history-replay-dialog
+              aria-label=${t("history.replay.title")}
               .open=${true}
               .events=${this._replayData.events}
               .mode=${this._replayData.mode ?? ""}
@@ -2492,8 +2536,9 @@ if (!customElements.get("home-alarm-history")) {
 
         <!-- Calendar dialog -->
         ${this._showCalendar ? html`
-          <div class="dialog-backdrop" @click=${e => { if (e.target === e.currentTarget) this._onCalendarClose(); }}>
+          <div class="dialog-backdrop" @click=${e => { if (e.target === e.currentTarget) this._onCalendarClose(); }} @keydown=${e => this._dialogKeydown(e, this._onCalendarClose)}>
             <ha-history-calendar-dialog
+              aria-label=${t("history.timeline.calendar")}
               .open=${true}
               .activeDays=${new Set((this._timelineData ?? []).map(i => formatDate(i.ts, {
                 timeZone: this.hass?.config?.time_zone,
@@ -2515,8 +2560,9 @@ if (!customElements.get("home-alarm-history")) {
 
         <!-- Heatmap detail dialog (mobile) -->
         ${this._heatmapDetailSensor ? html`
-          <div class="dialog-backdrop" @click=${e => { if (e.target === e.currentTarget) this._closeHeatmapDetail(); }}>
+          <div class="dialog-backdrop" @click=${e => { if (e.target === e.currentTarget) this._closeHeatmapDetail(); }} @keydown=${e => this._dialogKeydown(e, this._closeHeatmapDetail)}>
             <ha-history-heatmap-detail-dialog
+              aria-label=${this._heatmapDetailSensor.sensorName ?? this._heatmapDetailSensor.sensorId}
               .open=${true}
               .sensorId=${this._heatmapDetailSensor.sensorId}
               .sensorName=${this._heatmapDetailSensor.sensorName}

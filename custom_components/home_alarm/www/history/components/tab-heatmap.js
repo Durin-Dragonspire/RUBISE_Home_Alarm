@@ -1,8 +1,8 @@
 export {};
 
 import {
-  getLit, formatDate, formatTime, formatAvgDays, formatLocalizedDatePart,
-} from "../utils.js?v=12";
+  getLit, rowKey, formatDate, formatTime, formatAvgDays, formatLocalizedDatePart,
+} from "../utils.js?v=13";
 
 const { LitElement, html, css } = getLit();
 
@@ -949,7 +949,9 @@ class HistoryHeatmap extends LitElement {
                 return html`
                   <div
                     class="sensor-label ${isSelected ? "selected" : ""}"
+                    role="button" tabindex="0" aria-pressed=${isSelected}
                     @click=${() => this._selectSensor(sensorId, entries)}
+                    @keydown=${e => rowKey(e, () => this._selectSensor(sensorId, entries))}
                     title=${name}
                   >
                     ${hasAnomaly ? html`<span class="anomaly-dot"></span>` : html`<span class="sensor-spacer"></span>`}

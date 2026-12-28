@@ -1,14 +1,14 @@
 export {};
 
 import {
-  getLit,
+  getLit, rowKey,
   countLabel,
   formatContextLabel,
   formatDate,
   formatDateLabel,
   formatModeLabel,
   formatTime,
-} from "../utils.js?v=12";
+} from "../utils.js?v=13";
 
 const { LitElement, html, css } = getLit();
 
@@ -417,7 +417,9 @@ class HistoryAlarms extends LitElement {
 
     return html`
       <div class="trigger-card">
-        <div class="trigger-header" @click=${() => this._toggleTrigger(key)}>
+        <div class="trigger-header" role="button" tabindex="0" aria-expanded=${open}
+          @click=${() => this._toggleTrigger(key)}
+          @keydown=${e => rowKey(e, () => this._toggleTrigger(key))}>
           <div class="trigger-icon">🔔</div>
           <div class="trigger-info">
             <div class="trigger-time">${formatTime(trigger.start, this._timeOptions())}</div>

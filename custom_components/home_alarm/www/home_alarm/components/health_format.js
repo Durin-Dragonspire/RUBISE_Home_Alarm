@@ -1,7 +1,7 @@
 // Display formatting for System Health provider summaries and metrics.
 // Providers report raw values (booleans, alarm states, byte counts); these helpers
 // turn them into localized, human-readable text for the Overview and System tabs.
-import { formatAlarmState } from "../utils.js?v=33";
+import { formatAlarmState } from "../utils.js?v=34";
 
 const titleCase = (value) => String(value || "")
   .replace(/[_-]+/g, " ")

@@ -1,12 +1,12 @@
 export {};
 
-import "./rubise_button.js?v=4";
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import "./form_controls.js?v=11";
+import "./rubise_button.js?v=5";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import "./form_controls.js?v=12";
 
-import { formatApiError, formatDateTime, getLit } from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import "./mqtt_sensor_wizard.js?v=9";
+import { formatApiError, formatDateTime, getLit } from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import "./mqtt_sensor_wizard.js?v=10";
 
 const { LitElement, html, css } = getLit();
 
@@ -157,7 +157,7 @@ class HomeAlarmMqttManager extends LitElement {
     }
     .section-btn:hover { color: var(--rubise-text); background: var(--rubise-surface-hover); }
     .section-btn.active {
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-surface);
       box-shadow: var(--rubise-shadow-sm);
     }
@@ -300,12 +300,12 @@ class HomeAlarmMqttManager extends LitElement {
       color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
     }
-    .dependency-note ha-icon { --mdc-icon-size: 17px; color: var(--rubise-accent); flex: 0 0 auto; }
+    .dependency-note ha-icon { --mdc-icon-size: 17px; color: var(--rubise-accent-text); flex: 0 0 auto; }
     .muted-settings { opacity: .72; }
     .section-link {
       border: 0;
       background: transparent;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       font: inherit;
       font-size: 12.5px;
       font-weight: 600;
@@ -414,7 +414,7 @@ class HomeAlarmMqttManager extends LitElement {
       color: var(--rubise-text);
     }
     .mqtt-choice-option > ha-icon { --mdc-icon-size: 18px; color: currentColor; }
-    .mqtt-choice-option.selected > ha-icon:first-child { color: var(--rubise-accent); }
+    .mqtt-choice-option.selected > ha-icon:first-child { color: var(--rubise-accent-text); }
     .mqtt-choice-label {
       min-width: 0;
       font-size: 13px;
@@ -424,7 +424,7 @@ class HomeAlarmMqttManager extends LitElement {
     }
     .mqtt-choice-check {
       --mdc-icon-size: 16px !important;
-      color: var(--rubise-accent) !important;
+      color: var(--rubise-accent-text) !important;
     }
     .mqtt-managed-source-grid {
       display: grid;
@@ -477,7 +477,7 @@ class HomeAlarmMqttManager extends LitElement {
       color: var(--rubise-warning-text);
       font: var(--rubise-font-meta);
     }
-    .warning-row ha-icon { --mdc-icon-size: 18px; color: var(--rubise-warning); flex: 0 0 auto; }
+    .warning-row ha-icon { --mdc-icon-size: 18px; color: var(--rubise-warning-text); flex: 0 0 auto; }
     .info-banner {
       display: flex;
       align-items: flex-start;
@@ -573,7 +573,7 @@ class HomeAlarmMqttManager extends LitElement {
       align-items: center;
       justify-content: center;
       border-radius: var(--rubise-radius-sm);
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
     }
     .mqtt-reader-title-line {
@@ -703,7 +703,7 @@ class HomeAlarmMqttManager extends LitElement {
       transition: transform var(--rubise-transition);
     }
     .help-section:not([open]) summary::after { transform: rotate(-90deg); }
-    .help-section summary ha-icon { --mdc-icon-size: 19px; color: var(--rubise-accent); }
+    .help-section summary ha-icon { --mdc-icon-size: 19px; color: var(--rubise-accent-text); }
     .help-body {
       padding: 4px var(--rubise-space-5) var(--rubise-space-4);
       color: var(--rubise-text-2);
@@ -790,7 +790,7 @@ class HomeAlarmMqttManager extends LitElement {
       border: 0;
       border-radius: var(--rubise-radius-xs);
       background: transparent;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       cursor: pointer;
       font: inherit;
       font-size: 12px;
@@ -1482,7 +1482,7 @@ class HomeAlarmMqttManager extends LitElement {
 
   async _openWalkTest() {
     try {
-      const module = await import("./guided_test_dialog.js?v=15");
+      const module = await import("./guided_test_dialog.js?v=16");
       await module.openGuidedTestDialog({ hass: this.hass, t: this.t, language: this.language, clockFormat: this.clockFormat, view: "setup" });
     } catch (error) {
       this._error = formatApiError(error, this.t?.("mqtt.errors.reloadFailed") || "Walk test could not open");

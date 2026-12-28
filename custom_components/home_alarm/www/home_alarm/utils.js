@@ -555,11 +555,61 @@ export function findAlarmEntityId(hass) {
   )?.entity_id || fallback;
 }
 
+const ROW_LABELS = ".field-label, .selector-label, .toggle-label, .row-label, .setting-label, .label, label, strong, b, h2, h3, h4";
+const plainText = node => (node?.textContent || "").replace(/\s+/g, " ").trim();
+const autoNames = new WeakMap();
+
+// The label a sighted person reads beside a control: the last one before it.
+function rowLabel(control) {
+  let row = control.parentElement;
+  for (let depth = 0; row && depth < 4; depth += 1, row = row.parentElement) {
+    const before = [...row.querySelectorAll(ROW_LABELS)].filter(label => !label.contains(control)
+      && label.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING && plainText(label));
+    if (before.length) return plainText(before[before.length - 1]).slice(0, 120);
+  }
+  return "";
+}
+
+// Screen readers announce Home Assistant's switch without a name, whatever title or
+// text stands beside it, and a bare select the same. Say the label of their row.
+export function nameControls(root) {
+  for (const control of root?.querySelectorAll?.("ha-switch, ha-checkbox, rubise-textfield, select, input:not([type=hidden]), textarea") || []) {
+    const isHa = control.localName.includes("-");
+    const own = control.getAttribute("aria-label");
+    if (control.localName === "rubise-textfield" && control.label) continue;
+    if (!isHa && ((own && own !== autoNames.get(control)) || control.labels?.length
+      || control.title || control.getAttribute("aria-labelledby"))) continue;
+    const name = (isHa && (own || plainText(control.closest("label")?.querySelector(ROW_LABELS)) || plainText(control.closest("label")) || control.title)) || rowLabel(control);
+    if (!name || autoNames.get(control) === name) continue;
+    autoNames.set(control, name);
+    if (isHa) {
+      control.accessibleLabel = name;
+      // Home Assistant before 2026.12 has no such property, only its inner input.
+      Promise.resolve(control.updateComplete).then(() =>
+        control.shadowRoot?.querySelector?.("input")?.setAttribute("aria-label", autoNames.get(control)));
+    } else control.setAttribute("aria-label", name);
+  }
+}
+
+let namingElement;
+function namingLitElement() {
+  const base = window.LitElement;
+  if (base && Object.getPrototypeOf(namingElement || {}) !== base) {
+    namingElement = class extends base {
+      constructor() {
+        super();
+        this.addController?.({ hostUpdated: () => nameControls(this.renderRoot) });
+      }
+    };
+  }
+  return namingElement || base;
+}
+
 export function getLit() {
   // window globals are back-filled by panel.js before any component is imported,
   // so by the time this runs they will always be set.
   return {
-    LitElement: window.LitElement,
+    LitElement: namingLitElement(),
     html:       window.html,
     css:        window.css,
   };

@@ -1,6 +1,6 @@
 export {};
 
-import { getLit, formatDate, formatTime, formatAvgDays } from "../utils.js?v=12";
+import { getLit, formatDate, formatTime, formatAvgDays } from "../utils.js?v=13";
 
 const { LitElement, html, css } = getLit();
 
@@ -142,7 +142,9 @@ class HistoryHeatmapDetailDialog extends LitElement {
     }
     const stateEntries = Object.entries(stateCounts).sort((a, b) => b[1] - a[1]);
 
-    const activeDays = new Set(rangeData.map(e => e.ts?.slice(0, 10))).size;
+    const activeDays = new Set(rangeData.map(e => e._day ?? formatDate(e.ts, {
+      timeZone: this.hass?.config?.time_zone,
+    }))).size;
 
     return html`
       <div class="dialog">

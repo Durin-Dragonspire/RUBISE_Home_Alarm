@@ -18,7 +18,7 @@ import {
 } from "./rubise-alarm-card-helpers.js?v=19";
 import { CARD_CSS } from "./rubise-alarm-card-styles.js?v=27";
 import "./rubise-alarm-card-editor.js?v=61";
-import { formatTime } from "../home_alarm/utils.js?v=33";
+import { formatTime } from "../home_alarm/utils.js?v=34";
 import { heartguard } from "../home_alarm/components/rubise_brand.js?v=1";
 import {
   createCardTranslator,

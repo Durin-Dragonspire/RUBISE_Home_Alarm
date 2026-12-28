@@ -1,4 +1,4 @@
-import { css } from "../lit-shim.js?v=6";
+import { css } from "../lit-shim.js?v=7";
 
 // Matches the panel-wide `select.ha-select` look inside RF Bridge shadow roots.
 export const rfSelectStyles = css`

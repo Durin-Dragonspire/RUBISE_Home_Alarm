@@ -1,7 +1,7 @@
 export {};
 
-import { getLit } from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
+import { getLit } from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
 
 const { LitElement, html, css } = getLit();
 
@@ -179,7 +179,7 @@ class HomeAlarmNotificationHelp extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
       --mdc-icon-size: 20px;
     }

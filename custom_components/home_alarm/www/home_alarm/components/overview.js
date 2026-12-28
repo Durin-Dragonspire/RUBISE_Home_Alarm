@@ -1,15 +1,15 @@
 export {};
 
-import "./rubise_button.js?v=4";
+import "./rubise_button.js?v=5";
 import {
   findAlarmEntityId,
   formatAlarmState,
   formatDateTime,
   formatSensorSource,
   getLit,
-} from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import { formatHealthArgs, formatHealthMetricValue } from "./health_format.js?v=4";
+} from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import { formatHealthArgs, formatHealthMetricValue } from "./health_format.js?v=5";
 
 const { LitElement, html, css } = getLit();
 
@@ -213,7 +213,7 @@ class HomeAlarmOverview extends LitElement {
 
     .last-activity ha-icon {
       --mdc-icon-size: 18px;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       flex: 0 0 auto;
     }
 
@@ -251,7 +251,7 @@ class HomeAlarmOverview extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
       flex: 0 0 auto;
     }
@@ -419,7 +419,7 @@ class HomeAlarmOverview extends LitElement {
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
     }
 
@@ -520,7 +520,7 @@ class HomeAlarmOverview extends LitElement {
     }
 
     .attention-item.info .attention-icon {
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
     }
 
@@ -535,7 +535,7 @@ class HomeAlarmOverview extends LitElement {
     }
 
     .attention-action {
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
@@ -598,7 +598,7 @@ class HomeAlarmOverview extends LitElement {
 
     .shortcut-chip ha-icon {
       --mdc-icon-size: 17px;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
     }
 
     @media (max-width: 900px) {

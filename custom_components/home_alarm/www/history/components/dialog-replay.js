@@ -1,6 +1,6 @@
 export {};
 
-import { getLit, formatContextLabel, formatDuration, formatModeLabel } from "../utils.js?v=12";
+import { getLit, formatContextLabel, formatDuration, formatModeLabel } from "../utils.js?v=13";
 
 const { LitElement, html, css } = getLit();
 
@@ -273,7 +273,8 @@ class HistoryReplayDialog extends LitElement {
 
   _applyFiredState(isSeeking) {
     const evts = this.events ?? [];
-    let newFired = this._firedUpTo;
+    const lastFired = this._firedUpTo;
+    let newFired = lastFired;
     for (let i = this._firedUpTo + 1; i < evts.length; i++) {
       if (evts[i].t <= this._currentTime) {
         newFired = i;
@@ -285,7 +286,7 @@ class HistoryReplayDialog extends LitElement {
       // Pulse animation: add class to newly fired rows
       this.updateComplete.then(() => {
         const rows = this.renderRoot.querySelectorAll(".event-row");
-        for (let i = this._firedUpTo + 1; i <= newFired && i < rows.length; i++) {
+        for (let i = lastFired + 1; i <= newFired && i < rows.length; i++) {
           rows[i].classList.add("pulse");
           setTimeout(() => rows[i]?.classList.remove("pulse"), 500);
           // Auto-scroll newest fired into view
@@ -346,13 +347,15 @@ class HistoryReplayDialog extends LitElement {
         <!-- Controls -->
         <div class="controls">
           <div class="ctrl-row">
-            <button class="play-btn" @click=${this._togglePlay}>
+            <button class="play-btn" aria-label=${t("history.timeline.replay")} aria-pressed=${this._playing}
+              @click=${this._togglePlay}>
               ${this._playing ? "⏸" : "▶"}
             </button>
             <div class="speed-group">
               ${[1, 2, 5, 10].map(s => html`
                 <button
                   class="speed-btn ${this._speed === s ? "active" : ""}"
+                  aria-pressed=${this._speed === s}
                   @click=${() => { this._speed = s; }}
                 >${s}×</button>
               `)}
@@ -363,6 +366,8 @@ class HistoryReplayDialog extends LitElement {
             <input
               type="range"
               min="0" max="10000"
+              aria-label=${t("history.replay.title")}
+              aria-valuetext=${formatDuration(this._currentTime)}
               .value=${String(this._sliderValue())}
               @input=${this._seek}
             >

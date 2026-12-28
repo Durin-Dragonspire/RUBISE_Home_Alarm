@@ -1,14 +1,14 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
 import { ModalFocusController } from "./modal_focus_controller.js?v=1";
 import { stableOperation, submitDialogMutation } from "./dialog_commit.js?v=4";
 
-import { formatLocalizedApiError, getLit } from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import "./rubise_dialog.js?v=5";
+import { formatLocalizedApiError, getLit } from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import "./rubise_dialog.js?v=6";
 
 const { LitElement, html, css } = getLit();
 
@@ -129,7 +129,7 @@ class HomeAlarmESPHomeManager extends LitElement {
     }
     .section-tabs button:hover { color: var(--rubise-text); background: var(--rubise-surface-hover); }
     .section-tabs button.active {
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-surface);
       box-shadow: var(--rubise-shadow-sm);
     }
@@ -174,7 +174,7 @@ class HomeAlarmESPHomeManager extends LitElement {
       color: var(--rubise-text-2);
       background: var(--rubise-surface-inset);
     }
-    .role-group-head ha-icon { --mdc-icon-size: 18px; color: var(--rubise-accent); }
+    .role-group-head ha-icon { --mdc-icon-size: 18px; color: var(--rubise-accent-text); }
     .role-group-head h3 {
       margin: 0;
       font: var(--rubise-font-eyebrow);
@@ -215,7 +215,7 @@ class HomeAlarmESPHomeManager extends LitElement {
       display: grid;
       place-items: center;
       background: var(--rubise-accent-tint);
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       flex: 0 0 auto;
     }
     .device-icon ha-icon { --mdc-icon-size: 20px; }
@@ -244,7 +244,7 @@ class HomeAlarmESPHomeManager extends LitElement {
       text-overflow: ellipsis;
       cursor: pointer;
     }
-    .device-name-button:hover { color: var(--rubise-accent); }
+    .device-name-button:hover { color: var(--rubise-accent-text); }
     .device-node,
     .device-health-copy {
       min-width: 0;
@@ -469,7 +469,7 @@ class HomeAlarmESPHomeManager extends LitElement {
       color: var(--rubise-text);
     }
     .fingerprint-status-title ha-icon {
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       --mdc-icon-size: 20px;
       flex: 0 0 auto;
     }
@@ -594,7 +594,7 @@ class HomeAlarmESPHomeManager extends LitElement {
     }
     .drawer-tabs button:hover { color: var(--rubise-text); background: var(--rubise-surface-hover); }
     .drawer-tabs button[aria-selected="true"] {
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-surface);
       box-shadow: var(--rubise-shadow-sm);
     }
@@ -1121,7 +1121,7 @@ class HomeAlarmESPHomeManager extends LitElement {
     const viewEpoch = this._viewEpoch;
     this._helpError = "";
     try {
-      await import("./esphome_help.js?v=7");
+      await import("./esphome_help.js?v=8");
       if (!this._isViewCurrent(viewEpoch) || this._section !== "help") return;
       this._helpLoaded = true;
     } catch (error) {
@@ -1452,7 +1452,7 @@ class HomeAlarmESPHomeManager extends LitElement {
   async _openReaderTest(device = null) {
     const context = this._viewContext();
     try {
-      const module = await import("./guided_test_dialog.js?v=15");
+      const module = await import("./guided_test_dialog.js?v=16");
       if (!this._isContextCurrent(context)) return;
       await module.openGuidedTestDialog({
         hass: context.hass,

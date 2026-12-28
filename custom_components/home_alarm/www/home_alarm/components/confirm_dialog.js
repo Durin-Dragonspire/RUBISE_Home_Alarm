@@ -1,7 +1,7 @@
 export {};
 
-import "./rubise_button.js?v=4";
-import "./rubise_dialog.js?v=5";
+import "./rubise_button.js?v=5";
+import "./rubise_dialog.js?v=6";
 
 // Styled replacement for window.confirm(). The dialog is mounted inside the
 // calling component so it inherits the panel theme tokens, and it resolves to

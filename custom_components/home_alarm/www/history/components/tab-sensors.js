@@ -1,14 +1,14 @@
 export {};
 
 import {
-  getLit,
+  getLit, rowKey,
   countLabel,
   formatDateTime,
   formatDateLabel,
   formatModeLabel,
   formatSensorTypeLabel,
   formatTime,
-} from "../utils.js?v=12";
+} from "../utils.js?v=13";
 
 const { LitElement, html, css } = getLit();
 
@@ -303,7 +303,9 @@ class HistorySensors extends LitElement {
 
     return html`
       <div class="entry-row">
-        <div class="entry-main" @click=${() => this._toggleItem(key)}>
+        <div class="entry-main" role="button" tabindex="0" aria-expanded=${expanded}
+          @click=${() => this._toggleItem(key)}
+          @keydown=${e => rowKey(e, () => this._toggleItem(key))}>
           <span class="entry-time">${formatTime(entry.ts, this._timeOptions())}</span>
           <span class="icon-circle">◉</span>
           <span class="entry-name">${entry.sensor_name ?? entry.sensor_id}</span>

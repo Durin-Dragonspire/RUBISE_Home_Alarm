@@ -1,7 +1,7 @@
 export {};
 
-import { getLit } from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
+import { getLit } from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
 
 const { LitElement, html, css } = getLit();
 
@@ -279,6 +279,7 @@ class RubiseTextfield extends LitElement {
             .type=${this.type || "text"}
             .value=${this.value ?? ""}
             .placeholder=${this.placeholder || ""}
+            aria-label=${this.label ? "" : this.getAttribute("aria-label") || this.accessibleLabel || ""}
             .min=${attrs.min || ""}
             .max=${attrs.max || ""}
             .step=${attrs.step || ""}

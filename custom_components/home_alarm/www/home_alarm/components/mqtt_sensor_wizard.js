@@ -1,15 +1,15 @@
 export {};
 
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
-import "./rubise_dialog.js?v=5";
-import { formatApiError, formatModeLabel, formatSensorType, getLit } from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
+import "./rubise_dialog.js?v=6";
+import { formatApiError, formatModeLabel, formatSensorType, getLit } from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
 import { placementFromKey, placementModePolicy, typeCanTriggerAlarm } from "./zone_policy.js?v=6";
 import {
   alertTarget, needsProtectionChoice, placementOptions, protectionChoiceStyles, protectionPayload,
   renderProtectionChoice, suggestedPlacementKey,
-} from "./protection_choice.js?v=2";
+} from "./protection_choice.js?v=3";
 
 const { LitElement, html, css } = getLit();
 

@@ -1,15 +1,15 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
 
-import { formatApiError, formatDateTime, formatLocalDate, formatNotificationGroupLabel, formatTime, getLit } from "../utils.js?v=33";
+import { formatApiError, formatDateTime, formatLocalDate, formatNotificationGroupLabel, formatTime, getLit } from "../utils.js?v=34";
 import { notificationPeople, notificationTargetAppKey, notificationTargetCatalog, notificationTargetDisplayName, notificationTargetEntries } from "../notification_targets_ui.js?v=4";
 import mobileSetupLabels from "../mobile_setup_labels.js?v=1";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import "./rubise_dialog.js?v=5";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import "./rubise_dialog.js?v=6";
 
 // How a triggered alarm looks on a RUBISE app device (mirrors HA's defaults).
 const ALARM_PRESENTATION_STYLES = ["notification", "full_screen"];
@@ -327,7 +327,7 @@ class HomeAlarmNotifications extends LitElement {
     }
     .tab-btn ha-icon { --mdc-icon-size: 18px; }
     .tab-btn:hover { color: var(--rubise-text); }
-    .tab-btn.active { color: var(--rubise-accent); background: var(--rubise-surface); box-shadow: var(--rubise-shadow-sm); }
+    .tab-btn.active { color: var(--rubise-accent-text); background: var(--rubise-surface); box-shadow: var(--rubise-shadow-sm); }
     .tab-btn:focus-visible { outline: none; box-shadow: var(--rubise-focus-ring); }
     .tab-content {
       min-width: 0; border: 1px solid var(--rubise-border); border-radius: var(--rubise-radius-lg);
@@ -370,9 +370,9 @@ class HomeAlarmNotifications extends LitElement {
       border: 1px solid var(--rubise-border); border-radius: var(--rubise-radius-md);
       background: var(--rubise-accent-tint); color: var(--rubise-text-2); min-width: 0; font: var(--rubise-font-meta);
     }
-    .section-help-link ha-icon { color: var(--rubise-accent); flex: 0 0 auto; }
+    .section-help-link ha-icon { color: var(--rubise-accent-text); flex: 0 0 auto; }
     .section-help-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-    .section-help-link button { border: 0; background: transparent; color: var(--rubise-accent); font: var(--rubise-font-label); cursor: pointer; padding: 6px 8px; border-radius: var(--rubise-radius-sm); }
+    .section-help-link button { border: 0; background: transparent; color: var(--rubise-accent-text); font: var(--rubise-font-label); cursor: pointer; padding: 6px 8px; border-radius: var(--rubise-radius-sm); }
     .section-help-link button:hover { background: var(--rubise-accent-tint-strong); }
     .section-help-link button:focus-visible { outline: none; box-shadow: var(--rubise-focus-ring); }
     .check-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font: var(--rubise-font-body); color: var(--rubise-text); }
@@ -386,7 +386,7 @@ class HomeAlarmNotifications extends LitElement {
       border: 1px solid transparent; border-radius: var(--rubise-radius-md); background: var(--rubise-accent-tint);
       color: var(--rubise-text-2); font: var(--rubise-font-meta);
     }
-    .info-note ha-icon { --mdc-icon-size: 18px; color: var(--rubise-accent); flex: 0 0 auto; }
+    .info-note ha-icon { --mdc-icon-size: 18px; color: var(--rubise-accent-text); flex: 0 0 auto; }
     .severity-card { display: grid; gap: 8px; width: min(100%, 460px); }
     .override-card { display: grid; gap: 10px; width: min(100%, 560px); }
     .severity-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -424,7 +424,7 @@ class HomeAlarmNotifications extends LitElement {
       background: var(--rubise-surface-2); color: var(--rubise-text-2); cursor: pointer; font: var(--rubise-font-label); transition: var(--rubise-transition);
     }
     .template-scope button:hover { color: var(--rubise-text); }
-    .template-scope button.active { border-color: transparent; background: var(--rubise-accent-tint); color: var(--rubise-accent); }
+    .template-scope button.active { border-color: transparent; background: var(--rubise-accent-tint); color: var(--rubise-accent-text); }
     .template-status { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .template-manager { display: grid; grid-template-columns: minmax(220px, 310px) minmax(0, 1fr); gap: var(--rubise-space-3); align-items: start; }
     .template-list { display: grid; gap: 8px; max-height: 620px; overflow: auto; padding-right: 2px; }
@@ -444,7 +444,7 @@ class HomeAlarmNotifications extends LitElement {
     .template-transfer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rubise-space-3); margin-top: var(--rubise-space-3); }
     .template-transfer-panel { display: grid; gap: 10px; min-width: 0; padding: var(--rubise-space-4); border: 1px solid var(--rubise-border); border-radius: var(--rubise-radius-md); background: var(--rubise-surface); align-content: start; }
     .template-transfer-title { display: flex; align-items: center; gap: 8px; min-width: 0; font: var(--rubise-font-label); color: var(--rubise-text); }
-    .template-transfer-title ha-icon { color: var(--rubise-accent); }
+    .template-transfer-title ha-icon { color: var(--rubise-accent-text); }
     .template-detail-head { display: flex; justify-content: space-between; gap: var(--rubise-space-3); align-items: flex-start; flex-wrap: wrap; }
     .template-detail-title { margin: 0; font: var(--rubise-font-card-title); font-size: 17px; color: var(--rubise-text); }
     .template-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
@@ -474,7 +474,7 @@ class HomeAlarmNotifications extends LitElement {
       padding: 3px 8px; border-radius: var(--rubise-radius-pill); border: 1px solid var(--rubise-border); background: var(--rubise-surface);
       color: var(--rubise-text); font-family: var(--code-font-family, ui-monospace, SFMono-Regular, Consolas, monospace); font-size: 12px; cursor: pointer; transition: var(--rubise-transition);
     }
-    .placeholder-chip:hover { border-color: var(--rubise-accent); color: var(--rubise-accent); background: var(--rubise-accent-tint); }
+    .placeholder-chip:hover { border-color: var(--rubise-accent); color: var(--rubise-accent-text); background: var(--rubise-accent-tint); }
     .preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--rubise-space-3); }
     .preview-box {
       display: grid; gap: 8px; padding: var(--rubise-space-4); border-radius: var(--rubise-radius-md); border: 1px solid var(--rubise-border);
@@ -483,7 +483,7 @@ class HomeAlarmNotifications extends LitElement {
     .preview-title { font: var(--rubise-font-label); color: var(--rubise-text); }
     .preview-subtitle { color: var(--rubise-text-2); font: var(--rubise-font-meta); }
     .preview-message { white-space: pre-wrap; overflow-wrap: anywhere; font: var(--rubise-font-body); color: var(--rubise-text); }
-    .preview-live-status { color: var(--rubise-accent); font: var(--rubise-font-meta); font-weight: 600; }
+    .preview-live-status { color: var(--rubise-accent-text); font: var(--rubise-font-meta); font-weight: 600; }
     .placeholder-dialog { display: grid; gap: var(--rubise-space-3); width: min(720px, calc(100vw - 64px)); padding: 0; box-sizing: border-box; }
     .placeholder-browser { min-height: 180px; max-height: 430px; overflow: auto; padding-right: 4px; }
     .placeholder-browser-item { display: inline-flex; align-items: center; border: 1px solid var(--rubise-border); border-radius: var(--rubise-radius-pill); background: var(--rubise-surface); }
@@ -556,7 +556,7 @@ class HomeAlarmNotifications extends LitElement {
     .history-status.accepted { color: var(--rubise-success-text); background: var(--rubise-success-tint); }
     .history-status.failed { color: var(--rubise-danger-text); background: var(--rubise-danger-tint); }
     .history-status.skipped { color: var(--rubise-warning-text); background: var(--rubise-warning-tint); }
-    .history-status.pending { color: var(--rubise-accent); background: var(--rubise-accent-tint); }
+    .history-status.pending { color: var(--rubise-accent-text); background: var(--rubise-accent-tint); }
     .history-status.interrupted { color: var(--rubise-text-2); }
     .history-detail-grid { display: grid; grid-template-columns: minmax(140px, .6fr) minmax(0, 1fr); gap: 8px 14px; padding: 8px 0; min-width: min(680px, calc(100vw - 64px)); }
     .history-detail-label { color: var(--rubise-text-2); font: var(--rubise-font-eyebrow); letter-spacing: .04em; text-transform: uppercase; }
@@ -991,7 +991,7 @@ class HomeAlarmNotifications extends LitElement {
     this._helpLoading = true;
     this._helpError = "";
     try {
-      await import("./notification_help.js?v=7");
+      await import("./notification_help.js?v=8");
       this._helpReady = true;
     } catch (err) {
       this._helpReady = false;

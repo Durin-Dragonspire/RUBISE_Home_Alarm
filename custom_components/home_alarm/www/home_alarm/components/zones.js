@@ -1,9 +1,9 @@
 export {};
 
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
-import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=14";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
+import "./context_help_button.js?v=6";
+import "./context_help_dialog.js?v=15";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
 import { mergeOpenForm, sameValue } from "./config_mutation_helpers.js?v=3";
 
@@ -20,10 +20,10 @@ import {
   visibleZoneEntries,
   formatZoneLabel,
   getLit,
-} from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
+} from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
 import { ALERT_ONLY_ZONE, typeCanTriggerAlarm } from "./zone_policy.js?v=6";
-import "./rubise_dialog.js?v=5";
+import "./rubise_dialog.js?v=6";
 
 const { LitElement, html, css } = getLit();
 
@@ -109,7 +109,7 @@ class HomeAlarmZones extends LitElement {
     }
     .zone-symbol {
       width: 44px; height: 44px; display: grid; place-items: center;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       border-radius: var(--rubise-radius-md);
       background: var(--rubise-accent-tint);
     }
@@ -164,7 +164,7 @@ class HomeAlarmZones extends LitElement {
     }
     .modern-sensor select.ha-select { width: auto; max-width: 180px; }
     .modern-sensor > div, .mode-impact-row > div { min-width: 0; display: grid; gap: 1px; }
-    .modern-sensor ha-icon, .mode-impact-row ha-icon { color: var(--rubise-accent); --mdc-icon-size: 20px; }
+    .modern-sensor ha-icon, .mode-impact-row ha-icon { color: var(--rubise-accent-text); --mdc-icon-size: 20px; }
     .sensor-primary { font: var(--rubise-font-label); font-weight: 600; color: var(--rubise-text); overflow-wrap: anywhere; }
     .sensor-secondary, .mode-secondary, .empty-detail, .dialog-help {
       font: var(--rubise-font-meta); color: var(--rubise-text-2); overflow-wrap: anywhere;

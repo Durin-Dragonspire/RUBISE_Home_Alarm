@@ -8,6 +8,7 @@ dashboard and a panel in the sidebar where everything is set up, **without YAML*
 [![HACS custom repository](https://img.shields.io/badge/HACS-Custom-650E28)](https://hacs.xyz/)
 [![Home Assistant 2026.10 or newer](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-650E28)](https://www.home-assistant.io/)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-650E28)](https://www.gnu.org/licenses/agpl-3.0.html)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-Support-650E28?logo=buymeacoffee&logoColor=white)](https://buymeacoffee.com/durindragoo)
 
 [Install](#install) ·
 [Alarm card](#the-alarm-card) ·
@@ -603,6 +604,9 @@ The [website](https://rubise.eu/about/) shows the panel in April beside today's.
 I made RUBISE for my own personal use, and it will be maintained because I use
 it myself. I wouldn't call it feature complete yet, but it's close, and I listen
 to [feedback](https://github.com/Durin-Dragonspire/RUBISE_Home_Alarm/issues).
+
+If RUBISE is useful to you and you'd like to support my work, you can
+[buy me a coffee](https://buymeacoffee.com/durindragoo).
 
 ## License
 

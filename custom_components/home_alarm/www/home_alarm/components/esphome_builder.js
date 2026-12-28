@@ -1,13 +1,13 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
 
-import { formatLocalizedApiError, getLit } from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import "./rubise_dialog.js?v=5";
-import "./esphome_wiring.js?v=6";
+import { formatLocalizedApiError, getLit } from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import "./rubise_dialog.js?v=6";
+import "./esphome_wiring.js?v=7";
 import { buildWiringModel, chipOf, fixAll, placedFields } from "./esphome_wiring_model.js?v=6";
 
 const { LitElement, html, css } = getLit();
@@ -494,7 +494,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
       display: grid;
       place-items: center;
       background: var(--rubise-accent-tint);
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       flex: 0 0 auto;
     }
     .module-icon ha-icon { --mdc-icon-size: 20px; }
@@ -750,7 +750,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
     .choice-chip:focus-visible { outline: none; box-shadow: var(--rubise-focus-ring); }
     .choice-chip.active {
       background: var(--rubise-surface);
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       box-shadow: var(--rubise-shadow-sm);
     }
     .advanced-wrap {
@@ -839,7 +839,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
     .tool-btn:focus-visible { outline: none; box-shadow: var(--rubise-focus-ring); }
     .tool-btn ha-icon {
       --mdc-icon-size: 16px;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
     }
     .preview-wrap {
       padding: var(--rubise-space-3) var(--rubise-space-5) var(--rubise-space-5);

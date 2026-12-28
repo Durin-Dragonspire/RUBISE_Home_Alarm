@@ -1,14 +1,14 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
-import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=14";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
+import "./context_help_button.js?v=6";
+import "./context_help_dialog.js?v=15";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import "./rubise_dialog.js?v=5";
-import "./home_zone_map.js?v=5";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import "./rubise_dialog.js?v=6";
+import "./home_zone_map.js?v=6";
 
 import {
   formatAlarmState,
@@ -17,7 +17,7 @@ import {
   formatTime,
   formatTimeRange,
   getLit,
-} from "../utils.js?v=33";
+} from "../utils.js?v=34";
 
 const { LitElement, html, css } = getLit();
 
@@ -359,7 +359,7 @@ class HomeAlarmRecipes extends LitElement {
       font: var(--rubise-font-label); background: transparent; color: var(--rubise-text-2); transition: var(--rubise-transition);
     }
     .seg-btn:hover { color: var(--rubise-text); }
-    .seg-btn.active { background: var(--rubise-surface); color: var(--rubise-accent); box-shadow: var(--rubise-shadow-sm); }
+    .seg-btn.active { background: var(--rubise-surface); color: var(--rubise-accent-text); box-shadow: var(--rubise-shadow-sm); }
 
     /* ── Section cards & rows ─────────────────────────────────── */
     .section-title { font: var(--rubise-font-card-title); color: var(--rubise-text); padding: var(--rubise-space-4) var(--rubise-space-4) var(--rubise-space-2); }
@@ -374,7 +374,7 @@ class HomeAlarmRecipes extends LitElement {
     .pill {
       display: inline-flex; align-items: center; padding: 1px 8px; border-radius: var(--rubise-radius-pill);
       font: var(--rubise-font-eyebrow); letter-spacing: .04em; text-transform: uppercase; line-height: 16px; margin: 2px 2px 2px 0;
-      background: var(--rubise-accent-tint); color: var(--rubise-accent);
+      background: var(--rubise-accent-tint); color: var(--rubise-accent-text);
     }
     .pill-warn { background: var(--rubise-warning-tint); color: var(--rubise-warning-text); }
     .pill-info { background: var(--rubise-info-tint); color: var(--rubise-info-text); }
@@ -442,7 +442,7 @@ class HomeAlarmRecipes extends LitElement {
       background: var(--rubise-surface-2); color: var(--rubise-text-2); transition: var(--rubise-transition);
     }
     .state-chip:hover, .day-chip:hover { color: var(--rubise-text); border-color: var(--rubise-border-strong); }
-    .state-chip.active, .day-chip.active { background: var(--rubise-accent-tint); color: var(--rubise-accent); border-color: transparent; }
+    .state-chip.active, .day-chip.active { background: var(--rubise-accent-tint); color: var(--rubise-accent-text); border-color: transparent; }
     .days-row { display: flex; gap: 4px; flex-wrap: wrap; }
     .day-chip { padding: 4px 9px; border-radius: var(--rubise-radius-sm); }
     .state-chip:focus-visible, .day-chip:focus-visible, .seg-btn:focus-visible { outline: none; box-shadow: var(--rubise-focus-ring); }
@@ -457,7 +457,7 @@ class HomeAlarmRecipes extends LitElement {
     }
     .recipe-action-header { display: flex; align-items: center; justify-content: space-between; gap: var(--rubise-space-3); }
     .recipe-action-title { display: flex; align-items: center; gap: var(--rubise-space-2); min-width: 0; font: var(--rubise-font-label); color: var(--rubise-text); }
-    .recipe-action-title ha-icon { --mdc-icon-size: 18px; color: var(--rubise-accent); flex: 0 0 auto; }
+    .recipe-action-title ha-icon { --mdc-icon-size: 18px; color: var(--rubise-accent-text); flex: 0 0 auto; }
     .recipe-action-help { font: var(--rubise-font-meta); color: var(--rubise-text-2); margin-top: -4px; }
     .recipe-action-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--rubise-space-3) var(--rubise-space-3); }
     .recipe-action-grid .full { grid-column: 1 / -1; }
@@ -476,7 +476,7 @@ class HomeAlarmRecipes extends LitElement {
       background: transparent; color: var(--rubise-text-2); cursor: pointer; flex: 0 0 auto; transition: var(--rubise-transition);
     }
     .icon-button:hover { background: var(--rubise-surface-hover); color: var(--rubise-text); }
-    .icon-button.danger { color: var(--rubise-danger); }
+    .icon-button.danger { color: var(--rubise-danger-text); }
     .row-actions { justify-self: end; }
     .danger-btn { --mdc-theme-primary: var(--rubise-danger); }
     .sub-note { font: var(--rubise-font-meta); color: var(--rubise-text-2); margin-top: 2px; }
@@ -2161,7 +2161,7 @@ class HomeAlarmRecipes extends LitElement {
     const connection = this.hass?.connection;
     this._error = null;
     try {
-      const module = await import("./location_map_dialog.js?v=10");
+      const module = await import("./location_map_dialog.js?v=11");
       if (!this._viewRequestIsCurrent(generation, connection) || requestId !== this._locationMapRequestId) return;
       const dialog = await module.openLocationMapDialog({
         hass: this.hass,
@@ -4158,7 +4158,7 @@ class HomeAlarmRecipes extends LitElement {
         ` : ""}
         ${pending ? html`
           <div class="smart-arm-pending">
-            <ha-icon icon="mdi:timer-sand" style="color:var(--rubise-accent);--mdc-icon-size:28px"></ha-icon>
+            <ha-icon icon="mdi:timer-sand" style="color:var(--rubise-accent-text);--mdc-icon-size:28px"></ha-icon>
             <div>
               <div class="item-label">${t("recipes.smartArm.pending.title")}</div>
               <div class="item-meta">

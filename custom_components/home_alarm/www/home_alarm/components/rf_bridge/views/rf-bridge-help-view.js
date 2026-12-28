@@ -1,4 +1,4 @@
-import { LitElement, css, html } from "../lit-shim.js?v=6";
+import { LitElement, css, html } from "../lit-shim.js?v=7";
 
 const HELP_SECTIONS = [
   ["what", "what", 3],

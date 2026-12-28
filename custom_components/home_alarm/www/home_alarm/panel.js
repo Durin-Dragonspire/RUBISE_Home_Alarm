@@ -8,9 +8,9 @@ import { ConfigMutationCoordinator } from "./components/config_mutation_coordina
 import { PanelStateCoordinator } from "./components/panel_state_coordinator.js?v=11";
 import {
   findAlarmEntityId, formatLocalizedApiError, formatModeLabel, formatZoneLabel, normalizeClockFormat,
-} from "./utils.js?v=33";
+} from "./utils.js?v=34";
 import { isOwnedPanelRuntimeError } from "./components/panel_error_boundary.js?v=1";
-import { rubiseStyles } from "./components/ui_theme.js?v=6";
+import { rubiseStyles } from "./components/ui_theme.js?v=7";
 import { heartguard, splitBrandTitle, wordmark } from "./components/rubise_brand.js?v=1";
 import {
   completeQueuedMutation,
@@ -193,38 +193,38 @@ window.customPanelElement = "home-alarm-panel";
   window.css        = css;
 
   // Panel-owned button used by every tab (HA no longer ships mwc-button).
-  void import("./components/rubise_button.js?v=4").catch(err => {
+  void import("./components/rubise_button.js?v=5").catch(err => {
     console.error("[HomeAlarm] Failed to load RUBISE button:", err);
   });
 
   // Form controls are not needed for the shell or Overview. Start fetching
   // them now, but never hold first paint behind an optional editor dependency.
-  void import("./components/form_controls.js?v=11").catch(err => {
+  void import("./components/form_controls.js?v=12").catch(err => {
     console.error("[HomeAlarm] Failed to load RUBISE form controls:", err);
   });
 
   // ── Tab component imports (side-effect: register custom elements) ──
   // Import independently so one bad optional tab cannot blank the whole panel.
   const COMPONENT_IMPORTS = [
-    { id: "overview", url: "./components/overview.js?v=56" },
-    { id: "users", url: "./components/users.js?v=128" },
-    { id: "credential_manager", url: "./components/users.js?v=128" },
-    { id: "modes", url: "./components/modes.js?v=53" },
-    { id: "zones", url: "./components/zones.js?v=47" },
-    { id: "notifications", url: "./components/notifications.js?v=99" },
-    { id: "sensor_alerts", url: "./components/sensor_alerts.js?v=61" },
-    { id: "sos", url: "./components/sos.js?v=106" },
-    { id: "mqtt_manager", url: "./components/mqtt_manager.js?v=38" },
-    { id: "alarm_card", url: "./components/alarm_card.js?v=16" },
-    { id: "history", url: "../history/view.js?v=26" },
-    { id: "system", url: "./components/system.js?v=85" },
-    { id: "sensors", url: "./components/sensors.js?v=109" },
-    { id: "rf_bridge", url: "./components/rf_bridge.js?v=51" },
-    { id: "devices", url: "./components/devices.js?v=112" },
-    { id: "recipes", url: "./components/recipes.js?v=59" },
-    { id: "esphome_builder", url: "./components/esphome_builder.js?v=80" },
-    { id: "esphome_manager", url: "./components/esphome_manager.js?v=47" },
-    { id: "setup_wizard", url: "./components/setup_wizard.js?v=22" },
+    { id: "overview", url: "./components/overview.js?v=57" },
+    { id: "users", url: "./components/users.js?v=129" },
+    { id: "credential_manager", url: "./components/users.js?v=129" },
+    { id: "modes", url: "./components/modes.js?v=54" },
+    { id: "zones", url: "./components/zones.js?v=48" },
+    { id: "notifications", url: "./components/notifications.js?v=100" },
+    { id: "sensor_alerts", url: "./components/sensor_alerts.js?v=62" },
+    { id: "sos", url: "./components/sos.js?v=107" },
+    { id: "mqtt_manager", url: "./components/mqtt_manager.js?v=39" },
+    { id: "alarm_card", url: "./components/alarm_card.js?v=17" },
+    { id: "history", url: "../history/view.js?v=27" },
+    { id: "system", url: "./components/system.js?v=86" },
+    { id: "sensors", url: "./components/sensors.js?v=111" },
+    { id: "rf_bridge", url: "./components/rf_bridge.js?v=52" },
+    { id: "devices", url: "./components/devices.js?v=113" },
+    { id: "recipes", url: "./components/recipes.js?v=60" },
+    { id: "esphome_builder", url: "./components/esphome_builder.js?v=81" },
+    { id: "esphome_manager", url: "./components/esphome_manager.js?v=48" },
+    { id: "setup_wizard", url: "./components/setup_wizard.js?v=23" },
   ];
   const COMPONENT_IMPORT_ERRORS = {};
   const COMPONENT_IMPORT_PROMISES = new Map();
@@ -1087,29 +1087,6 @@ window.customPanelElement = "home-alarm-panel";
         };
       }
       this.addEventListener("click", this._checkboxLabelClick);
-      if (!this._nameUnlabelledControl) {
-        // Many rows pair a bare ha-switch/ha-checkbox with a text sibling. Give the control
-        // an accessible name from that row the first time it receives focus.
-        this._nameUnlabelledControl = (event) => {
-          const path = event.composedPath();
-          const host = path.find(node => node?.matches?.("ha-switch, ha-checkbox, input[role=switch], input[type=checkbox]"));
-          if (!host || host.getAttribute("aria-label") || host.getAttribute("aria-labelledby")) return;
-          let node = host;
-          let text = "";
-          for (let depth = 0; node && depth < 6 && !text; depth += 1) {
-            node = node.parentElement || node.getRootNode?.().host || null;
-            if (!node) break;
-            const labelled = node.querySelector?.(".field-label, .label, .toggle-label, .title, strong");
-            const raw = (labelled || (node.tagName === "LABEL" ? node : null))?.textContent || "";
-            text = raw.replace(/\s+/g, " ").trim();
-          }
-          if (!text) return;
-          host.setAttribute("aria-label", text.slice(0, 120));
-          const inner = path[0];
-          if (inner !== host && inner?.setAttribute && !inner.getAttribute("aria-label")) inner.setAttribute("aria-label", text.slice(0, 120));
-        };
-      }
-      this.addEventListener("focusin", this._nameUnlabelledControl);
       const lifecycleGeneration = ++this._panelLifecycleGeneration;
       this._saveCoordinator?.connect?.();
       this._transitionRecoverySubscriptionGeneration += 1;
@@ -1171,7 +1148,6 @@ window.customPanelElement = "home-alarm-panel";
 
     disconnectedCallback() {
       this.removeEventListener("click", this._checkboxLabelClick);
-      this.removeEventListener("focusin", this._nameUnlabelledControl);
       this._editingGrant = null;
       clearTimeout(this._editingGrantTimer);
       this._panelLifecycleGeneration += 1;
@@ -2381,7 +2357,7 @@ window.customPanelElement = "home-alarm-panel";
     async _confirm(key, vars = {}) {
       const t = this._t();
       // Loaded here, not at the top: it needs the Lit globals set up in this file.
-      const { rubiseConfirm } = await import("./components/confirm_dialog.js?v=5");
+      const { rubiseConfirm } = await import("./components/confirm_dialog.js?v=6");
       return rubiseConfirm(this, t(key, vars), {
         title: t("common.confirm"),
         confirmLabel: t("common.confirm"),
@@ -3179,6 +3155,7 @@ window.customPanelElement = "home-alarm-panel";
                 class="tab-btn ${this._tab === tab.id ? "active" : ""}"
                 title=${label}
                 aria-label=${label}
+                aria-current=${this._tab === tab.id ? "page" : "false"}
                 aria-busy=${this._pendingTab === tab.id ? "true" : "false"}
                 @pointerenter=${() => this._warmTab(tab.id)}
                 @focus=${() => this._warmTab(tab.id)}

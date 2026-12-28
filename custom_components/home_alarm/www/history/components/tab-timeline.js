@@ -1,7 +1,7 @@
 export {};
 
 import {
-  getLit, groupByLocalDate, formatDate, formatDateLabel, formatTime,
+  getLit, rowKey, groupByLocalDate, formatDate, formatDateLabel, formatTime,
   ACTION_ICONS,
   countLabel,
   formatContextLabel,
@@ -13,7 +13,7 @@ import {
   formatSensorStateLabel,
   timelineTitle,
   humanizeToken,
-} from "../utils.js?v=12";
+} from "../utils.js?v=13";
 
 const { LitElement, html, css } = getLit();
 
@@ -1306,12 +1306,7 @@ class HistoryTimeline extends LitElement {
       <div class="event-row" data-type="${item.type}">
         <div class="event-main" role="button" tabindex="0" aria-expanded=${expanded}
           @click=${() => this._toggleItem(id)}
-          @keydown=${e => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              this._toggleItem(id);
-            }
-          }}>
+          @keydown=${e => rowKey(e, () => this._toggleItem(id))}>
           <span class="event-time">${formatTime(item.ts, this._timeOptions())}</span>
           ${this._iconCircle(item)}
           <div class="event-body">

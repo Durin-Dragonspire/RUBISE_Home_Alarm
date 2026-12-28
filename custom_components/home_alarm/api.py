@@ -361,7 +361,7 @@ CARD_PIN_CANCEL_ACTIONS = {
     "sos_clear",
 }
 CARD_PIN_CANCEL_REASONS = {"user_cancelled", "timeout"}
-SMART_CARD_RESOURCE_URL = "/home_alarm_static/card/rubise-alarm-card.js?v=80"
+SMART_CARD_RESOURCE_URL = "/home_alarm_static/card/rubise-alarm-card.js?v=81"
 SMART_CARD_RESOURCE_TYPE = "module"
 SMART_CARD_TYPE = "custom:rubise-alarm-card"
 SMART_CARD_DEFAULT_DASHBOARD = "lovelace"
@@ -2337,40 +2337,55 @@ def _smart_card_resource_items(data) -> list | None:
     return None
 
 
+async def _smart_card_live_resources(hass: HomeAssistant):
+    """Home Assistant's own list of dashboard resources, once dashboards are set up.
+
+    Its storage file is only a copy of this list: a line written straight to the
+    file stays unseen until a restart, and is lost when another card is added first.
+    """
+    resources = getattr(hass.data.get("lovelace"), "resources", None)
+    if resources is None:
+        return None
+    if not getattr(resources, "loaded", True):
+        await resources.async_get_info()
+    return resources
+
+
 async def _smart_card_resource_status(hass: HomeAssistant) -> dict:
+    status = {"installed": False, "url": SMART_CARD_RESOURCE_URL, "type": SMART_CARD_RESOURCE_TYPE, "needs_reload": False}
     try:
-        _store, data = await _smart_card_load_store(hass, "lovelace_resources")
+        live = await _smart_card_live_resources(hass)
+        if live is not None:
+            items = list(live.async_items() or [])
+        else:
+            _store, data = await _smart_card_load_store(hass, "lovelace_resources")
+            items = _smart_card_resource_items(data)
     except Exception as exc:
-        return {"installed": False, "url": SMART_CARD_RESOURCE_URL, "type": SMART_CARD_RESOURCE_TYPE, "needs_reload": False, "status": "manual_required", **_smart_card_failure("resource_status", exc)}
-    items = _smart_card_resource_items(data)
+        return {**status, "status": "manual_required", **_smart_card_failure("resource_status", exc)}
     if items is None:
-        return {"installed": False, "url": SMART_CARD_RESOURCE_URL, "type": SMART_CARD_RESOURCE_TYPE, "needs_reload": False, "status": "manual_required"}
+        return {**status, "status": "manual_required"}
     found = next((item for item in items if isinstance(item, dict) and _smart_card_resource_matches(item.get("url"))), None)
     if not found:
-        return {"installed": False, "url": SMART_CARD_RESOURCE_URL, "type": SMART_CARD_RESOURCE_TYPE, "needs_reload": False, "status": "missing"}
+        return {**status, "status": "missing"}
     exact = str(found.get("url") or "") == SMART_CARD_RESOURCE_URL and str(found.get("type") or "module") == SMART_CARD_RESOURCE_TYPE
     return {"installed": True, "url": found.get("url") or SMART_CARD_RESOURCE_URL, "type": found.get("type") or SMART_CARD_RESOURCE_TYPE, "needs_reload": not exact, "status": "installed" if exact else "needs_reload"}
 
 
 async def _smart_card_register_resource(hass: HomeAssistant) -> dict:
-    store, data = await _smart_card_load_store(hass, "lovelace_resources")
-    if data is None:
-        data = {"items": []}
-    items = _smart_card_resource_items(data)
-    if items is None:
-        return {"ok": False, "changed": False, "status": "manual_required", "warnings": ["manual_required"]}
-    found = next((item for item in items if isinstance(item, dict) and _smart_card_resource_matches(item.get("url"))), None)
+    refused = {"ok": False, "changed": False, "status": "manual_required", "warnings": ["manual_required"]}
+    live = await _smart_card_live_resources(hass)
+    if live is None or not hasattr(live, "async_create_item"):
+        # Dashboards aren't set up, or their resources are kept in configuration.yaml.
+        return refused
+    wanted = {"url": SMART_CARD_RESOURCE_URL, "res_type": SMART_CARD_RESOURCE_TYPE}
+    found = next((item for item in live.async_items() or [] if isinstance(item, dict) and _smart_card_resource_matches(item.get("url"))), None)
     changed = False
-    if found:
-        if found.get("url") != SMART_CARD_RESOURCE_URL or found.get("type") != SMART_CARD_RESOURCE_TYPE:
-            found["url"] = SMART_CARD_RESOURCE_URL
-            found["type"] = SMART_CARD_RESOURCE_TYPE
-            changed = True
-    else:
-        items.append({"id": uuid.uuid4().hex, "url": SMART_CARD_RESOURCE_URL, "type": SMART_CARD_RESOURCE_TYPE})
+    if not found:
+        await live.async_create_item(wanted)
         changed = True
-    if changed:
-        await store.async_save(data)
+    elif found.get("url") != SMART_CARD_RESOURCE_URL or found.get("type") != SMART_CARD_RESOURCE_TYPE:
+        await live.async_update_item(found["id"], wanted)
+        changed = True
     return {"ok": True, "changed": changed, "needs_reload": changed, "resource": await _smart_card_resource_status(hass)}
 
 
@@ -7012,14 +7027,23 @@ def _plan_alarm_panel_gpios(config: dict, board: dict | None, *, reapply: bool =
     if capabilities["family"] != "esp32" and not reapply:
         reader = _alarm_panel_spi_credential_reader(planned)
         board_spi = bool(buses) and bool(reader) and planned.get(f"{reader}_use_board_spi_defaults") is not False
+        # The reader takes these pins whatever was on them.
+        board_spi_pins = set((buses.get("spi") or {}).values()) if board_spi else set()
         for key, _label, output_required, _preferred, share_group in roles:
             value = current_value(key)
             suitable = {gpio_value(pin) for pin in (safe_outputs if output_required else safe_inputs)}
-            if sources[key] != "automatic" or value not in suitable or (share_group == "spi" and board_spi):
+            if sources[key] != "automatic" or value not in suitable or (share_group == "spi" and board_spi) or value in board_spi_pins:
                 continue
-            if value not in used or used[value] == share_group:
+            if value not in used:
                 reserve(key, value, share_group=share_group)
                 kept.add(key)
+
+    # On the T-Display itself this pin is the light of the screen, whether it was named or not.
+    if (
+        planned.get("display_enabled", True) and planned.get("display_preset") == "st7789v_ttgo_135x240"
+        and not planned.get("display_backlight_gpio") and capabilities["family"] == "esp32"
+    ):
+        used.setdefault("GPIO4", "display_backlight_gpio")
 
     for key, label, output_required, preferred, share_group in roles:
         value = current_value(key)
@@ -7031,7 +7055,7 @@ def _plan_alarm_panel_gpios(config: dict, board: dict | None, *, reapply: bool =
             candidates = []
             if preferred: candidates.append(preferred)
             candidates.extend(gpio_value(pin) for pin in (safe_outputs if output_required else safe_inputs))
-            value = next((candidate for candidate in candidates if not used.get(candidate) or used.get(candidate) == share_group), "")
+            value = next((candidate for candidate in candidates if candidate not in used), "")
             set_value(key, value)
         if not value:
             capacity.append(label)
@@ -13513,6 +13537,18 @@ interval:
     return "\n\n".join(section for section in sections if section).rstrip() + "\n"
 
 
+def _free_t_display_backlight_pin(yaml_text: str) -> str:
+    """Tell ESPHome when GPIO4 is not the light of the screen.
+
+    ESPHome gives this display model GPIO4 as its light unless the firmware names one,
+    and refuses to build when another part uses that pin.
+    """
+    model = f"    model: {_ESPHOME_ALARM_PANEL_DISPLAY_PRESETS['st7789v_ttgo_135x240']['model']}\n"
+    if model not in yaml_text or "    backlight_pin: " in yaml_text or not re.search(r"\bGPIO4\b", yaml_text):
+        return yaml_text
+    return yaml_text.replace(model, f"{model}    backlight_pin: false\n", 1)
+
+
 def _generate_esphome_yaml(
     module: dict,
     *,
@@ -13555,6 +13591,7 @@ def _generate_esphome_yaml(
         )
     else:
         yaml_text = _generate_credential_reader_yaml(normalized)
+    yaml_text = _free_t_display_backlight_pin(yaml_text)
     secrets_yaml = _generate_esphome_secrets_yaml(normalized)
     final_validation = _validate_esphome_module(
         normalized,
@@ -14235,7 +14272,7 @@ class AlarmControlBase(HomeAssistantView):
 
         storage = _get_storage(hass)
         if not storage:
-            return None, None, None, _error("Storage unavailable", 500)
+            return None, None, None, _error("Storage unavailable", 503)
 
         await async_prime_pin(
             storage, pin, *(("emergency", "users") if attempted_action in _SOS_PIN_ACTIONS else ("users",))
@@ -15311,7 +15348,7 @@ class AlarmSosView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         runtime = storage.get_sos_runtime()
         return _no_cache_json({
             "ok": True,
@@ -15355,7 +15392,7 @@ class AlarmSosRecipientCheckView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -15393,7 +15430,7 @@ class AlarmSosSafeTestView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -15416,7 +15453,7 @@ class AlarmEscalationView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         return _no_cache_json({
             "ok": True,
             "escalation": escalation_public_payload(storage.data),
@@ -15516,7 +15553,7 @@ class AlarmSetupWizardView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         return _no_cache_json(_setup_wizard_payload(hass, storage))
 
 
@@ -15533,7 +15570,7 @@ class AlarmSetupWizardStartView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         setup = storage.get_setup_wizard()
         try:
             body = await _request_json_object(request)
@@ -15561,7 +15598,7 @@ class AlarmSetupWizardDismissView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         setup = storage.get_setup_wizard()
         setup["dismissed_at"] = utcnow().isoformat(timespec="seconds")
         await _save_api_config(storage, "system")
@@ -15581,7 +15618,7 @@ class AlarmSetupWizardStepView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -15616,7 +15653,7 @@ class AlarmSetupWizardCompleteView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         payload = _setup_wizard_payload(hass, storage)
         setup = storage.get_setup_wizard()
         completed_at = utcnow().isoformat(timespec="seconds")
@@ -15646,7 +15683,7 @@ class AlarmSetupWizardNotificationTestView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -15733,7 +15770,7 @@ class AlarmSetupWizardActionTestView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -15893,7 +15930,7 @@ class AlarmConfigUpdateView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         wrapped_transaction = bool(request.get(CONFIG_LOCK_TRANSACTION_FLAG))
         async with config_lock_transaction(request, storage):
             response = await self._post_serialized(request, hass, storage)
@@ -15964,7 +16001,7 @@ class AlarmConfigUpdateView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         try:
             body = await _request_json_object(request)
@@ -20058,7 +20095,7 @@ class AlarmCredentialAliasRevokeView(HomeAssistantView):
     async def post(self, request):
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request)
 
@@ -20069,7 +20106,7 @@ class AlarmCredentialAliasRevokeView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -20123,7 +20160,7 @@ class AlarmCredentialAliasDeleteView(HomeAssistantView):
     async def post(self, request):
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request)
 
@@ -20134,7 +20171,7 @@ class AlarmCredentialAliasDeleteView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -20188,7 +20225,7 @@ class AlarmCredentialRFIDRemoveView(HomeAssistantView):
     async def post(self, request):
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request)
 
@@ -20200,7 +20237,7 @@ class AlarmCredentialRFIDRemoveView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         try:
             body = await _request_json_object(request)
@@ -20259,7 +20296,7 @@ class AlarmCredentialFingerprintRemoveView(HomeAssistantView):
     async def post(self, request):
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request)
 
@@ -20389,7 +20426,7 @@ class AlarmCredentialToggleView(HomeAssistantView):
     async def post(self, request):
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request)
 
@@ -20401,7 +20438,7 @@ class AlarmCredentialToggleView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         try:
             body = await _request_json_object(request)
@@ -20464,7 +20501,7 @@ class AlarmCredentialsView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         return _no_cache_json({
             "result": "ok",
             "credential_identity": _credential_identity_public_payload(hass, storage),
@@ -20474,7 +20511,7 @@ class AlarmCredentialsView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request)
 
@@ -20485,7 +20522,7 @@ class AlarmCredentialsView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -20851,7 +20888,7 @@ class AlarmCredentialReadersView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         return _no_cache_json({
             "result": "ok",
             "credential_identity": _credential_identity_public_payload(hass, storage),
@@ -20861,7 +20898,7 @@ class AlarmCredentialReadersView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request)
 
@@ -20872,7 +20909,7 @@ class AlarmCredentialReadersView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -21404,7 +21441,7 @@ class AlarmMobileAppDevicesView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             all_rows = _mobile_app_device_catalog(storage, hass=hass)
         except Exception:
@@ -21474,7 +21511,7 @@ class AlarmMobileAppRegistrationSettingsView(HomeAssistantView):
     async def post(self, request):
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request)
 
@@ -21494,6 +21531,8 @@ class AlarmMobileAppRegistrationSettingsView(HomeAssistantView):
             )
         except MobileDeviceError as exc:
             return _error(exc.code, 409 if exc.code == "registration_retention_confirmation_required" else 400)
+        except ValueError:
+            return _error("Invalid JSON", 400)
         except Exception:
             _LOGGER.exception("home_alarm: registration settings update failed")
             return _error("mobile_registration_settings_failed", 500)
@@ -21522,7 +21561,7 @@ class AlarmMobileAppHaCleanupView(HomeAssistantView):
     async def post(self, request):
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             if admin_err := _require_admin_session(request):
                 return admin_err
@@ -21551,7 +21590,7 @@ class AlarmMobileAppDeviceEnsureView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request)
 
@@ -21561,7 +21600,7 @@ class AlarmMobileAppDeviceEnsureView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -21661,7 +21700,7 @@ class AlarmMobileAppDevicesManageView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request)
 
@@ -21671,7 +21710,7 @@ class AlarmMobileAppDevicesManageView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -21757,7 +21796,7 @@ class AlarmCompanionDevicesView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             companion_rows = _companion_device_catalog(storage)
         except Exception:
@@ -21784,7 +21823,7 @@ class AlarmCompanionDevicesView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -21816,7 +21855,7 @@ class AlarmCompanionDeviceSetupView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request)
 
@@ -21826,7 +21865,7 @@ class AlarmCompanionDeviceSetupView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -22393,7 +22432,7 @@ class AlarmCompanionDeviceSecurityView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request)
 
@@ -22403,7 +22442,7 @@ class AlarmCompanionDeviceSecurityView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -22616,7 +22655,7 @@ class AlarmDiscoverDevicesView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         from .notifications import async_discover_devices
         summary = await async_discover_devices(hass, storage, return_summary=True)
@@ -22637,7 +22676,7 @@ class AlarmNotificationDeviceLifecyclePreviewView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -22678,7 +22717,7 @@ class AlarmNotificationDeviceTestView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         try:
             body = await _request_json_object(request)
@@ -22822,7 +22861,7 @@ class AlarmHtml5NotificationRecheckView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         from .notifications import async_discover_devices
         summary = await async_discover_devices(request.app["hass"], storage, return_summary=True)
         return _no_cache_json({"ok": True, **summary})
@@ -22840,7 +22879,7 @@ class AlarmHtml5NotificationReloadView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -22887,7 +22926,7 @@ class AlarmHtml5NotificationRegistrationReadyView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -22917,7 +22956,7 @@ class AlarmHtml5NotificationAdoptView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -22945,7 +22984,7 @@ class AlarmHtml5NotificationReplaceView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -22979,7 +23018,7 @@ class AlarmNotificationHistoryView(HomeAssistantView):
 
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         q = request.query
 
@@ -23032,7 +23071,7 @@ class AlarmNotificationHistorySummaryView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         payload = public_notification_history_payload(
             storage.data,
             days=1,
@@ -23061,7 +23100,7 @@ class AlarmNotificationDeviceSubscriptionsView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         from .notification_subscriptions import normalize_event_policies
         from .notifications import panel_device_subscription_rows
 
@@ -23093,7 +23132,7 @@ class AlarmNotificationHistorySettingsView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -23128,7 +23167,7 @@ class AlarmNotificationHistoryClearView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         await clear_notification_history(storage)
         return _no_cache_json({"ok": True})
 
@@ -23146,7 +23185,7 @@ class AlarmNotificationTemplatesView(HomeAssistantView):
 
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         return _no_cache_json({
             "ok": True,
@@ -23161,7 +23200,7 @@ class AlarmNotificationTemplatesView(HomeAssistantView):
 
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         try:
             body = await _request_json_object(request)
@@ -23270,7 +23309,7 @@ class AlarmNotificationTemplatesPreviewView(HomeAssistantView):
 
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         try:
             body = await _request_json_object(request)
@@ -23330,7 +23369,7 @@ class AlarmNotificationTemplatesResetView(HomeAssistantView):
 
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         try:
             body = await _request_json_object(request)
@@ -23476,7 +23515,7 @@ class AlarmNotificationTemplatesTestView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         try:
             body = await _request_json_object(request)
@@ -23587,7 +23626,7 @@ class AlarmNotificationTemplatesExportView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         notifications = copy.deepcopy(storage.data.get("notifications", {}))
         templates = normalize_message_templates_schema(notifications)
         return _no_cache_json({
@@ -23614,7 +23653,7 @@ class AlarmNotificationTemplatesImportView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -24212,7 +24251,7 @@ class AlarmAuditLogView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         result = filter_audit_entries(storage.data, _audit_filters_from_request(request))
         return _no_cache_json({"ok": True, **result})
 
@@ -24230,7 +24269,7 @@ class AlarmAuditLogExportView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -24264,7 +24303,7 @@ class AlarmAuditLogSettingsView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -24293,7 +24332,7 @@ class AlarmAuditLogPurgeView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -24937,7 +24976,7 @@ class AlarmMQTTSensorImportView(HomeAssistantView):
     async def post(self, request):
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         async with config_lock_transaction(request, storage):
             return await self._post_locked(request, storage)
 
@@ -25128,7 +25167,7 @@ class AlarmDeviceCapabilitiesView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         storage.get_device_capability_registry()
         return _no_cache_json(_capability_registry_payload(hass, storage))
 
@@ -25147,7 +25186,7 @@ class AlarmDeviceCapabilityEntityView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         entity_id = str(entity_id or "").strip()
         state = hass.states.get(entity_id) if entity_id else None
         if state is None:
@@ -25172,7 +25211,7 @@ class AlarmDeviceCapabilityRegisterTargetView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -25227,7 +25266,7 @@ class AlarmDeviceCapabilityTargetView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -25283,7 +25322,7 @@ class AlarmDeviceCapabilityTargetView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         before = audit_snapshot_for_section(storage.data, "device_capability_registry")
         try:
             removed = storage.delete_registered_action_target(str(target_id))
@@ -25357,7 +25396,7 @@ class AlarmDiscoveredEntityLifecycleView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -25567,7 +25606,7 @@ class AlarmDeviceCapabilityTestView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -25655,7 +25694,7 @@ class AlarmDeviceCapabilityRefreshView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         storage.get_device_capability_registry()
         invalidate_device_capability_cache(storage)
         await _save_api_config(storage, "devices")
@@ -26200,7 +26239,7 @@ class AlarmSensorAlertsView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         projection = copy.deepcopy(storage.data)
         prune_sensor_alert_recent_alerts(projection)
         sa = projection.get("notifications", {}).get("sensor_alerts", {})
@@ -26225,7 +26264,7 @@ class AlarmSensorAlertsClearRecentView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         result = storage.clear_sensor_alert_recent_alerts()
         await _save_api_config(storage, "sensor_alerts", "notifications")
         sa = storage.data.get("notifications", {}).get("sensor_alerts", {})
@@ -26252,7 +26291,7 @@ class AlarmSensorAlertsEntitiesView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         return _no_cache_json(await _build_sensor_alert_candidates(hass, storage))
 
 
@@ -26281,7 +26320,7 @@ class AlarmSensorAlertsRuleView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -26356,7 +26395,7 @@ class AlarmSensorAlertsRuleView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -26395,7 +26434,7 @@ class AlarmSensorAlertsTestView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -27461,7 +27500,7 @@ class AlarmSensorInjectView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         try:
             body = await _request_json_object(request)
@@ -27674,7 +27713,7 @@ class AlarmSmartArmTriggersView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         return _no_cache_json(_project_smart_arm_triggers(hass, storage))
 
 
@@ -27736,7 +27775,7 @@ class AlarmLocationAwareArmingView(HomeAssistantView):
             return _no_cache_json(manager.location_payload())
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         return _no_cache_json(_project_smart_arm_triggers(hass, storage).get("location_aware_arming", {}))
 
 
@@ -27979,7 +28018,7 @@ class AlarmPhoneDepartureHistoryView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         q = request.query
 
         def _int_arg(name: str, default=None):
@@ -28032,7 +28071,7 @@ class AlarmPhoneDepartureHistoryCalendarView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         q = request.query
         try:
             payload = public_phone_departure_history_calendar_payload(
@@ -28071,7 +28110,7 @@ class AlarmPhoneDepartureHistorySummaryView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         payload = public_phone_departure_history_payload(storage.data, days=1, limit=1)
         return _no_cache_json({
             "ok": True,
@@ -28096,7 +28135,7 @@ class AlarmPhoneDepartureHistoryDetailView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         record_id = str(record_id or request.match_info.get("record_id") or "").strip()
         include_coordinates = str(request.query.get("include_coordinates") or "").lower() in {"1", "true", "yes"}
         record = phone_departure_history_record_detail(
@@ -28121,7 +28160,7 @@ class AlarmPhoneDepartureHistorySettingsView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -28172,7 +28211,7 @@ class AlarmPhoneDepartureHistoryClearView(HomeAssistantView):
             return admin_err
         storage = _get_storage(request.app["hass"])
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         await clear_phone_departure_history(storage)
         return _no_cache_json({"ok": True})
 
@@ -28228,7 +28267,7 @@ class AlarmESPHomeManagerDevicesView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         payload = esphome_manager_payload(storage)
         payload["role_order"] = list(ESPHOME_DEVICE_ROLES)
         runtime_manager = hass.data.get(DOMAIN, {}).get("esphome_manager")
@@ -28315,7 +28354,7 @@ class AlarmESPHomeManagerDiscoverView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         payload = await async_discover_esphome_devices(hass, storage)
         return _no_cache_json({"result": "ok", **payload})
 
@@ -28355,7 +28394,7 @@ class AlarmESPHomeManagerDeviceView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         try:
             body = await _request_json_object(request)
@@ -28381,9 +28420,10 @@ class AlarmESPHomeManagerDeviceView(HomeAssistantView):
             if source is None or device_id not in source:
                 return _error("esphome_lifecycle_resource_not_found", 404)
             source_row = source[device_id]
+            # Only the board itself counts: the panel revision also moves with every
+            # unrelated save and would refuse an unchanged confirmation at random.
             fingerprint = hashlib.sha256(json.dumps(
-                {"action": lifecycle_action, "id": device_id, "row": source_row,
-                 "revision": storage.get_panel_sync_state().get("revision", 0)},
+                {"action": lifecycle_action, "id": device_id, "row": source_row},
                 sort_keys=True, default=str,
             ).encode("utf-8")).hexdigest()
             token = uuid.uuid4().hex
@@ -28434,8 +28474,7 @@ class AlarmESPHomeManagerDeviceView(HomeAssistantView):
             if not isinstance(source_row, dict):
                 return _error("esphome_lifecycle_resource_not_found", 404)
             current_fingerprint = hashlib.sha256(json.dumps(
-                {"action": lifecycle_action, "id": device_id, "row": source_row,
-                 "revision": storage.get_panel_sync_state().get("revision", 0)},
+                {"action": lifecycle_action, "id": device_id, "row": source_row},
                 sort_keys=True, default=str,
             ).encode("utf-8")).hexdigest()
             if not hmac.compare_digest(str(preview.get("fingerprint") or ""), current_fingerprint):
@@ -28808,7 +28847,7 @@ class AlarmESPHomeBuilderView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         payload = _builder_payload(storage)
         module_id = str(request.query.get("id") or "").strip()
         if module_id:
@@ -28835,7 +28874,7 @@ class AlarmESPHomeBuilderModuleView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
 
         try:
             body = await _request_json_object(request)
@@ -28956,7 +28995,7 @@ class AlarmESPHomeBuilderModuleView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -28990,7 +29029,7 @@ class AlarmESPHomeBuilderValidateView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -29082,7 +29121,7 @@ class AlarmESPHomeBuilderGenerateView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:
@@ -29196,7 +29235,7 @@ class AlarmLifecycleCatalogView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         payload = build_lifecycle_catalog(storage.data)
         payload["configuration_revision"] = int(
             storage.get_panel_sync_state().get("revision") or 0
@@ -29220,7 +29259,7 @@ class AlarmLifecyclePreviewView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
             operations = body.get("operations")
@@ -29321,7 +29360,7 @@ class AlarmLifecycleApplyView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         storage = _get_storage(hass)
         if not storage:
-            return _error("Storage unavailable", 500)
+            return _error("Storage unavailable", 503)
         try:
             body = await _request_json_object(request)
         except Exception:

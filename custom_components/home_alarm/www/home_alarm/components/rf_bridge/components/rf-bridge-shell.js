@@ -1,5 +1,5 @@
-import { LitElement, css, html } from "../lit-shim.js?v=6";
-import { rubiseBase } from "../../ui_theme.js?v=6";
+import { LitElement, css, html } from "../lit-shim.js?v=7";
+import { rubiseBase } from "../../ui_theme.js?v=7";
 class RfBridgeShell extends LitElement {
     constructor() {
         super();

@@ -1,7 +1,7 @@
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import { formatApiError, formatDateTime, formatSensorType, formatTime, getLit } from "../utils.js?v=33";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import { formatApiError, formatDateTime, formatSensorType, formatTime, getLit } from "../utils.js?v=34";
 import { ModalFocusController } from "./modal_focus_controller.js?v=1";
-import { rubiseStyles } from "./ui_theme.js?v=6";
+import { rubiseStyles } from "./ui_theme.js?v=7";
 
 const { LitElement, html, css } = getLit();
 const PHASES = ["walk_test", "delays", "credentials", "notifications", "actions", "review"];
@@ -58,7 +58,7 @@ class RubiseGuidedTestDialog extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
     }
     .header-icon ha-icon { --mdc-icon-size: 24px; }
@@ -124,7 +124,7 @@ class RubiseGuidedTestDialog extends LitElement {
     .tabs { margin-bottom: var(--rubise-space-5); }
     .tabs button, .phase-tabs button { border: 0; background: transparent; color: var(--rubise-text-2); min-height: 34px; }
     .tabs button:hover, .phase-tabs button:hover { color: var(--rubise-text); background: var(--rubise-surface-hover); }
-    .tabs button.active, .phase-tabs button.active { color: var(--rubise-accent); background: var(--rubise-surface); box-shadow: var(--rubise-shadow-sm); }
+    .tabs button.active, .phase-tabs button.active { color: var(--rubise-accent-text); background: var(--rubise-surface); box-shadow: var(--rubise-shadow-sm); }
 
     /* ── Alerts ─────────────────────────────────────────────── */
     .alert {

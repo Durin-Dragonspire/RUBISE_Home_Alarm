@@ -1,4 +1,4 @@
-import { LitElement, css, html } from "../lit-shim.js?v=6";
+import { LitElement, css, html } from "../lit-shim.js?v=7";
 import { ModalFocusController } from "../../modal_focus_controller.js?v=1";
 class RfBridgeConfirmDialog extends LitElement {
     constructor() {

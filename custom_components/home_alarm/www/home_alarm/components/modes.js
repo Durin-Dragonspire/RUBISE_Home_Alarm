@@ -1,12 +1,12 @@
 export {};
 
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
-import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=14";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
+import "./context_help_button.js?v=6";
+import "./context_help_dialog.js?v=15";
 
-import { MODE_LABELS, ARM_MODES, formatModeLabel, formatZone, formatZoneLabel, formatTriggerType, allKnownSensors, visibleZoneEntries, getLit } from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
+import { MODE_LABELS, ARM_MODES, formatModeLabel, formatZone, formatZoneLabel, formatTriggerType, allKnownSensors, visibleZoneEntries, getLit } from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
 
 const { LitElement, html, css } = getLit();
 
@@ -83,7 +83,7 @@ class HomeAlarmModes extends LitElement {
     .mode-symbol {
       width: 44px; height: 44px;
       display: grid; place-items: center;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       border-radius: var(--rubise-radius-md);
       background: var(--rubise-accent-tint);
     }
@@ -855,6 +855,7 @@ class HomeAlarmModes extends LitElement {
           <div class="card-actions">
             <ha-switch
               title=${t("modes.enabled")}
+              aria-label=${`${formatModeLabel(key, this.config, t)}: ${t("modes.enabled")}`}
               .checked=${enabled}
               @change=${event => this._patchMode(key, { enabled: event.target.checked })}
             ></ha-switch>

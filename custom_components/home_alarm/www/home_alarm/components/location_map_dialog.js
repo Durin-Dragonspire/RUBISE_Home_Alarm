@@ -1,5 +1,5 @@
-import { formatApiError, getLit } from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
+import { formatApiError, getLit } from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
 
 const { LitElement, html, css } = getLit();
 
@@ -125,7 +125,7 @@ class HomeAlarmLocationMapDialog extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
     }
     .header-icon ha-icon { --mdc-icon-size: 24px; }
@@ -251,7 +251,7 @@ class HomeAlarmLocationMapDialog extends LitElement {
     }
     .segmented .button { border: 0; background: transparent; color: var(--rubise-text-2); min-height: 32px; }
     .segmented .button:hover { color: var(--rubise-text); background: var(--rubise-surface-hover); }
-    .segmented .button.active { color: var(--rubise-accent); background: var(--rubise-surface); box-shadow: var(--rubise-shadow-sm); }
+    .segmented .button.active { color: var(--rubise-accent-text); background: var(--rubise-surface); box-shadow: var(--rubise-shadow-sm); }
 
     /* ── Cards ──────────────────────────────────────────────── */
     .grid {

@@ -1,8 +1,8 @@
 export {};
 
-import "./rubise_button.js?v=4";
-import { findAlarmEntityId, getLit } from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
+import "./rubise_button.js?v=5";
+import { findAlarmEntityId, getLit } from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
 
 const { LitElement, html, css } = getLit();
 
@@ -241,7 +241,7 @@ class HomeAlarmCardSettings extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
     }
     .summary-icon ha-icon { --mdc-icon-size: 20px; }
@@ -431,7 +431,7 @@ class HomeAlarmCardSettings extends LitElement {
     try {
       const result = await this.hass.callApi("POST", `home_alarm/smart_card_setup/${path}`, body);
       await this._loadSmartCardStatus({ force: true, preserveMessage: true, silentBusy: true });
-      this._smartCardMessage = messageKey || result?.message || result?.status || "ok";
+      this._smartCardMessage = (result?.ok === false ? result.warnings?.[0] : messageKey) || result?.message || result?.status || "ok";
     } catch (err) {
       this._smartCardMessage = err?.message || "actionFailed";
     } finally {

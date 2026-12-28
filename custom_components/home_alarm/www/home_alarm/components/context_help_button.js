@@ -41,7 +41,7 @@ class RubiseContextHelpButton extends HTMLElement {
           border-radius: var(--rubise-radius-sm, 8px);
           padding: 0;
           background: var(--rubise-surface, transparent);
-          color: var(--rubise-accent, var(--primary-color, #03a9d9));
+          color: var(--rubise-accent-text, var(--primary-color, #03a9d9));
           font: 600 17px/1 var(--rubise-font-family, var(--ha-font-family-body, Roboto, sans-serif));
           cursor: pointer;
           transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;

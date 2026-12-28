@@ -1,6 +1,6 @@
-import { LitElement, css, html } from "../lit-shim.js?v=6";
-import { parseCodeList, uniqueSorted } from "../utils/formatters.js?v=10";
-import { rubiseConfirm } from "../../confirm_dialog.js?v=5";
+import { LitElement, css, html } from "../lit-shim.js?v=7";
+import { parseCodeList, uniqueSorted } from "../utils/formatters.js?v=11";
+import { rubiseConfirm } from "../../confirm_dialog.js?v=6";
 import { ModalFocusController } from "../../modal_focus_controller.js?v=1";
 class RfBridgeEditSignatureDialog extends LitElement {
     constructor() {

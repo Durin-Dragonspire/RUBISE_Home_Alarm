@@ -1,16 +1,16 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import "./rubise_button.js?v=4";
-import "./rubise_dialog.js?v=5";
-import { formatApiError, formatLocalDate, formatNotificationGroupLabel, formatTime, getLit } from "../utils.js?v=33";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import "./rubise_button.js?v=5";
+import "./rubise_dialog.js?v=6";
+import { formatApiError, formatLocalDate, formatNotificationGroupLabel, formatTime, getLit } from "../utils.js?v=34";
 import { notificationTargetCatalog } from "../notification_targets_ui.js?v=4";
 import deviceAlertLabels from "../device_alert_labels.js?v=3";
-import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=14";
-import { alertTarget } from "./protection_choice.js?v=2";
+import "./context_help_button.js?v=6";
+import "./context_help_dialog.js?v=15";
+import { alertTarget } from "./protection_choice.js?v=3";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
-import { rubiseStyles } from "./ui_theme.js?v=6";
+import { rubiseStyles } from "./ui_theme.js?v=7";
 
 const { LitElement, html, css } = getLit();
 
@@ -1608,6 +1608,7 @@ class HomeAlarmSensorAlerts extends LitElement {
         </div>
         <div class="actions">
           <ha-switch
+            aria-label=${`${rule.name || rule.id}: ${this._t("sensorAlerts.fields.ruleEnabled")}`}
             .checked=${rule.enabled !== false}
             ?disabled=${this._saving || Boolean(this._dialog)}
             @change=${e => this._toggleRule(rule, e.target.checked)}

@@ -8728,8 +8728,6 @@ class AlarmStorage:
             managed_id,
             owner_incarnation_id=incarnation or None,
         )
-        if not reader and incarnation:
-            raise ValueError("fingerprint_reader_reference_not_found")
         if not reader and managed_id:
             matching = [
                 row
@@ -8739,8 +8737,11 @@ class AlarmStorage:
                 and str((row.get("source_binding") or {}).get("device_id") or "")
                 == managed_id
             ]
+            if matching and incarnation:
+                raise ValueError("fingerprint_reader_reference_not_found")
             if len(matching) > 1:
                 raise ValueError("fingerprint_reader_reference_ambiguous")
+            # No reader at all: a relay, siren or sensor board has none to retire.
         reader_id = str((reader or {}).get("reader_id") or "")
         source_binding = (
             (reader or {}).get("source_binding")

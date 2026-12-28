@@ -254,6 +254,30 @@ def last_reported_contact_state(activity_log: Any, sensor_id: str) -> str | None
     return None
 
 
+def entity_bound_state(sensor: dict, get_state: Callable[[str], Any]) -> str | None:
+    """Read a sensor's Home Assistant entities now as open, closed or unavailable.
+
+    Open also means active and closed also means clear, so this reads smoke,
+    leak and motion sensors too. None when the sensor has no entity binding.
+    """
+    bindings = _entity_bindings(sensor)
+    if not bindings:
+        return None
+    readings = []
+    for entity_id, cfg in bindings:
+        state = get_state(entity_id)
+        reading = _entity_reading(cfg, getattr(state, "state", "") if state is not None else "")
+        if reading == STATE_OPEN:
+            return STATE_OPEN
+        readings.append(reading)
+    return STATE_CLOSED if STATE_CLOSED in readings else STATE_UNAVAILABLE
+
+
+def bound_entity_ids(sensor: dict) -> list[str]:
+    """The entities :func:`entity_bound_state` reads."""
+    return _entity_ids(sensor)
+
+
 def contact_state(
     sensor_id: str,
     sensor: dict,
@@ -270,16 +294,10 @@ def contact_state(
     last open/closed report from the activity history. A one-way door has no
     current open/closed state, so it reads as unknown.
     """
-    bindings = _entity_bindings(sensor)
-    if bindings and get_state is not None:
-        readings = []
-        for entity_id, cfg in bindings:
-            state = get_state(entity_id)
-            reading = _entity_reading(cfg, getattr(state, "state", "") if state is not None else "")
-            if reading == STATE_OPEN:
-                return STATE_OPEN
-            readings.append(reading)
-        return STATE_CLOSED if STATE_CLOSED in readings else STATE_UNAVAILABLE
+    if get_state is not None:
+        reading = entity_bound_state(sensor, get_state)
+        if reading is not None:
+            return reading
     if get_mqtt_contact_state is not None:
         reading = get_mqtt_contact_state(sensor_id, sensor)
         if reading is not None:

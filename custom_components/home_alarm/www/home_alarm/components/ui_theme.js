@@ -1,6 +1,6 @@
 export {};
 
-import { getLit } from "../utils.js?v=33";
+import { getLit } from "../utils.js?v=34";
 
 // ─────────────────────────────────────────────────────────────
 // RUBISE Home Alarm — shared visual foundation for the config panel.
@@ -12,7 +12,7 @@ import { getLit } from "../utils.js?v=33";
 // tints are produced with color-mix() against transparent or the surface.
 //
 // Usage (inside a Lit component):
-//   import { rubiseStyles } from "./ui_theme.js?v=6";
+//   import { rubiseStyles } from "./ui_theme.js?v=7";
 //   static styles = rubiseStyles(css`...component-specific rules...`);
 //
 // The helpers are lazy because panel.js only back-fills window.css after
@@ -62,11 +62,12 @@ export function rubiseTokens() {
       --rubise-neutral-tint: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
 
       /* Readable semantic text: pull the hue slightly toward the page text */
-      --rubise-success-text: color-mix(in srgb, var(--rubise-success) 78%, var(--primary-text-color));
-      --rubise-warning-text: color-mix(in srgb, var(--rubise-warning) 72%, var(--primary-text-color));
-      --rubise-danger-text: color-mix(in srgb, var(--rubise-danger) 80%, var(--primary-text-color));
-      --rubise-info-text: color-mix(in srgb, var(--rubise-info) 78%, var(--primary-text-color));
-      --rubise-accent-text: color-mix(in srgb, var(--rubise-accent) 82%, var(--primary-text-color));
+      /* Strong enough for small text: at least 4.5:1 on its tint, light and dark. */
+      --rubise-success-text: color-mix(in srgb, var(--rubise-success) 66%, var(--primary-text-color));
+      --rubise-warning-text: color-mix(in srgb, var(--rubise-warning) 52%, var(--primary-text-color));
+      --rubise-danger-text: color-mix(in srgb, var(--rubise-danger) 70%, var(--primary-text-color));
+      --rubise-info-text: color-mix(in srgb, var(--rubise-info) 68%, var(--primary-text-color));
+      --rubise-accent-text: color-mix(in srgb, var(--rubise-accent) 68%, var(--primary-text-color));
 
       /* Shape */
       --rubise-radius-lg: var(--ha-card-border-radius, 12px);
@@ -295,7 +296,7 @@ export function rubiseBase() {
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
     }
     .rubise-icon-badge ha-icon { --mdc-icon-size: 20px; }
@@ -434,7 +435,7 @@ export function rubiseBase() {
       line-height: 1.2;
       transition: border-color var(--rubise-transition), background var(--rubise-transition);
     }
-    .rubise-chip ha-icon { --mdc-icon-size: 17px; color: var(--rubise-accent); }
+    .rubise-chip ha-icon { --mdc-icon-size: 17px; color: var(--rubise-accent-text); }
     .rubise-chip:hover {
       border-color: color-mix(in srgb, var(--rubise-accent) 45%, var(--rubise-border));
       background: color-mix(in srgb, var(--rubise-accent) 8%, var(--rubise-surface-inset));
@@ -550,7 +551,7 @@ export function rubiseBase() {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
       flex: 0 0 auto;
     }

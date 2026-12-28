@@ -5,7 +5,7 @@ PANEL_NAME   = "alarm-history"
 PANEL_TITLE  = "Alarm History"
 PANEL_ICON   = "mdi:alarm-light"
 ELEMENT_NAME = "home-alarm-history"
-MODULE_URL   = "/home_alarm_static/history/panel.js?v=127"
+MODULE_URL   = "/home_alarm_static/history/panel.js?v=128"
 
 # Runtime guard key (unchanged — __init__.py references this name)
 _PANEL_GUARD_KEY = "home_alarm_history_panel_registered"

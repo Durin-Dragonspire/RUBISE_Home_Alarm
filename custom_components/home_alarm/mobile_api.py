@@ -43,7 +43,7 @@ def _devices(hass):
 
 def _storage(hass):
     storage = hass.data.get(DOMAIN, {}).get("storage")
-    if storage is None:
+    if storage is None or getattr(storage, "data", {}) is None:
         raise MobileProtocolError("mobile_runtime_unavailable")
     return storage
 
@@ -2459,9 +2459,12 @@ async def _widget_request_payload(request) -> dict:
     length = request.content_length
     if length is not None and length > 8192:
         raise MobileProtocolError("widget_request_too_large")
-    # A chunked body has no length, so read at most one byte past the limit.
+    # A chunked body has no length, so read at most one byte past the limit. One read
+    # returns only what has arrived, and a phone's body often comes in several packets.
     try:
-        body = await request.content.read(8193)
+        body = b""
+        while len(body) <= 8192 and (part := await request.content.read(8193 - len(body))):
+            body += part
     except Exception as error:  # noqa: BLE001 - any transport failure is a bad request
         raise MobileProtocolError("invalid_widget_request") from error
     if len(body) > 8192:
@@ -2490,6 +2493,8 @@ def _widget_error(error: Exception, *, projection: dict | None = None) -> web.Re
         "user_unavailable",
     }:
         status = 403
+    if code == "mobile_runtime_unavailable":  # RUBISE is starting or restarting.
+        status = 503
     payload = {"success": False, "code": code}
     if isinstance(projection, dict):
         payload["projection"] = projection
@@ -2872,7 +2877,10 @@ class MobileWidgetStatusView(HomeAssistantView):
 
     async def post(self, request):
         payload: dict = {}
-        manager = _manager(request.app["hass"])
+        try:
+            manager = _manager(request.app["hass"])
+        except MobileProtocolError as error:
+            return _widget_error(error)
         try:
             payload = await _widget_request_payload(request)
             result = manager.widget_status(payload)
@@ -2900,7 +2908,10 @@ class MobileWidgetChallengeView(HomeAssistantView):
 
     async def post(self, request):
         payload: dict = {}
-        manager = _manager(request.app["hass"])
+        try:
+            manager = _manager(request.app["hass"])
+        except MobileProtocolError as error:
+            return _widget_error(error)
         try:
             payload = await _widget_request_payload(request)
             result = manager.widget_action_challenge(payload)
@@ -2928,7 +2939,10 @@ class MobileWidgetActionView(HomeAssistantView):
 
     async def post(self, request):
         payload: dict = {}
-        manager = _manager(request.app["hass"])
+        try:
+            manager = _manager(request.app["hass"])
+        except MobileProtocolError as error:
+            return _widget_error(error)
         try:
             payload = await _widget_request_payload(request)
             result = await manager.async_widget_action(payload)

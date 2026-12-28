@@ -1,13 +1,13 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
 
-import { formatApiError, formatDateTime, formatModeLabel, getLit, normalizeClockFormat } from "../utils.js?v=33";
+import { formatApiError, formatDateTime, formatModeLabel, getLit, normalizeClockFormat } from "../utils.js?v=34";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import { formatHealthArgs } from "./health_format.js?v=4";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import { formatHealthArgs } from "./health_format.js?v=5";
 import { heartguard, wordmark } from "./rubise_brand.js?v=1";
 
 const { LitElement, html, css } = getLit();
@@ -285,7 +285,7 @@ class HomeAlarmSystem extends LitElement {
     .system-help-trigger[aria-expanded="true"] {
       border-color: color-mix(in srgb, var(--rubise-accent) 45%, var(--rubise-border));
       background: var(--rubise-accent-tint);
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
     }
     .system-help-trigger:focus-visible { outline: none; box-shadow: var(--rubise-focus-ring); }
     .system-help-trigger ha-icon { --mdc-icon-size: 20px; }
@@ -323,7 +323,7 @@ class HomeAlarmSystem extends LitElement {
     .system-nav button:hover { color: var(--rubise-text); background: var(--rubise-surface-hover); }
     .system-nav button:focus-visible { outline: none; box-shadow: var(--rubise-focus-ring); }
     .system-nav button[aria-selected="true"] {
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-surface);
       box-shadow: var(--rubise-shadow-sm);
     }
@@ -338,7 +338,7 @@ class HomeAlarmSystem extends LitElement {
       color: var(--rubise-text);
       font: var(--rubise-font-meta);
     }
-    .system-help ha-icon { --mdc-icon-size: 18px; color: var(--rubise-accent); flex: 0 0 auto; margin-top: 1px; }
+    .system-help ha-icon { --mdc-icon-size: 18px; color: var(--rubise-accent-text); flex: 0 0 auto; margin-top: 1px; }
     .system-help strong { display: block; font: var(--rubise-font-label); font-weight: 600; margin-bottom: 2px; }
     .system-help > div { min-width: 0; }
     .system-help > div > div { color: var(--rubise-text-2); }
@@ -507,7 +507,7 @@ class HomeAlarmSystem extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
       --mdc-icon-size: 20px;
     }
@@ -754,7 +754,7 @@ class HomeAlarmSystem extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
     }
     .guided-setup-icon ha-icon { --mdc-icon-size: 22px; }
@@ -941,7 +941,7 @@ class HomeAlarmSystem extends LitElement {
     .push-file.chosen { border-style: solid; }
     .push-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
     .push-file ha-icon { --mdc-icon-size: 20px; color: var(--rubise-text-2); }
-    .push-file ha-icon.action { color: var(--rubise-accent); }
+    .push-file ha-icon.action { color: var(--rubise-accent-text); }
     .push-file.chosen ha-icon.action { color: var(--rubise-success-text); }
     .push-setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rubise-space-3); }
     .push-phones-title { padding: var(--rubise-space-4) var(--rubise-space-5) var(--rubise-space-2); border-top: 1px solid var(--rubise-border); }

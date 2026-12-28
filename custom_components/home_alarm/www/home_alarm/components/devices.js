@@ -1,19 +1,19 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
-import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=14";
-import "./cameras.js?v=19";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
+import "./context_help_button.js?v=6";
+import "./context_help_dialog.js?v=15";
+import "./cameras.js?v=20";
 import { submitDialogMutation, stableOperation } from "./dialog_commit.js?v=4";
 
-import { formatAvailability, formatDateTime, formatLocalizedApiError, formatSensorType, getLit, matchesWords, SEARCH_FROM, searchWords } from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import "./rubise_dialog.js?v=5";
+import { formatAvailability, formatDateTime, formatLocalizedApiError, formatSensorType, getLit, matchesWords, SEARCH_FROM, searchWords } from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import "./rubise_dialog.js?v=6";
 import {
   needsProtectionChoice, protectionChoiceStyles, protectionPayload, renderProtectionChoice, suggestedPlacementKey,
-} from "./protection_choice.js?v=2";
+} from "./protection_choice.js?v=3";
 
 const { LitElement, html, css } = getLit();
 
@@ -215,7 +215,7 @@ class HomeAlarmDevices extends LitElement {
       font: var(--rubise-font-label); background: transparent; color: var(--rubise-text-2); transition: var(--rubise-transition);
     }
     .nav-btn:hover { color: var(--rubise-text); }
-    .nav-btn.active { background: var(--rubise-surface); color: var(--rubise-accent); box-shadow: var(--rubise-shadow-sm); }
+    .nav-btn.active { background: var(--rubise-surface); color: var(--rubise-accent-text); box-shadow: var(--rubise-shadow-sm); }
     .nav-btn:focus-visible { outline: none; box-shadow: var(--rubise-focus-ring); }
     .toolbar { display: flex; align-items: center; justify-content: space-between; padding: var(--rubise-space-3) var(--rubise-space-4) var(--rubise-space-1); gap: var(--rubise-space-2); flex-wrap: wrap; }
     .toolbar-actions { display: flex; align-items: center; gap: var(--rubise-space-2); flex-wrap: wrap; }
@@ -231,12 +231,12 @@ class HomeAlarmDevices extends LitElement {
       font: var(--rubise-font-eyebrow); letter-spacing: .04em; text-transform: uppercase; line-height: 16px;
       background: var(--rubise-neutral-tint); color: var(--rubise-text-2); border: 1px solid transparent; white-space: nowrap;
     }
-    .badge-input { background: var(--rubise-accent-tint); color: var(--rubise-accent); }
+    .badge-input { background: var(--rubise-accent-tint); color: var(--rubise-accent-text); }
     .badge-output { background: var(--rubise-info-tint); color: var(--rubise-info-text); }
     .badge-event, .badge-warn { background: var(--rubise-warning-tint); color: var(--rubise-warning-text); }
     .badge-managed { background: var(--rubise-success-tint); color: var(--rubise-success-text); }
     .badge-muted { border-color: var(--rubise-border); }
-    .badge-app { background: var(--rubise-accent-tint); color: var(--rubise-accent); }
+    .badge-app { background: var(--rubise-accent-tint); color: var(--rubise-accent-text); }
     .state-pill { text-transform: none; letter-spacing: 0; font: var(--rubise-font-meta); border-color: var(--rubise-border); margin-left: 4px; }
     .loading-wrap { display: flex; justify-content: center; padding: 48px; }
     .empty-row { padding: var(--rubise-space-4); font: var(--rubise-font-body); color: var(--rubise-text-2); }
@@ -318,7 +318,7 @@ class HomeAlarmDevices extends LitElement {
       content: attr(data-step); display: grid; place-items: center; width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%;
       border: 1px solid var(--rubise-border-strong); background: var(--rubise-surface-2); font-size: 12px; font-weight: 700;
     }
-    .setup-step.active { color: var(--rubise-accent); }
+    .setup-step.active { color: var(--rubise-accent-text); }
     .setup-step.active::before { color: var(--rubise-on-accent); background: var(--rubise-accent); border-color: transparent; }
     .setup-step.complete::before { content: "✓"; color: var(--rubise-on-accent); background: var(--rubise-success); border-color: transparent; }
     .setup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rubise-space-3); }
@@ -349,22 +349,22 @@ class HomeAlarmDevices extends LitElement {
     .setup-check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rubise-space-2); margin-top: var(--rubise-space-2); }
     .setup-check { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .setup-advanced { grid-column: 1 / -1; border: 1px solid var(--rubise-border); border-radius: var(--rubise-radius-md); overflow: hidden; }
-    .setup-advanced > summary { cursor: pointer; padding: 13px; font: var(--rubise-font-label); color: var(--rubise-accent); background: var(--rubise-surface-2); }
+    .setup-advanced > summary { cursor: pointer; padding: 13px; font: var(--rubise-font-label); color: var(--rubise-accent-text); background: var(--rubise-surface-2); }
     .setup-advanced-body { padding: var(--rubise-space-3); }
     .readiness-list { display: grid; gap: 7px; margin-top: var(--rubise-space-3); }
     .readiness-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--rubise-space-2); align-items: start; font: var(--rubise-font-body); color: var(--rubise-text); }
     .readiness-item ha-icon { --mdc-icon-size: 18px; }
-    .readiness-item.pass ha-icon { color: var(--rubise-success); }
-    .readiness-item.fail ha-icon { color: var(--rubise-warning); }
+    .readiness-item.pass ha-icon { color: var(--rubise-success-text); }
+    .readiness-item.fail ha-icon { color: var(--rubise-warning-text); }
     .companion-summary { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 7px; }
     .companion-summary span { font: var(--rubise-font-meta); color: var(--rubise-text-2); }
     /* setup actions use rubise-dialog action slots */
     .notification-details { margin-top: var(--rubise-space-2); }
-    .notification-details summary { cursor: pointer; color: var(--rubise-accent); font: var(--rubise-font-meta); font-weight: 600; }
+    .notification-details summary { cursor: pointer; color: var(--rubise-accent-text); font: var(--rubise-font-meta); font-weight: 600; }
     .notification-details-body { display: flex; gap: 6px; flex-wrap: wrap; padding-top: var(--rubise-space-2); }
     .add-target-menu { position: relative; }
     .add-target-menu summary {
-      cursor: pointer; list-style: none; border: 1px solid var(--rubise-border-strong); color: var(--rubise-accent);
+      cursor: pointer; list-style: none; border: 1px solid var(--rubise-border-strong); color: var(--rubise-accent-text);
       border-radius: var(--rubise-radius-sm); padding: 8px 13px; font: var(--rubise-font-label); background: var(--rubise-surface); transition: var(--rubise-transition);
     }
     .add-target-menu summary:hover { background: var(--rubise-accent-tint); border-color: var(--rubise-accent); }
@@ -3160,7 +3160,7 @@ class HomeAlarmDevices extends LitElement {
             <rubise-button ?raised=${isCompanionSecurity} ?outlined=${!isCompanionSecurity} icon="mdi:tune-variant" @click=${event => this._openNotificationSetup(deviceId, dev, event.currentTarget)}>
               ${isCompanionSecurity ? t(`devices.notificationDevices.actions.${companionState.configured ? "manage" : "completeSetup"}`) : t("common.edit")}
             </rubise-button>
-            ${!isRubiseApp ? html`<span class="field-desc">${t("common.enabled")}</span><ha-switch .checked=${dev.enabled === true} ?disabled=${removing} @change=${e => this._patchNotificationDevice(deviceId, { enabled: e.target.checked })}></ha-switch>` : ""}
+            ${!isRubiseApp ? html`<span class="field-desc">${t("common.enabled")}</span><ha-switch aria-label=${`${dev.name || deviceId}: ${t("common.enabled")}`} .checked=${dev.enabled === true} ?disabled=${removing} @change=${e => this._patchNotificationDevice(deviceId, { enabled: e.target.checked })}></ha-switch>` : ""}
             <rubise-button outlined icon="mdi:send-check-outline" ?disabled=${!available || dev.enabled !== true} @click=${() => this._openNotificationTest(deviceId, dev)}>${t("deviceCapabilities.actions.test")}</rubise-button>
             ${type === "html5_push" ? html`
               <rubise-button outlined @click=${() => this._openHtml5Repair(deviceId, dev)}>${t("devices.notificationDevices.html5.actions.repair")}</rubise-button>
@@ -3847,7 +3847,7 @@ class HomeAlarmDevices extends LitElement {
     return html`
       <article class="registration-card" aria-busy=${busy}>
         <div class="registration-head">
-          ${selectable ? html`<label class="registration-select"><input type="checkbox" aria-label=${t("devices.notificationDevices.registrations.select", { name: this._registrationDisplayName(row) })} .checked=${this._registrationSelection.has(row.mobile_device_id)} ?disabled=${busy} @change=${event => this._toggleRegistrationSelection(row.mobile_device_id, event.target.checked)}></label>` : html`<ha-icon icon=${row.platform === "ios" ? "mdi:apple-ios" : "mdi:android"} style="color:var(--rubise-accent);--mdc-icon-size:30px"></ha-icon>`}
+          ${selectable ? html`<label class="registration-select"><input type="checkbox" aria-label=${t("devices.notificationDevices.registrations.select", { name: this._registrationDisplayName(row) })} .checked=${this._registrationSelection.has(row.mobile_device_id)} ?disabled=${busy} @change=${event => this._toggleRegistrationSelection(row.mobile_device_id, event.target.checked)}></label>` : html`<ha-icon icon=${row.platform === "ios" ? "mdi:apple-ios" : "mdi:android"} style="color:var(--rubise-accent-text);--mdc-icon-size:30px"></ha-icon>`}
           <div class="entity-info">
             <div class="entity-name">${this._registrationDisplayName(row)}</div>
             <div class="entity-meta"><span class="badge badge-app">${t("devices.notificationDevices.appLabel")}</span><span class="badge ${presentationStatus === "ready" ? "badge-managed" : presentationStatus === "revoked" || presentationStatus === "disabled" ? "badge-muted" : "badge-warn"}" style="margin-left:4px">${presentationStatus === "revoked" ? t("devices.notificationDevices.registrations.status.revoked") : t(`devices.notificationDevices.registrations.${presentationStatus}`)}</span></div>

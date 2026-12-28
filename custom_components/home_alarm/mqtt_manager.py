@@ -52,6 +52,7 @@ from .mqtt_diagnostics import (
 )
 from .mqtt_learning import MQTTLearnSession
 from .mqtt_presets import suggested_sensor_id, zigbee2mqtt_devices
+from .open_sensors import STATE_CLOSED, STATE_OPEN, bound_entity_ids, entity_bound_state
 from .sensor_states import is_tamper_signal
 from .storage import is_integrated_rf_bridge_sensor
 from .storage_compat import restore_mapping_roots_in_place, snapshot_mapping_roots
@@ -78,6 +79,11 @@ def _consume_late_mqtt_publish_result(task: asyncio.Future) -> None:
         task.exception()
     except Exception:
         return
+
+try:  # Isolated source tests may stub Home Assistant without event helpers.
+    from homeassistant.helpers.event import async_track_state_change_event
+except ImportError:  # pragma: no cover - exercised by isolated source tests
+    async_track_state_change_event = None
 
 try:  # Some source-level tests provide a minimal Home Assistant stub.
     from homeassistant.core import callback as ha_callback
@@ -388,6 +394,9 @@ class HomeAlarmMQTTManager:
         self._tasks: set[asyncio.Task] = set()
         self.diagnostics = MQTTDiagnostics(self)
         self._published_discovery_topics: set[str] = set()
+        # sensor_id -> ON/OFF last published from its Home Assistant entities.
+        self._live_copies: dict[str, str] = {}
+        self._live_copy_lock = asyncio.Lock()
         self._last_discovery_warning: str | None = None
         self._last_discovery_publish_count = 0
         self._last_discovery_clear_count = 0
@@ -494,14 +503,107 @@ class HomeAlarmMQTTManager:
             snapshots[sensor_id] = {"instance": instance, "state": state, "retained": retained, "received_at": _utc_iso()}
             await self._runtime.update_soon(snapshots=snapshots)
 
+    def _sensor_copies_enabled(self) -> bool:
+        discovery = self._cfg().get("discovery", {}) or {}
+        return bool(self._cfg().get("enabled", False)) and all(
+            discovery.get(key) for key in ("enabled", "publish_binary_sensors", "publish_sensor_activity")
+        )
+
+    def _live_copy_payload(self, sensor: dict) -> str | None:
+        """The state Home Assistant shows now, or None when it shows none."""
+        getter = getattr(getattr(self.hass, "states", None), "get", None)
+        if not callable(getter):
+            return None
+        return {STATE_OPEN: "ON", STATE_CLOSED: "OFF"}.get(entity_bound_state(sensor, getter))
+
+    @staticmethod
+    def _copy_follows_entities(sensor: dict) -> bool:
+        """True when Home Assistant entities are the sensor's only source.
+
+        With another source as well (an MQTT topic, say), an idle entity says
+        nothing about what that source reported.
+        """
+        kinds = {
+            binding.get("kind") for binding in sensor.get("bindings") or []
+            if isinstance(binding, dict) and binding.get("enabled") is not False
+        }
+        return kinds == {"ha_entity_state"}
+
+    def _saved_copy_payload(self, sensor_id: str, sensor: dict) -> str | None:
+        snapshot = self._runtime.data["snapshots"].get(sensor_id) if self._runtime else None
+        if not snapshot or snapshot.get("instance") != sensor.get("sensor_instance_id"):
+            return None
+        return self._discovery_binary_state(snapshot.get("state"))
+
+    async def _publish_live_copy(self, sensor_id: str) -> bool:
+        """Publish a copy's current state; True when there is nothing to publish."""
+        # One at a time and read inside the lock, so the newest state goes last.
+        async with self._live_copy_lock:
+            return await self._publish_live_copy_locked(sensor_id)
+
+    async def _publish_live_copy_locked(self, sensor_id: str) -> bool:
+        if not self._sensor_copies_enabled():
+            return True
+        sensor = self.storage.data.get("sensor_manager", {}).get("sensors", {}).get(sensor_id)
+        if not isinstance(sensor, dict) or not sensor.get("enabled", True) or not self._discovery_sensor_allowed(sensor):
+            return True
+        follows = self._copy_follows_entities(sensor)
+        saved = self._saved_copy_payload(sensor_id, sensor)
+        if not follows and saved is not None:
+            return True
+        payload = self._live_copy_payload(sensor)
+        if payload is None:
+            return True
+        if follows and saved != payload:
+            # Republished if the entity is still loading after a restart.
+            await self._record_snapshot(sensor_id, "active" if payload == "ON" else "inactive")
+        if self._live_copies.get(sensor_id) == payload:
+            return True
+        self._live_copies.pop(sensor_id, None)
+        if not await self._publish(self._sensor_state_topic(sensor_id), payload, retain=True):
+            return False
+        self._live_copies[sensor_id] = payload
+        return True
+
+    async def _follow_entity_states(self) -> bool:
+        """Publish the state entities already have, then follow their changes.
+
+        Sensor activity alone is not enough: a smoke detector may not change
+        for years, and by default only contacts report that they cleared.
+        """
+        self._live_copies = {}
+        if not self._sensor_copies_enabled():
+            return True
+        by_entity: dict[str, set[str]] = {}
+        for sensor_id, sensor in self._iter_discovery_sensors():
+            # Integrated RF Bridge sensors have no MQTT copy.
+            if not is_integrated_rf_bridge_sensor(sensor):
+                for entity_id in bound_entity_ids(sensor):
+                    by_entity.setdefault(entity_id, set()).add(sensor_id)
+        if not by_entity:
+            return True
+
+        @ha_callback
+        def _changed(event):
+            for sensor_id in sorted(by_entity.get(event.data.get("entity_id"), ())):
+                self._schedule_owned_task(self._publish_live_copy(sensor_id), "sensor_copy")
+
+        if async_track_state_change_event is not None:
+            self._unsubs.append(async_track_state_change_event(self.hass, sorted(by_entity), _changed))
+        succeeded = True
+        for sensor_id in sorted(set().union(*by_entity.values())):
+            succeeded = await self._publish_live_copy(sensor_id) and succeeded
+        return succeeded
+
     async def _republish_snapshots(self):
-        discovery = self._cfg().get("discovery", {})
-        if not self._runtime or not all(discovery.get(key) for key in ("enabled", "publish_binary_sensors", "publish_sensor_activity")):
+        if not self._runtime or not self._sensor_copies_enabled():
             return True
         succeeded = True
         sensors = self.storage.data.get("sensor_manager", {}).get("sensors", {})
         for sensor_id, snapshot in list(self._runtime.data["snapshots"].items()):
             sensor = sensors.get(sensor_id, {})
+            if self._copy_follows_entities(sensor) and self._live_copy_payload(sensor) is not None:
+                continue  # Its current state is published instead.
             if sensor.get("enabled", True) and sensor.get("sensor_instance_id") == snapshot.get("instance") and self._discovery_sensor_allowed(sensor) and self._discovery_binary_state(snapshot.get("state")) is not None:
                 succeeded = bool(await self._publish_sensor_state_from_event({"sensor_id": sensor_id, "state": snapshot["state"]}, record=False)) and succeeded
         return succeeded
@@ -684,6 +786,8 @@ class HomeAlarmMQTTManager:
             if getattr(self, "_runtime", None):
                 if not await self._republish_snapshots():
                     raise RuntimeError("snapshot_publish_failed")
+            if not await self._follow_entity_states():
+                raise RuntimeError("sensor_copy_publish_failed")
             if publish.get("availability", True) and not await self.async_publish_availability(True):
                 raise RuntimeError("availability_publish_failed")
             self._ready = not getattr(self, "_topic_conflicts", [])
@@ -1466,6 +1570,8 @@ class HomeAlarmMQTTManager:
         state = str(sensor_data.get("state") or "").strip().lower()
         if not state:
             return False
+        if self._copy_follows_entities(sensor) and self._live_copy_payload(sensor) is not None:
+            return await self._publish_live_copy(sensor_id)
         payload = self._discovery_binary_state(state)
         if payload is None:
             return False

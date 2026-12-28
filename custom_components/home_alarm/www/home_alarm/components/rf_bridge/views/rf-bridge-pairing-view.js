@@ -1,9 +1,9 @@
-import { rfSelectStyles } from "../utils/select-styles.js?v=4";
-import { LitElement, css, html } from "../lit-shim.js?v=6";
-import "../components/rf-bridge-code-list.js?v=7";
-import "../components/rf-bridge-empty-state.js?v=8";
-import "../components/rf-bridge-pairing-status-bar.js?v=10";
-import "../components/rf-bridge-status-chip.js?v=7";
+import { rfSelectStyles } from "../utils/select-styles.js?v=5";
+import { LitElement, css, html } from "../lit-shim.js?v=7";
+import "../components/rf-bridge-code-list.js?v=8";
+import "../components/rf-bridge-empty-state.js?v=9";
+import "../components/rf-bridge-pairing-status-bar.js?v=11";
+import "../components/rf-bridge-status-chip.js?v=8";
 const DEFAULT_PAIRING_WINDOW_SECONDS = 30;
 const MIN_PAIRING_WINDOW_SECONDS = 10;
 const MAX_PAIRING_WINDOW_SECONDS = 180;

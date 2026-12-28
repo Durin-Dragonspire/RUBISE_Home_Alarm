@@ -1,22 +1,22 @@
-import { formatApiError, getLit } from "../utils.js?v=33";
+import { formatApiError, getLit } from "../utils.js?v=34";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import { rubiseStyles } from "./ui_theme.js?v=6";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import { rubiseStyles } from "./ui_theme.js?v=7";
 import { RfBridgeController } from "./rf_bridge/state/rf-bridge-controller.js?v=16";
-import { downloadJson } from "./rf_bridge/utils/formatters.js?v=10";
+import { downloadJson } from "./rf_bridge/utils/formatters.js?v=11";
 import { resolveLayoutMode } from "./rf_bridge/utils/responsive.js?v=4";
 import { summarizeWarnings } from "./rf_bridge/utils/warnings.js?v=7";
 import { fetchHelpMetadata } from "./rf_bridge/api/rf-bridge-api.js?v=12";
-import "./rf_bridge/components/rf-bridge-confirm-dialog.js?v=9";
-import "./rf_bridge/components/rf-bridge-edit-signature-dialog.js?v=10";
-import "./rf_bridge/components/rf-bridge-live-activity-drawer.js?v=10";
-import "./rf_bridge/components/rf-bridge-shell.js?v=14";
-import "./rf_bridge/views/rf-bridge-diagnostics-view.js?v=21";
-import "./rf_bridge/views/rf-bridge-import-export-view.js?v=13";
-import "./rf_bridge/views/rf-bridge-overview-view.js?v=17";
-import "./rf_bridge/views/rf-bridge-pairing-view.js?v=22";
-import "./rf_bridge/views/rf-bridge-settings-view.js?v=8";
-import "./rf_bridge/views/rf-bridge-sensors-view.js?v=26";
+import "./rf_bridge/components/rf-bridge-confirm-dialog.js?v=10";
+import "./rf_bridge/components/rf-bridge-edit-signature-dialog.js?v=11";
+import "./rf_bridge/components/rf-bridge-live-activity-drawer.js?v=11";
+import "./rf_bridge/components/rf-bridge-shell.js?v=15";
+import "./rf_bridge/views/rf-bridge-diagnostics-view.js?v=22";
+import "./rf_bridge/views/rf-bridge-import-export-view.js?v=14";
+import "./rf_bridge/views/rf-bridge-overview-view.js?v=18";
+import "./rf_bridge/views/rf-bridge-pairing-view.js?v=23";
+import "./rf_bridge/views/rf-bridge-settings-view.js?v=9";
+import "./rf_bridge/views/rf-bridge-sensors-view.js?v=27";
 
 const { LitElement, html, css } = getLit();
 class RfBridgePanel extends LitElement {
@@ -500,7 +500,7 @@ class RfBridgePanel extends LitElement {
         const generation = this.viewGeneration;
         const hass = this.hass;
         try {
-            await import("./rf_bridge/views/rf-bridge-help-view.js?v=7");
+            await import("./rf_bridge/views/rf-bridge-help-view.js?v=8");
             if (!this.isViewCurrent(generation, hass)) {
                 return;
             }
@@ -1284,7 +1284,7 @@ RfBridgePanel.styles = rubiseStyles(css`
       border: 1px solid var(--rubise-border);
       border-radius: var(--rubise-radius-sm);
       background: var(--rubise-surface);
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       padding: 8px 14px;
       font: inherit;
       font-size: 13px;

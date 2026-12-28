@@ -1,6 +1,6 @@
 export {};
 
-import { getLit, formatDate, formatLocalizedDatePart } from "../utils.js?v=12";
+import { getLit, rowKey, formatDate, formatLocalizedDatePart } from "../utils.js?v=13";
 
 const { LitElement, html, css } = getLit();
 
@@ -474,7 +474,11 @@ class HistoryCalendarDialog extends LitElement {
               return html`
                 <div
                   class="${classes}"
+                  role=${isActive ? "button" : "presentation"}
+                  tabindex=${isActive ? "0" : "-1"}
+                  aria-label=${isActive ? t("history.calendar.jumpHere", { date: dateStr }) : dateStr}
                   @click=${isActive ? () => this._selectDay(dateStr) : null}
+                  @keydown=${isActive ? e => rowKey(e, () => this._selectDay(dateStr)) : null}
                   title="${isActive ? t("history.calendar.jumpHere", { date: dateStr }) : dateStr}"
                 >${dayNum}</div>
               `;

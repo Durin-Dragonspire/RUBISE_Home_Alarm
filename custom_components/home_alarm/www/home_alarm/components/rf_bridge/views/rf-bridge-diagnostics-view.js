@@ -1,8 +1,8 @@
-import { LitElement, css, html } from "../lit-shim.js?v=6";
-import { formatDateTime, translatedLabel } from "../utils/formatters.js?v=10";
+import { LitElement, css, html } from "../lit-shim.js?v=7";
+import { formatDateTime, translatedLabel } from "../utils/formatters.js?v=11";
 import { getSensorWarnings } from "../utils/warnings.js?v=7";
-import "../components/rf-bridge-empty-state.js?v=8";
-import "../components/rf-bridge-warning-chip.js?v=7";
+import "../components/rf-bridge-empty-state.js?v=9";
+import "../components/rf-bridge-warning-chip.js?v=8";
 class RfBridgeDiagnosticsView extends LitElement {
     constructor() {
         super();

@@ -662,7 +662,11 @@ def _configuration_failure_response(
 
 def _get_storage(request):
     hass = request.app.get("hass")
-    return hass.data.get(DOMAIN, {}).get("storage") if hass else None
+    storage = hass.data.get(DOMAIN, {}).get("storage") if hass else None
+    # During an integration reload the storage object exists before its data does.
+    if storage is not None and getattr(storage, "data", {}) is None:
+        return None
+    return storage
 
 
 @asynccontextmanager

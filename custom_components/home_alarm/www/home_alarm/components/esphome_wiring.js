@@ -1,8 +1,8 @@
 export {};
 
-import { getLit } from "../utils.js?v=33";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import "./rubise_button.js?v=4";
+import { getLit } from "../utils.js?v=34";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import "./rubise_button.js?v=5";
 import { boardLayouts, buildWiringModel, fixAll, fixFor, movesFor, partsList, pinChoices, usesTDisplay } from "./esphome_wiring_model.js?v=6";
 import { escapeSvg, fitNote, renderWiringSvg, wireColors } from "./esphome_wiring_svg.js?v=5";
 
@@ -204,6 +204,7 @@ class RubiseWiringPreview extends LitElement {
     .row .bad { color: var(--rubise-danger-text); }
 
     dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--rubise-surface); color: var(--rubise-text); }
+    dialog:focus { outline: none; }
     dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
     dialog::backdrop { background: #000; }
     dialog .head { padding: var(--rubise-space-3) var(--rubise-space-4); align-items: center; }
@@ -318,6 +319,9 @@ class RubiseWiringPreview extends LitElement {
     this._applySize();
     this._paint(this._selected);
     if (this._step && (changed.has("_step") || changed.has("_full"))) this._showStep();
+    // The button that had the focus can disappear with its step. Without focus in here,
+    // Escape would close the form behind the picture and lose unsaved pins.
+    if (this._full && !this.renderRoot.activeElement) this.renderRoot.querySelector("dialog")?.focus();
   }
 
   // Zoom 1 shows the whole picture. Inline it never gets too small to read:
@@ -748,7 +752,7 @@ class RubiseWiringPreview extends LitElement {
         ${this._renderLists()}
       </div>
       ${this._full ? html`
-        <dialog aria-label=${this._text("wiringPreview")} @close=${() => this._toggleFull(false)}
+        <dialog tabindex="-1" aria-label=${this._text("wiringPreview")} @close=${() => this._toggleFull(false)}
           @keydown=${event => { if (event.key === "Escape") event.stopPropagation(); }}>
           <div class="head">
             <div><h3>${this._text("wiringPreview")}</h3><div class="meta">${this.name} · ${this.boardLabel}</div></div>

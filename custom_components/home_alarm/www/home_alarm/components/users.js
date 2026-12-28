@@ -1,17 +1,17 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import "./rubise_button.js?v=4";
-import "./form_controls.js?v=11";
-import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=14";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import "./rubise_button.js?v=5";
+import "./form_controls.js?v=12";
+import "./context_help_button.js?v=6";
+import "./context_help_dialog.js?v=15";
 import { submitDialogMutation, pendingFor } from "./dialog_commit.js?v=4";
 import { sameValue } from "./config_mutation_helpers.js?v=3";
 
-import { formatDateTime, formatLocalizedApiError, formatNotificationGroupLabel, formatUserRole, getLit } from "../utils.js?v=33";
+import { formatDateTime, formatLocalizedApiError, formatNotificationGroupLabel, formatUserRole, getLit } from "../utils.js?v=34";
 import { getFormattingLocale } from "../i18n/index.js?v=260";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import "./rubise_dialog.js?v=5";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import "./rubise_dialog.js?v=6";
 
 const { LitElement, html, css } = getLit();
 
@@ -122,7 +122,7 @@ class HomeAlarmUsers extends LitElement {
       border: 1px solid var(--rubise-border); color: var(--rubise-text-2); background: var(--rubise-neutral-tint);
       white-space: nowrap;
     }
-    .badge-admin, .status-badge.role { color: var(--rubise-accent); background: var(--rubise-accent-tint); border-color: transparent; }
+    .badge-admin, .status-badge.role { color: var(--rubise-accent-text); background: var(--rubise-accent-tint); border-color: transparent; }
     .badge-user { color: var(--rubise-info-text); background: var(--rubise-info-tint); border-color: transparent; }
     .badge-guest { color: var(--rubise-text-2); }
     .badge-disabled { opacity: .55; }
@@ -135,7 +135,7 @@ class HomeAlarmUsers extends LitElement {
     .absence-effects { margin: 0 0 8px; padding-left: 20px; }
     .absence-effects li { margin: 4px 0; }
     .absence-choice { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
-    .status-badge.pending { color: var(--rubise-accent); border-color: transparent; background: transparent; padding: 0 4px; }
+    .status-badge.pending { color: var(--rubise-accent-text); border-color: transparent; background: transparent; padding: 0 4px; }
     .dirty-chip { font: var(--rubise-font-meta); font-weight: 600; color: var(--rubise-warning-text); }
 
     /* ── Toolbars & summaries ─────────────────────────────────── */
@@ -164,7 +164,7 @@ class HomeAlarmUsers extends LitElement {
       font: var(--rubise-font-label); padding: 6px 12px; cursor: pointer; transition: var(--rubise-transition);
     }
     .filter-chip:hover { background: var(--rubise-surface-hover); color: var(--rubise-text); }
-    .filter-chip[aria-pressed="true"] { border-color: transparent; background: var(--rubise-accent-tint); color: var(--rubise-accent); }
+    .filter-chip[aria-pressed="true"] { border-color: transparent; background: var(--rubise-accent-tint); color: var(--rubise-accent-text); }
     .filter-chip:focus-visible, .expand-button:focus-visible { outline: none; box-shadow: var(--rubise-focus-ring); }
 
     /* ── Inner navigation (segmented) ─────────────────────────── */
@@ -177,7 +177,7 @@ class HomeAlarmUsers extends LitElement {
       background: transparent; color: var(--rubise-text-2); font: var(--rubise-font-label); transition: var(--rubise-transition);
     }
     .inner-navigation button:hover { color: var(--rubise-text); }
-    .inner-navigation button[aria-selected="true"] { background: var(--rubise-surface); color: var(--rubise-accent); box-shadow: var(--rubise-shadow-sm); }
+    .inner-navigation button[aria-selected="true"] { background: var(--rubise-surface); color: var(--rubise-accent-text); box-shadow: var(--rubise-shadow-sm); }
     .credential-manager-navigation { width: 100%; flex-wrap: wrap; margin: 0; box-sizing: border-box; }
     .credential-manager-navigation button { flex: 1 1 150px; }
 
@@ -192,7 +192,7 @@ class HomeAlarmUsers extends LitElement {
     }
     .user-symbol {
       width: 44px; height: 44px; border-radius: var(--rubise-radius-md); display: grid; place-items: center;
-      color: var(--rubise-accent); background: var(--rubise-accent-tint);
+      color: var(--rubise-accent-text); background: var(--rubise-accent-tint);
     }
     .user-symbol ha-icon { --mdc-icon-size: 24px; }
     .user-heading { min-width: 0; }
@@ -312,7 +312,7 @@ class HomeAlarmUsers extends LitElement {
     .canonical-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--rubise-space-3); padding: var(--rubise-space-4); }
     .credential-symbol {
       width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--rubise-radius-md);
-      color: var(--rubise-accent); background: var(--rubise-accent-tint);
+      color: var(--rubise-accent-text); background: var(--rubise-accent-tint);
     }
     .canonical-details { border-top: 1px solid var(--rubise-border); padding: var(--rubise-space-4); display: grid; gap: var(--rubise-space-3); background: var(--rubise-surface-2); }
     .binding-list, .alias-list { display: grid; gap: var(--rubise-space-2); }
@@ -354,13 +354,13 @@ class HomeAlarmUsers extends LitElement {
       transition: var(--rubise-transition);
     }
     .credential-action ha-icon { --mdc-icon-size: 18px; flex: 0 0 auto; }
-    .credential-action:hover:not(:disabled) { border-color: var(--rubise-accent); background: var(--rubise-accent-tint); color: var(--rubise-accent); }
+    .credential-action:hover:not(:disabled) { border-color: var(--rubise-accent); background: var(--rubise-accent-tint); color: var(--rubise-accent-text); }
     .credential-action:active:not(:disabled) { transform: translateY(1px); }
     .credential-action:focus-visible { outline: none; box-shadow: var(--rubise-focus-ring); }
     .credential-action:disabled { cursor: not-allowed; opacity: .5; }
     .credential-action.primary { border-color: transparent; background: var(--rubise-accent); color: var(--rubise-on-accent); box-shadow: var(--rubise-shadow-sm); }
     .credential-action.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--rubise-accent) 88%, var(--rubise-text)); color: var(--rubise-on-accent); }
-    .credential-action.tonal { border-color: transparent; background: var(--rubise-accent-tint); color: var(--rubise-accent); }
+    .credential-action.tonal { border-color: transparent; background: var(--rubise-accent-tint); color: var(--rubise-accent-text); }
     .credential-action.tonal:hover:not(:disabled) { background: var(--rubise-accent-tint-strong); }
     .credential-action.warning { border-color: transparent; background: var(--rubise-warning-tint); color: var(--rubise-warning-text); }
     .credential-action.danger, .credential-action.destructive { border-color: transparent; background: var(--rubise-danger-tint); color: var(--rubise-danger-text); }
@@ -390,13 +390,13 @@ class HomeAlarmUsers extends LitElement {
     .credential-wizard-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--rubise-space-2); padding: 4px 0 var(--rubise-space-4); }
     .credential-wizard-step { min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; color: var(--rubise-text-2); font: var(--rubise-font-meta); }
     .credential-wizard-step-index { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--rubise-border-strong); border-radius: 50%; font-weight: 700; font-size: 12px; }
-    .credential-wizard-step.current { color: var(--rubise-accent); font-weight: 700; }
+    .credential-wizard-step.current { color: var(--rubise-accent-text); font-weight: 700; }
     .credential-wizard-step.current .credential-wizard-step-index, .credential-wizard-step.complete .credential-wizard-step-index { border-color: transparent; background: var(--rubise-accent); color: var(--rubise-on-accent); }
     .credential-wizard-body { overflow: auto; padding: 2px 2px 18px; display: grid; align-content: start; gap: var(--rubise-space-3); }
     .credential-wizard-footer { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding-top: var(--rubise-space-3); border-top: 1px solid var(--rubise-border); background: var(--rubise-surface); }
     .credential-type-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .credential-type-choice { min-height: 106px; white-space: normal; flex-direction: column; text-align: center; }
-    .credential-type-choice[aria-pressed="true"] { border-color: var(--rubise-accent); background: var(--rubise-accent-tint); color: var(--rubise-accent); }
+    .credential-type-choice[aria-pressed="true"] { border-color: var(--rubise-accent); background: var(--rubise-accent-tint); color: var(--rubise-accent-text); }
 
     /* ── Readers / policies ───────────────────────────────────── */
     .reader-source-group { display: grid; gap: 10px; }
@@ -418,7 +418,7 @@ class HomeAlarmUsers extends LitElement {
       transition: var(--rubise-transition);
     }
     .reader-policy-details > summary::-webkit-details-marker { display: none; }
-    .reader-policy-details > summary::before { content: "▸"; color: var(--rubise-accent); transition: transform 140ms ease; }
+    .reader-policy-details > summary::before { content: "▸"; color: var(--rubise-accent-text); transition: transform 140ms ease; }
     .reader-policy-details[open] > summary::before { transform: rotate(90deg); }
     .reader-policy-details > summary:hover { background: var(--rubise-surface-hover); }
     .reader-policy-details > summary:focus-visible { outline: none; box-shadow: inset var(--rubise-focus-ring); }
@@ -478,7 +478,7 @@ class HomeAlarmUsers extends LitElement {
       display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--rubise-space-3); align-items: center; min-width: 0; padding: var(--rubise-space-4);
       border: 1px solid var(--rubise-border); border-radius: var(--rubise-radius-md); background: var(--rubise-surface-2);
     }
-    .fingerprint-dialog-device-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--rubise-radius-md); color: var(--rubise-accent); background: var(--rubise-accent-tint); }
+    .fingerprint-dialog-device-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--rubise-radius-md); color: var(--rubise-accent-text); background: var(--rubise-accent-tint); }
     .fingerprint-dialog-device-icon ha-icon { --mdc-icon-size: 22px; }
     .fingerprint-dialog-device-copy { min-width: 0; overflow-wrap: anywhere; }
     .fingerprint-dialog-device-copy strong { display: block; font: var(--rubise-font-label); color: var(--rubise-text); }
@@ -494,7 +494,7 @@ class HomeAlarmUsers extends LitElement {
 
     /* ── Help tab ─────────────────────────────────────────────── */
     .help-toc { display: flex; flex-wrap: wrap; gap: var(--rubise-space-2); margin-bottom: 18px; }
-    .help-toc a { color: var(--rubise-accent); background: var(--rubise-accent-tint); border-radius: var(--rubise-radius-pill); padding: 6px 12px; text-decoration: none; font: var(--rubise-font-label); }
+    .help-toc a { color: var(--rubise-accent-text); background: var(--rubise-accent-tint); border-radius: var(--rubise-radius-pill); padding: 6px 12px; text-decoration: none; font: var(--rubise-font-label); }
     .process-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rubise-space-2); margin: var(--rubise-space-3) 0; }
     .process-step { padding: var(--rubise-space-3); border: 1px solid var(--rubise-border); border-radius: var(--rubise-radius-md); background: var(--rubise-surface-2); font: var(--rubise-font-body); color: var(--rubise-text-2); }
     .credential-help { display: grid; gap: 18px; min-width: 0; }
@@ -503,7 +503,7 @@ class HomeAlarmUsers extends LitElement {
       padding: 22px; border: 1px solid var(--rubise-border); border-radius: var(--rubise-radius-lg);
       background: radial-gradient(circle at 0% 0%, var(--rubise-accent-tint), transparent 60%), var(--rubise-surface);
     }
-    .credential-help-hero-icon { width: 56px; height: 56px; display: grid; place-items: center; border-radius: var(--rubise-radius-md); color: var(--rubise-accent); background: var(--rubise-accent-tint); }
+    .credential-help-hero-icon { width: 56px; height: 56px; display: grid; place-items: center; border-radius: var(--rubise-radius-md); color: var(--rubise-accent-text); background: var(--rubise-accent-tint); }
     .credential-help-hero-icon ha-icon { --mdc-icon-size: 30px; }
     .credential-help-hero h2 { margin: 0 0 6px; font: var(--rubise-font-page-title); color: var(--rubise-text); }
     .credential-help-hero p { margin: 0; color: var(--rubise-text-2); font: var(--rubise-font-body); }
@@ -516,7 +516,7 @@ class HomeAlarmUsers extends LitElement {
       min-width: 0; padding: var(--rubise-space-4); border: 1px solid var(--rubise-border); border-radius: var(--rubise-radius-md); background: var(--rubise-surface);
     }
     .credential-help-action { display: grid; grid-template-rows: auto auto minmax(42px, auto) auto; gap: 9px; }
-    .credential-help-card-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: var(--rubise-radius-md); color: var(--rubise-accent); background: var(--rubise-accent-tint); }
+    .credential-help-card-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: var(--rubise-radius-md); color: var(--rubise-accent-text); background: var(--rubise-accent-tint); }
     .credential-help-action h3, .credential-help-policy h3, .credential-help-security-card h3 { margin: 0; font: var(--rubise-font-card-title); color: var(--rubise-text); }
     .credential-help-action p, .credential-help-policy p, .credential-help-security-card p { margin: 0; color: var(--rubise-text-2); font: var(--rubise-font-meta); overflow-wrap: anywhere; }
     .credential-help-action .credential-action { justify-self: start; }

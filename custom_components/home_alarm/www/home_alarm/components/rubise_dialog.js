@@ -1,7 +1,7 @@
 export {};
 
-import { getLit } from "../utils.js?v=33";
-import { rubiseTokens } from "./ui_theme.js?v=6";
+import { getLit } from "../utils.js?v=34";
+import { rubiseTokens } from "./ui_theme.js?v=7";
 
 const { LitElement, html, css } = getLit();
 
@@ -128,7 +128,7 @@ class RubiseDialog extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--rubise-accent);
+      color: var(--rubise-accent-text);
       background: var(--rubise-accent-tint);
       flex: 0 0 auto;
     }
@@ -282,7 +282,11 @@ class RubiseDialog extends LitElement {
     this._returnFocus = active && active !== document.body ? active : null;
     document.addEventListener("keydown", this._onKeydown);
     this._focusRoot = this.getRootNode();
-    this._focusRoot?.addEventListener?.("focusin", this._onRootFocusIn);
+    // On every root up to the page, so that Tab can't leave for Home Assistant's own menu:
+    // a focus event isn't seen outside the root that both elements share.
+    this._focusRoots = [];
+    for (let root = this._focusRoot; root?.addEventListener; root = root.host?.getRootNode?.()) this._focusRoots.push(root);
+    this._focusRoots.forEach(root => root.addEventListener("focusin", this._onRootFocusIn));
     this.updateComplete.then(() => {
       if (!this._active) return;
       const initial = this.querySelector("[dialogInitialFocus], [autofocus]");
@@ -297,7 +301,8 @@ class RubiseDialog extends LitElement {
     const index = openStack.indexOf(this);
     if (index >= 0) openStack.splice(index, 1);
     document.removeEventListener("keydown", this._onKeydown);
-    this._focusRoot?.removeEventListener?.("focusin", this._onRootFocusIn);
+    this._focusRoots?.forEach(root => root.removeEventListener("focusin", this._onRootFocusIn));
+    this._focusRoots = null;
     this._focusRoot = null;
     const target = this._returnFocus;
     this._returnFocus = null;
@@ -318,6 +323,9 @@ class RubiseDialog extends LitElement {
     if (!this._isTopmost()) return;
     const path = event.composedPath();
     if (path.includes(this)) return;
+    // Pickers of Home Assistant open outside its main page, next to this dialog's.
+    if (!path.includes(this._focusRoot)
+      && !path.some(node => (node.host || node).localName === "home-assistant-main")) return;
     // Help overlays and pickers opened from inside the dialog own their focus.
     if (path.some(node => node instanceof Element && (node.matches(OTHER_DIALOGS) || node.localName.includes("dialog")))) return;
     this.shadowRoot?.querySelector(".surface")?.focus({ preventScroll: true });

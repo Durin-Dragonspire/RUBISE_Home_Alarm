@@ -1,7 +1,7 @@
 export {};
 
 import {
-  getLit,
+  getLit, rowKey,
   ACTION_ICONS,
   countLabel,
   formatDateTime,
@@ -10,7 +10,7 @@ import {
   formatTime,
   formatUserActionLabel,
   groupByLocalDate,
-} from "../utils.js?v=12";
+} from "../utils.js?v=13";
 
 const { LitElement, html, css } = getLit();
 
@@ -525,7 +525,9 @@ class HistoryUsers extends LitElement {
     const badgeClass = isCorrectPinLocked ? "result-badge warn" : `result-badge ${entry.result}`;
 
     return html`
-      <div class="entry-row clickable" @click=${() => this._toggleItem(key)}>
+      <div class="entry-row clickable" role="button" tabindex="0" aria-expanded=${expanded}
+        @click=${() => this._toggleItem(key)}
+        @keydown=${e => rowKey(e, () => this._toggleItem(key))}>
         <span class="entry-time">${formatTime(entry.ts, this._timeOptions())}</span>
         <span class="${iconClass}">${icon}</span>
         <span class="entry-user ${userName ? "" : "unknown"}">${userName ?? t("history.users.unknown")}</span>
@@ -588,7 +590,9 @@ class HistoryUsers extends LitElement {
     })();
 
     return html`
-      <div class="entry-row clickable" style="flex-wrap:wrap" @click=${() => this._toggleItem(key)}>
+      <div class="entry-row clickable" style="flex-wrap:wrap" role="button" tabindex="0" aria-expanded=${expanded}
+        @click=${() => this._toggleItem(key)}
+        @keydown=${e => rowKey(e, () => this._toggleItem(key))}>
         <span class="entry-time">${formatTime(firstTs, this._timeOptions())}</span>
         <span class="icon-circle episode-icon">🔐</span>
         <span class="entry-user unknown">${t("history.users.unknown")}</span>

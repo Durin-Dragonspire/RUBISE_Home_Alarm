@@ -1,9 +1,9 @@
-import { rubiseConfirm } from "./confirm_dialog.js?v=5";
-import "./rubise_button.js?v=4";
-import { getLit, formatLocalizedApiError } from "../utils.js?v=33";
+import { rubiseConfirm } from "./confirm_dialog.js?v=6";
+import "./rubise_button.js?v=5";
+import { getLit, formatLocalizedApiError } from "../utils.js?v=34";
 import { stableOperation, submitDialogMutation } from "./dialog_commit.js?v=4";
-import { rubiseStyles } from "./ui_theme.js?v=6";
-import "./rubise_dialog.js?v=5";
+import { rubiseStyles } from "./ui_theme.js?v=7";
+import "./rubise_dialog.js?v=6";
 
 const { LitElement, html, css } = getLit();
 const TYPES = ["motion", "person", "occupancy", "vehicle", "pet", "package", "sound", "crying", "glass_break", "doorbell", "line_crossing", "intrusion", "tamper", "scene_change", "health_problem", "custom"];
@@ -67,19 +67,20 @@ class HomeAlarmCameras extends LitElement {
     .search:focus-within { border-color:var(--rubise-accent); box-shadow:var(--rubise-focus-ring); }
     .scope { display:flex; align-items:center; gap:2px; padding:3px; border:1px solid var(--rubise-border); border-radius:var(--rubise-radius-sm); background:var(--rubise-surface-inset); }
     .scope button { border:0; border-radius:var(--rubise-radius-xs); padding:6px 10px; min-height:32px; background:transparent; color:var(--rubise-text-2); font:var(--rubise-font-label); font-size:12.5px; transition:var(--rubise-transition); }
-    .scope button[aria-pressed="true"] { color:var(--rubise-accent); background:var(--rubise-surface); box-shadow:var(--rubise-shadow-sm); }
+    .scope button[aria-pressed="true"] { color:var(--rubise-accent-text); background:var(--rubise-surface); box-shadow:var(--rubise-shadow-sm); }
     .dialog { box-sizing:border-box; width:min(680px,calc(100dvw - 48px)); max-width:100%; overflow-x:hidden; padding:0 2px 10px; }
     .dialog-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--rubise-space-3); }
     .field { display:flex; flex-direction:column; gap:5px; min-width:0; font:var(--rubise-font-label); color:var(--rubise-text); }
     .field input,.field select { box-sizing:border-box; width:100%; min-height:40px; padding:8px 10px; border:1px solid var(--rubise-border); border-radius:var(--rubise-radius-sm); background:var(--rubise-surface-inset); color:var(--rubise-text); font:inherit; font-weight:400; }
     .field input:focus,.field select:focus { outline:none; border-color:var(--rubise-accent); box-shadow:var(--rubise-focus-ring); }
+    .dialog section { padding:0 var(--rubise-space-4) var(--rubise-space-4); }
     .channel { padding:var(--rubise-space-4) 0; border-top:1px solid var(--rubise-border); }
     .channel-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
     .channel-options { display:flex; gap:var(--rubise-space-3); flex-wrap:wrap; margin-top:10px; }
     .channel-options label { display:inline-flex; align-items:center; gap:7px; min-height:36px; font:var(--rubise-font-body); color:var(--rubise-text); }
     .channel-options input { width:18px; height:18px; accent-color:var(--rubise-accent); }
     .channel details { margin-top:var(--rubise-space-2); }
-    .channel summary { cursor:pointer; color:var(--rubise-accent); font:var(--rubise-font-meta); font-weight:600; }
+    .channel summary { cursor:pointer; color:var(--rubise-accent-text); font:var(--rubise-font-meta); font-weight:600; }
     .warning-note { color:var(--rubise-warning-text); font:var(--rubise-font-meta); margin:6px 0; }
     .dialog-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; padding:var(--rubise-space-3) 0 0; border-top:1px solid var(--rubise-border); }
     .dialog-top { position:sticky; top:0; z-index:2; display:flex; justify-content:flex-end; background:var(--rubise-surface); }
@@ -92,7 +93,7 @@ class HomeAlarmCameras extends LitElement {
     .empty ha-icon { display:block; margin:0 auto 8px; --mdc-icon-size:28px; color:var(--rubise-text-3); }
     .tabs { display:flex; flex-wrap:wrap; gap:4px; padding:4px; margin:var(--rubise-space-2) 0 var(--rubise-space-4); border:1px solid var(--rubise-border); border-radius:var(--rubise-radius-md); background:var(--rubise-surface-inset); }
     .tabs button { border:0; border-radius:var(--rubise-radius-sm); padding:7px 16px; min-height:34px; background:none; color:var(--rubise-text-2); font:var(--rubise-font-label); transition:var(--rubise-transition); }
-    .tabs button[selected] { color:var(--rubise-accent); background:var(--rubise-surface); box-shadow:var(--rubise-shadow-sm); }
+    .tabs button[selected] { color:var(--rubise-accent-text); background:var(--rubise-surface); box-shadow:var(--rubise-shadow-sm); }
     .icon-button { width:40px; height:40px; display:grid; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--rubise-text-2); transition:var(--rubise-transition); }
     .icon-button:hover { background:var(--rubise-surface-hover); color:var(--rubise-text); }
     .icon-button ha-icon { --mdc-icon-size:20px; }
