@@ -122,7 +122,9 @@ export default {
       "help": "도움말",
       "enabledLabel": "활성화됨",
       "disabledLabel": "비활성화됨",
-      "typeToConfirm": "확인하려면 문구를 입력하세요"
+      "typeToConfirm": "확인하려면 문구를 입력하세요",
+      "ok": "확인",
+      "hide": "숨기기"
     },
     "errors": {
       "unexpected": "예기치 않은 오류가 발생했습니다",
@@ -144,7 +146,16 @@ export default {
       "transitionRecovered": {
         "title": "경보 전환이 복구되었습니다",
         "message": "이전 경비 설정 작업이 완료되지 않아 경보가 해제됨 상태로 돌아갔습니다."
-      }
+      },
+      "adminPinNotEntered": "저장되지 않았습니다. 이 변경에는 관리자 PIN이 필요합니다.",
+      "adminPinWrong": "저장되지 않았습니다. 관리자 PIN이 틀렸습니다.",
+      "door_side_unknown": "RUBISE가 문 신호를 명확히 듣지 못했습니다. 문을 한 번 열거나 닫은 뒤 다시 답하세요.",
+      "integrated_rf_bridge_disabled": "RF Bridge가 꺼져 있습니다. RF Bridge 설정에서 켜세요.",
+      "notifications_disabled": "알림이 꺼져 있습니다. 알림에서 켜세요.",
+      "notification_device_disabled": "이 기기는 아직 RUBISE 알림을 받지 않습니다. 먼저 활성화하세요.",
+      "no_enabled_notification_targets": "알림이 활성화된 기기가 아직 없습니다.",
+      "pin_already_in_use": "이미 사용 중인 PIN입니다. 다른 PIN을 선택하세요.",
+      "invalid_pin_format": "PIN은 4~10자리 숫자입니다."
     },
     "overview": {
       "currentState": "현재 상태",
@@ -593,6 +604,14 @@ export default {
             "title": "카메라 감지 입력 {{count}}개를 사용할 수 없습니다",
             "impact": "영향을 받는 카메라 경보 또는 알림 채널은 새 감지를 보고할 수 없습니다.",
             "description": "설정된 카메라 감지 엔티티가 Home Assistant에 없거나 사용할 수 없습니다."
+          },
+          "noProtectingSensors": {
+            "title": "집을 보호하는 센서가 없습니다",
+            "description": "센서는 있지만 활성화된 경비 모드에서 사용하지 않습니다.",
+            "impact": "센서가 있는 구역을 감시하는 모드가 없으면 경비를 설정해도 아무것도 감지하지 못합니다."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "알릴 사람이 없는 알림 규칙: {{count}}개."
           }
         },
         "details": "상세 ({{count}})",
@@ -670,7 +689,8 @@ export default {
         "credentialUpdateFailed": "자격 증명을 업데이트하지 못했습니다",
         "credentialRemoveFailed": "자격 증명을 제거하지 못했습니다",
         "credentialCancelFailed": "등록을 취소하지 못했습니다",
-        "fingerprint_slot_in_use": "이제 다른 지문이 이 슬롯을 사용합니다. 이 지문을 삭제하고 손가락을 다시 등록하세요."
+        "fingerprint_slot_in_use": "이제 다른 지문이 이 슬롯을 사용합니다. 이 지문을 삭제하고 손가락을 다시 등록하세요.",
+        "enrollment_active": "다른 등록이 아직 진행 중입니다. 먼저 취소하거나 끝날 때까지 기다리세요."
       },
       "lockout": {
         "enable": "잠금 활성화",
@@ -855,7 +875,9 @@ export default {
           "sensor_error": "지문 센서가 등록 작업을 거부했습니다. 연결을 확인하고 다시 시도하세요.",
           "image_too_messy": "지문 이미지가 너무 흐렸습니다. 센서를 닦고 손가락 위치를 바꾼 다음 다시 시도하세요.",
           "invalid_slot": "모듈이 선택한 지문 슬롯을 거부했습니다. 저장된 슬롯 목록을 새로고침하고 다시 시도하세요.",
-          "scans_do_not_match": "두 번의 지문 스캔이 일치하지 않았습니다. 등록된 것이 없습니다. 같은 손가락으로 다시 시도하되, 스캔 사이에 위치를 바꾸세요."
+          "scans_do_not_match": "두 번의 지문 스캔이 일치하지 않았습니다. 등록된 것이 없습니다. 같은 손가락으로 다시 시도하되, 스캔 사이에 위치를 바꾸세요.",
+          "wrong_reader_named": "이 스캔은 {{reader}}에서 들어왔습니다. 선택한 리더기에서 스캔하거나, 취소하고 {{reader}}을(를) 선택하세요.",
+          "wrong_reader_disabled": "이 스캔은 꺼져 있는 {{reader}}에서 들어왔습니다. 취소한 뒤 '리더기 바인딩'에서 {{reader}}을(를) 활성화하고, 다시 등록할 때 선택하세요."
         },
         "tagVerified": "태그 확인됨 - 일치하는 스캔 2회 중 2회 캡처되었습니다.",
         "waitingForConfirmation": "관리자 확인을 기다리는 중입니다.",
@@ -1215,7 +1237,9 @@ export default {
         "safeguardTurnOn": "가구 안전장치 켜기",
         "safeguardTurnOff": "가구 안전장치 끄기",
         "safeguardOffWarning": "안전장치가 꺼져 있을 때 모든 사람을 부재 중으로 표시하면 경보가 울려도 아무도 알림을 받지 못합니다."
-      }
+      },
+      "pinRule": "PIN은 4~10자리 숫자입니다.",
+      "guestCannotDisarm": "게스트는 경비를 설정할 수 있지만 해제할 수는 없습니다. 경비 중에 들어와야 한다면 사용자를 선택하세요."
     },
     "modes": {
       "title": "모드",
@@ -1461,7 +1485,7 @@ export default {
       "sensorPickerHelp": "이 구역에서 보호할 센서를 선택하세요. 센서는 둘 이상의 일반 구역에 속할 수 있습니다.",
       "subtitle": "경보 센서를 명확한 보호 영역으로 정리하고 각 구역이 경비 모드에 어떻게 참여하는지 검토합니다.",
       "membershipWarning": "구성원을 변경하면 이 구역을 사용하는 활성화된 모드 {{count}}개에 영향을 줍니다. 저장한 후 해당 모드의 보호 상태를 검토하세요.",
-      "unassignedWarning": "이 센서들은 일반 구역을 통해 보호되지 않습니다. 경비 모드를 신뢰하기 전에 지정하세요.",
+      "unassignedWarning": "이 센서들은 구역이 없어 모든 경비 모드에서 작동합니다. 각각 구역을 선택하세요.",
       "overlapReview": {
         "back": "뒤로",
         "memberships": "구역: {{zones}}",
@@ -1476,7 +1500,15 @@ export default {
       "alsoBelongsTo": "{{zones}}에도 속함",
       "sensorCount_one": "센서 {{count}}개",
       "unassignedDescription_one": "구역에 속하지 않은 센서 {{count}}개",
-      "modeCount_one": "활성 모드 {{count}}개"
+      "modeCount_one": "활성 모드 {{count}}개",
+      "chooseZone": "구역 선택",
+      "elsewhere": {
+        "updated": "이 구역이 방금 다른 곳에서 변경되었습니다. 변경 내용이 이제 여기에도 표시됩니다.",
+        "conflict": "다른 곳에서도 변경됨: {{changes}}. 저장하면 내 버전이 유지됩니다.",
+        "deleted": "이 구역은 다른 곳에서 삭제되었습니다. 계속하려면 이 창을 닫으세요."
+      },
+      "alertOnlyMember": "현재 알림 전용입니다. 알림은 보내지만 경보는 울리지 않습니다. 선택하면 이 구역으로 이동합니다.",
+      "zoneNameTaken": "\"{{name}}\"(이)라는 이름의 구역이 이미 있습니다. 다른 이름을 선택하세요."
     },
     "sensorTypes": {
       "door": "문",
@@ -1638,7 +1670,8 @@ export default {
         "presetHealth": "안내 설정에서도 설정됨: {{fields}}.",
         "supervisionHoursHelp": "이 시간 동안 아무것도 수신되지 않으면 센서를 무응답으로 표시하고 알립니다. 0이나 비워 두면 끕니다.",
         "autoClearSecondsHelp": "발령될 때만 보고하는 센서용입니다. 이 시간이 지나면 정상으로 돌아갑니다. 센서가 자체 정상 값을 보고하면 무시됩니다.",
-        "retriggerSecondsHelp": "이 구간 안에서 반복되는 같은 활성 메시지는 하나의 이벤트로 계산됩니다. 코드를 여러 번 보내는 RF 센서에 유용합니다."
+        "retriggerSecondsHelp": "이 구간 안에서 반복되는 같은 활성 메시지는 하나의 이벤트로 계산됩니다. 코드를 여러 번 보내는 RF 센서에 유용합니다.",
+        "entityMissing": "Home Assistant에 {{entity}} 엔티티가 없습니다. 철자를 확인하세요. 엔티티가 생길 때까지 이 센서는 아무것도 보호하지 않습니다."
       },
       "dialogs": {
         "injectEvent": "이벤트 주입",
@@ -2529,7 +2562,7 @@ export default {
           "enabled": "활성화된 규칙",
           "user_disabled": "사용자가 비활성화함",
           "needs_attention": "확인 필요 / 수동 복구",
-          "temporarily_suspended": "제거된 기기로 인해 일시 중단됨"
+          "temporarily_suspended": "일시 중단됨"
         },
         "badges": {
           "needsAttention": "확인 필요",
@@ -2542,8 +2575,9 @@ export default {
           "enabled": "실행되도록 설정되어 있으며 제거된 기기 의존성으로 인한 차단이 없는 규칙입니다.",
           "user_disabled": "관리자가 비활성화했으며 자동으로 활성화되지 않는 규칙입니다.",
           "needs_attention": "복구가 더 이상 안전하지 않거나 불가능합니다. 규칙을 활성화하기 전에 올바른 대체 대상을 검토하고 저장하세요.",
-          "temporarily_suspended": "활성화하려고 했지만 현재 활성 알림 대상을 확인할 수 없는 규칙입니다. 제거된 기기를 복원하고 활성화하거나 대상을 편집하세요."
-        }
+          "temporarily_suspended": "이 규칙들은 켜져 있지만 지금은 아무것도 보낼 수 없습니다. 각 규칙에 무엇을 기다리는지 표시됩니다."
+        },
+        "noPhone": "아무에게도 알림이 가지 않습니다. 기기에서 휴대폰을 켜거나, 규칙을 편집해 알릴 사람을 선택하세요."
       },
       "alertSentCount": "테스트 알림을 대상 {{count}}개가 수락했습니다.",
       "testPartial": "테스트 알림을 대상 {{accepted}}개가 수락했고 {{failed}}개는 실패했습니다.",
@@ -2667,7 +2701,8 @@ export default {
           "addManualAlarmSensor": "수동 경보 센서 추가",
           "manageInMqttManager": "MQTT 관리자에서 관리",
           "manageInRfBridge": "RF Bridge에서 관리"
-        }
+        },
+        "typesHelp": "이 유형들은 무엇을 뜻하나요?"
       },
       "eventSources": {
         "title": "이벤트 소스",
@@ -4960,7 +4995,7 @@ export default {
       },
       "pushServices": {
         "title": "푸시 서비스",
-        "description": "RUBISE가 Home Assistant에 연결되어 있지 않을 때 클라우드 알림이 휴대폰에 도달하는 방식입니다. 각 휴대폰은 설정 > 전달에서 선택합니다. 어떤 서비스를 거치든 알림은 종단 간 암호화됩니다.",
+        "description": "RUBISE가 Home Assistant에 연결되어 있지 않을 때 클라우드 알림이 휴대폰에 도달하는 방식입니다. 각 휴대폰은 설정 > 고급 > 전달 준비 상태 > 푸시 서비스에서 선택합니다. 어떤 서비스를 거치든 알림은 종단 간 암호화됩니다.",
         "saved": "저장되었습니다. 이제 휴대폰에서 이 집의 Firebase 프로젝트를 선택할 수 있습니다.",
         "removed": "제거되었습니다. 이를 사용하던 휴대폰은 다른 서비스를 선택할 때까지 로컬 전용으로 전환됩니다.",
         "updated": "업데이트되었습니다.",
@@ -4993,6 +5028,8 @@ export default {
           "projectMismatch": "두 파일이 서로 다른 Firebase 프로젝트에 속합니다.",
           "keyInvalid": "Firebase 서비스 계정 키 파일이 아닙니다.",
           "clientInvalid": "이 google-services.json에는 eu.rubise.homealarm용 Android 앱이 없습니다.",
+          "keyRefused": "Google에서 이 키를 거부했습니다. 키가 아직 활성 상태이고 Firebase Cloud Messaging으로 보낼 수 있는지 확인하세요.",
+          "googleUnreachable": "Google에서 이 키를 확인할 수 없어 아무것도 변경되지 않았습니다. Home Assistant의 인터넷 연결을 확인하고 다시 시도하세요.",
           "failed": "푸시 서비스를 변경할 수 없었습니다. 다시 시도하세요.",
           "filesRequired": "두 파일을 모두 선택하세요.",
           "fileTooLarge": "이 파일은 64KB를 넘지 않습니다.",
@@ -5137,7 +5174,7 @@ export default {
         },
         "noWarnings": "RF Bridge 센서 경고가 없습니다.",
         "warningGroups": {
-          "mappingPending": "매핑 대기 중",
+          "mappingPending": "열림/닫힘을 아직 모름",
           "modeBlocked": "모드로 차단됨",
           "suppressed": "억제됨",
           "needsReview": "검토 필요",
@@ -5292,9 +5329,9 @@ export default {
         "mappingSource": "매핑 출처",
         "transitions": "전환",
         "longIdleResolutions": "장시간 유휴 해결",
-        "bucketA": "버킷 A",
+        "bucketA": "신호 A",
         "bucketAHelp": "현재 상태 버킷 A",
-        "bucketB": "버킷 B",
+        "bucketB": "신호 B",
         "bucketBHelp": "현재 상태 버킷 B",
         "seedBucketA": "시드 버킷 A",
         "seedBucketAHelp": "초기 A쪽 페어링 시드",
@@ -5376,7 +5413,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "매핑 대기 중",
+          "label": "열림/닫힘을 아직 모름",
           "description": "RUBISE가 이 센서의 RF 활동을 완전히 분류하려면 아직 검토가 필요합니다.",
           "effect": "센서는 인식될 수 있지만 일부 동작은 아직 신뢰할 수 없을 수 있습니다.",
           "recommendedAction": "센서를 열어 센서 매핑을 검토하세요."
@@ -5447,7 +5484,7 @@ export default {
       },
       "warningFilters": {
         "override": "재정의",
-        "mapping_pending": "매핑 대기 중",
+        "mapping_pending": "열림/닫힘을 아직 모름",
         "suppressed": "억제됨",
         "mode_blocked": "모드로 차단됨",
         "unresolved": "미해결",
@@ -5611,7 +5648,20 @@ export default {
           "saveAsRemoteAnyway": "그래도 리모컨/버튼으로 저장"
         },
         "lastPendingConfirmation": "마지막 페어링을 확인할 준비가 되었습니다: {{reason}}",
-        "sharedCodesWarning": "다른 센서에서도 사용 중: {{codes}}. 이 코드는 이 센서를 발령하지 않습니다."
+        "sharedCodesWarning": "다른 센서에서도 사용 중: {{codes}}. 이 코드는 이 센서를 발령하지 않습니다.",
+        "openSettings": "RF 설정 열기",
+        "signalsHeard": "수신한 신호: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE가 신호를 받지 못했습니다. RF 모듈이 온라인인지 확인하고 센서를 더 가까이 옮긴 뒤 다시 시도하세요.",
+          "tooFew": "RUBISE가 명확한 신호를 충분히 받지 못했습니다. 몇 초 간격으로 센서를 3~4번 작동시킨 뒤 다시 시도하세요."
+        },
+        "doorNow": {
+          "question": "지금 문이 열려 있나요, 닫혀 있나요?",
+          "help": "어떤 신호가 열림인지 RUBISE에 알려 주면 문을 닫는 것이 여는 것으로 보이지 않습니다.",
+          "notSure": "잘 모름",
+          "savedOpen": "저장됨: 문이 열려 있습니다.",
+          "savedClosed": "저장됨: 문이 닫혀 있습니다."
+        }
       },
       "actions": {
         "startPairing": "페어링 시작",
@@ -5834,7 +5884,7 @@ export default {
           "diagnostics": {
             "title": "진단 및 경고",
             "points": {
-              "1": "매핑 대기 중과 발령 기준점 없음은 학습이 불완전함을 나타냅니다.",
+              "1": "\"열림/닫힘을 아직 모름\"과 발령 기준점 없음은 학습이 불완전함을 나타냅니다.",
               "2": "모드로 차단됨은 인식에는 성공했지만 경보 정책이 발령을 막았음을 의미합니다.",
               "3": "억제됨은 보통 중복 버스트 또는 발령하지 않는 동반 트래픽을 나타냅니다.",
               "4": "검토 필요, 이상 항목, 코드 증거는 사람이 신중하게 해석해야 합니다.",
@@ -5859,7 +5909,7 @@ export default {
             "summary": "문 상태에는 신뢰할 수 있는 방향성 증거가 필요합니다.",
             "points": {
               "1": "페어링 중에는 의도적으로 열고 닫는 주기를 사용하고 다른 RF 기기를 움직이지 마세요.",
-              "2": "매핑 대기 중은 소유권은 있지만 방향의 의미가 아직 불확실하다는 뜻입니다.",
+              "2": "\"열림/닫힘을 아직 모름\"은 RUBISE가 센서는 인식하지만 어떤 신호가 열림인지는 모른다는 뜻입니다.",
               "3": "하나의 관찰만으로 상태 매핑을 수동으로 강제하지 마세요.",
               "4": "열림/닫힘 기록에 의존하기 전에 실시간 활동에서 두 전환을 모두 테스트하세요."
             },
@@ -6854,7 +6904,87 @@ export default {
         "visualGuideDisplayBusSensor": "디스플레이 버스와 현재 생성기에서 배정된 센서 LED 출력의 시각 가이드입니다.",
         "visualGuideEsp32RelayBoard": "ESP32 릴레이와 RF 수신기 배선의 시각 가이드입니다.",
         "wakeDisplayShowState": "디스플레이 깨우기 / 상태 표시",
+        "wiringBoardPins": "보드의 핀",
+        "wiringBoardPinsHelp": "보드 양쪽 가장자리의 핀을 세어 같은 개수를 여기서 선택하세요.",
+        "wiringBuiltInScreen": "보드에 내장되어 있어 연결할 것이 없습니다.",
+        "wiringChoiceCaution": "{{net}}, ESP32 자체도 사용",
+        "wiringChoiceSwap": "{{net}}, {{pin}} 자리와 교환",
+        "wiringChoosePin": "핀 선택",
+        "wiringClear": "체크 지우기",
+        "wiringFit": "창에 맞추기",
+        "wiringFixAll": "모두 수정",
+        "wiringFixMove": "{{pins}}(으)로 이동",
+        "wiringFixScreen": "이 핀 사용",
+        "wiringFixUse": "{{pins}} 사용",
+        "wiringGenericBoard": "RUBISE는 이 보드의 핀 위치를 알지 못하므로 사용 중인 핀만 표시합니다. 보드에 인쇄된 이름을 기준으로 하세요.",
+        "wiringIntro": "전선, 핀, 부품을 가리키면 연결을 따라갈 수 있습니다. 연결을 마칠 때마다 체크하세요.",
+        "wiringIssueBoot": "ESP32는 시작할 때 다음 핀도 확인합니다: {{pins}}. 모두 연결한 상태에서 보드가 시작되지 않으면 그중 하나를 다른 핀으로 옮기세요.",
+        "wiringIssueBuiltIn": "이 보드의 화면은 정해진 핀에 연결되어 있으므로 설정이 일치해야 합니다: {{pins}}.",
+        "wiringIssueConflict": "{{pin}}: 두 번 이상 사용되었습니다({{parts}}).",
+        "wiringIssueConsole": "USB 연결도 다음 핀을 사용합니다: {{pins}}. 여기에 무언가 연결되어 있으면 USB 업로드가 실패할 수 있습니다.",
+        "wiringIssueFlash": "{{pin}}: ESP32 자체 메모리가 쓰는 핀이라 사용할 수 없습니다.",
+        "wiringIssueInputOnly": "{{pin}}: 신호를 읽기만 하는 핀이라 다음을 구동할 수 없습니다: {{parts}}.",
+        "wiringIssueMissing": "{{pin}}: 아직 핀이 없습니다.",
+        "wiringIssueNoPull": "{{pin}}에는 ESP32 내부 풀 저항이 없으므로 {{parts}}에 저항을 직접 추가해야 합니다.",
+        "wiringIssueNotOnBoard": "{{pin}}: 이 보드에 없는 핀입니다.",
+        "wiringIssueOctal": "추가 메모리가 있는 보드(모듈 이름이 R8 또는 R16으로 끝남)는 다음 핀을 메모리에 사용합니다: {{pins}}. 여기에 연결하기 전에 보드를 확인하세요.",
+        "wiringMove": "{{pin}}: 현재 {{net}}에 있습니다. 옮기려면 켜진 핀을 선택하세요. 초록색 핀은 비어 있습니다. 주황색 핀은 다른 전선이 사용 중이라 서로 자리를 바꾸거나, ESP32에서 다른 역할도 합니다.",
+        "wiringMoveMissing": "{{pin}}: 아직 핀이 없습니다. 켜진 핀 중 하나를 선택하세요.",
+        "wiringMoveNone": "이 보드에는 {{pin}}에 맞는 다른 핀이 없습니다.",
+        "wiringMoveTo": "옮길 핀",
+        "wiringNeedBaseResistor": "1 kΩ 저항, 트랜지스터용",
+        "wiringNeedBreadboard": "브레드보드 또는 납땜용 기판",
+        "wiringNeedButton": "누름 버튼",
+        "wiringNeedBuzzer3": "능동 부저, 3.3 V",
+        "wiringNeedBuzzer5": "능동 부저, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "220–330 Ω 저항, LED용",
+        "wiringNeedPullResistor": "10 kΩ 저항, 내부 저항이 없는 핀용",
+        "wiringNeedRgbAnode": "RGB LED, 공통 애노드",
+        "wiringNeedRgbCathode": "RGB LED, 공통 캐소드",
+        "wiringNeedTransistor": "NPN 트랜지스터(예: BC547 또는 2N2222)",
+        "wiringNeedUsb": "전원뿐 아니라 데이터도 전송하는 USB 케이블",
+        "wiringNeedWires": "점퍼선, 몇 개 더 여유 있게",
+        "wiringNeeds": "필요한 것",
+        "wiringNoFreePin": "남은 핀이 없습니다. 부품 하나를 끄거나 핀이 더 많은 보드를 사용하세요.",
+        "wiringNotConnected": "연결 안 됨",
+        "wiringPinCount": "{{count}}핀",
+        "wiringPlaceLeft": "보드 왼쪽 가장자리, 안테나 쪽에서 {{hole}}번째 핀",
+        "wiringPlaceLeftInner": "왼쪽 안쪽 줄, 안테나 쪽에서 {{hole}}번째 핀",
+        "wiringPlaceRight": "보드 오른쪽 가장자리, 안테나 쪽에서 {{hole}}번째 핀",
+        "wiringPlaceRightInner": "오른쪽 안쪽 줄, 안테나 쪽에서 {{hole}}번째 핀",
         "wiringPreview": "배선 미리보기",
+        "wiringPrint": "인쇄",
+        "wiringPrintCheck": "연결하기 전에 확인하세요",
+        "wiringPrintPart": "부품",
+        "wiringPrintPin": "부품의 핀",
+        "wiringPrintPlace": "위치",
+        "wiringPrintProblems": "연결하기 전에 다음 문제를 해결하세요",
+        "wiringPrintTarget": "연결할 곳",
+        "wiringPrintWires": "연결",
+        "wiringProgress": "{{total}}개 중 {{done}}개 연결됨",
+        "wiringRail": "{{net}} 라인",
+        "wiringRailHint": "전원 라인은 브레드보드의 긴 한 줄이나 작은 단자대입니다. 보드에서 나온 전선 하나가 전원을 공급하고, {{net}} 연결이 필요한 부품은 모두 여기에 연결합니다.",
+        "wiringRails": "전원 라인",
+        "wiringResistor": "색상마다 220–330 Ω 저항을 직렬로 연결",
+        "wiringSave": "그림 저장",
+        "wiringStepBack": "뒤로",
+        "wiringStepCount": "전선 {{step}} / {{total}}",
+        "wiringStepDone": "완료, 다음",
+        "wiringStepPower": "전선을 연결하는 동안에는 보드의 전원을 분리해 두세요.",
+        "wiringStepSkip": "건너뛰기",
+        "wiringSteps": "단계별로 연결",
+        "wiringStepsFinished": "모두 연결했습니다",
+        "wiringStepsFinishedHelp": "보드에 전원을 넣기 전에 3V3 또는 5V 전선이 GND에 닿지 않는지 한 번 더 확인하세요.",
+        "wiringStepsLeave": "모두 표시",
+        "wiringTick": "{{part}}: {{pin}} → {{target}}",
+        "wiringTransistor": "BC547이나 2N2222 같은 NPN 트랜지스터를 사용하세요. 다리 순서(C, B, E)는 종류마다 다르므로 사용하는 제품을 확인하세요.",
+        "wiringUartCross": "TX와 RX는 모듈과 보드 사이에서 교차합니다",
+        "wiringVoltageChoice": "모듈을 확인하세요. 3.3 V가 필요한 것도 있고 5 V가 필요한 것도 있습니다.",
+        "wiringWhichBoard": "사용 중인 보드",
+        "wiringWhichBoardHelp": "이 ID의 보드는 모양이 여러 가지입니다. 사용 중인 보드와 비슷한 것을 선택하세요.",
+        "wiringZoomIn": "확대",
+        "wiringZoomOut": "축소",
         "writePlainValuesYaml": "단순 값을 YAML에 쓰기",
         "writtenDirectlyMainYaml": "메인 YAML에 직접 기록됩니다.",
         "writtenDirectlyMainYamlMust": "메인 YAML에 직접 기록됩니다. 8자 이상이어야 합니다.",
@@ -7756,7 +7886,8 @@ export default {
             "high": "높은 우선순위",
             "app_default": "앱 기본값"
           }
-        }
+        },
+        "textFallback": "자체 문구가 없으면 이 이벤트는 \"{{event}}\"에 작성한 문구를 사용합니다."
       },
       "messageEvents": {
         "alarmTriggered": "경보 발령",
@@ -8978,7 +9109,7 @@ export default {
           "sensors": "안내 설정은 각 센서를 작동시키는 동안 수신 대기합니다.",
           "haMqtt": "설정 → 기기 및 서비스에서 MQTT 통합을 추가하세요.",
           "broker": "브로커가 실행 중이고 MQTT 통합이 로그인할 수 있는지 확인하세요.",
-          "zones": "구역이 없는 센서는 경비 해제 시간 없이 모든 경비 모드에서 작동합니다."
+          "zones": "구역이 없는 센서는 모든 경비 모드에서 작동합니다."
         },
         "description": "MQTT가 없는 상태에서 집을 지키는 센서까지 몇 단계면 됩니다."
       }
@@ -9208,6 +9339,7 @@ export default {
           "label": "카드 테마",
           "description": "개요 경보 카드에 사용할 색상 스타일을 선택합니다.",
           "options": {
+            "merlot": "메를로",
             "rubise": "RUBISE",
             "blue": "파랑",
             "noir": "느와르",
@@ -9639,7 +9771,9 @@ export default {
           "acknowledgeThenClear": "먼저 확인하고 두 번째 입력 시 종료"
         },
         "newIncidentControlPin": "새 SOS 사건 제어 PIN",
-        "adminPinDialogHelp": "이 긴급 PIN 변경을 승인하려면 기존 관리자 PIN을 입력하세요."
+        "adminPinDialogHelp": "이 긴급 PIN 변경을 승인하려면 기존 관리자 PIN을 입력하세요.",
+        "defaultPinChanged": "기본 PIN이 변경되었습니다.",
+        "offWarning": "SOS / 강요가 꺼져 있어 이 PIN들은 아직 작동하지 않습니다."
       },
       "notifications": {
         "title": "알림 및 에스컬레이션",
@@ -10233,8 +10367,8 @@ export default {
           "camerasEmpty": "아직 관리되는 카메라가 없습니다."
         },
         "sensorsGuide": {
-          "title": "센서는 관리되는 레지스트리입니다",
-          "description": "모든 경보 입력은 결국 관리되는 센서가 됩니다. 탭마다 센서를 만드는 방식이 다릅니다.",
+          "title": "센서 추가",
+          "description": "알람은 추가한 센서에만 반응합니다. 센서를 어디에서 가져올지 선택하세요.",
           "pathsTitle": "센서의 출처",
           "assignReminder": "센서가 생기면 구역에 지정하고 재택 경비 설정 / 외출 경비 설정이 해당 구역을 보호하는지 확인하세요.",
           "paths": {
@@ -11189,7 +11323,7 @@ export default {
             "bullet3": "센서 알림과 알림 전용 소스는 일반 구역 발령 평가와 별개입니다.",
             "body2": "구역 이름은 사람을 위한 것이며, 기존 구역의 이름을 바꿔도 RUBISE는 안정적인 내부 구역 키를 유지합니다.",
             "bullet1": "출입구, 외곽, 실내, 층이나 영역처럼 보호 동작에 맞는 구역을 사용하세요.",
-            "body": "구역은 관리되는 경보 센서를 묶어 각 모드가 그룹을 사용 설정하고 타이밍 정책 하나를 적용할 수 있게 합니다. 센서는 한 번에 이름이 있는 구역 하나에만 속할 수 있습니다."
+            "body": "구역은 관리되는 경보 센서를 묶어 각 모드가 그룹을 사용 설정하고 타이밍 정책 하나를 적용할 수 있게 합니다. 센서는 이름이 있는 구역 여러 개에 속할 수 있습니다."
           },
           "troubleshooting": {
             "title": "문제 해결",
@@ -11203,14 +11337,14 @@ export default {
           "unassigned": {
             "title": "미지정 센서",
             "bullet1": "각 모드는 미지정을 독립적으로 보호하거나 무시할 수 있습니다.",
-            "bullet2": "이름이 있는 구역을 삭제하면 해당 구역에 있던 센서가 자동으로 미지정으로 옮겨집니다.",
+            "bullet2": "이름이 있는 구역을 삭제하면 다른 구역이 없는 센서가 자동으로 미지정으로 옮겨집니다.",
             "bullet3": "새 센서는 이름이 있는 구역에 직접 배치하기 전까지 미지정으로 유지됩니다.",
             "warning": "미지정 센서가 무시된다고 가정하지 마세요. 기본 모드 정책이 미지정을 보호할 수 있습니다.",
             "body": "미지정은 이름이 있는 구역에 속하지 않는 관리 센서로 계산되는 그룹입니다. 이름을 바꾸거나 삭제할 수 있는 저장된 구역이 아닙니다."
           },
           "testing": {
             "title": "구역 변경을 안전하게 테스트",
-            "bullet1": "각 구역을 펼쳐 모든 센서가 정확히 한 번만 나타나는지 확인하세요.",
+            "bullet1": "각 구역을 펼쳐 예상한 센서가 들어 있는지 확인하세요.",
             "bullet3": "사용 설정된 모든 모드를 열고 활성 구역과 구역별 지연을 확인하세요.",
             "bullet2": "삭제나 불완전한 편집으로 옮겨진 센서가 있는지 미지정 목록을 확인하세요.",
             "bullet4": "통제된 테스트 모드로 경비를 설정하고 변경된 구역마다 대표 센서 하나를 작동시키세요.",
@@ -11219,18 +11353,18 @@ export default {
           },
           "membership": {
             "title": "추가, 이름 변경, 이동, 삭제",
-            "bullet3": "삭제하면 이름이 있는 구역이 제거되고 해당 센서는 미지정으로 남습니다.",
+            "bullet3": "삭제하면 이름이 있는 구역이 제거됩니다. 다른 구역이 없는 센서는 미지정이 됩니다.",
             "bullet1": "이름을 바꿔도 기존 내부 구역 키와 센서 구성원은 유지됩니다.",
             "bullet4": "구역을 삭제해도 센서나 센서의 활동 기록은 삭제되지 않습니다.",
             "bullet2": "센서를 옮기면 이후 이벤트에 적용되는 구역 정책과 구역별 지연이 바뀝니다.",
             "warning": "현재 삭제는 저장된 모든 모드 지연 참조를 자동으로 다시 쓰지 않습니다. 삭제 후 영향을 받는 모드를 검토하고 저장하세요.",
-            "body": "구역을 추가하거나 편집하면 선택한 센서를 가져옵니다. 선택한 센서가 다른 구역에 속해 있었다면 RUBISE가 이전 구역에서 제거하여 센서 하나에 구역 하나의 구성원 관계를 유지합니다."
+            "body": "구역을 추가하거나 편집하면 그 구역에 포함할 센서를 정하게 됩니다. 선택한 센서는 이미 속해 있는 다른 이름이 있는 구역에도 그대로 남습니다."
           },
           "modeImpact": {
             "title": "구역 변경이 모드에 미치는 영향",
             "bullet3": "내부 키가 바뀌지 않으므로 이름이 바뀐 구역은 정책을 유지합니다.",
             "bullet2": "이전 모드 설정에 명시된 적이 없는 새로 만든 구역은 활성으로 취급됩니다.",
-            "bullet4": "삭제된 구역은 구역 UI에서 사라지며, 해당 센서는 미지정 정책을 따릅니다.",
+            "bullet4": "삭제된 구역은 구역 UI에서 사라지며, 다른 구역이 없는 센서는 미지정 정책을 따릅니다.",
             "bullet1": "다른 구역으로 옮긴 센서는 즉시 대상 구역의 모드 정책을 따릅니다.",
             "example": "예: 실내 움직임 센서를 출입구로 옮기면, 출입구에 지연 재정의가 있는 경우 외출 모드에서 진입 지연이 적용될 수 있습니다.",
             "body": "모드는 활성 구역 선택과 선택적 지연을 안정적인 구역 키로 저장합니다. 따라서 구성원을 바꾸면 모드 카드 자체는 바뀌지 않아도 보호 범위가 바뀔 수 있습니다."
@@ -12581,8 +12715,8 @@ export default {
         "suggested": "추천",
         "notify": "언제든 알림 받기",
         "noAlarmType": "버튼과 리모컨은 경보를 울리지 않습니다. 레시피에서 사용하세요.",
-        "noneHelp": "권장하지 않음: 센서가 경비 해제 시간 없이 모든 경비 모드에서 작동합니다.",
-        "noneWarning": "구역이 없으면 이 센서는 진입 지연 없이 모든 경비 모드에서 활성입니다: {{summary}}.",
+        "noneHelp": "권장하지 않음: 센서가 모든 경비 모드에서 각 모드의 진입 지연으로 작동합니다.",
+        "noneWarning": "구역이 없으면 이 센서는 모든 경비 모드에서 활성입니다: {{summary}}.",
         "noTargets": "{{group}}에 아직 아무도 없어 알림이 어디로도 전달되지 않습니다. 알림에서 휴대폰을 추가하세요.",
         "notifyHelp": "경보를 울리지 않습니다. 경비 중이든 아니든 발령될 때마다 {{group}}에 알림을 보냅니다.",
         "introHazard": "연기, 누수, CO 센서는 보통 침입 경보를 울리는 대신 언제든 알림을 보냅니다.",
@@ -12593,7 +12727,9 @@ export default {
       "off": "끄기",
       "instant": "즉시",
       "delay": "경비 해제까지 {{seconds}}초",
-      "unassignedWarning": "구역 없음: 경비 해제 시간 없이 모든 경비 모드에서 활성입니다. 구역에서 구역을 선택하세요."
+      "unassignedWarning": "구역 없음: 모든 경비 모드에서 각 모드의 지연 시간으로 작동합니다. 구역에서 구역을 선택하세요.",
+      "autoZone": "{{sensor}} 센서가 처음 신호를 보냈을 때 RUBISE가 {{zone}} 구역에 넣었습니다.",
+      "changeZone": "구역 변경"
     }
   },
   "history": {
@@ -13152,8 +13288,8 @@ export default {
       "message": "SOS / 강요 사건이 {{duration_text}} 경과 후에도 계속 활성 상태입니다."
     },
     "duress_escalation": {
-      "title": "강요 에스컬레이션",
-      "message": "강요 사건이 {{duration_text}} 경과 후에도 계속 활성 상태입니다."
+      "title": "SOS 에스컬레이션",
+      "message": "SOS / 강요 사건이 {{duration_text}} 경과 후에도 계속 활성 상태입니다."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 경보 발령",
@@ -13164,7 +13300,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "강요 사건 진행 중",
+      "title": "SOS 긴급 상황 진행 중",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13220,11 +13356,11 @@ export default {
       "message": "사건 {{incident_id}}: {{duration_text}} 동안 활성 상태입니다."
     },
     "duress_still_active_reminder": {
-      "title": "강요 사건이 계속 활성 중",
+      "title": "SOS 사건이 계속 활성 중",
       "message": "사건 {{incident_id}}: {{duration_text}} 동안 활성 상태입니다."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "강요 사건이 계속 활성 중",
+      "title": "SOS 사건이 계속 활성 중",
       "message": "사건 {{incident_id}}: {{duration_text}} 동안 활성 상태입니다."
     },
     "entry_delay_started": {

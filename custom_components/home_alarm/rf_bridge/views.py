@@ -2050,10 +2050,17 @@ class RFBridgeSensorUpdateView(HomeAssistantView):
         semantic_mapping_payload = payload.get("semantic_mapping")
         normalized_semantic_mapping = None
         if semantic_mapping_action is not None:
-            if semantic_mapping_action not in ("set", "swap", "auto"):
+            if semantic_mapping_action not in ("set", "swap", "auto", "now"):
                 return self.json({"error": "invalid_semantic_mapping_action"}, status_code=400)
             if not pairing_mgr:
                 return self.json({"error": "pairing_manager_unavailable"}, status_code=409)
+            if semantic_mapping_action == "now":
+                # The user says how the door is right now, which gives the
+                # side heard last its meaning.
+                if payload.get("door_state") not in (SENSOR_STATE_OPEN, SENSOR_STATE_CLOSED):
+                    return self.json({"error": "invalid_door_state"}, status_code=400)
+                if pairing_mgr.last_door_side(sensor_id, data.get("bursts") or []) is None:
+                    return self.json({"error": "door_side_unknown"}, status_code=409)
             if semantic_mapping_action == "set":
                 if not isinstance(semantic_mapping_payload, dict):
                     return self.json({"error": "semantic_mapping_required"}, status_code=400)
@@ -2155,6 +2162,10 @@ class RFBridgeSensorUpdateView(HomeAssistantView):
                 if semantic_mapping_action == "set" and not pairing_mgr.set_semantic_state_mapping(
                     sensor_id,
                     normalized_semantic_mapping or {},
+                ):
+                    raise _RFMutationRejected("semantic_mapping_not_applicable")
+                if semantic_mapping_action == "now" and not pairing_mgr.set_door_state_now(
+                    sensor_id, payload["door_state"], data.get("bursts") or []
                 ):
                     raise _RFMutationRejected("semantic_mapping_not_applicable")
                 if semantic_mapping_action == "swap" and not pairing_mgr.swap_semantic_state_mapping(
@@ -2561,6 +2572,7 @@ class RFBridgePairingStatusView(HomeAssistantView):
                     PAIRING_WINDOW_SECONDS,
                 ),
                 "profile": ui.get("profile", PAIRING_PROFILE_AUTO),
+                "signals_heard": pairing_mgr.pairing_signals_heard,
             }
         )
 
@@ -2581,7 +2593,9 @@ class RFBridgePairingResultView(HomeAssistantView):
         domain = self.hass.data.get(DOMAIN, {})
         ui = domain.get("pairing_ui", {})
         result = ui.get("last_result")
-        if not result:
+        # Once a new attempt has started, an older unfinished one is not its result.
+        # "active" clears before the new result is ready, so it can't tell.
+        if not result and not ui.get("started_at"):
             result = _latest_pending_pairing_review_result(domain.get("data", {}))
         if not result:
             return self.json({"status": "none"})

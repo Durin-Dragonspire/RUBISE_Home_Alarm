@@ -37,6 +37,8 @@ from .notification_targets import (
     TARGET_NOTIFY_ENTITY,
     normalize_target_type,
 )
+from .open_sensors import _entity_ids as sensor_entity_ids
+from .zone_membership import normal_zone_entries, protecting_sensor_ids
 from .ha_device_compat import device_registry_resolved_ids
 from .ha_device_compat import device_config_entry_ids
 
@@ -256,6 +258,7 @@ class ProtectionHealthProvider(HealthProvider):
         zones = _dict(context.data.get("zones"))
         sensors = _dict(_dict(context.data.get("sensor_manager")).get("sensors"))
         enabled_sensors = sum(1 for item in sensors.values() if _dict(item).get("enabled", True) is not False)
+        protected = len(protecting_sensor_ids(zones, modes, sensors))
         issues = []
         state = "healthy"
         if not enabled_modes:
@@ -274,11 +277,20 @@ class ProtectionHealthProvider(HealthProvider):
                 "overview.attention.noManagedSensors.description",
                 "overview.attention.noManagedSensors.impact", "sensors",
             ))
+        elif not protected:
+            state = "degraded"
+            issues.append(_issue(
+                "protection:no_protecting_sensors", "warning",
+                "overview.registry.issues.noProtectingSensors.title",
+                "overview.registry.issues.noProtectingSensors.description",
+                "overview.registry.issues.noProtectingSensors.impact", "zones",
+            ))
         return _result(
             self.health_id, self.category, state,
             "overview.registry.summary.protection",
-            summary_args={"modes": enabled_modes, "sensors": enabled_sensors},
-            metrics=(("enabled_modes", enabled_modes), ("protected_sensors", enabled_sensors), ("zones", len(zones))),
+            summary_args={"modes": enabled_modes, "sensors": protected},
+            metrics=(("enabled_modes", enabled_modes), ("protected_sensors", protected),
+                     ("zones", len(normal_zone_entries(zones)))),
             issues=issues, action={"panel": "sensors"}, icon="mdi:shield-home-outline",
         )
 
@@ -292,20 +304,49 @@ class SensorsHealthProvider(HealthProvider):
     def watched_entity_ids(self, context: HealthContext) -> set[str]:
         sensors = _dict(_dict(context.data.get("sensor_manager")).get("sensors"))
         return {
-            str(_dict(item).get("entity_id") or "")
+            entity_id
             for item in sensors.values()
-            if str(_dict(item).get("entity_id") or "")
+            if _dict(item).get("enabled", True) is not False
+            for entity_id in sensor_entity_ids(_dict(item))
         }
+
+    @staticmethod
+    def _entity_offline(hass: object, entity_id: str) -> bool:
+        states = getattr(hass, "states", None)
+        if not callable(getattr(states, "get", None)):
+            return False
+        current = _state_value(hass, entity_id)
+        if current is None:
+            # Entities appear one by one while Home Assistant starts.
+            return getattr(hass, "is_running", True) is not False
+        return current == "unavailable"
+
+    def _is_offline(self, context: HealthContext, sensor_id: str, sensor: dict) -> bool:
+        """True when every way this sensor can report is known to be offline."""
+        binding_health = getattr(context.domain_data.get("mqtt_manager"), "binding_health", None)
+        offline = []
+        for binding in _list(sensor.get("bindings")):
+            binding = _dict(binding)
+            if binding.get("enabled", True) is False:
+                continue
+            kind = binding.get("kind")
+            if kind == "ha_entity_state":
+                entity_ids = sensor_entity_ids({"bindings": [binding]})
+                offline.append(bool(entity_ids) and self._entity_offline(context.hass, entity_ids[0]))
+            elif kind == "mqtt_state" and callable(binding_health):
+                health = _dict(binding_health(sensor_id, sensor, binding))
+                offline.append(bool(health.get("has_availability")) and health.get("online") is False)
+            else:
+                offline.append(False)
+        return bool(offline) and all(offline)
 
     def get_health(self, context: HealthContext) -> dict:
         sensors = _dict(_dict(context.data.get("sensor_manager")).get("sensors"))
         enabled = [(sid, _dict(item)) for sid, item in sensors.items() if _dict(item).get("enabled", True) is not False]
-        unavailable = []
-        for sensor_id, sensor in enabled:
-            entity_id = str(sensor.get("entity_id") or "")
-            current = _state_value(context.hass, entity_id)
-            if entity_id and current == "unavailable":
-                unavailable.append(str(sensor_id))
+        unavailable = [
+            str(sensor_id) for sensor_id, sensor in enabled
+            if self._is_offline(context, str(sensor_id), sensor)
+        ]
         issues = []
         if unavailable:
             args = {"count": len(unavailable)}
@@ -527,6 +568,13 @@ class NotificationsHealthProvider(HealthProvider):
                 unavailable.append((target_id, reason))
 
         issues = []
+        if not globally_enabled:
+            issues.append(_issue(
+                "notifications:disabled", "warning",
+                "overview.attention.notificationsDisabled.title",
+                "overview.attention.notificationsDisabled.reason",
+                "overview.attention.notificationsDisabled.impact", "notifications",
+            ))
         if broken_rules and not eligible:
             issues.append(_issue(
                 "notifications:no_enabled_targets", "warning",
@@ -829,6 +877,16 @@ class SensorAlertsHealthProvider(HealthProvider):
                 "sensor_alerts:needs_attention", "warning", "overview.registry.issues.sensorAlerts.title",
                 "overview.registry.issues.sensorAlerts.description", "overview.registry.issues.sensorAlerts.impact",
                 "sensor_alerts", args={"count": len(needs_attention)},
+            ))
+        elif suspended and not any(
+            _dict(rule.get("dependency_suspension")).get(key)
+            for rule in suspended for key in ("missing_target_ids", "missing_sensor_ids")
+        ):
+            # Nothing was removed: nobody these rules would tell has a phone that is on.
+            issues.append(_issue(
+                "sensor_alerts:suspended", "warning", "overview.registry.issues.sensorAlertsSuspended.title",
+                "overview.registry.issues.sensorAlertsNoPhone.description", "sensorAlerts.lifecycle.noPhone",
+                "sensor_alerts", args={"count": len(suspended)},
             ))
         elif suspended:
             issues.append(_issue(
@@ -1434,6 +1492,15 @@ class SystemHealthRegistry:
                 _LOGGER.warning("Optional system health config observer failed")
 
         @ha_callback
+        def _sensor_health_event(_event: Any) -> None:
+            try:
+                if self._stopping:
+                    return
+                self.schedule_dependency_refresh({"sensors"})
+            except Exception:  # noqa: BLE001 - observer failure is non-authoritative
+                _LOGGER.warning("Optional sensor health observer failed")
+
+        @ha_callback
         def _esphome_delivery_event(_event: Any) -> None:
             try:
                 if self._stopping:
@@ -1452,6 +1519,10 @@ class SystemHealthRegistry:
         if callable(remover):
             self._listener_removers.append(remover)
         remover = listen("home_alarm_config_changed", _config_event)
+        if callable(remover):
+            self._listener_removers.append(remover)
+        # A device going offline over MQTT changes no Home Assistant state.
+        remover = listen("home_alarm_sensor_health", _sensor_health_event)
         if callable(remover):
             self._listener_removers.append(remover)
         # ESPHome delivery health is observational only. It schedules the

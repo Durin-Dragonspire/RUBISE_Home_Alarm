@@ -1,8 +1,8 @@
 export {};
 
-import "./rubise_button.js?v=3";
-import { findAlarmEntityId, getLit } from "../utils.js?v=32";
-import { rubiseStyles } from "./ui_theme.js?v=5";
+import "./rubise_button.js?v=4";
+import { findAlarmEntityId, getLit } from "../utils.js?v=33";
+import { rubiseStyles } from "./ui_theme.js?v=6";
 
 const { LitElement, html, css } = getLit();
 
@@ -13,7 +13,7 @@ const OVERVIEW_CARD_KEYPAD_BUTTON_SIZES = ["auto", "small", "medium", "large", "
 const OVERVIEW_CARD_KEYPAD_DENSITIES = ["compact", "balanced", "comfortable"];
 const OVERVIEW_CARD_LAYOUTS = ["auto", "compact", "standard", "monitor", "wall_panel"];
 const OVERVIEW_CARD_PIN_PROMPTS = ["system", "always", "on_reject"];
-const OVERVIEW_CARD_THEMES = ["rubise", "blue", "noir", "red", "gold", "green", "pink"];
+const OVERVIEW_CARD_THEMES = ["rubise", "merlot", "blue", "noir", "red", "gold", "green", "pink"];
 const OVERVIEW_CARD_GLOW_LEVELS = ["off", "soft", "full"];
 const OVERVIEW_LAYOUT_DEFAULTS = {
   compact: { active_sensor_limit: 0, recent_activity_limit: 0, keypad_mode: "auto", keypad_density: "compact" },

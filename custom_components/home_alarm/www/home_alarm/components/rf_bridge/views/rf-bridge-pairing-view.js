@@ -1,9 +1,9 @@
-import { rfSelectStyles } from "../utils/select-styles.js?v=3";
-import { LitElement, css, html } from "../lit-shim.js?v=5";
-import "../components/rf-bridge-code-list.js?v=6";
-import "../components/rf-bridge-empty-state.js?v=7";
-import "../components/rf-bridge-pairing-status-bar.js?v=9";
-import "../components/rf-bridge-status-chip.js?v=6";
+import { rfSelectStyles } from "../utils/select-styles.js?v=4";
+import { LitElement, css, html } from "../lit-shim.js?v=6";
+import "../components/rf-bridge-code-list.js?v=7";
+import "../components/rf-bridge-empty-state.js?v=8";
+import "../components/rf-bridge-pairing-status-bar.js?v=10";
+import "../components/rf-bridge-status-chip.js?v=7";
 const DEFAULT_PAIRING_WINDOW_SECONDS = 30;
 const MIN_PAIRING_WINDOW_SECONDS = 10;
 const MAX_PAIRING_WINDOW_SECONDS = 180;
@@ -22,6 +22,9 @@ class RfBridgePairingView extends LitElement {
         this.manualName = "";
         this.manualSignatureText = "";
         this.manualType = "";
+        // Sensor IDs whose open/closed question was answered or skipped.
+        this.answeredDoors = new Map();
+        this.doorError = "";
     }
     willUpdate(changed) {
         if (changed.has("manualAddResetKey")) {
@@ -51,6 +54,9 @@ class RfBridgePairingView extends LitElement {
                   <h2>${t("rfBridge.disabled.title")}</h2>
                   <p class="section-copy">${t("rfBridge.disabled.description")}</p>
                   <div class="helper-text">${t("rfBridge.pairing.disabled")}</div>
+                  <div class="actions">
+                    <button class="primary" @click=${this.openSettings}>${t("rfBridge.pairing.openSettings")}</button>
+                  </div>
                 </div>
               </section>
             `
@@ -92,6 +98,19 @@ class RfBridgePairingView extends LitElement {
                 ${t("rfBridge.startPairing")}
               </button>
             </div>
+            <div class="meta live-status" role="status" aria-live="polite">
+              ${this.pairingStatus?.active
+            ? inSafetyWindow
+                ? t("rfBridge.pairing.finalizing", { seconds: graceRemaining.toFixed(1) })
+                : t("rfBridge.pairing.active", { remaining: remaining.toFixed(1), window: activeWindowSeconds })
+            : hasVisibleResult
+                ? this.describeLastResult()
+                : t("rfBridge.overview.pairingIdle")}
+              ${this.pairingStatus?.active
+            ? html `<strong class="signals-heard">${t("rfBridge.pairing.signalsHeard", { count: this.pairingStatus.signals_heard || 0 })}</strong>`
+            : null}
+            </div>
+            <div class="progress"><div style=${`width:${progress}%`}></div></div>
             <div class="helper-text">
               ${t("rfBridge.pairing.windowHelp", {
                 defaultSeconds: DEFAULT_PAIRING_WINDOW_SECONDS,
@@ -104,16 +123,6 @@ class RfBridgePairingView extends LitElement {
                 .highlightOutcome=${hasVisibleResult}
                 .t=${t}
               ></ha-rf-bridge-pairing-status-bar>
-            <div class="meta">
-              ${this.pairingStatus?.active
-            ? inSafetyWindow
-                ? t("rfBridge.pairing.finalizing", { seconds: graceRemaining.toFixed(1) })
-                : t("rfBridge.pairing.active", { remaining: remaining.toFixed(1), window: activeWindowSeconds })
-            : hasVisibleResult
-                ? this.describeLastResult()
-                : t("rfBridge.overview.pairingIdle")}
-            </div>
-            <div class="progress"><div style=${`width:${progress}%`}></div></div>
             ${!this.pairingStatus?.active && !hasVisibleResult
             ? html `<div class="helper-text">${t("rfBridge.pairing.notRunYet")}</div>`
             : null}
@@ -343,6 +352,7 @@ class RfBridgePairingView extends LitElement {
         <div>${this.pairingResult.sensor_name || this.pairingResult.sensor_id}</div>
         <div class="meta">${this.pairingResult.sensor_id}</div>
         <div class="meta">${explanation}</div>
+        ${this.renderDoorQuestion()}
         ${this.renderSharedCodes()}
         <details class="technical-details">
           <summary>${t("rfBridge.pairing.diagnostics")}</summary>
@@ -365,7 +375,9 @@ class RfBridgePairingView extends LitElement {
           </div>
         </details>
         <div class="actions">
-          <button class="primary" @click=${() => this.openSensor(this.pairingResult.sensor_id || "")}>
+          ${this.pairingResult.save_mode === "review" || this.pairingResult.sensor_data?.type === "remote" ? null : html`
+            <button class="primary" @click=${this.chooseZone}>${t("zones.chooseZone")}</button>`}
+          <button @click=${() => this.openSensor(this.pairingResult.sensor_id || "")}>
             ${t("rfBridge.pairing.openSensor")}
           </button>
           <button @click=${this.startPairing}>${t("rfBridge.pairing.pairAnother")}</button>
@@ -468,7 +480,71 @@ class RfBridgePairingView extends LitElement {
         if (reason === "save_failed") {
             return t("errors.saveFailed");
         }
-        return reason.replace(/_/g, " ");
+        const key = `errors.${reason}`;
+        const known = t(key);
+        if (known && known !== key) {
+            return known;
+        }
+        if (reason.startsWith("rf_")) {
+            return `${t("rfBridge.pairing.failedGeneric")} (${reason.replace(/_/g, " ")})`;
+        }
+        return t(reason === "no_ingest_activity"
+            ? "rfBridge.pairing.failure.noSignal"
+            : "rfBridge.pairing.failure.tooFew");
+    }
+    /** Without this the first closing can look like an opening until RUBISE learns. */
+    renderDoorQuestion() {
+        const result = this.pairingResult || {};
+        const profile = result.pairing_profile || {};
+        const type = result.sensor_data?.type || result.detected_type;
+        const twoSides = (profile.seed_bucket_a_codes || []).length > 0 && (profile.seed_bucket_b_codes || []).length > 0;
+        if (type !== "door" || !twoSides || result.save_mode === "review") {
+            return null;
+        }
+        const t = this.t || ((key) => key);
+        if (this.answeredDoors.has(result.sensor_id)) {
+            const answer = this.answeredDoors.get(result.sensor_id);
+            return answer
+                ? html `<div class="meta" role="status">${t(answer === "open" ? "rfBridge.pairing.doorNow.savedOpen" : "rfBridge.pairing.doorNow.savedClosed")}</div>`
+                : null;
+        }
+        return html `
+        <div class="door-question" role="group" aria-label=${t("rfBridge.pairing.doorNow.question")}>
+          <strong>${t("rfBridge.pairing.doorNow.question")}</strong>
+          <span class="meta">${t("rfBridge.pairing.doorNow.help")}</span>
+          ${this.doorError ? html `<span class="door-error" role="alert">${this.doorError}</span>` : null}
+          <div class="actions">
+            <button @click=${() => this.answerDoor("open")}>${t("mqttWizard.values.open")}</button>
+            <button @click=${() => this.answerDoor("closed")}>${t("mqttWizard.values.closed")}</button>
+            <button @click=${() => this.answerDoor(null)}>${t("rfBridge.pairing.doorNow.notSure")}</button>
+          </div>
+        </div>`;
+    }
+    answerDoor(state) {
+        const sensorId = this.pairingResult?.sensor_id;
+        const settle = () => {
+            this.answeredDoors = new Map([...this.answeredDoors, [sensorId, state]]);
+        };
+        this.doorError = "";
+        if (!state) {
+            settle();
+            return;
+        }
+        this.dispatchEvent(new CustomEvent("door-state-now", {
+            detail: { sensorId, state, onSaved: settle, onFailed: (message) => { this.doorError = message; } },
+            bubbles: true,
+            composed: true,
+        }));
+    }
+    chooseZone() {
+        this.dispatchEvent(new CustomEvent("navigate-tab", {
+            detail: { tab: "zones", section: "unassigned" },
+            bubbles: true,
+            composed: true,
+        }));
+    }
+    openSettings() {
+        this.dispatchEvent(new CustomEvent("open-system-settings", { bubbles: true, composed: true }));
     }
     renderGuidedSummary() {
         const t = this.t || ((key) => key);
@@ -636,6 +712,17 @@ RfBridgePairingView.styles = [rfSelectStyles, css`
       align-items: end;
       justify-content: flex-start;
     }
+    .live-status { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+    .signals-heard { color: var(--rf-text); }
+    .door-question {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--rf-accent);
+      border-radius: var(--rf-radius, 8px);
+      background: var(--rf-accent-soft);
+    }
+    .door-error { color: var(--error-color); }
     .profile-block {
       display: grid;
       gap: 10px;
@@ -920,6 +1007,8 @@ RfBridgePairingView.properties = {
   confirmName: { state: true },
   manualSignatureText: { state: true },
   manualType: { state: true },
+  answeredDoors: { state: true },
+  doorError: { state: true },
   t: { attribute: false }
 };
 

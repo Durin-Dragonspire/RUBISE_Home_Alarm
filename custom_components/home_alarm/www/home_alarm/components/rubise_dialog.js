@@ -1,7 +1,7 @@
 export {};
 
-import { getLit } from "../utils.js?v=31";
-import { rubiseTokens } from "./ui_theme.js?v=5";
+import { getLit } from "../utils.js?v=33";
+import { rubiseTokens } from "./ui_theme.js?v=6";
 
 const { LitElement, html, css } = getLit();
 
@@ -54,6 +54,7 @@ class RubiseDialog extends LitElement {
     this._slottedHeading = "";
     this._active = false;
     this._scrimPressed = false;
+    this._openedAt = 0;
     this._returnFocus = null;
     this._focusRoot = null;
     this._onKeydown = this._onKeydown.bind(this);
@@ -249,6 +250,8 @@ class RubiseDialog extends LitElement {
   _onScrimClick(event) {
     const pressed = this._scrimPressed;
     this._scrimPressed = false;
+    // The second half of a double-click on the button that opened this dialog.
+    if (event.timeStamp - this._openedAt < 500) return;
     if (pressed && event.target === event.currentTarget) this._requestClose("close");
   }
 
@@ -271,6 +274,7 @@ class RubiseDialog extends LitElement {
   }
 
   _activate() {
+    this._openedAt = performance.now();
     if (this._active) return;
     this._active = true;
     openStack.push(this);

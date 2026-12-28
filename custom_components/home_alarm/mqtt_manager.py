@@ -140,6 +140,8 @@ COMPAT_DUPLICATE_WINDOW_SECONDS = 3.0
 COMPAT_EXECUTION_SECONDS = 30
 _COMPAT_RECENT_LIMIT = 256
 
+_ARMING_STATES = ("arming_home", "arming_away")
+
 _STATE_TO_EVENT = {
     "armed_home": "ARM_HOME",
     "armed_away": "ARM_AWAY",
@@ -1234,7 +1236,7 @@ class HomeAlarmMQTTManager:
         self._last_state = state
         return await self._publish(
             self._topics()["state"],
-            published_state_value(state, cfg),
+            self._published_state(state, cfg),
             retain=bool(cfg.get("retain_state", True)),
         )
 
@@ -1276,6 +1278,18 @@ class HomeAlarmMQTTManager:
 
     def _current_state(self) -> str:
         return str(getattr(self.alarm, "alarm_state", None) or self.storage.data.get("state") or "unknown")
+
+    def _published_state(self, state: str, cfg: dict) -> str:
+        """The state topic value, with the configured name for this arming mode.
+
+        The entity reports both arming states as ``arming``; their names are
+        configured separately, so look the name up by the exact state.
+        """
+        exact = getattr(self.alarm, "_state", None)
+        if state == "arming" and exact in _ARMING_STATES:
+            name = published_state_value(exact, cfg)
+            return state if name == exact else name
+        return published_state_value(state, cfg)
 
     def _current_mode(self) -> str | None:
         mode = getattr(self.alarm, "_mode", None) or self.storage.data.get("last_armed")
@@ -1559,10 +1573,13 @@ class HomeAlarmMQTTManager:
 
     @staticmethod
     def _discovery_state_template(cfg: dict) -> str | None:
-        """Map renamed state payloads back to HA states for the discovered panel."""
+        """Map renamed state payloads back to HA states for the discovered panel.
+
+        Home Assistant's MQTT panel only knows one arming state, ``arming``.
+        """
         mapping = cfg.get("state_payloads") if isinstance(cfg.get("state_payloads"), dict) else {}
         reverse = {
-            value: state for state, value in mapping.items()
+            value: "arming" if state in _ARMING_STATES else state for state, value in mapping.items()
             if isinstance(value, str) and value.strip() and value != state
         }
         if not reverse:

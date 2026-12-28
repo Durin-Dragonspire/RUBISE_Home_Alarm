@@ -1,15 +1,15 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import "./rubise_button.js?v=3";
-import "./form_controls.js?v=10";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import "./rubise_button.js?v=4";
+import "./form_controls.js?v=11";
 
-import { formatApiError, formatDateTime, formatLocalDate, formatNotificationGroupLabel, formatTime, getLit } from "../utils.js?v=31";
+import { formatApiError, formatDateTime, formatLocalDate, formatNotificationGroupLabel, formatTime, getLit } from "../utils.js?v=33";
 import { notificationPeople, notificationTargetAppKey, notificationTargetCatalog, notificationTargetDisplayName, notificationTargetEntries } from "../notification_targets_ui.js?v=4";
 import mobileSetupLabels from "../mobile_setup_labels.js?v=1";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import "./rubise_dialog.js?v=3";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import "./rubise_dialog.js?v=5";
 
 // How a triggered alarm looks on a RUBISE app device (mirrors HA's defaults).
 const ALARM_PRESENTATION_STYLES = ["notification", "full_screen"];
@@ -378,7 +378,7 @@ class HomeAlarmNotifications extends LitElement {
     .check-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font: var(--rubise-font-body); color: var(--rubise-text); }
     .devices-in-group { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 4px 32px; }
     .devices-in-group:has(.check-row) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 2px 16px; }
-    .group-dialog { display: flex; flex-direction: column; gap: var(--rubise-space-3); padding: 0; min-width: 320px; max-width: 520px; }
+    .group-dialog { display: flex; flex-direction: column; gap: var(--rubise-space-3); padding: 0; min-width: min(320px, 100%); max-width: 520px; }
     .dialog-actions { display: flex; justify-content: flex-end; gap: var(--rubise-space-2); padding: var(--rubise-space-4) 0 0; border-top: 1px solid var(--rubise-border); margin-top: 4px; }
     .empty-state { padding: var(--rubise-space-4); color: var(--rubise-text-2); font: var(--rubise-font-body); }
     .info-note {
@@ -991,7 +991,7 @@ class HomeAlarmNotifications extends LitElement {
     this._helpLoading = true;
     this._helpError = "";
     try {
-      await import("./notification_help.js?v=6");
+      await import("./notification_help.js?v=7");
       this._helpReady = true;
     } catch (err) {
       this._helpReady = false;
@@ -1371,6 +1371,8 @@ class HomeAlarmNotifications extends LitElement {
     this._templateValidation = null;
     this._templatePreview = null;
     this._templateTestResult = null;
+    // Without this the preview shows "{mode_label}" until something is typed.
+    this._scheduleTemplatePreview({ saved: true });
   }
 
   _templateRequestPayload() {
@@ -1406,10 +1408,10 @@ class HomeAlarmNotifications extends LitElement {
     this._scheduleTemplatePreview();
   }
 
-  _scheduleTemplatePreview() {
+  _scheduleTemplatePreview(options = {}) {
     clearTimeout(this._templatePreviewTimer);
     if (!this.hass || !this._templateData || this._section !== "messageEditor") return;
-    this._templatePreviewTimer = setTimeout(() => this._previewTemplate({ live: true }), 450);
+    this._templatePreviewTimer = setTimeout(() => this._previewTemplate({ live: true, ...options }), 450);
   }
 
   _cleanTemplateDraft() {
@@ -1514,12 +1516,13 @@ class HomeAlarmNotifications extends LitElement {
     try {
       const result = await this.hass.callApi("POST", "home_alarm/notification_templates/preview", {
         ...this._templateRequestPayload(),
-        template: this._cleanTemplateDraft(),
+        // Nothing typed and nothing saved: show what is really sent now.
+        template: options.saved && !this._templateOverride(this._effectiveTemplateLanguage()) ? {} : this._cleanTemplateDraft(),
         ignored_warnings: this._templateIgnoredWarnings || [],
       });
       if (sequence !== this._templatePreviewSequence) return;
       this._templatePreview = result;
-      this._templateValidation = result.validation || null;
+      this._templateValidation = options.saved ? null : result.validation || null;
     } catch (err) {
       if (sequence !== this._templatePreviewSequence) return;
       const body = err?.body || {};
@@ -4013,6 +4016,9 @@ class HomeAlarmNotifications extends LitElement {
 
             ${currentEvent.active === false ? html`
               <ha-alert alert-type="info">${t("notifications.messageEditor.futureReady")}</ha-alert>
+            ` : ""}
+            ${currentEvent.text_fallbacks?.length ? html`
+              <div class="field-desc">${t("notifications.messageEditor.textFallback", { event: t(events.find(event => event.id === currentEvent.text_fallbacks[0])?.label_key || currentEvent.text_fallbacks[0]) })}</div>
             ` : ""}
             ${String(this._templateEvent).includes("sos") || String(this._templateEvent).includes("duress") || this._templateEvent === "alarm_triggered" ? html`
               <ha-alert alert-type="warning">${t("notifications.messageEditor.emergencyWarning")}</ha-alert>

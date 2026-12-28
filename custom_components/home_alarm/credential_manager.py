@@ -2983,6 +2983,12 @@ class CredentialManager:
         snapshot_roots = ("security_runtime", "credential_identity")
         data_snapshot = _snapshot_storage_roots(self.storage, snapshot_roots)
         runtime["last_error"] = reason
+        # Name the reader that was used, so the person can pick that one.
+        reader = presentation.get("reader") if isinstance(presentation.get("reader"), dict) else {}
+        runtime["last_error_reader"] = {
+            "name": str(reader.get("name") or "")[:120],
+            "enabled": reader.get("enabled", True) is not False,
+        }
         self.storage.update_credential_identity_enrollment(runtime)
         try:
             await self.storage.save()
@@ -7070,7 +7076,7 @@ class CredentialManager:
         behavior = verdict["behavior"]
 
         if behavior == "identify_only":
-            self.storage.mark_credential_identity_used(identity, alias)
+            self.storage.mark_credential_identity_used(identity, alias, reader_id)
             await self.storage.save(emit_event=False)
             await self._audit_identity_scan(action="credential_identity_seen", **audit)
             await self._send_reader_feedback(
@@ -7342,7 +7348,7 @@ class CredentialManager:
         snapshot_roots = ("credential_identity",)
         data_snapshot = _snapshot_storage_roots(self.storage, snapshot_roots)
         try:
-            self.storage.mark_credential_identity_used(identity, alias)
+            self.storage.mark_credential_identity_used(identity, alias, reader.get("reader_id"))
             await self.storage.save(emit_event=False)
         except BaseException:
             _restore_storage_roots(self.storage, data_snapshot, snapshot_roots)
@@ -9626,14 +9632,18 @@ class CredentialManager:
         credential["last_used_at"] = utcnow().isoformat(timespec="seconds")
         if credential_type == "fingerprint":
             credential["last_confidence"] = self._safe_float(payload.get("confidence"))
-            self.storage.mark_credential_identity_used(credential.get("_identity"))
+            self.storage.mark_credential_identity_used(
+                credential.get("_identity"), reader_id=reader_id
+            )
             if isinstance(credential.get("_legacy"), dict):
                 credential["_legacy"].update(
                     last_used_at=credential["last_used_at"],
                     last_confidence=credential["last_confidence"],
                 )
         elif credential_type == "tag_identity":
-            self.storage.mark_credential_identity_used(credential.get("_identity"), credential.get("_alias"))
+            self.storage.mark_credential_identity_used(
+                credential.get("_identity"), credential.get("_alias"), reader_id
+            )
         try:
             await self.storage.save(emit_event=False, include_history=False)
         except Exception:

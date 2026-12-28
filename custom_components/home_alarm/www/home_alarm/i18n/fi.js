@@ -123,7 +123,9 @@ export default {
       "help": "Ohje",
       "enabledLabel": "Käytössä",
       "disabledLabel": "Pois käytöstä",
-      "typeToConfirm": "Vahvista kirjoittamalla lause"
+      "typeToConfirm": "Vahvista kirjoittamalla lause",
+      "ok": "OK",
+      "hide": "Piilota"
     },
     "errors": {
       "unexpected": "Tapahtui odottamaton virhe",
@@ -145,7 +147,16 @@ export default {
       "transitionRecovered": {
         "title": "Hälytyksen siirtymä palautettu",
         "message": "Edellinen virittämistoiminto ei valmistunut, ja hälytys palautettiin tilaan Viritys poistettu."
-      }
+      },
+      "adminPinNotEntered": "Ei tallennettu. Tämä muutos vaatii ylläpitäjän PIN-koodin.",
+      "adminPinWrong": "Ei tallennettu. Ylläpitäjän PIN-koodi on väärä.",
+      "door_side_unknown": "RUBISE ei kuullut ovea selvästi. Avaa tai sulje se kerran ja vastaa uudelleen.",
+      "integrated_rf_bridge_disabled": "RF Bridge on pois päältä. Ota se käyttöön RF Bridgen asetuksissa.",
+      "notifications_disabled": "Ilmoitukset ovat pois päältä. Ota ne käyttöön kohdassa Ilmoitukset.",
+      "notification_device_disabled": "Tämä laite ei vielä vastaanota RUBISE-hälytyksiä. Ota se ensin käyttöön.",
+      "no_enabled_notification_targets": "Yhtään laitetta ei ole vielä otettu käyttöön ilmoituksia varten.",
+      "pin_already_in_use": "Tämä PIN-koodi on jo käytössä. Valitse toinen.",
+      "invalid_pin_format": "PIN-koodissa on 4–10 numeroa."
     },
     "overview": {
       "currentState": "Nykyinen tila",
@@ -622,6 +633,14 @@ export default {
             "title_one": "{{count}} kameratunnistussyöte ei ole saatavilla",
             "impact": "Vaikutuksen alaiset kameran hälytys- tai huomautuskanavat eivät voi ilmoittaa uusista tunnistuksista.",
             "description": "Määritetty kameratunnistusentiteetti puuttuu tai ei ole saatavilla Home Assistantissa."
+          },
+          "noProtectingSensors": {
+            "title": "Mikään anturi ei suojaa kotiasi",
+            "description": "Sinulla on antureita, mutta mikään käytössä oleva viritystila ei käytä niitä.",
+            "impact": "Viritys ei havaitse mitään, ennen kuin jokin tila valvoo vyöhykettä, jolla on antureita."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Huomautussäännöt, joilla ei ole vastaanottajaa: {{count}}."
           }
         },
         "details": "Tiedot ({{count}})",
@@ -702,7 +721,8 @@ export default {
         "credentialUpdateFailed": "Tunnisteen päivitys epäonnistui",
         "credentialRemoveFailed": "Tunnisteen poisto epäonnistui",
         "credentialCancelFailed": "Rekisteröinnin peruutus epäonnistui",
-        "fingerprint_slot_in_use": "Toinen sormenjälki käyttää nyt tätä paikkaa. Poista tämä ja rekisteröi sormi uudelleen."
+        "fingerprint_slot_in_use": "Toinen sormenjälki käyttää nyt tätä paikkaa. Poista tämä ja rekisteröi sormi uudelleen.",
+        "enrollment_active": "Toinen rekisteröinti on vielä käynnissä. Peruuta se ensin tai odota, että se päättyy."
       },
       "lockout": {
         "enable": "Ota lukitus käyttöön",
@@ -888,7 +908,9 @@ export default {
           "sensor_error": "Sormenjälkianturi hylkäsi rekisteröintitoiminnon. Tarkista sen liitäntä ja yritä uudelleen.",
           "image_too_messy": "Sormenjäljen kuva oli liian epäselvä. Puhdista anturi, aseta sormi uudelleen ja yritä uudelleen.",
           "invalid_slot": "Moduuli hylkäsi valitun sormenjälkipaikan. Päivitä tallennettujen paikkojen luettelo ja yritä uudelleen.",
-          "scans_do_not_match": "Kaksi sormenjälkilukemaa eivät täsmänneet. Mitään ei rekisteröity; yritä uudelleen samalla sormella ja aseta se lukemien välillä uudelleen."
+          "scans_do_not_match": "Kaksi sormenjälkilukemaa eivät täsmänneet. Mitään ei rekisteröity; yritä uudelleen samalla sormella ja aseta se lukemien välillä uudelleen.",
+          "wrong_reader_named": "Luku tuli lukijalta {{reader}}. Lue valitulla lukijalla tai peruuta ja valitse {{reader}}.",
+          "wrong_reader_disabled": "Luku tuli lukijalta {{reader}}, joka on pois käytöstä. Peruuta, ota {{reader}} käyttöön kohdassa Lukijasidonnat ja valitse se, kun rekisteröit uudelleen."
         },
         "tagVerified": "Tagi vahvistettu – 2 / 2 vastaavaa lukua tallennettu.",
         "waitingForConfirmation": "Odotetaan ylläpitäjän vahvistusta.",
@@ -1249,7 +1271,9 @@ export default {
         "safeguardTurnOn": "Ota kotitalouden suojaus käyttöön",
         "safeguardTurnOff": "Poista kotitalouden suojaus käytöstä",
         "safeguardOffWarning": "Kun suojaus on pois päältä, kaikkien merkitseminen Poissa-tilaan tarkoittaa, ettei kukaan saa tietoa hälytyksen laukeamisesta."
-      }
+      },
+      "pinRule": "PIN-koodissa on 4–10 numeroa.",
+      "guestCannotDisarm": "Vieras voi virittää hälytyksen mutta ei poistaa viritystä. Valitse Käyttäjä, jos henkilön pitää päästä sisään hälytyksen ollessa päällä."
     },
     "modes": {
       "title": "Tilat",
@@ -1501,7 +1525,7 @@ export default {
       "subtitle": "Järjestä hälytysanturit selkeiksi suojausalueiksi ja tarkista, miten kukin vyöhyke osallistuu viritettyihin tiloihin.",
       "membershipWarning": "Jäsenyyden muuttaminen vaikuttaa {{count}} käytössä olevaan tilaan, jotka käyttävät tätä vyöhykettä. Tarkista niiden suojaus tallennuksen jälkeen.",
       "membershipWarning_one": "Jäsenyyden muuttaminen vaikuttaa {{count}} käytössä olevaan tilaan, joka käyttää tätä vyöhykettä. Tarkista sen suojaus tallennuksen jälkeen.",
-      "unassignedWarning": "Näitä antureita ei suojata tavallisen vyöhykkeen kautta. Määritä ne, ennen kuin luotat viritettyyn tilaan.",
+      "unassignedWarning": "Näillä antureilla ei ole vyöhykettä, joten ne lasketaan jokaisessa viritystilassa. Valitse kullekin vyöhyke.",
       "overlapReview": {
         "back": "Takaisin",
         "memberships": "Vyöhykkeet: {{zones}}",
@@ -1513,7 +1537,15 @@ export default {
         "body": "Nämä anturit kuuluvat jo toiseen tavalliseen vyöhykkeeseen. Tarkista jaettu suojaus ennen tallennusta.",
         "warning": "Minkä tahansa jaetun anturin sisältävän vyöhykkeen aktivointi suojaa kyseistä fyysistä anturia. Yksi tapahtuma arvioidaan vain kerran."
       },
-      "alsoBelongsTo": "Kuuluu myös: {{zones}}"
+      "alsoBelongsTo": "Kuuluu myös: {{zones}}",
+      "chooseZone": "Valitse vyöhyke",
+      "elsewhere": {
+        "updated": "Tätä vyöhykettä muutettiin juuri muualla. Muutokset näkyvät nyt myös tässä.",
+        "conflict": "Tätä muutettiin myös muualla: {{changes}}. Tallennus säilyttää sinun versiosi.",
+        "deleted": "Tämä vyöhyke poistettiin muualla. Jatka sulkemalla tämä ikkuna."
+      },
+      "alertOnlyMember": "Nyt vain huomautus: se ilmoittaa, mutta ei laukaise hälytystä. Valitse se, niin se siirtyy tähän vyöhykkeeseen.",
+      "zoneNameTaken": "Vyöhyke nimeltä ”{{name}}” on jo olemassa. Valitse toinen nimi."
     },
     "sensorTypes": {
       "door": "Ovi",
@@ -1676,7 +1708,8 @@ export default {
         "presetHealth": "Ohjattu asennus määrittää myös: {{fields}}.",
         "supervisionHoursHelp": "Merkitse anturi hiljaiseksi ja ilmoita, kun mitään ei ole saapunut näin pitkään aikaan. Arvo 0 tai tyhjä poistaa toiminnon käytöstä.",
         "autoClearSecondsHelp": "Antureille, jotka raportoivat vain laukeamisen yhteydessä: palaa tilaan ei havaintoa tämän ajan jälkeen. Ohitetaan, kun anturi raportoi oman palautumisarvonsa.",
-        "retriggerSecondsHelp": "Saman aktiivisen viestin toistot tämän ikkunan sisällä lasketaan yhdeksi tapahtumaksi. Hyödyllinen RF-antureille, jotka lähettävät koodinsa useita kertoja."
+        "retriggerSecondsHelp": "Saman aktiivisen viestin toistot tämän ikkunan sisällä lasketaan yhdeksi tapahtumaksi. Hyödyllinen RF-antureille, jotka lähettävät koodinsa useita kertoja.",
+        "entityMissing": "Home Assistantissa ei ole entiteettiä nimeltä {{entity}}. Tarkista kirjoitusasu. Ennen kuin se on olemassa, tämä anturi ei suojaa mitään."
       },
       "dialogs": {
         "injectEvent": "Syötä tapahtuma",
@@ -2572,7 +2605,7 @@ export default {
           "enabled": "Käytössä olevat säännöt",
           "user_disabled": "Käyttäjän poistama käytöstä",
           "needs_attention": "Vaatii huomiota / manuaalista korjausta",
-          "temporarily_suspended": "Poistettujen laitteiden vuoksi tilapäisesti keskeytetty"
+          "temporarily_suspended": "Tilapäisesti keskeytetty"
         },
         "badges": {
           "needsAttention": "Vaatii huomiota",
@@ -2585,8 +2618,9 @@ export default {
           "enabled": "Näiden sääntöjen on tarkoitus toimia, eikä niillä ole poistettujen laitteiden riippuvuusestettä.",
           "user_disabled": "Ylläpitäjä on poistanut nämä säännöt käytöstä, eikä niitä oteta koskaan automaattisesti käyttöön.",
           "needs_attention": "Palautus ei ole enää turvallinen tai mahdollinen. Tarkista ja tallenna kelvollinen korvaava kohde, ennen kuin otat säännön käyttöön.",
-          "temporarily_suspended": "Nämä käyttöön tarkoitetut säännöt eivät tällä hetkellä löydä aktiivista ilmoituskohdetta. Palauta ja ota käyttöön poistettu laite tai muokkaa kohteita."
-        }
+          "temporarily_suspended": "Nämä säännöt ovat päällä, mutta ne eivät voi lähettää nyt mitään. Jokaisessa kerrotaan, mitä se odottaa."
+        },
+        "noPhone": "Kukaan ei saisi tietoa. Ota puhelin käyttöön kohdassa Laitteet tai muokkaa sääntöä ja valitse, kenelle ilmoitetaan."
       },
       "alertSentCount": "{{count}} kohdetta hyväksyi testihuomautuksen.",
       "alertSentCount_one": "{{count}} kohde hyväksyi testihuomautuksen.",
@@ -2711,7 +2745,8 @@ export default {
           "addManualAlarmSensor": "Lisää manuaalinen hälytysanturi",
           "manageInMqttManager": "Hallitse MQTT-hallinnassa",
           "manageInRfBridge": "Hallitse RF Bridgessä"
-        }
+        },
+        "typesHelp": "Mitä nämä tyypit tarkoittavat?"
       },
       "eventSources": {
         "title": "Tapahtumalähteet",
@@ -5015,7 +5050,7 @@ export default {
       },
       "pushServices": {
         "title": "Push-palvelut",
-        "description": "Miten pilvihälytykset tavoittavat puhelimet, kun RUBISE ei ole yhteydessä Home Assistantiin. Jokainen puhelin valitsee kohdassa Asetukset > Toimitus. Hälytykset salataan päästä päähän riippumatta siitä, mikä palvelu ne kuljettaa.",
+        "description": "Miten pilvihälytykset tavoittavat puhelimet, kun RUBISE ei ole yhteydessä Home Assistantiin. Jokainen puhelin valitsee kohdassa Asetukset > Lisäasetukset > Toimitusvalmius > Push-palvelu. Hälytykset salataan päästä päähän riippumatta siitä, mikä palvelu ne kuljettaa.",
         "saved": "Tallennettu. Puhelimet voivat nyt valita tämän kodin Firebase-projektin.",
         "removed": "Poistettu. Sitä käyttävät puhelimet siirtyvät tilaan Vain paikallinen, kunnes ne valitsevat toisen palvelun.",
         "updated": "Päivitetty.",
@@ -5048,6 +5083,8 @@ export default {
           "projectMismatch": "Nämä kaksi tiedostoa kuuluvat eri Firebase-projekteihin.",
           "keyInvalid": "Tämä ei ole Firebase-palvelutilin avaintiedosto.",
           "clientInvalid": "Tässä google-services.json-tiedostossa ei ole Android-sovellusta tunnukselle eu.rubise.homealarm.",
+          "keyRefused": "Google hylkäsi tämän avaimen. Tarkista, että se on yhä aktiivinen ja saa lähettää Firebase Cloud Messagingilla.",
+          "googleUnreachable": "Google ei voinut tarkistaa tätä avainta, joten mitään ei muutettu. Tarkista Home Assistantin internetyhteys ja yritä uudelleen.",
           "failed": "Push-palveluita ei voitu muuttaa. Yritä uudelleen.",
           "filesRequired": "Valitse molemmat tiedostot.",
           "fileTooLarge": "Nämä tiedostot eivät ole koskaan yli 64 kt.",
@@ -5194,7 +5231,7 @@ export default {
         },
         "noWarnings": "Ei RF Bridgen anturivaroituksia.",
         "warningGroups": {
-          "mappingPending": "Kartoitus odottaa",
+          "mappingPending": "Auki/kiinni ei vielä tiedossa",
           "modeBlocked": "Tila esti",
           "suppressed": "Vaimennettu",
           "needsReview": "Vaatii tarkistuksen",
@@ -5350,9 +5387,9 @@ export default {
         "mappingSource": "Kartoituksen lähde",
         "transitions": "Siirtymät",
         "longIdleResolutions": "Pitkän joutilaisuuden ratkaisut",
-        "bucketA": "Ryhmä A",
+        "bucketA": "Signaali A",
         "bucketAHelp": "Nykyisen tilan ryhmä A",
-        "bucketB": "Ryhmä B",
+        "bucketB": "Signaali B",
         "bucketBHelp": "Nykyisen tilan ryhmä B",
         "seedBucketA": "Siemenryhmä A",
         "seedBucketAHelp": "Alkuperäiset A-puolen pariutussiemenet",
@@ -5437,7 +5474,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Kartoitus odottaa",
+          "label": "Auki/kiinni ei vielä tiedossa",
           "description": "Tämä anturi vaatii vielä tarkistuksen, ennen kuin RUBISE voi luokitella sen RF-toiminnan täysin.",
           "effect": "Anturi voi olla tunnistettu, mutta osaan sen käyttäytymisestä ei ehkä vielä voi luottaa.",
           "recommendedAction": "Avaa Anturit ja tarkista anturin kartoitus."
@@ -5508,7 +5545,7 @@ export default {
       },
       "warningFilters": {
         "override": "Ohitus",
-        "mapping_pending": "Kartoitus odottaa",
+        "mapping_pending": "Auki/kiinni ei vielä tiedossa",
         "suppressed": "Vaimennettu",
         "mode_blocked": "Tila esti",
         "unresolved": "Ratkaisematon",
@@ -5672,7 +5709,20 @@ export default {
           "saveAsRemoteAnyway": "Tallenna silti kaukosäätimenä/painikkeena"
         },
         "lastPendingConfirmation": "Viimeisin pariutus on valmis vahvistettavaksi: {{reason}}",
-        "sharedCodesWarning": "Myös toisen anturin käyttämä: {{codes}}. Nämä koodit eivät koskaan laukaise tätä anturia."
+        "sharedCodesWarning": "Myös toisen anturin käyttämä: {{codes}}. Nämä koodit eivät koskaan laukaise tätä anturia.",
+        "openSettings": "Avaa RF-asetukset",
+        "signalsHeard": "Kuultuja signaaleja: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE ei kuullut signaalia. Tarkista, että RF-moduuli on verkossa, siirrä anturi lähemmäs ja yritä uudelleen.",
+          "tooFew": "RUBISE ei kuullut tarpeeksi selviä signaaleja. Laukaise anturi 3–4 kertaa muutaman sekunnin välein ja yritä uudelleen."
+        },
+        "doorNow": {
+          "question": "Onko ovi juuri nyt auki vai kiinni?",
+          "help": "Näin RUBISE tietää, mikä signaali tarkoittaa avaamista, eikä oven sulkeminen koskaan näytä avaamiselta.",
+          "notSure": "En ole varma",
+          "savedOpen": "Tallennettu: ovi on auki.",
+          "savedClosed": "Tallennettu: ovi on kiinni."
+        }
       },
       "actions": {
         "startPairing": "Aloita pariutus",
@@ -5884,7 +5934,7 @@ export default {
           "diagnostics": {
             "title": "Diagnostiikka ja varoitukset",
             "points": {
-              "1": "Kartoitus odottaa ja Ei laukaisuankkuria viittaavat keskeneräiseen oppimiseen.",
+              "1": "”Auki/kiinni ei vielä tiedossa” ja puuttuva laukaisuankkuri viittaavat keskeneräiseen oppimiseen.",
               "2": "Tila esti tarkoittaa, että tunnistus onnistui, mutta hälytyskäytäntö esti laukaisun.",
               "3": "Vaimennettu viittaa yleensä kaksoispurskeeseen tai laukaisemattomaan liitännäisliikenteeseen.",
               "4": "Vaatii tarkistuksen, poikkeama ja koodin todisteet vaativat tarkoituksellista ihmisen tulkintaa.",
@@ -5909,7 +5959,7 @@ export default {
             "summary": "Oven tila vaatii luotettavaa suuntatodistetta.",
             "points": {
               "1": "Käytä pariutuksen aikana tarkoituksellisia avaus- ja sulkemissyklejä ja vältä muiden RF-laitteiden liikuttamista.",
-              "2": "Kartoitus odottaa tarkoittaa, että omistajuus on olemassa, mutta suunnan merkitys on yhä epävarma.",
+              "2": "”Auki/kiinni ei vielä tiedossa” tarkoittaa, että RUBISE tunnistaa anturin mutta ei tiedä, mikä signaali tarkoittaa avaamista.",
               "3": "Älä pakota tilakartoitusta manuaalisesti yhden havainnon perusteella.",
               "4": "Testaa molemmat siirtymät live-toiminnassa, ennen kuin luotat avoin/suljettu-historiaan."
             },
@@ -6919,7 +6969,87 @@ export default {
         "visualGuideDisplayBusSensor": "Visuaalinen opas näytön väylään ja generaattorissa tällä hetkellä määritettyihin anturien LED-lähtöihin.",
         "visualGuideEsp32RelayBoard": "Visuaalinen opas ESP32-relekorttiin ja RF-vastaanottimen johdotukseen.",
         "wakeDisplayShowState": "Herätä näyttö / näytä tila",
+        "wiringBoardPins": "Korttisi pinnit",
+        "wiringBoardPinsHelp": "Laske pinnit korttisi molemmilta reunoilta ja valitse tästä sama määrä.",
+        "wiringBuiltInScreen": "Kortissa valmiina, ei kytkettävää.",
+        "wiringChoiceCaution": "{{net}}, myös ESP32 itse käyttää tätä",
+        "wiringChoiceSwap": "{{net}}, vaihda paikkaa: {{pin}}",
+        "wiringChoosePin": "Valitse pinni",
+        "wiringClear": "Poista merkinnät",
+        "wiringFit": "Sovita ikkunaan",
+        "wiringFixAll": "Korjaa kaikki",
+        "wiringFixMove": "Siirrä: {{pins}}",
+        "wiringFixScreen": "Käytä näitä pinnejä",
+        "wiringFixUse": "Käytä: {{pins}}",
+        "wiringGenericBoard": "RUBISE ei tiedä, missä pinnit ovat tällä kortilla, joten se luettelee vain käytössä olevat. Noudata korttiin painettuja nimiä.",
+        "wiringIntro": "Osoita johtoa, pinniä tai osaa, niin näet sen kytkennän. Merkitse jokainen kytkentä tehdyksi sitä mukaa kuin teet sen.",
+        "wiringIssueBoot": "ESP32 tarkistaa käynnistyessään myös nämä pinnit: {{pins}}. Jos kortti ei käynnisty, kun kaikki on kytketty, siirrä jokin niistä toiseen pinniin.",
+        "wiringIssueBuiltIn": "Tämän kortin näyttö on kytketty kiinteisiin pinneihin, joten asetusten on vastattava niitä: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} on käytössä useammin kuin kerran: {{parts}}.",
+        "wiringIssueConsole": "USB-yhteys käyttää myös näitä pinnejä: {{pins}}. Lataus USB:n kautta voi epäonnistua, kun niihin on kytketty jotakin.",
+        "wiringIssueFlash": "{{pin}} kuuluu ESP32:n omaan muistiin, eikä sitä voi käyttää.",
+        "wiringIssueInputOnly": "{{pin}} voi vain lukea signaaleja, joten se ei voi ohjata: {{parts}}.",
+        "wiringIssueMissing": "{{pin}}: pinniä ei ole vielä valittu.",
+        "wiringIssueNoPull": "{{pin}}: ESP32:ssa ei ole tälle sisäistä ylös- tai alasvetovastusta, joten se pitäisi lisätä itse ({{parts}}).",
+        "wiringIssueNotOnBoard": "{{pin}} ei ole tämän kortin pinnien joukossa.",
+        "wiringIssueOctal": "Kortit, joissa on lisämuistia (moduulin nimen lopussa on R8 tai R16), käyttävät siihen näitä pinnejä: {{pins}}. Tarkista omasi, ennen kuin kytket niihin mitään.",
+        "wiringMove": "{{pin}} on kytketty: {{net}}. Siirrä se valitsemalla valaistu pinni. Vihreät pinnit ovat vapaita. Oranssit ovat toisen johdon käytössä, jolloin johdot vaihtavat paikkaa, tai niillä on toinen tehtävä ESP32:ssa.",
+        "wiringMoveMissing": "{{pin}}: pinniä ei ole vielä valittu. Valitse jokin valaistuista pinneistä.",
+        "wiringMoveNone": "Mikään muu tämän kortin pinni ei sovi: {{pin}}.",
+        "wiringMoveTo": "Siirrä pinniin",
+        "wiringNeedBaseResistor": "1 kΩ:n vastus transistorille",
+        "wiringNeedBreadboard": "Koekytkentälevy tai piirilevy juottamista varten",
+        "wiringNeedButton": "Painonappi",
+        "wiringNeedBuzzer3": "Aktiivinen summeri, 3,3 V",
+        "wiringNeedBuzzer5": "Aktiivinen summeri, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "220–330 Ω:n vastus LEDeille",
+        "wiringNeedPullResistor": "10 kΩ:n vastus pinneille, joissa ei ole sisäistä vastusta",
+        "wiringNeedRgbAnode": "RGB-LED, yhteinen anodi",
+        "wiringNeedRgbCathode": "RGB-LED, yhteinen katodi",
+        "wiringNeedTransistor": "NPN-transistori, esimerkiksi BC547 tai 2N2222",
+        "wiringNeedUsb": "USB-kaapeli, joka siirtää myös dataa, ei vain virtaa",
+        "wiringNeedWires": "Hyppylankoja, mielellään muutama ylimääräinen",
+        "wiringNeeds": "Mitä tarvitset",
+        "wiringNoFreePin": "Tähän ei ole enää vapaata pinniä. Poista jokin osa käytöstä tai käytä korttia, jossa on enemmän pinnejä.",
+        "wiringNotConnected": "Ei kytketty",
+        "wiringPinCount": "{{count}} pinniä",
+        "wiringPlaceLeft": "Kortin vasen reuna, pinni {{hole}} antennin päästä laskien",
+        "wiringPlaceLeftInner": "Vasen puoli, sisempi rivi, pinni {{hole}} antennin päästä laskien",
+        "wiringPlaceRight": "Kortin oikea reuna, pinni {{hole}} antennin päästä laskien",
+        "wiringPlaceRightInner": "Oikea puoli, sisempi rivi, pinni {{hole}} antennin päästä laskien",
         "wiringPreview": "Johdotuksen esikatselu",
+        "wiringPrint": "Tulosta",
+        "wiringPrintCheck": "Tarkista ennen kuin kytket mitään",
+        "wiringPrintPart": "Osa",
+        "wiringPrintPin": "Osan pinni",
+        "wiringPrintPlace": "Mistä se löytyy",
+        "wiringPrintProblems": "Ratkaise nämä ongelmat ennen kuin kytket mitään",
+        "wiringPrintTarget": "Kytketään",
+        "wiringPrintWires": "Kytkennät",
+        "wiringProgress": "{{done}}/{{total}} kytketty",
+        "wiringRail": "{{net}}-kisko",
+        "wiringRailHint": "Kisko on koekytkentälevyn pitkä rivi tai pieni riviliitin. Yksi johto kortilta syöttää sitä, ja jokainen osa, joka tarvitsee jännitteen {{net}}, kytketään siihen.",
+        "wiringRails": "Virtakiskot",
+        "wiringResistor": "220–330 Ω:n vastus sarjaan joka värille",
+        "wiringSave": "Tallenna kuva",
+        "wiringStepBack": "Takaisin",
+        "wiringStepCount": "Johto {{step}}/{{total}}",
+        "wiringStepDone": "Valmis, seuraava",
+        "wiringStepPower": "Pidä kortti irti virrasta, kun kytket johtoja.",
+        "wiringStepSkip": "Ohita",
+        "wiringSteps": "Kytke vaihe vaiheelta",
+        "wiringStepsFinished": "Kaikki on kytketty",
+        "wiringStepsFinishedHelp": "Tarkista vielä kerran ennen virran kytkemistä, ettei mikään 3V3- tai 5V-johto kosketa GND:tä.",
+        "wiringStepsLeave": "Näytä kaikki",
+        "wiringTick": "{{part}}: {{pin}} kohteeseen {{target}}",
+        "wiringTransistor": "Käytä NPN-transistoria, kuten BC547 tai 2N2222. Sen jalkojen järjestys (C, B, E) vaihtelee tyypeittäin, joten tarkista omasi.",
+        "wiringUartCross": "TX ja RX kytketään ristiin",
+        "wiringVoltageChoice": "Tarkista moduulisi: jotkin tarvitsevat 3,3 V, toiset 5 V.",
+        "wiringWhichBoard": "Korttisi",
+        "wiringWhichBoardHelp": "Tällä tunnuksella on useamman muotoisia kortteja. Valitse se, joka näyttää omaltasi.",
+        "wiringZoomIn": "Lähennä",
+        "wiringZoomOut": "Loitonna",
         "writePlainValuesYaml": "Kirjoita tavalliset arvot YAMLiin",
         "writtenDirectlyMainYaml": "Kirjoitetaan suoraan pää-YAMLiin.",
         "writtenDirectlyMainYamlMust": "Kirjoitetaan suoraan pää-YAMLiin. Vähintään 8 merkkiä.",
@@ -7823,7 +7953,8 @@ export default {
             "high": "Korkea prioriteetti",
             "app_default": "Sovelluksen oletus"
           }
-        }
+        },
+        "textFallback": "Jos tällä tapahtumalla ei ole omaa tekstiä, se käyttää tapahtuman ”{{event}}” tekstiäsi."
       },
       "messageEvents": {
         "alarmTriggered": "Hälytys lauennut",
@@ -9052,7 +9183,7 @@ export default {
           "sensors": "Ohjattu asennus kuuntelee, kun laukaiset jokaisen anturin.",
           "haMqtt": "Lisää MQTT-integraatio kohdassa Asetukset → Laitteet ja palvelut.",
           "broker": "Varmista, että broker on käynnissä ja että MQTT-integraatio voi kirjautua sisään.",
-          "zones": "Anturi ilman vyöhykettä lasketaan jokaisessa viritystilassa ilman aikaa virityksen poistoon."
+          "zones": "Anturi ilman vyöhykettä lasketaan jokaisessa viritystilassa."
         },
         "description": "Muutama vaihe siitä, ettei MQTT:tä ole, antureihin, jotka suojaavat kotiasi."
       }
@@ -9283,6 +9414,7 @@ export default {
           "label": "Kortin teema",
           "description": "Valitse Yleiskatsaus-hälytyskortin värityyli.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Sininen",
             "noir": "Noir",
@@ -9716,7 +9848,9 @@ export default {
           "acknowledgeThenClear": "Kuittaa ensin, sulje toisella syötöllä"
         },
         "newIncidentControlPin": "Uusi SOS-tapahtuman ohjaus-PIN",
-        "adminPinDialogHelp": "Anna olemassa oleva ylläpitäjän PIN valtuuttaaksesi tämän hätä-PIN-muutoksen."
+        "adminPinDialogHelp": "Anna olemassa oleva ylläpitäjän PIN valtuuttaaksesi tämän hätä-PIN-muutoksen.",
+        "defaultPinChanged": "Oletus-PIN on vaihdettu.",
+        "offWarning": "SOS / Pakko on pois käytöstä, joten nämä PIN-koodit eivät vielä tee mitään."
       },
       "notifications": {
         "title": "Ilmoitukset ja eskalointi",
@@ -10313,8 +10447,8 @@ export default {
           "camerasEmpty": "Ei vielä hallinnoituja kameroita."
         },
         "sensorsGuide": {
-          "title": "Anturit ovat hallinnoitu rekisteri",
-          "description": "Jokaisesta hälytyssyötteestä tulee lopulta hallinnoitu anturi. Eri välilehdet luovat nämä anturit eri tavoin.",
+          "title": "Lisää anturisi",
+          "description": "Hälytin reagoi vain antureihin, jotka lisäät. Valitse, mistä omasi tulevat.",
           "pathsTitle": "Mistä anturit tulevat",
           "assignReminder": "Kun anturit on luotu, määritä ne vyöhykkeisiin ja varmista, että Viritä kotona / Viritä poissa kattaa nämä vyöhykkeet.",
           "paths": {
@@ -11274,7 +11408,7 @@ export default {
             "bullet3": "Anturihuomautukset ja vain huomautus -lähteet ovat erillään tavallisesta vyöhykkeen laukaisuarvioinnista.",
             "body2": "Vyöhykkeiden nimet ovat ihmisiä varten; RUBISE säilyttää vakaan sisäisen vyöhyke-avaimen, kun nimeät olemassa olevan vyöhykkeen uudelleen.",
             "bullet1": "Käytä vyöhykkeitä, jotka vastaavat suojauskäyttäytymistä, kuten Sisäänkäynti, Ulkokehä, Sisätila tai kerros tai alue.",
-            "body": "Vyöhyke ryhmittelee hallitut hälytysanturit, jotta jokainen tila voi ottaa ryhmän käyttöön ja soveltaa yhtä ajoituskäytäntöä. Anturi voi kuulua vain yhteen nimettyyn vyöhykkeeseen kerrallaan."
+            "body": "Vyöhyke ryhmittelee hallitut hälytysanturit, jotta jokainen tila voi ottaa ryhmän käyttöön ja soveltaa yhtä ajoituskäytäntöä. Anturi voi kuulua useampaan nimettyyn vyöhykkeeseen."
           },
           "troubleshooting": {
             "title": "Vianmääritys",
@@ -11288,14 +11422,14 @@ export default {
           "unassigned": {
             "title": "Määrittämättömät anturit",
             "bullet1": "Jokainen tila voi suojata tai ohittaa Määrittämättömän erikseen.",
-            "bullet2": "Nimetyn vyöhykkeen poistaminen siirtää sen entiset anturit automaattisesti Määrittämättömään.",
+            "bullet2": "Kun nimetty vyöhyke poistetaan, sen anturit, joilla ei ole muuta vyöhykettä, siirtyvät automaattisesti Määrittämättömään.",
             "bullet3": "Uudet anturit pysyvät Määrittämättöminä, kunnes sijoitat ne tarkoituksella nimettyyn vyöhykkeeseen.",
             "warning": "Älä oleta, että määrittämätön anturi ohitetaan. Tilan oletuskäytäntö voi suojata Määrittämättömän.",
             "body": "Määrittämätön on laskettu ryhmä hallittuja antureita, jotka eivät kuulu mihinkään nimettyyn vyöhykkeeseen. Se ei ole tallennettu vyöhyke, jonka voisi nimetä uudelleen tai poistaa."
           },
           "testing": {
             "title": "Testaa vyöhykemuutokset turvallisesti",
-            "bullet1": "Laajenna jokainen vyöhyke ja varmista, että jokainen anturi näkyy täsmälleen kerran.",
+            "bullet1": "Laajenna jokainen vyöhyke ja varmista, että siinä ovat odottamasi anturit.",
             "bullet3": "Avaa jokainen käytössä oleva tila ja varmista aktiiviset vyöhykkeet ja vyöhykekohtaiset viiveet.",
             "bullet2": "Tarkista Määrittämättömät-luettelosta poiston tai keskeneräisen muokkauksen siirtämät anturit.",
             "bullet4": "Viritä hallittu testitila ja aktivoi yksi edustava anturi jokaisesta muuttuneesta vyöhykkeestä.",
@@ -11304,18 +11438,18 @@ export default {
           },
           "membership": {
             "title": "Lisää, nimeä uudelleen, siirrä ja poista",
-            "bullet3": "Poistaminen poistaa nimetyn vyöhykkeen ja jättää sen anturit Määrittämättömiksi.",
+            "bullet3": "Poistaminen poistaa nimetyn vyöhykkeen. Anturit, joilla ei ole muuta vyöhykettä, jäävät Määrittämättömiksi.",
             "bullet1": "Uudelleennimeäminen säilyttää olemassa olevan sisäisen vyöhyke-avaimen ja anturijäsenyyden.",
             "bullet4": "Vyöhykkeen poistaminen ei poista sen antureita tai niiden toimintahistoriaa.",
             "bullet2": "Anturin siirtäminen muuttaa sitä, mikä vyöhykekäytäntö ja vyöhykekohtainen viive koskee tulevia tapahtumia.",
             "warning": "Nykyinen poisto ei automaattisesti kirjoita uudelleen jokaista tallennettua tilan viiveviittausta. Tarkista ja tallenna vaikutuksen alaiset tilat poiston jälkeen.",
-            "body": "Vyöhykkeen lisääminen tai muokkaaminen ottaa valitut anturit haltuunsa. Jos valittu anturi kuului toiseen vyöhykkeeseen, RUBISE poistaa sen vanhasta vyöhykkeestä, jotta yksi anturi, yksi vyöhyke -jäsenyys säilyy."
+            "body": "Kun lisäät vyöhykkeen tai muokkaat sitä, määrität, mitkä anturit siihen kuuluvat. Valitut anturit pysyvät myös muissa nimetyissä vyöhykkeissä, joihin ne kuuluvat."
           },
           "modeImpact": {
             "title": "Miten vyöhykemuutokset vaikuttavat tiloihin",
             "bullet3": "Uudelleennimetty vyöhyke säilyttää käytäntönsä, koska sisäinen avain ei muutu.",
             "bullet2": "Vasta luotua vyöhykettä, jolla ei ole nimenomaista vanhempaa tila-asetusta, käsitellään aktiivisena.",
-            "bullet4": "Poistettu vyöhyke katoaa Vyöhykkeet-käyttöliittymästä; sen anturit noudattavat Määrittämättömän käytäntöä.",
+            "bullet4": "Poistettu vyöhyke katoaa Vyöhykkeet-käyttöliittymästä; sen anturit, joilla ei ole muuta vyöhykettä, noudattavat Määrittämättömän käytäntöä.",
             "bullet1": "Toiseen vyöhykkeeseen siirretty anturi noudattaa heti kohdevyöhykkeen tilakäytäntöä.",
             "example": "Esimerkki: sisätilan liiketunnistimen siirtäminen Sisäänkäyntiin voi antaa sille sisääntuloviiveen Poissa-tilassa, jos Sisäänkäynnillä on viivästetty ohitus.",
             "body": "Tilat tallentavat aktiiviset vyöhykevalinnat ja valinnaiset viiveet vakaalla vyöhyke-avaimella. Jäsenyyden muuttaminen voi siksi muuttaa suojausta muuttamatta itse tilakorttia."
@@ -12670,8 +12804,8 @@ export default {
         "suggested": "Ehdotettu",
         "notify": "Ilmoita milloin tahansa",
         "noAlarmType": "Painikkeet ja kaukosäätimet eivät koskaan soita hälytystä; käytä niitä Resepteissä.",
-        "noneHelp": "Ei suositella: anturi lasketaan jokaisessa viritystilassa ilman aikaa virityksen poistoon.",
-        "noneWarning": "Ilman vyöhykettä tämä anturi on aktiivinen jokaisessa viritystilassa ilman sisääntuloviivettä: {{summary}}.",
+        "noneHelp": "Ei suositella: anturi lasketaan jokaisessa viritystilassa, kunkin tilan omalla sisääntuloviiveellä.",
+        "noneWarning": "Ilman vyöhykettä tämä anturi on aktiivinen jokaisessa viritystilassa: {{summary}}.",
         "noTargets": "Ryhmässä {{group}} ei ole vielä ketään, joten ilmoitukset eivät menisi minnekään. Lisää puhelin kohdassa Ilmoitukset.",
         "notifyHelp": "Ei koskaan soita hälytystä. Lähettää ilmoituksen ryhmälle {{group}} aina, kun se laukeaa, viritettynä tai ei.",
         "introHazard": "Savu-, vuoto- ja CO-anturit ilmoittavat yleensä milloin tahansa sen sijaan, että ne soittaisivat murtohälytystä.",
@@ -12682,7 +12816,9 @@ export default {
       "off": "Pois",
       "instant": "Välitön",
       "delay": "{{seconds}} s virityksen poistoon",
-      "unassignedWarning": "Ei vyöhykettä: aktiivinen jokaisessa viritystilassa ilman aikaa virityksen poistoon. Valitse vyöhyke kohdassa Vyöhykkeet."
+      "unassignedWarning": "Ei vyöhykettä: aktiivinen jokaisessa viritystilassa, kunkin tilan omalla viiveellä. Valitse vyöhyke kohdassa Vyöhykkeet.",
+      "autoZone": "RUBISE lisäsi anturin {{sensor}} vyöhykkeelle {{zone}}, kun siitä tuli ensimmäinen ilmoitus.",
+      "changeZone": "Vaihda vyöhyke"
     }
   },
   "history": {
@@ -13262,8 +13398,8 @@ export default {
       "message": "SOS- / Pakko-tapahtuma on yhä aktiivinen {{duration_text}} jälkeen."
     },
     "duress_escalation": {
-      "title": "Pakkoeskalointi",
-      "message": "Pakkotapahtuma on yhä aktiivinen {{duration_text}} jälkeen."
+      "title": "SOS-eskalointi",
+      "message": "SOS- / Pakko-tapahtuma on yhä aktiivinen {{duration_text}} jälkeen."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Hälytys lauennut",
@@ -13274,7 +13410,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Pakkotapahtuma aktiivinen",
+      "title": "SOS-hätätilanne aktiivinen",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13330,11 +13466,11 @@ export default {
       "message": "Tapahtuma {{incident_id}} on ollut aktiivinen {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Pakkotapahtuma yhä aktiivinen",
+      "title": "SOS-tapahtuma yhä aktiivinen",
       "message": "Tapahtuma {{incident_id}} on ollut aktiivinen {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Pakkotapahtuma yhä aktiivinen",
+      "title": "SOS-tapahtuma yhä aktiivinen",
       "message": "Tapahtuma {{incident_id}} on ollut aktiivinen {{duration_text}}."
     },
     "entry_delay_started": {

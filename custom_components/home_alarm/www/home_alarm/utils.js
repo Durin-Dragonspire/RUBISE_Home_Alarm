@@ -348,6 +348,18 @@ export function formatZoneLabel(zoneKey, zone, t) {
   return storedName;
 }
 
+/** A list longer than this gets its own search box. */
+export const SEARCH_FROM = 12;
+
+export function searchWords(text) {
+  return String(text || "").toLocaleLowerCase().split(/\s+/).filter(Boolean);
+}
+
+export function matchesWords(words, values) {
+  const haystack = values.filter(Boolean).join(" ").toLocaleLowerCase();
+  return words.every(word => haystack.includes(word));
+}
+
 export function formatSensorType(sensorType, t) {
   const key = String(sensorType || "unknown").toLowerCase();
   return _translateOr(t, `sensorTypes.${key}`, key || "unknown");

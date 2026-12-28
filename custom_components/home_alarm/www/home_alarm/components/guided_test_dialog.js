@@ -1,7 +1,7 @@
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import { formatApiError, formatDateTime, formatTime, getLit } from "../utils.js?v=31";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import { formatApiError, formatDateTime, formatSensorType, formatTime, getLit } from "../utils.js?v=33";
 import { ModalFocusController } from "./modal_focus_controller.js?v=1";
-import { rubiseStyles } from "./ui_theme.js?v=5";
+import { rubiseStyles } from "./ui_theme.js?v=6";
 
 const { LitElement, html, css } = getLit();
 const PHASES = ["walk_test", "delays", "credentials", "notifications", "actions", "review"];
@@ -399,12 +399,12 @@ class RubiseGuidedTestDialog extends LitElement {
         <label class="field">${this._tr("sensors.guidedTest.setup.mode", "Mode reference (optional)")}<select @change=${e => this._draft = {...this._draft, mode_id: e.target.value}}><option value="">${this._tr("sensors.guidedTest.setup.noMode", "No mode reference")}</option>${catalog.modes.map(mode => html`<option value=${mode.id}>${mode.name}</option>`)}</select></label>
         <h3>${this._tr("sensors.guidedTest.setup.phases", "Test phases")}</h3><div class="check-list">${PHASES.map(phase => html`<label class="check-row"><input type="checkbox" .checked=${this._draft.phases.includes(phase)} @change=${e => this._toggleDraft("phases", phase, e.target.checked)}>${this._phaseLabel(phase)}</label>`)}</div>
       </section><section class="card"><h3>${this._tr("sensors.guidedTest.setup.zones", "Zones")}</h3><div class="check-list">${catalog.zones.map(zone => html`<label class="check-row"><input type="checkbox" .checked=${this._draft.zone_ids.includes(zone.id)} @change=${e => this._toggleDraft("zone_ids", zone.id, e.target.checked)}>${zone.name} <span class="muted">(${zone.sensor_ids.length})</span></label>`)}</div>
-        <h3 style="margin-top:18px">${this._tr("sensors.guidedTest.setup.sensors", "Individual sensors")}</h3><div class="check-list">${catalog.sensors.map(sensor => html`<label class="check-row"><input type="checkbox" .checked=${this._draft.sensor_ids.includes(sensor.id)} @change=${e => this._toggleDraft("sensor_ids", sensor.id, e.target.checked)}>${sensor.name} <span class="muted">${sensor.type}</span></label>`)}</div>
+        <h3 style="margin-top:18px">${this._tr("sensors.guidedTest.setup.sensors", "Individual sensors")}</h3><div class="check-list">${catalog.sensors.map(sensor => html`<label class="check-row"><input type="checkbox" .checked=${this._draft.sensor_ids.includes(sensor.id)} @change=${e => this._toggleDraft("sensor_ids", sensor.id, e.target.checked)}>${sensor.name} <span class="muted">${this._sensorType(sensor.type)}</span></label>`)}</div>
       </section></div>
       <div class="grid" style="margin-top:16px"><section class="card"><h3>${this._tr("sensors.guidedTest.setup.credentials", "Credentials and readers")}</h3>
         <p class="muted">${this._tr("sensors.guidedTest.setup.credentialsHelp", "Choose the real credentials and readers that may be presented during the shadow session.")}</p>
         <div class="check-list">${catalog.credentials.map(item => html`<label class="check-row"><input type="checkbox" .checked=${this._draft.credential_ids.includes(item.id)} @change=${e => this._toggleDraft("credential_ids", item.id, e.target.checked)}>${item.name} <span class="muted">${this._credentialType(item.type)}</span></label>`)}</div>
-        <h3 style="margin-top:18px">${this._tr("sensors.guidedTest.setup.readers", "Credential readers")}</h3><div class="check-list">${catalog.readers.map(item => html`<label class="check-row"><input type="checkbox" .checked=${this._draft.reader_ids.includes(item.id)} @change=${e => this._toggleDraft("reader_ids", item.id, e.target.checked)}>${item.name} <span class="muted">${item.type}</span></label>`)}</div>
+        <h3 style="margin-top:18px">${this._tr("sensors.guidedTest.setup.readers", "Credential readers")}</h3><div class="check-list">${catalog.readers.map(item => html`<label class="check-row"><input type="checkbox" .checked=${this._draft.reader_ids.includes(item.id)} @change=${e => this._toggleDraft("reader_ids", item.id, e.target.checked)}>${item.name}</label>`)}</div>
       </section><section class="card"><h3>${this._tr("sensors.guidedTest.setup.outputs", "Notifications and outputs")}</h3>
         <p class="muted">${this._tr("sensors.guidedTest.setup.outputsHelp", "Selected notification targets can receive an explicit test during the notification phase. Selected outputs remain off unless you deliberately run a PIN-protected focused live test during the output phase.")}</p>
         <div class="check-list">${catalog.notification_devices.map(item => html`<label class="check-row"><input type="checkbox" .checked=${this._draft.notification_device_ids.includes(item.id)} @change=${e => this._toggleDraft("notification_device_ids", item.id, e.target.checked)}>${item.name} <span class="muted">${this._tr("sensors.guidedTest.setup.notificationTarget", "Notification target")}</span></label>`)}</div>
@@ -438,6 +438,19 @@ class RubiseGuidedTestDialog extends LitElement {
     const key = known[type] ? type : "tag";
     return this._tr(`users.credentialsManager.types.${key}`, known[key]);
   }
+  _sensorType(type) { return formatSensorType(type, key => this.t?.(key) ?? key); }
+  _observationList(codes, separator = ", ") {
+    const known = { open: "Open", closed: "Closed", activation: "Detected" };
+    return (codes || []).map(code => this._tr(
+      `mqttWizard.values.${code === "activation" ? "detected" : code}`, known[code] || code,
+    )).join(separator);
+  }
+  _eventSubject(event) {
+    const catalog = this._state?.catalog?.sensors || [];
+    const named = this._state?.active_session?.items?.[event.sensor_id]?.name
+      || catalog.find(sensor => sensor.id === event.sensor_id)?.name;
+    return named || event.sensor_id || event.user_name || "";
+  }
   _eventLabel(type) { return this._tr(`sensors.guidedTest.event.${type}`, String(type || "observation").replaceAll("_", " ")); }
   async _finish() {
     const items = Object.values(this._state?.active_session?.items || {});
@@ -455,15 +468,18 @@ class RubiseGuidedTestDialog extends LitElement {
     return html`<div class="session-head"><div><h3>${s.name}</h3><div class="muted">${this._tr("sensors.guidedTest.session.expires", "Expires {value}", {value: this._time(s.expires_at)})}</div></div><div class="actions">${s.status === "paused" ? html`<button @click=${() => this._command("resume")}>${this._tr("sensors.guidedTest.actions.resume", "Resume")}</button>` : html`<button @click=${() => this._command("pause")}>${this._tr("sensors.guidedTest.actions.pause", "Pause")}</button>`}<button @click=${() => this._finish()}>${this._tr("sensors.guidedTest.actions.finish", "Finish and save report")}</button><button class="danger" @click=${() => this._cancel()}>${this._tr("common.cancel", "Cancel")}</button></div></div>
       <div class="summary"><div class="metric"><strong>${items.length}</strong><span>${this._tr("sensors.guidedTest.metrics.total", "Selected")}</span></div><div class="metric"><strong>${passed}</strong><span>${this._tr("sensors.guidedTest.metrics.passed", "Passed")}</span></div><div class="metric"><strong>${items.filter(i=>i.status==="in_progress").length}</strong><span>${this._tr("sensors.guidedTest.metrics.progress", "In progress")}</span></div><div class="metric"><strong>${items.filter(i=>["unavailable","inaccessible","needs_review"].includes(i.status)).length}</strong><span>${this._tr("sensors.guidedTest.metrics.attention", "Needs review")}</span></div><div class="metric"><strong>${s.credential_observations?.length || 0}</strong><span>${this._tr("sensors.guidedTest.metrics.credentials", "Credentials")}</span></div></div>
       <div class="progress"><span style=${`width:${pct}%`}></span></div><div class="phase-tabs">${s.phases.map(phase => html`<button class=${s.phase===phase?"active":""} @click=${() => this._command("phase", {phase})}>${this._phaseLabel(phase)}</button>`)}</div>
-      <div class="phase-body">${s.phase === "walk_test" ? html`<div class="sensor-list">${items.map(item => html`<div class="sensor-row"><div><strong>${item.name}</strong><span class="muted">${item.sensor_type} · ${item.requires.join(" + ")} · ${item.observed.join(", ") || this._tr("sensors.guidedTest.waiting", "Waiting for physical activity")}</span></div><div class="actions"><span class=${`badge ${item.status}`}>${this._statusLabel(item.status)}</span>${item.status !== "passed" ? html`<button @click=${() => this._command("needs_review", {sensor_id:item.sensor_id})}>${this._tr("sensors.guidedTest.actions.needsReview", "Needs review")}</button><button @click=${() => this._command("inaccessible", {sensor_id:item.sensor_id})}>${this._tr("sensors.guidedTest.actions.inaccessible", "Inaccessible")}</button><button @click=${() => this._command("skip", {sensor_id:item.sensor_id})}>${this._tr("sensors.guidedTest.actions.skip", "Skip")}</button>`:html`<button @click=${() => this._command("retest_sensor", {sensor_id:item.sensor_id})}>${this._tr("sensors.guidedTest.actions.retest", "Retest")}</button>`}</div></div>`)}</div>` : this._renderPhase(s)}
-      </div><section class="card" style="margin-top:16px"><h3>${this._tr("sensors.guidedTest.events", "Recent observations")}</h3><div class="event-list">${[...(s.events||[])].reverse().slice(0,25).map(event => html`<div class="event"><span class="muted">${this._time(event.ts)}</span><span>${this._eventLabel(event.type)} ${event.sensor_id || event.user_name || ""}</span></div>`)}</div></section>`;
+      <div class="phase-body">${s.phase === "walk_test" ? html`<div class="sensor-list">${items.map(item => html`<div class="sensor-row"><div><strong>${item.name}</strong><span class="muted">${this._sensorType(item.sensor_type)} · ${this._observationList(item.requires, " + ")} · ${this._observationList(item.observed) || this._tr("sensors.guidedTest.waiting", "Waiting for physical activity")}</span></div><div class="actions"><span class=${`badge ${item.status}`}>${this._statusLabel(item.status)}</span>${item.status !== "passed" ? html`<button @click=${() => this._command("needs_review", {sensor_id:item.sensor_id})}>${this._tr("sensors.guidedTest.actions.needsReview", "Needs review")}</button><button @click=${() => this._command("inaccessible", {sensor_id:item.sensor_id})}>${this._tr("sensors.guidedTest.actions.inaccessible", "Inaccessible")}</button><button @click=${() => this._command("skip", {sensor_id:item.sensor_id})}>${this._tr("sensors.guidedTest.actions.skip", "Skip")}</button>`:html`<button @click=${() => this._command("retest_sensor", {sensor_id:item.sensor_id})}>${this._tr("sensors.guidedTest.actions.retest", "Retest")}</button>`}</div></div>`)}</div>` : this._renderPhase(s)}
+      </div><section class="card" style="margin-top:16px"><h3>${this._tr("sensors.guidedTest.events", "Recent observations")}</h3><div class="event-list">${[...(s.events||[])].reverse().slice(0,25).map(event => html`<div class="event"><span class="muted">${this._time(event.ts)}</span><span>${this._eventLabel(event.type)} ${this._eventSubject(event)}</span></div>`)}</div></section>`;
   }
   _renderPhaseResult(result) {
     if (!result) return html``;
+    // A test RUBISE ran itself carries technical English details for the
+    // exported report. On screen, the outcome and what was tested are enough.
     const evidence = result.evidence || {};
-    return html`<div class="alert" style="margin-top:14px"><strong>${this._statusLabel(result.status)}</strong> · ${result.summary || result.limitations || ""}
-      ${Object.keys(evidence).length ? html`<div class="evidence">${Object.entries(evidence).filter(([, value]) => typeof value !== "object").map(([key, value]) => html`<div class="evidence-row"><span class="muted">${key.replaceAll("_", " ")}</span><span>${String(value)}</span></div>`)}</div>` : ""}
-    </div>`;
+    const detail = Object.keys(evidence).length
+      ? evidence.target_name || evidence.device_name || evidence.mode_name || ""
+      : result.summary || result.limitations || "";
+    return html`<div class="alert" style="margin-top:14px"><strong>${this._statusLabel(result.status)}</strong>${detail ? html` · ${detail}` : ""}</div>`;
   }
 
   _reviewControls(phase) {
@@ -536,7 +552,7 @@ class RubiseGuidedTestDialog extends LitElement {
   }
   _printReport(report) {
     const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
-    const items = Object.values(report.items || {}).map(item => `<tr><td>${escape(item.name)}</td><td>${escape(item.sensor_type)}</td><td>${escape(this._statusLabel(item.status))}</td><td>${escape((item.observed || []).join(", "))}</td></tr>`).join("");
+    const items = Object.values(report.items || {}).map(item => `<tr><td>${escape(item.name)}</td><td>${escape(this._sensorType(item.sensor_type))}</td><td>${escape(this._statusLabel(item.status))}</td><td>${escape(this._observationList(item.observed))}</td></tr>`).join("");
     const heading = [
       this._tr("sensorAlerts.fields.sensor", "Sensor"),
       this._tr("sensors.fields.sensorType", "Sensor type"),

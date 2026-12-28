@@ -263,6 +263,13 @@ class HouseholdCloudTransport:
                 return None
         return self.senders[kind]
 
+    async def set_home_firebase(self, service_account, google_services):
+        """Save the household's Firebase project once Google accepts its key."""
+        from .mobile_home_firebase import check_settings
+        from .mobile_push_services import home_firebase_settings
+        await check_settings(self._session, home_firebase_settings(service_account, google_services))
+        await self.settings.set_home_firebase(service_account, google_services)
+
     def available(self, service):
         """Whether HA can carry alerts through this service right now."""
         if not isinstance(service, dict) or not self.settings.offers(service):

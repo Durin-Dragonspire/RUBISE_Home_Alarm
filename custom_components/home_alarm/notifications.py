@@ -2024,7 +2024,7 @@ def _prepare_notification_delivery(
         message = wording["message"]
     if (context or {}).get("force_notification_test"):
         title = str((context or {}).get("notification_title") or "RUBISE Home Alarm test")
-        message = str((context or {}).get("notification_message") or "Critical notification override test.")
+        message = str((context or {}).get("notification_message") or "This is only a test. Notifications from RUBISE reach this device.")
     payload = _build_payload(
         title,
         message,

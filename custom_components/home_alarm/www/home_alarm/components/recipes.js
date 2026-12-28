@@ -1,14 +1,14 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import "./rubise_button.js?v=3";
-import "./form_controls.js?v=10";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import "./rubise_button.js?v=4";
+import "./form_controls.js?v=11";
 import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=13";
+import "./context_help_dialog.js?v=14";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import "./rubise_dialog.js?v=3";
-import "./home_zone_map.js?v=4";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import "./rubise_dialog.js?v=5";
+import "./home_zone_map.js?v=5";
 
 import {
   formatAlarmState,
@@ -17,7 +17,7 @@ import {
   formatTime,
   formatTimeRange,
   getLit,
-} from "../utils.js?v=31";
+} from "../utils.js?v=33";
 
 const { LitElement, html, css } = getLit();
 
@@ -263,6 +263,12 @@ function actionFromStorage(action) {
   };
 }
 
+/** Whether the server can create the matching end action by itself. */
+function canSwitchBack(action) {
+  return action.type === "service" && !["scene", "script"].includes(action.domain)
+    && ["turn_on", "media_play"].includes(action.service);
+}
+
 function actionToStorage(action) {
   const uiType = action.ui_type || action.type || "device";
   if ((action.type || "service") === "event" || uiType === "event") {
@@ -328,6 +334,8 @@ class HomeAlarmRecipes extends LitElement {
     _error:      { state: true },
     _testResult: { state: true },
     _locationGuideResult: { state: true },
+    _registeringTarget: { state: true },
+    _registeredHere: { state: true },
     _locationSimulationResult: { state: true },
     _now:        { state: true },
     _helpOpen:   { state: true },
@@ -1457,14 +1465,81 @@ class HomeAlarmRecipes extends LitElement {
         if (!(a.service_name || a.service)?.trim()) return t("recipes.vacation.validation.actionRequired");
         const jsonErr = this._jsonErrorForAction(a);
         if (jsonErr) return jsonErr;
-      } else if (uiType === "scene_script") {
-        if (!a.entity_id?.trim()) return t("recipes.vacation.validation.actionRequired");
       } else {
         if (!a.entity_id?.trim()) return t("recipes.vacation.validation.actionRequired");
-        if (!a.service?.trim())   return t("recipes.vacation.validation.actionRequired");
+        // RUBISE only runs actions on registered devices, so saving this
+        // would leave a siren that stays silent when the alarm sounds.
+        const unregistered = this._unregisteredTarget(a);
+        if (unregistered) {
+          return t(this.hass?.states?.[unregistered]
+            ? "recipes.results.action_target_not_registered"
+            : "recipes.actions.entityNotFound");
+        }
+        if (uiType !== "scene_script" && !a.service?.trim()) return t("recipes.vacation.validation.actionRequired");
       }
     }
     return null;
+  }
+
+  /** The entity of a device or scene action that isn't an Alarm Action yet. */
+  _unregisteredTarget(action) {
+    const uiType = action?.ui_type || ((action?.type || "service") === "event" ? "event" : "device");
+    if (uiType === "event" || uiType === "ha_service") return "";
+    if (action.advanced_manual === true && action.risk_acknowledged === true) return "";
+    const entityId = (action.entity_id || "").trim();
+    if (!entityId) return "";
+    const known = (this.config?.sensor_manager?.action_targets ?? [])
+      .some(target => target?.type !== "event" && (target?.entity_id === entityId
+        || (action.target_id && target?.id === action.target_id)));
+    return known || this._registeredHere?.has(entityId) ? "" : entityId;
+  }
+
+  async _registerActionTarget(entityId) {
+    if (this._registeringTarget) return;
+    const t = this.t || ((key) => key);
+    this._registeringTarget = entityId;
+    this._error = null;
+    const name = this.hass?.states?.[entityId]?.attributes?.friendly_name || entityId;
+    const domain = inferDomain(entityId);
+    // One ID per entity, so a retry after a lost answer adds no twin.
+    this._newTargetIds ??= new Map();
+    if (!this._newTargetIds.has(entityId)) {
+      this._newTargetIds.set(entityId, `target_${globalThis.crypto?.randomUUID?.().replace(/-/g, "") || Math.random().toString(36).slice(2)}`);
+    }
+    try {
+      await this.hass.callApi("POST", "home_alarm/device_capabilities/register_target", {
+        id: this._newTargetIds.get(entityId),
+        entity_id: entityId,
+        friendly_name: name,
+        name,
+        domain,
+        category: domain,
+        preferred_action: "turn_on",
+        auto_added: false,
+      });
+      this._registeredHere = new Set([...(this._registeredHere ?? []), entityId]);
+      this.dispatchEvent(new CustomEvent("reload-config", { bubbles: true, composed: true }));
+    } catch (error) {
+      this._error = error?.body?.message || error?.body?.error || error?.message || t("errors.saveFailed");
+    } finally {
+      this._registeringTarget = "";
+    }
+  }
+
+  _renderUnregisteredTarget(action) {
+    const t = this.t || ((key) => key);
+    const entityId = this._unregisteredTarget(action);
+    if (!entityId || !this.hass?.states?.[entityId]) return "";
+    return html`
+      <ha-alert class="full" alert-type="warning">
+        ${t("recipes.results.action_target_not_registered")}
+        <div>
+          <rubise-button outlined ?disabled=${Boolean(this._registeringTarget)} @click=${() => this._registerActionTarget(entityId)}>
+            ${t("devices.actions.registerAsTarget")}
+          </rubise-button>
+        </div>
+      </ha-alert>
+    `;
   }
 
   // ── Smart Arm Triggers ───────────────────────────────────────────
@@ -2086,7 +2161,7 @@ class HomeAlarmRecipes extends LitElement {
     const connection = this.hass?.connection;
     this._error = null;
     try {
-      const module = await import("./location_map_dialog.js?v=9");
+      const module = await import("./location_map_dialog.js?v=10");
       if (!this._viewRequestIsCurrent(generation, connection) || requestId !== this._locationMapRequestId) return;
       const dialog = await module.openLocationMapDialog({
         hass: this.hass,
@@ -5331,6 +5406,14 @@ class HomeAlarmRecipes extends LitElement {
       return;
     }
 
+    // Without end actions the server switches the same devices off again. It
+    // can't undo a scene, a script, an event or a toggle, so those need one.
+    const generateEnd = Boolean(f.end_time) && !storedEndActions.length;
+    if (generateEnd && !storedActions.every(canSwitchBack)) {
+      this._error = t("recipes.issues.no_end_action");
+      return;
+    }
+
     const record = {
       id: this._dialog.id ?? uuid(),
       name: f.name.trim(),
@@ -5341,7 +5424,7 @@ class HomeAlarmRecipes extends LitElement {
       start_time: f.start_time,
       end_time: f.end_time || null,
       start_actions: storedActions,
-      end_actions: f.end_time ? storedEndActions : [],
+      ...(generateEnd ? {} : { end_actions: f.end_time ? storedEndActions : [] }),
       ...(f.limit_dates ? { date_range: { start_date: f.start_date, end_date: f.end_date } } : {}),
       random_offset_minutes: offset,
     };
@@ -5769,6 +5852,7 @@ class HomeAlarmRecipes extends LitElement {
             <div class="entity-hint">
               ${t("recipes.actions.helpers.sceneScript")}
             </div>
+            ${this._renderUnregisteredTarget(action)}
           </div>
         ` : html`
           <div class="recipe-action-grid">
@@ -5842,6 +5926,7 @@ class HomeAlarmRecipes extends LitElement {
                   ${t("recipes.actions.state")}: <strong>${this.hass.states[action.entity_id].state}</strong>
                 </div>`
               : action.entity_id ? html`<div class="entity-hint" style="color:var(--rubise-warning-text)">${t("recipes.actions.entityNotFound")}</div>` : ""}
+            ${this._renderUnregisteredTarget(action)}
 
             ${caps ? html`
               <div class="param-row">

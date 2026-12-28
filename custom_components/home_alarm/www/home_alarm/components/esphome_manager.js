@@ -1,14 +1,14 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import "./rubise_button.js?v=3";
-import "./form_controls.js?v=10";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import "./rubise_button.js?v=4";
+import "./form_controls.js?v=11";
 import { ModalFocusController } from "./modal_focus_controller.js?v=1";
 import { stableOperation, submitDialogMutation } from "./dialog_commit.js?v=4";
 
-import { formatLocalizedApiError, getLit } from "../utils.js?v=31";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import "./rubise_dialog.js?v=3";
+import { formatLocalizedApiError, getLit } from "../utils.js?v=33";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import "./rubise_dialog.js?v=5";
 
 const { LitElement, html, css } = getLit();
 
@@ -1121,7 +1121,7 @@ class HomeAlarmESPHomeManager extends LitElement {
     const viewEpoch = this._viewEpoch;
     this._helpError = "";
     try {
-      await import("./esphome_help.js?v=6");
+      await import("./esphome_help.js?v=7");
       if (!this._isViewCurrent(viewEpoch) || this._section !== "help") return;
       this._helpLoaded = true;
     } catch (error) {
@@ -1452,7 +1452,7 @@ class HomeAlarmESPHomeManager extends LitElement {
   async _openReaderTest(device = null) {
     const context = this._viewContext();
     try {
-      const module = await import("./guided_test_dialog.js?v=13");
+      const module = await import("./guided_test_dialog.js?v=15");
       if (!this._isContextCurrent(context)) return;
       await module.openGuidedTestDialog({
         hass: context.hass,

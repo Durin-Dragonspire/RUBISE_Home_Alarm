@@ -2074,7 +2074,7 @@ export default {
         "sections": {
           "overview": {
             "title": "What zones do",
-            "body": "A zone groups managed alarm sensors so each mode can enable the group and apply one timing policy. A sensor can belong to only one named zone at a time.",
+            "body": "A zone groups managed alarm sensors so each mode can enable the group and apply one timing policy. A sensor can belong to more than one named zone.",
             "body2": "Zone names are for people; RUBISE keeps a stable internal zone key when you rename an existing zone.",
             "bullet1": "Use zones that match protection behavior, such as Entrance, Perimeter, Interior, or a floor or area.",
             "bullet2": "A zone can be empty while devices are being planned or replaced.",
@@ -2084,16 +2084,16 @@ export default {
             "title": "Unassigned sensors",
             "body": "Unassigned is the calculated group of managed sensors that do not belong to any named zone. It is not a stored zone that can be renamed or deleted.",
             "bullet1": "Each mode can protect or ignore Unassigned independently.",
-            "bullet2": "Deleting a named zone moves its former sensors into Unassigned automatically.",
+            "bullet2": "When a named zone is deleted, its sensors with no other zone become Unassigned automatically.",
             "bullet3": "New sensors remain Unassigned until you deliberately place them in a named zone.",
             "warning": "Do not assume an unassigned sensor is ignored. The default mode policy may protect Unassigned."
           },
           "membership": {
             "title": "Add, rename, move, and delete",
-            "body": "Adding or editing a zone claims the selected sensors. If a selected sensor belonged to another zone, RUBISE removes it from the old zone so one-sensor-one-zone membership is preserved.",
+            "body": "Adding or editing a zone sets which sensors it contains. Selected sensors also stay in any other named zones they belong to.",
             "bullet1": "Renaming keeps the existing internal zone key and sensor membership.",
             "bullet2": "Moving a sensor changes which zone policy and per-zone delay apply to future events.",
-            "bullet3": "Deleting removes the named zone and leaves its sensors Unassigned.",
+            "bullet3": "Deleting removes the named zone. Sensors with no other zone become Unassigned.",
             "bullet4": "Deleting a zone does not delete its sensors or their activity history.",
             "warning": "Current deletion does not automatically rewrite every saved mode delay reference. Review and save affected modes after deletion."
           },
@@ -2103,7 +2103,7 @@ export default {
             "bullet1": "A sensor moved to another zone immediately follows the destination zone's mode policy.",
             "bullet2": "A newly created zone without an explicit older mode setting is treated as active.",
             "bullet3": "A renamed zone keeps its policy because the internal key is unchanged.",
-            "bullet4": "A deleted zone disappears from the Zones UI; its sensors follow Unassigned policy.",
+            "bullet4": "A deleted zone disappears from the Zones UI; its sensors with no other zone follow Unassigned policy.",
             "example": "Example: moving an interior motion sensor into Entrance can give it an entry delay in Away mode if Entrance has a delayed override."
           },
           "behavior": {
@@ -2127,7 +2127,7 @@ export default {
           "testing": {
             "title": "Test zone changes safely",
             "body": "After editing zones, verify the resulting policy from both the Zones and Modes pages before arming normally.",
-            "bullet1": "Expand each zone and confirm every sensor appears exactly once.",
+            "bullet1": "Expand each zone and confirm it contains the sensors you expect.",
             "bullet2": "Check the Unassigned list for sensors moved by a deletion or incomplete edit.",
             "bullet3": "Open every enabled mode and confirm active zones and per-zone delays.",
             "bullet4": "Arm a controlled test mode and activate one representative sensor per changed zone.",
@@ -2229,7 +2229,9 @@ export default {
       },
       "enabledLabel": "Enabled",
       "disabledLabel": "Disabled",
-      "typeToConfirm": "Type the phrase to confirm"
+      "typeToConfirm": "Type the phrase to confirm",
+      "ok": "OK",
+      "hide": "Hide"
     },
     "settingsSave": {
       "saved": "Saved",
@@ -2355,7 +2357,16 @@ export default {
       "transitionRecovered": {
         "title": "Alarm transition recovered",
         "message": "The previous arming operation did not complete and the alarm was returned to Disarmed."
-      }
+      },
+      "adminPinNotEntered": "Not saved. This change needs an admin PIN.",
+      "adminPinWrong": "Not saved. That admin PIN is wrong.",
+      "door_side_unknown": "RUBISE didn't hear the door clearly. Open or close it once, then answer again.",
+      "integrated_rf_bridge_disabled": "RF Bridge is off. Turn it on in RF Bridge Settings.",
+      "notifications_disabled": "Notifications are turned off. Turn them on in Notifications.",
+      "notification_device_disabled": "This device doesn't receive RUBISE alerts yet. Enable it first.",
+      "no_enabled_notification_targets": "No device is enabled for notifications yet.",
+      "pin_already_in_use": "This PIN is already in use. Choose a different one.",
+      "invalid_pin_format": "A PIN has 4 to 10 digits."
     },
     "overview": {
       "currentState": "Current state",
@@ -2781,6 +2792,14 @@ export default {
             "title": "A system health check failed",
             "description": "One subsystem could not calculate its current health.",
             "impact": "Other health results remain valid, but this subsystem's state is unknown."
+          },
+          "noProtectingSensors": {
+            "title": "No sensor protects your home",
+            "description": "You have sensors, but no enabled arm mode uses any of them.",
+            "impact": "Arming won't detect anything until a mode watches a zone with sensors in it."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Alert rules with nobody to tell: {{count}}."
           }
         }
       },
@@ -3124,8 +3143,8 @@ export default {
           "camerasEmpty": "No managed cameras yet."
         },
         "sensorsGuide": {
-          "title": "Sensors are the managed registry",
-          "description": "Every alarm input eventually becomes a managed sensor. Different tabs create those sensors in different ways.",
+          "title": "Add your sensors",
+          "description": "The alarm only reacts to sensors you add. Choose where yours come from.",
           "pathsTitle": "Where sensors come from",
           "assignReminder": "After sensors exist, assign them to zones and confirm Arm Home / Arm Away covers those zones.",
           "paths": {
@@ -3379,6 +3398,7 @@ export default {
           "label": "Card theme",
           "description": "Choose the color style used by the Overview alarm card.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "auto": "Auto",
             "blue": "Blue",
@@ -3759,7 +3779,8 @@ export default {
         "credentialUpdateFailed": "Failed to update credential",
         "credentialRemoveFailed": "Failed to remove credential",
         "credentialCancelFailed": "Failed to cancel enrollment",
-        "fingerprint_slot_in_use": "Another fingerprint now uses this slot. Delete this one and enroll the finger again."
+        "fingerprint_slot_in_use": "Another fingerprint now uses this slot. Delete this one and enroll the finger again.",
+        "enrollment_active": "Another enrollment is still running. Cancel it first, or wait until it ends."
       },
       "lockout": {
         "enable": "Enable lockout",
@@ -4121,7 +4142,9 @@ export default {
           "storage_write_failed": "The module could not save the fingerprint template. Check the module and retry.",
           "sensor_error": "The fingerprint sensor rejected the enrollment operation. Check its connection and try again.",
           "device_failed": "The fingerprint module could not complete enrollment.",
-          "fingerprint_slot_owned": "This fingerprint is already registered to a RUBISE user. Nothing was changed."
+          "fingerprint_slot_owned": "This fingerprint is already registered to a RUBISE user. Nothing was changed.",
+          "wrong_reader_named": "That scan came from {{reader}}. Scan on the selected reader, or cancel and choose {{reader}} instead.",
+          "wrong_reader_disabled": "That scan came from {{reader}}, which is turned off. Cancel, enable {{reader}} under Reader bindings, then enroll again and choose it."
         },
         "tagReaderChoiceHelp": "Choose the reader you will scan the tag on. After you start enrollment, scan the tag twice.",
         "tagScanFirst": "Scan the tag on the selected reader.",
@@ -4183,7 +4206,9 @@ export default {
         "safeguardTurnOn": "Turn on the household safeguard",
         "safeguardTurnOff": "Turn off the household safeguard",
         "safeguardOffWarning": "With the safeguard off, marking everyone Absent means nobody is told if the alarm goes off."
-      }
+      },
+      "pinRule": "A PIN has 4 to 10 digits.",
+      "guestCannotDisarm": "A guest can arm but not disarm. Choose User if they need to come in while the alarm is on."
     },
     "sos": {
       "title": "SOS / Duress",
@@ -4285,7 +4310,9 @@ export default {
         "adminPinDialogHelp": "Enter an existing admin PIN to authorize this emergency PIN change.",
         "newDuressPin": "New Duress PIN",
         "newSosPin": "New SOS PIN",
-        "newIncidentControlPin": "New SOS incident control PIN"
+        "newIncidentControlPin": "New SOS incident control PIN",
+        "defaultPinChanged": "The default PIN has been changed.",
+        "offWarning": "SOS / Duress is off, so these PINs don't do anything yet."
       },
       "notifications": {
         "title": "Notifications and escalation",
@@ -4795,7 +4822,7 @@ export default {
       "manageSensors": "Manage sensors",
       "assignSensors": "Assign sensors",
       "reviewModes": "Review modes",
-      "unassignedWarning": "These sensors are not protected through a normal zone. Assign them before relying on an armed mode.",
+      "unassignedWarning": "These sensors have no zone, so they count in every arm mode. Choose a zone for each one.",
       "unassignedEmpty": "All discovered sensors are assigned",
       "unassignedHelp": "New sensors that are not yet assigned will appear here.",
       "sensorPickerHelp": "Choose the sensors protected by this zone. A sensor may belong to more than one normal zone.",
@@ -4843,7 +4870,15 @@ export default {
       },
       "sensorCount_one": "{{count}} sensor",
       "unassignedDescription_one": "{{count}} sensor not in any zone",
-      "modeCount_one": "{{count}} active mode"
+      "modeCount_one": "{{count}} active mode",
+      "chooseZone": "Choose a zone",
+      "elsewhere": {
+        "updated": "This zone was just changed somewhere else. Those changes are now shown here too.",
+        "conflict": "This was also changed somewhere else: {{changes}}. Saving keeps your version.",
+        "deleted": "This zone was deleted somewhere else. Close this window to continue."
+      },
+      "alertOnlyMember": "Alert-only now: it notifies but doesn't sound the alarm. Tick it to move it into this zone.",
+      "zoneNameTaken": "There is already a zone called \"{{name}}\". Choose another name."
     },
     "sensorTypes": {
       "door": "Door",
@@ -5350,7 +5385,8 @@ export default {
           "jsonStatePathRequired": "JSON state path is required",
           "payloadMappingOverlap": "The same normalized value cannot mean both active and inactive: {{values}}",
           "invalidNumber": "Enter a whole number from 0 to {{max}}."
-        }
+        },
+        "entityMissing": "Home Assistant has no entity called {{entity}}. Check the spelling. Until it exists, this sensor doesn't protect anything."
       },
       "mqttHealth": {
         "inputOff": "MQTT sensor input is off. MQTT sensors are ignored until it is on.",
@@ -5913,13 +5949,13 @@ export default {
       "lifecycle": {
         "sections": {
           "enabled": "Enabled rules",
-          "temporarily_suspended": "Temporarily suspended by removed devices",
+          "temporarily_suspended": "Temporarily suspended",
           "user_disabled": "Disabled by user",
           "needs_attention": "Needs attention / manual repair"
         },
         "descriptions": {
           "enabled": "These rules are intended to run and have no removed-device dependency blocker.",
-          "temporarily_suspended": "These intended-enabled rules cannot currently resolve an active notification target. Restore and enable a removed device, or edit the targets.",
+          "temporarily_suspended": "These rules are on, but can't send anything right now. Each one says what it is waiting for.",
           "user_disabled": "These rules were disabled by an administrator and are never enabled automatically.",
           "needs_attention": "Recovery is no longer safe or possible. Review and save a valid replacement target before enabling the rule."
         },
@@ -5929,7 +5965,8 @@ export default {
         },
         "blockedBy": "Blocked by notification device dependency: {{devices}}",
         "unknownDevice": "removed or disabled target",
-        "openDevices": "Open Devices"
+        "openDevices": "Open Devices",
+        "noPhone": "Nobody would be told. Turn on a phone in Devices, or edit the rule and choose who to tell."
       },
       "deviceRules": {
         "help": "Rules created by managed devices, such as an ESPHome alarm panel. Edit them here or on the device.",
@@ -6075,7 +6112,8 @@ export default {
           "addManualAlarmSensor": "Add manual alarm sensor",
           "manageInMqttManager": "Manage in MQTT Manager",
           "manageInRfBridge": "Manage in RF Bridge"
-        }
+        },
+        "typesHelp": "What do these types mean?"
       },
       "eventSources": {
         "title": "Event Sources",
@@ -8987,7 +9025,7 @@ export default {
       },
       "pushServices": {
         "title": "Push services",
-        "description": "How cloud alerts reach phones when RUBISE isn't connected to Home Assistant. Each phone chooses under Settings > Delivery. Alerts are end-to-end encrypted whichever service carries them.",
+        "description": "How cloud alerts reach phones when RUBISE isn't connected to Home Assistant. Each phone chooses under Settings > Advanced > Delivery readiness > Push service. Alerts are end-to-end encrypted whichever service carries them.",
         "saved": "Saved. Phones can now choose this home's Firebase project.",
         "removed": "Removed. Phones using it fall back to Local only until they choose another service.",
         "updated": "Updated.",
@@ -9020,6 +9058,8 @@ export default {
           "projectMismatch": "The two files belong to different Firebase projects.",
           "keyInvalid": "That isn't a Firebase service-account key file.",
           "clientInvalid": "That google-services.json has no Android app for eu.rubise.homealarm.",
+          "keyRefused": "Google refused this key. Check that it's still active and may send with Firebase Cloud Messaging.",
+          "googleUnreachable": "Google couldn't check this key, so nothing was changed. Check Home Assistant's internet connection and try again.",
           "failed": "Push services could not be changed. Try again.",
           "filesRequired": "Choose both files.",
           "fileTooLarge": "These files are never larger than 64 KB.",
@@ -9204,7 +9244,7 @@ export default {
             "intro": "A paired contact can be recognized before RUBISE confidently knows which observation means open or closed.",
             "points": {
               "1": "Use deliberate open and close cycles during pairing and avoid moving other RF devices.",
-              "2": "Mapping pending means ownership exists but directional meaning is still uncertain.",
+              "2": "\"Open/closed not known yet\" means RUBISE recognizes the sensor but not which signal means open.",
               "3": "Do not manually force a state mapping from a single observation.",
               "4": "Test both transitions in live activity before relying on open/closed history."
             }
@@ -9235,7 +9275,7 @@ export default {
             "summary": "Read evidence, suppression, and policy blockers without exposing raw household signals.",
             "intro": "Diagnostics explain recognition quality and why an observation did or did not become an activation.",
             "points": {
-              "1": "Mapping pending and no trigger anchor indicate incomplete learning.",
+              "1": "\"Open/closed not known yet\" and no trigger anchor indicate incomplete learning.",
               "2": "Mode blocked means recognition succeeded but alarm policy prevented a trigger.",
               "3": "Suppressed usually indicates duplicate burst or non-triggering companion traffic.",
               "4": "Needs review, anomaly, and code evidence require deliberate human interpretation.",
@@ -9470,7 +9510,7 @@ export default {
         },
         "noWarnings": "No RF Bridge sensor warnings.",
         "warningGroups": {
-          "mappingPending": "Mapping pending",
+          "mappingPending": "Open/closed not known yet",
           "modeBlocked": "Mode blocked",
           "suppressed": "Suppressed",
           "needsReview": "Needs review",
@@ -9625,9 +9665,9 @@ export default {
         "mappingSource": "Mapping source",
         "transitions": "Transitions",
         "longIdleResolutions": "Long idle resolutions",
-        "bucketA": "Bucket A",
+        "bucketA": "Signal A",
         "bucketAHelp": "Current state bucket A",
-        "bucketB": "Bucket B",
+        "bucketB": "Signal B",
         "bucketBHelp": "Current state bucket B",
         "seedBucketA": "Seed bucket A",
         "seedBucketAHelp": "Initial A-side pairing seeds",
@@ -9724,7 +9764,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Mapping pending",
+          "label": "Open/closed not known yet",
           "description": "This sensor still needs review before RUBISE can fully classify its RF activity.",
           "effect": "The sensor may be recognized, but some behavior may not be trusted yet.",
           "recommendedAction": "Open Sensors and review the sensor mapping."
@@ -9795,7 +9835,7 @@ export default {
       },
       "warningFilters": {
         "override": "Override",
-        "mapping_pending": "Mapping pending",
+        "mapping_pending": "Open/closed not known yet",
         "suppressed": "Suppressed",
         "mode_blocked": "Mode blocked",
         "unresolved": "Unresolved",
@@ -9959,7 +9999,20 @@ export default {
           "failed": "Failed",
           "duplicate": "Duplicate"
         },
-        "sharedCodesWarning": "Also used by another sensor: {{codes}}. These codes never trigger this sensor."
+        "sharedCodesWarning": "Also used by another sensor: {{codes}}. These codes never trigger this sensor.",
+        "openSettings": "Open RF settings",
+        "signalsHeard": "Signals heard: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE heard no signal. Check that the RF module is online, move the sensor closer and try again.",
+          "tooFew": "RUBISE didn't hear enough clear signals. Trigger the sensor 3 or 4 times, a few seconds apart, and try again."
+        },
+        "doorNow": {
+          "question": "Is the door open or closed right now?",
+          "help": "This tells RUBISE which signal means open, so closing the door never looks like opening it.",
+          "notSure": "Not sure",
+          "savedOpen": "Saved: the door is open.",
+          "savedClosed": "Saved: the door is closed."
+        }
       },
       "actions": {
         "startPairing": "Start pairing",
@@ -10881,7 +10934,87 @@ export default {
         "visualGuideDisplayBusSensor": "Visual guide for the display bus and the sensor LED outputs currently assigned in the builder.",
         "visualGuideEsp32RelayBoard": "Visual guide for the ESP32 relay board and the RF receiver wiring path.",
         "wakeDisplayShowState": "Wake display / show state",
+        "wiringBoardPins": "Pins on your board",
+        "wiringBoardPinsHelp": "Count the pins along both edges of your board and pick the same number here.",
+        "wiringBuiltInScreen": "Built into the board, nothing to connect.",
+        "wiringChoiceCaution": "{{net}}, also used by the ESP32 itself",
+        "wiringChoiceSwap": "{{net}}, swap with {{pin}}",
+        "wiringChoosePin": "Choose a pin",
+        "wiringClear": "Clear ticks",
+        "wiringFit": "Fit to window",
+        "wiringFixAll": "Fix all",
+        "wiringFixMove": "Move to {{pins}}",
+        "wiringFixScreen": "Use these pins",
+        "wiringFixUse": "Use {{pins}}",
+        "wiringGenericBoard": "RUBISE does not know where the pins are on this board, so it only lists the ones in use. Go by the names printed on the board.",
+        "wiringIntro": "Point at a wire, a pin or a part to follow it. Tick each connection off as you make it.",
+        "wiringIssueBoot": "The ESP32 also checks these pins when it starts: {{pins}}. If the board won't start with everything connected, move one of them to another pin.",
+        "wiringIssueBuiltIn": "The screen on this board is wired to fixed pins, so the settings must match: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} is used more than once: {{parts}}.",
+        "wiringIssueConsole": "The USB connection also uses these pins: {{pins}}. Uploading by USB can fail while something is connected to them.",
+        "wiringIssueFlash": "{{pin}} belongs to the ESP32's own memory and can't be used.",
+        "wiringIssueInputOnly": "{{pin}} can only read signals, so it can't drive {{parts}}.",
+        "wiringIssueMissing": "{{pin}} has no pin yet.",
+        "wiringIssueNoPull": "{{pin}} has no pull resistor inside the ESP32, so {{parts}} would need one added by hand.",
+        "wiringIssueNotOnBoard": "{{pin}} is not among the pins of this board.",
+        "wiringIssueOctal": "Boards with extra memory (their module name ends in R8 or R16) use these pins for it: {{pins}}. Check yours before you connect anything there.",
+        "wiringMove": "{{pin}} is on {{net}}. Pick a lit pin to move it. Green pins are free. Orange ones are taken by another wire, which then swaps places, or have a second job on the ESP32.",
+        "wiringMoveMissing": "{{pin}} has no pin yet. Pick one of the lit pins.",
+        "wiringMoveNone": "No other pin on this board suits {{pin}}.",
+        "wiringMoveTo": "Move to",
+        "wiringNeedBaseResistor": "1 kΩ resistor, for the transistor",
+        "wiringNeedBreadboard": "Breadboard, or a circuit board to solder on",
+        "wiringNeedButton": "Push button",
+        "wiringNeedBuzzer3": "Active buzzer, 3.3 V",
+        "wiringNeedBuzzer5": "Active buzzer, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "220–330 Ω resistor, for the LEDs",
+        "wiringNeedPullResistor": "10 kΩ resistor, for pins without one inside",
+        "wiringNeedRgbAnode": "RGB LED, common anode",
+        "wiringNeedRgbCathode": "RGB LED, common cathode",
+        "wiringNeedTransistor": "NPN transistor, such as a BC547 or 2N2222",
+        "wiringNeedUsb": "USB cable that also carries data, not only power",
+        "wiringNeedWires": "Jumper wires, or a few more",
+        "wiringNeeds": "What you need",
+        "wiringNoFreePin": "No free pin is left for this. Turn off a part, or use a board with more pins.",
+        "wiringNotConnected": "Not connected",
+        "wiringPinCount": "{{count}} pins",
+        "wiringPlaceLeft": "Left edge of the board, pin {{hole}} from the antenna end",
+        "wiringPlaceLeftInner": "Left side, inner row, pin {{hole}} from the antenna end",
+        "wiringPlaceRight": "Right edge of the board, pin {{hole}} from the antenna end",
+        "wiringPlaceRightInner": "Right side, inner row, pin {{hole}} from the antenna end",
         "wiringPreview": "Wiring preview",
+        "wiringPrint": "Print",
+        "wiringPrintCheck": "Check before you connect anything",
+        "wiringPrintPart": "Part",
+        "wiringPrintPin": "Pin on the part",
+        "wiringPrintPlace": "Where to find it",
+        "wiringPrintProblems": "Solve these problems before you connect anything",
+        "wiringPrintTarget": "Connects to",
+        "wiringPrintWires": "Connections",
+        "wiringProgress": "{{done}} of {{total}} connected",
+        "wiringRail": "{{net}} rail",
+        "wiringRailHint": "A rail is one long line of a breadboard, or a small connector block. One wire from the board feeds it, and every part that needs {{net}} connects to it.",
+        "wiringRails": "Power rails",
+        "wiringResistor": "A 220–330 Ω resistor in series with each color",
+        "wiringSave": "Save picture",
+        "wiringStepBack": "Back",
+        "wiringStepCount": "Wire {{step}} of {{total}}",
+        "wiringStepDone": "Done, next",
+        "wiringStepPower": "Keep the board unplugged while you connect the wires.",
+        "wiringStepSkip": "Skip",
+        "wiringSteps": "Wire it step by step",
+        "wiringStepsFinished": "Everything is connected",
+        "wiringStepsFinishedHelp": "Before you plug the board in, check once more that no 3V3 or 5V wire touches GND.",
+        "wiringStepsLeave": "Show everything",
+        "wiringTick": "{{part}}: {{pin}} to {{target}}",
+        "wiringTransistor": "Use an NPN transistor such as a BC547 or 2N2222. The order of its legs (C, B, E) differs between types, so check yours.",
+        "wiringUartCross": "TX and RX cross over between module and board",
+        "wiringVoltageChoice": "Check your module: some need 3.3 V, others 5 V.",
+        "wiringWhichBoard": "Your board",
+        "wiringWhichBoardHelp": "Boards with this id come in more than one shape. Pick the one that looks like yours.",
+        "wiringZoomIn": "Zoom in",
+        "wiringZoomOut": "Zoom out",
         "writePlainValuesYaml": "Write plain values into the YAML",
         "writtenDirectlyMainYaml": "Written directly into the main YAML.",
         "writtenDirectlyMainYamlMust": "Written directly into the main YAML. Must be at least 8 characters.",
@@ -11749,7 +11882,8 @@ export default {
             "high": "High priority",
             "app_default": "App default"
           }
-        }
+        },
+        "textFallback": "Without a text of its own, this event uses your text for \"{{event}}\"."
       },
       "history": {
         "title": "History",
@@ -12695,7 +12829,9 @@ export default {
       "off": "Off",
       "instant": "Instant",
       "delay": "{{seconds}} s to disarm",
-      "unassignedWarning": "No zone: active in every arm mode with no time to disarm. Choose a zone in Zones."
+      "unassignedWarning": "No zone: active in every arm mode, with each mode's own delay. Choose a zone in Zones.",
+      "autoZone": "RUBISE put {{sensor}} in the {{zone}} zone when it first reported.",
+      "changeZone": "Change zone"
     },
     "mqttWizard": {
       "title": "Add MQTT sensor",
@@ -12848,8 +12984,8 @@ export default {
         "notify": "Notify me any time",
         "notifyHelp": "Never sounds the alarm. Sends a notification to {{group}} whenever it triggers, armed or not.",
         "none": "No zone",
-        "noneHelp": "Not recommended: the sensor counts in every arm mode with no time to disarm.",
-        "noneWarning": "Without a zone this sensor is active in every arm mode with no entry delay: {{summary}}.",
+        "noneHelp": "Not recommended: the sensor counts in every arm mode, with that mode's own entry delay.",
+        "noneWarning": "Without a zone this sensor is active in every arm mode: {{summary}}.",
         "suggested": "Suggested",
         "noTargets": "Nobody is in {{group}} yet, so notifications would go nowhere. Add a phone in Notifications.",
         "noAlarmType": "Buttons and remotes never sound the alarm; use them in Recipes."
@@ -12924,7 +13060,7 @@ export default {
           "broker": "Check the broker is running and the MQTT integration can log in.",
           "input": "Turns on the MQTT bridge and per-sensor bindings.",
           "sensors": "The guided setup listens while you trigger each sensor.",
-          "zones": "A sensor without a zone counts in every arm mode with no time to disarm."
+          "zones": "A sensor without a zone counts in every arm mode."
         },
         "fix": {
           "haMqtt": "Set up MQTT",
@@ -13859,7 +13995,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Duress incident active",
+      "title": "SOS emergency active",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -14003,11 +14139,11 @@ export default {
       "message": "Incident {{incident_id}} has been active for {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Duress incident still active",
+      "title": "SOS incident still active",
       "message": "Incident {{incident_id}} has been active for {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Duress incident still active",
+      "title": "SOS incident still active",
       "message": "Incident {{incident_id}} has been active for {{duration_text}}."
     },
     "sos_escalation": {
@@ -14015,8 +14151,8 @@ export default {
       "message": "An SOS / Duress incident is still active after {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Duress escalation",
-      "message": "A duress incident is still active after {{duration_text}}."
+      "title": "SOS escalation",
+      "message": "An SOS / Duress incident is still active after {{duration_text}}."
     },
     "alarm_action_silence_accepted": {
       "title": "Siren silenced",

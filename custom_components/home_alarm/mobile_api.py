@@ -12,7 +12,7 @@ from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.components import websocket_api
 
-from .const import DOMAIN
+from .const import DOMAIN, PASSWORD_MIN_LENGTH
 from .mobile_device_manager import MobileDeviceError
 from .mobile_feeds import mobile_activity_feed, mobile_notification_feed
 from .mobile_migration import MobileMigrationCoordinator, MobileMigrationError
@@ -616,6 +616,7 @@ def _panel_enrollment_offer(hass, record: dict | None) -> dict:
     waiting = (record.get("role_request") or {}).get("status") == "pending_approval"
     return {
         "methods": admin_access_for(_manager(hass)).methods(),
+        "admin_password_accepted": admin_access_for(_manager(hass)).admin_password_accepted(),
         "ask": not waiting and (signed_out_panel or (
             record.get("status") == "pending" and not record.get("assigned_user_id"))),
         "suggested_role": "shared_alarm_interface" if signed_out_panel else None,
@@ -676,6 +677,8 @@ async def websocket_profile_current(hass, connection, msg) -> None:
             # still signed in with a PIN to set it.
             "password_required": is_admin,
             "password_missing": bool(principal.user_id) and authority.password_required(principal.user_id),
+            "password_configured": bool(principal.user_id) and authority.password_configured(principal.user_id),
+            "profile_password_min_length": PASSWORD_MIN_LENGTH,
         })
     except (MobileDeviceError, MobileProtocolError) as error:
         _send_safe_error(connection, msg["id"], error)
@@ -906,7 +909,8 @@ async def websocket_register_pending_device(hass, connection, msg) -> None:
         # Here and not in profile discovery: released apps refuse a discovery
         # answer with a key they don't know.
         result = {**result, "panel_enrollment": _panel_enrollment_offer(
-            hass, _devices(hass).get_by_profile(msg["profile_id"]))}
+            hass, _devices(hass).get_by_profile(msg["profile_id"])),
+            "profile_password_min_length": PASSWORD_MIN_LENGTH}
         connection.send_result(msg["id"], result)
         _schedule_native_target_reconciliation(hass)
     except (MobileDeviceError, MobileProtocolError) as error:
@@ -943,9 +947,11 @@ async def websocket_mobile_reenrollment(hass, connection, msg):
             from .mobile_admin_access import admin_access_for
             result["panel_enrollment"] = {
                 "methods": admin_access_for(_manager(hass)).methods(),
+                "admin_password_accepted": admin_access_for(_manager(hass)).admin_password_accepted(),
                 "panel_only": result.pop("panel_only"),
                 "suggested_role": result.pop("previous_role"),
             }
+            result["profile_password_min_length"] = PASSWORD_MIN_LENGTH
         elif operation == "challenge":
             if set(payload) != {"operation", "payload"}:
                 raise MobileDeviceError("invalid_reenrollment_request")
@@ -3483,7 +3489,7 @@ async def websocket_panel_access_challenge(hass, connection, msg):
         },
         {
             vol.Required("method"): "admin_pin",
-            vol.Required("pin"): vol.All(str, vol.Length(max=32)),
+            vol.Required("pin"): vol.All(str, vol.Length(max=128)),
         },
     ),
 })
@@ -3522,7 +3528,7 @@ async def websocket_panel_access_close(hass, connection, msg):
         },
         {
             vol.Required("method"): "admin_pin",
-            vol.Required("pin"): vol.All(str, vol.Length(min=1, max=32)),
+            vol.Required("pin"): vol.All(str, vol.Length(min=1, max=128)),
         },
     ),
 })

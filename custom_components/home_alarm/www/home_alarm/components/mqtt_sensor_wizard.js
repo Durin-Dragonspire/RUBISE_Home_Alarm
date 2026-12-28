@@ -1,20 +1,15 @@
 export {};
 
-import "./rubise_button.js?v=3";
-import "./form_controls.js?v=10";
-import "./rubise_dialog.js?v=3";
-import { formatApiError, formatModeLabel, formatSensorType, getLit } from "../utils.js?v=31";
-import { rubiseStyles } from "./ui_theme.js?v=5";
+import "./rubise_button.js?v=4";
+import "./form_controls.js?v=11";
+import "./rubise_dialog.js?v=5";
+import { formatApiError, formatModeLabel, formatSensorType, getLit } from "../utils.js?v=33";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import { placementFromKey, placementModePolicy, typeCanTriggerAlarm } from "./zone_policy.js?v=6";
 import {
-  isHazardType,
-  modePolicySummary,
-  placementFromKey,
-  placementKey,
-  placementModePolicy,
-  selectableZones,
-  suggestedPlacement,
-  typeCanTriggerAlarm,
-} from "./zone_policy.js?v=4";
+  alertTarget, needsProtectionChoice, placementOptions, protectionChoiceStyles, protectionPayload,
+  renderProtectionChoice, suggestedPlacementKey,
+} from "./protection_choice.js?v=2";
 
 const { LitElement, html, css } = getLit();
 
@@ -136,6 +131,7 @@ class RubiseMqttSensorWizard extends LitElement {
   };
 
   static styles = rubiseStyles(css`
+    ${protectionChoiceStyles}
     :host { display: contents; }
     .wizard { display: grid; gap: var(--rubise-space-3); min-width: 0; }
     .steps { display: flex; gap: var(--rubise-space-2); flex-wrap: wrap; font: var(--rubise-font-meta); color: var(--rubise-text-2); }
@@ -183,13 +179,6 @@ class RubiseMqttSensorWizard extends LitElement {
     .bad { color: var(--rubise-warning-text, #b26b00); }
     .check-label { font: var(--rubise-font-label); }
     .check-help { display: block; font: var(--rubise-font-meta); color: var(--rubise-text-2); }
-    .placement-list { display: grid; gap: var(--rubise-space-2); }
-    .placement-card {
-      display: grid; gap: 2px; text-align: left; padding: var(--rubise-space-3); border-radius: var(--rubise-radius-md);
-      border: 1px solid var(--rubise-border); background: var(--rubise-surface); color: var(--rubise-text); cursor: pointer; font: inherit;
-    }
-    .placement-card[aria-pressed="true"] { border-color: var(--rubise-accent, var(--primary-color)); box-shadow: 0 0 0 1px var(--rubise-accent, var(--primary-color)); }
-    .placement-card.warn-card { border-style: dashed; }
     .test-row { display: grid; grid-template-columns: auto 1fr; gap: var(--rubise-space-2); align-items: center; padding: var(--rubise-space-2) 0; border-top: 1px solid var(--rubise-border); }
     .policy-lines { margin: 0; padding-left: 1.2em; font: var(--rubise-font-meta); }
     details.advanced > summary { cursor: pointer; font: var(--rubise-font-meta); color: var(--rubise-text-2); }
@@ -434,13 +423,13 @@ class RubiseMqttSensorWizard extends LitElement {
   }
 
   _toProtect() {
-    if (!typeCanTriggerAlarm(this._sensorType) && !isHazardType(this._sensorType)) {
+    if (!needsProtectionChoice(this._sensorType)) {
       this._placement = "none";
       this._toDetails();
       return;
     }
     if (this._placementType !== this._sensorType) {
-      this._placement = placementKey(suggestedPlacement(this.config, this._sensorType));
+      this._placement = suggestedPlacementKey(this.config, this._sensorType, this._name);
       this._placementType = this._sensorType;
     }
     this._step = "protect";
@@ -455,31 +444,8 @@ class RubiseMqttSensorWizard extends LitElement {
     return formatModeLabel(modeKey, this.config, this.t);
   }
 
-  _placementSummary(key) {
-    return modePolicySummary(placementModePolicy(this.config, placementFromKey(key)), this.t, modeKey => this._modeLabel(modeKey));
-  }
-
-  _placementOptions() {
-    return [
-      ...selectableZones(this.config?.zones).map(zone => ({ key: `zone:${zone.id}`, label: zone.name })),
-      { key: "notify", label: this._tr("protect.notify") },
-      { key: "none", label: this._tr("protect.none") },
-    ];
-  }
-
   _placementLabel(key) {
-    return this._placementOptions().find(option => option.key === key)?.label ?? this._tr("protect.none");
-  }
-
-  _alertTarget() {
-    const notifications = this.config?.notifications ?? {};
-    const group = notifications.sensor_alerts?.settings?.default_group || "security_admin";
-    const devices = notifications.devices ?? {};
-    const members = notifications.groups?.[group] ?? [];
-    return {
-      label: notifications.group_labels?.[group] || group,
-      empty: !members.some(id => devices[id] && devices[id].enabled !== false),
-    };
+    return placementOptions(this.config, this.t).find(option => option.key === key)?.label ?? this._tr("protect.none");
   }
 
   _freeSensorId(base) {
@@ -503,7 +469,7 @@ class RubiseMqttSensorWizard extends LitElement {
       this._selectedDevices = new Set(this._devices.filter(device => !device.already_bound).map(device => device.friendly_name));
       this._importPlacements = Object.fromEntries(this._devices.map(device => [
         device.friendly_name,
-        placementKey(suggestedPlacement(this.config, device.sensor_type)),
+        suggestedPlacementKey(this.config, device.sensor_type, device.friendly_name),
       ]));
     } catch (error) {
       this._devices = [];
@@ -520,12 +486,6 @@ class RubiseMqttSensorWizard extends LitElement {
   }
 
   // ── Save ─────────────────────────────────────────────────────────────
-  _protectionPayload(key) {
-    const placement = placementFromKey(key);
-    if (placement.notify) return { notify: true };
-    return placement.zoneId ? { zone_id: placement.zoneId } : {};
-  }
-
   async _save(sensors) {
     this._busy = true;
     this._error = null;
@@ -581,7 +541,7 @@ class RubiseMqttSensorWizard extends LitElement {
       sensor_id: this._sensorId,
       sensor_name: name,
       sensor_type: this._sensorType,
-      protection: this._protectionPayload(this._placement),
+      protection: protectionPayload(this._placement),
       binding: {
         kind: "mqtt_state", enabled: true, id: `mqtt_${this._sensorId}_state`,
         config: mqttBindingConfig(this._proposal, this._sensorType),
@@ -603,7 +563,7 @@ class RubiseMqttSensorWizard extends LitElement {
           sensor_id: sensorId,
           sensor_name: device.friendly_name,
           sensor_type: device.sensor_type,
-          protection: this._protectionPayload(this._importPlacements[device.friendly_name] ?? "none"),
+          protection: protectionPayload(this._importPlacements[device.friendly_name] ?? "none"),
           binding: {
             kind: "mqtt_state", enabled: true, id: `mqtt_${sensorId}_state`,
             config: mqttBindingConfig(device.proposal, device.sensor_type),
@@ -756,24 +716,12 @@ class RubiseMqttSensorWizard extends LitElement {
   }
 
   _renderProtect() {
-    const target = this._alertTarget();
-    const hazard = isHazardType(this._sensorType);
     return html`
-      <p class="preset-desc">${this._tr(hazard ? "protect.introHazard" : "protect.intro")}</p>
-      <div class="placement-list" role="radiogroup" aria-label=${this._tr("steps.protect")}>
-        ${this._placementOptions().map(option => html`
-          <button type="button" role="radio" class="placement-card ${option.key === "none" ? "warn-card" : ""}"
-            aria-pressed=${this._placement === option.key ? "true" : "false"}
-            aria-checked=${this._placement === option.key ? "true" : "false"}
-            @click=${() => { this._placement = option.key; }}>
-            <span class="preset-name">${option.label}${placementKey(suggestedPlacement(this.config, this._sensorType)) === option.key ? html` <span class="badge good">${this._tr("protect.suggested")}</span>` : ""}</span>
-            <span class="preset-desc">${option.key === "notify"
-              ? this._tr("protect.notifyHelp", { group: target.label })
-              : option.key === "none" ? this._tr("protect.noneHelp") : this._placementSummary(option.key)}</span>
-          </button>`)}
-      </div>
-      ${this._placement === "notify" && target.empty ? html`<ha-alert alert-type="warning">${this._tr("protect.noTargets", { group: target.label })}</ha-alert>` : ""}
-      ${this._placement === "none" ? html`<ha-alert alert-type="warning">${this._tr("protect.noneWarning", { summary: this._placementSummary("none") })}</ha-alert>` : ""}
+      ${renderProtectionChoice({
+        config: this.config, t: this.t, sensorType: this._sensorType, sensorName: this._name,
+        value: this._placement, label: this._tr("steps.protect"),
+        onChange: key => { this._placement = key; },
+      })}
       <div class="dialog-actions">
         <rubise-button @click=${() => { this._step = "confirm"; }}>${this._tr("actions.back")}</rubise-button>
         <rubise-button raised @click=${this._toDetails}>${this._tr("actions.next")}</rubise-button>
@@ -782,7 +730,7 @@ class RubiseMqttSensorWizard extends LitElement {
 
   _renderDetails() {
     const proposal = this._proposal ?? {};
-    const skippedProtect = !typeCanTriggerAlarm(this._sensorType) && !isHazardType(this._sensorType);
+    const skippedProtect = !needsProtectionChoice(this._sensorType);
     return html`
       <rubise-textfield label=${this._tr("fields.name")} .value=${this._name} @input=${event => { this._name = event.target.value; }}></rubise-textfield>
       <dl>
@@ -823,10 +771,10 @@ class RubiseMqttSensorWizard extends LitElement {
           <span>
             <span class="candidate-name">${device.friendly_name}</span>
             <span class="preset-desc">${formatSensorType(device.sensor_type, this.t)}${device.model ? ` · ${device.vendor ? `${device.vendor} ` : ""}${device.model}` : ""}</span>
-            ${device.already_bound ? html`<span class="badge">${this._tr("badges.alreadyAdded")}</span>` : typeCanTriggerAlarm(device.sensor_type) || isHazardType(device.sensor_type) ? html`
+            ${device.already_bound ? html`<span class="badge">${this._tr("badges.alreadyAdded")}</span>` : needsProtectionChoice(device.sensor_type) ? html`
               <select class="ha-select" aria-label=${this._tr("steps.protect")} .value=${this._importPlacements[device.friendly_name] ?? "none"}
                 @change=${event => { this._importPlacements = { ...this._importPlacements, [device.friendly_name]: event.target.value }; }}>
-                ${this._placementOptions().map(option => html`<option value=${option.key} ?selected=${(this._importPlacements[device.friendly_name] ?? "none") === option.key}>${option.label}</option>`)}
+                ${placementOptions(this.config, this.t).map(option => html`<option value=${option.key} ?selected=${(this._importPlacements[device.friendly_name] ?? "none") === option.key}>${option.label}</option>`)}
               </select>` : html`<span class="preset-desc">${this._tr("protect.noAlarmType")}</span>`}
           </span>
         </label>`)}</div>`}
@@ -838,7 +786,7 @@ class RubiseMqttSensorWizard extends LitElement {
   }
 
   _policyLines(sensor) {
-    if (sensor.placement === "notify") return [this._tr("test.policyNotify", { group: this._alertTarget().label })];
+    if (sensor.placement === "notify") return [this._tr("test.policyNotify", { group: alertTarget(this.config, this.t).label })];
     if (!typeCanTriggerAlarm(sensor.sensor_type)) return [this._tr("protect.noAlarmType")];
     const entries = placementModePolicy(this.config, placementFromKey(sensor.placement), sensor.sensor_id);
     const lines = entries.filter(entry => entry.active).map(entry => entry.delay > 0
@@ -856,7 +804,7 @@ class RubiseMqttSensorWizard extends LitElement {
     return html`
       <ha-alert alert-type="success">${this._tr("done", { count: this._created.length })}</ha-alert>
       ${this._saveResult?.sensor_alerts_enabled ? html`<ha-alert alert-type="info">${this._tr("test.sensorAlertsOn")}</ha-alert>` : ""}
-      ${warnings.includes("notification_targets_empty") ? html`<ha-alert alert-type="warning">${this._tr("protect.noTargets", { group: this._alertTarget().label })}</ha-alert>` : ""}
+      ${warnings.includes("notification_targets_empty") ? html`<ha-alert alert-type="warning">${this._tr("protect.noTargets", { group: alertTarget(this.config, this.t).label })}</ha-alert>` : ""}
       <p class="preset-desc">${this._tr(single ? `test.trigger.${STATEFUL_TYPES.has(single.sensor_type) ? "stateful" : "moment"}` : "test.triggerMany")}</p>
       <div>${sensors.map(sensor => {
         const health = this._testHealth[sensor.sensor_id];

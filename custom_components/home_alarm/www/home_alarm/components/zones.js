@@ -1,10 +1,11 @@
 export {};
 
-import "./rubise_button.js?v=3";
-import "./form_controls.js?v=10";
+import "./rubise_button.js?v=4";
+import "./form_controls.js?v=11";
 import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=13";
+import "./context_help_dialog.js?v=14";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
+import { mergeOpenForm, sameValue } from "./config_mutation_helpers.js?v=3";
 
 import {
   ARM_MODES,
@@ -13,12 +14,16 @@ import {
   formatModeLabel,
   formatSensorSource,
   formatSensorType,
+  matchesWords,
+  SEARCH_FROM,
+  searchWords,
   visibleZoneEntries,
   formatZoneLabel,
   getLit,
-} from "../utils.js?v=31";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import "./rubise_dialog.js?v=3";
+} from "../utils.js?v=33";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import { ALERT_ONLY_ZONE, typeCanTriggerAlarm } from "./zone_policy.js?v=6";
+import "./rubise_dialog.js?v=5";
 
 const { LitElement, html, css } = getLit();
 
@@ -42,6 +47,8 @@ class HomeAlarmZones extends LitElement {
     _expanded:{ state: true },   // set of expanded zone keys
     _helpOpen:{ state: true },
     _overlapReview: { state: true },
+    _sensorFilter: { state: true },
+    _elsewhere: { state: true },  // null | { deleted } | { updated, conflicts } while a zone is open
   };
 
   static styles = rubiseStyles(css`
@@ -155,6 +162,7 @@ class HomeAlarmZones extends LitElement {
       background: var(--rubise-surface);
       min-width: 0;
     }
+    .modern-sensor select.ha-select { width: auto; max-width: 180px; }
     .modern-sensor > div, .mode-impact-row > div { min-width: 0; display: grid; gap: 1px; }
     .modern-sensor ha-icon, .mode-impact-row ha-icon { color: var(--rubise-accent); --mdc-icon-size: 20px; }
     .sensor-primary { font: var(--rubise-font-label); font-weight: 600; color: var(--rubise-text); overflow-wrap: anywhere; }
@@ -287,6 +295,14 @@ class HomeAlarmZones extends LitElement {
     this._expanded = s;
   }
 
+  /** Opens the list of sensors without a zone, ready to assign. */
+  openUnassigned() {
+    this._expanded = new Set([...this._expanded, "_unassigned"]);
+    void this.updateComplete.then(() => {
+      this.renderRoot.querySelector(".unassigned-panel")?.scrollIntoView({ block: "center" });
+    });
+  }
+
   _dispatch(section, data, options = {}) {
     this.dispatchEvent(new CustomEvent("config-update", {
       bubbles: true, composed: true,
@@ -301,6 +317,7 @@ class HomeAlarmZones extends LitElement {
   }
 
   _openAdd() {
+    this._sensorFilter = "";
     this._dialog = { mode: "add" };
     this._form   = { name: "", sensors: [], alwaysOn: false, confirm: false, confirmWindow: 60 };
     this._error  = null;
@@ -308,24 +325,80 @@ class HomeAlarmZones extends LitElement {
     this._overlapReview = null;
   }
 
-  _openEdit(zoneKey) {
-    const zone = this.config?.zones?.[zoneKey] ?? {};
-    this._dialog = { mode: "edit", zoneKey };
-    this._form   = {
+  _formFromZone(zone = {}) {
+    return {
       name: zone.name ?? "",
       sensors: [...(zone.sensors ?? [])],
       alwaysOn: zone.always_on === true,
       confirm: zone.confirmation?.enabled === true,
       confirmWindow: Number(zone.confirmation?.window_seconds ?? 60),
     };
+  }
+
+  _openEdit(zoneKey) {
+    this._sensorFilter = "";
+    this._dialog = { mode: "edit", zoneKey };
+    this._form   = this._formFromZone(this.config?.zones?.[zoneKey]);
+    this._formBase = this._formFromZone(this.config?.zones?.[zoneKey]);
+    this._elsewhere = null;
     this._error  = null;
     this._saving = false;
     this._overlapReview = null;
   }
 
+  willUpdate(changed) {
+    if (changed.has("config") && this._dialog?.mode === "edit" && this._formBase) this._followSavedZone();
+  }
+
+  /** Another window saved this zone while it is open here: take that in and say so. */
+  _followSavedZone() {
+    const zone = this.config?.zones?.[this._dialog.zoneKey];
+    if (!this.config?.zones) return;
+    if (!zone) {
+      this._elsewhere = { deleted: true };
+      return;
+    }
+    const latest = this._formFromZone(zone);
+    if (this._elsewhere?.deleted) this._elsewhere = null;
+    if (sameValue(latest, this._formBase)) return;
+    const { form, updated, conflicts } = mergeOpenForm(this._formBase, this._form, latest);
+    this._formBase = latest;
+    this._form = form;
+    if (updated.length) this._overlapReview = null;
+    if (updated.length || conflicts.length) {
+      const theirs = { ...this._elsewhere?.conflicts };
+      for (const field of conflicts) theirs[field] = latest[field];
+      for (const field of updated) delete theirs[field];
+      this._elsewhere = { updated: updated.length > 0 || this._elsewhere?.updated === true, conflicts: theirs };
+    }
+  }
+
+  _renderElsewhere() {
+    const t = this.t || ((key) => key);
+    const change = this._elsewhere;
+    if (!change) return "";
+    if (change.deleted) return html`<ha-alert alert-type="error">${t("zones.elsewhere.deleted")}</ha-alert>`;
+    const onOff = value => t(value ? "help.shared.on" : "help.shared.off");
+    const labels = {
+      name: value => `${t("zones.zoneName")}: ${value}`,
+      alwaysOn: value => `${t("zones.alwaysOn.label")}: ${onOff(value)}`,
+      confirm: value => `${t("zones.confirmation.label")}: ${onOff(value)}`,
+      confirmWindow: value => `${t("zones.confirmation.window")}: ${value}`,
+    };
+    const conflicts = Object.entries(change.conflicts)
+      .filter(([field, value]) => labels[field] && !sameValue(this._form[field], value))
+      .map(([field, value]) => labels[field](value));
+    return html`
+      ${change.updated ? html`<ha-alert alert-type="info">${t("zones.elsewhere.updated")}</ha-alert>` : ""}
+      ${conflicts.length ? html`<ha-alert alert-type="warning">${t("zones.elsewhere.conflict", { changes: conflicts.join(", ") })}</ha-alert>` : ""}
+    `;
+  }
+
   _closeDialog() {
     this._dialog = null;
     this._form   = {};
+    this._formBase = null;
+    this._elsewhere = null;
     this._error  = null;
     this._overlapReview = null;
     this._saving = false;
@@ -358,6 +431,20 @@ class HomeAlarmZones extends LitElement {
         window_seconds: Number.isFinite(window) ? Math.min(600, Math.max(10, window)) : 60,
       },
     };
+  }
+
+  _zonePayload(name, sensors) {
+    const alertOnly = new Set(this._alertOnlyIds());
+    const moved = sensors.filter(id => alertOnly.has(id));
+    return {
+      name: name.trim(), sensors, ...this._zoneOptionsPayload(),
+      ...(moved.length ? { from_alert_only: moved } : {}),
+    };
+  }
+
+  /** Sensors that only notify. A zone can take them over from here. */
+  _alertOnlyIds() {
+    return this.config?.zones?.[ALERT_ONLY_ZONE]?.sensors ?? [];
   }
 
   _zoneOptionsError() {
@@ -412,11 +499,23 @@ class HomeAlarmZones extends LitElement {
     this._patchForm({ sensors: updated });
   }
 
+  /** Two zones with one name could not be told apart anywhere else. */
+  _zoneNameTaken(name, ownKey = null) {
+    const t = this.t || ((key) => key);
+    const zones = this.config?.zones ?? {};
+    const same = text => String(text ?? "").trim().toLocaleLowerCase();
+    if (ownKey && zones[ownKey] && same(formatZoneLabel(ownKey, zones[ownKey], t)) === same(name)) return false;
+    return Object.entries(zones).some(([key, zone]) => (
+      key !== ownKey && !key.startsWith("_") && same(formatZoneLabel(key, zone, t)) === same(name)
+    ));
+  }
+
   _saveAdd(confirmed = false) {
     if (this._saving) return;
     const { name, sensors: newSensors } = this._form;
     const t = this.t || ((key) => key);
     if (!name.trim()) { this._error = t("zones.zoneNameRequired"); return; }
+    if (this._zoneNameTaken(name, this._dialog?.createdKey)) { this._error = t("zones.zoneNameTaken", { name: name.trim() }); return; }
     const optionError = this._zoneOptionsError();
     if (optionError) { this._error = optionError; return; }
 
@@ -441,6 +540,8 @@ class HomeAlarmZones extends LitElement {
     this._error  = null;
     this._dialog = { ...this._dialog, createdKey: zoneKey };
     this._saving = true;
+    // Read the form now: the dialog closes, and clears it, before dispatch runs.
+    const saved = this._zonePayload(name, newSensors);
     const draft = {
       dialog: { ...this._dialog, createdKey: zoneKey },
       form: { ...this._form, sensors: [...(this._form.sensors ?? [])] },
@@ -458,7 +559,7 @@ class HomeAlarmZones extends LitElement {
         this._saveFailed();
       },
       dispatch: ({ onError, onDiscard }) => {
-        this._dispatch("zones", { [zoneKey]: { name: name.trim(), sensors: newSensors, ...this._zoneOptionsPayload() } }, {
+        this._dispatch("zones", { [zoneKey]: saved }, {
           flushNow: true,
           reload: false,
           onError,
@@ -470,10 +571,11 @@ class HomeAlarmZones extends LitElement {
   }
 
   _saveEdit(confirmed = false) {
-    if (this._saving) return;
+    if (this._saving || this._elsewhere?.deleted) return;
     const { name, sensors: newSensors } = this._form;
     const t = this.t || ((key) => key);
     if (!name.trim()) { this._error = t("zones.zoneNameRequired"); return; }
+    if (this._zoneNameTaken(name, this._dialog.zoneKey)) { this._error = t("zones.zoneNameTaken", { name: name.trim() }); return; }
     const optionError = this._zoneOptionsError();
     if (optionError) { this._error = optionError; return; }
 
@@ -492,9 +594,13 @@ class HomeAlarmZones extends LitElement {
 
     this._error  = null;
     this._saving = true;
+    // Read the form now: the dialog closes, and clears it, before dispatch runs.
+    const saved = this._zonePayload(name, newSensors);
     const draft = {
       dialog: this._dialog,
       form: { ...this._form, sensors: [...(this._form.sensors ?? [])] },
+      formBase: this._formBase,
+      elsewhere: this._elsewhere,
       error: this._error,
       overlapReview: this._overlapReview,
     };
@@ -504,12 +610,15 @@ class HomeAlarmZones extends LitElement {
       reopen: (remembered, error) => {
         this._dialog = remembered?.dialog ?? this._dialog;
         this._form = remembered?.form ? { ...remembered.form, sensors: [...(remembered.form.sensors ?? [])] } : this._form;
+        this._formBase = remembered?.formBase ?? this._formBase;
+        this._elsewhere = remembered?.elsewhere ?? null;
         this._overlapReview = remembered?.overlapReview ?? this._overlapReview;
         this._saving = false;
         this._saveFailed();
+        if (this._formBase) this._followSavedZone();
       },
       dispatch: ({ onError, onDiscard }) => {
-        this._dispatch("zones", { [editedKey]: { name: name.trim(), sensors: newSensors, ...this._zoneOptionsPayload() } }, {
+        this._dispatch("zones", { [editedKey]: saved }, {
           flushNow: true,
           reload: false,
           onError,
@@ -569,7 +678,34 @@ class HomeAlarmZones extends LitElement {
 
   _unassignedSensors() {
     const assigned = this._assignedSensorIds();
-    return this._allSensorOptions().filter(sensor => !assigned.has(sensor.id));
+    return this._allSensorOptions()
+      .filter(sensor => !assigned.has(sensor.id) && typeCanTriggerAlarm(this._sensorRecord(sensor.id).type));
+  }
+
+  _assignSensor(sensorId, zoneKey) {
+    if (!zoneKey) return;
+    // Several sensors can be assigned before the first save comes back.
+    const pending = this._pendingAssignments ??= new Map();
+    pending.set(sensorId, zoneKey);
+    const added = [...pending].filter(([, target]) => target === zoneKey).map(([id]) => id);
+    const current = this.config?.zones?.[zoneKey]?.sensors ?? [];
+    const settle = () => { if (pending.get(sensorId) === zoneKey) pending.delete(sensorId); };
+    this._dispatch("zones", { [zoneKey]: { sensors: [...new Set([...current, ...added])] } }, {
+      flushNow: true,
+      onError: settle,
+      onDiscard: settle,
+      onSuccess: settle,
+    });
+  }
+
+  _renderZonePicker(sensorId) {
+    const t = this.t || ((key) => key);
+    return html`
+      <select class="ha-select" aria-label=${t("zones.chooseZone")} .value=${""}
+        @change=${event => this._assignSensor(sensorId, event.target.value)}>
+        <option value="">${t("zones.chooseZone")}</option>
+        ${this._visibleZones().map(([key, zone]) => html`<option value=${key}>${formatZoneLabel(key, zone, t)}</option>`)}
+      </select>`;
   }
 
   _sensorRecord(sensorId) {
@@ -728,6 +864,7 @@ class HomeAlarmZones extends LitElement {
           ` : ""}
         </div>
         ${sensor.enabled ? "" : html`<span class="disabled-note">${t("common.disabled")}</span>`}
+        ${currentZoneKey ? "" : this._renderZonePicker(sensorId)}
       </div>
     `;
   }
@@ -864,7 +1001,7 @@ class HomeAlarmZones extends LitElement {
             <div class="zone-badges"><span class="zone-badge ${unassigned.length ? "attention" : ""}">${t("zones.sensorCount", { count: unassigned.length })}</span></div>
           </div>
           <div class="card-actions">
-            ${isExpanded ? "" : html`<rubise-button outlined @click=${() => this._navigate("sensors")}>${t("zones.assignSensors")}</rubise-button>`}
+            ${isExpanded ? "" : html`<rubise-button outlined @click=${() => this._toggleExpanded("_unassigned")}>${t("zones.assignSensors")}</rubise-button>`}
             <button class="expand-button" title=${isExpanded ? t("zones.collapse") : t("zones.expand")} aria-label=${isExpanded ? t("zones.collapse") : t("zones.expand")} aria-expanded=${String(isExpanded)} aria-controls=${detailId} @click=${() => this._toggleExpanded("_unassigned")}>
               <ha-icon icon=${isExpanded ? "mdi:chevron-up" : "mdi:chevron-down"}></ha-icon>
             </button>
@@ -878,7 +1015,7 @@ class HomeAlarmZones extends LitElement {
             ` : html`<div class="empty-box"><strong>${t("zones.unassignedEmpty")}</strong><div class="empty-detail">${t("zones.unassignedHelp")}</div></div>`}
             <div class="detail-actions">
               <rubise-button @click=${() => this._navigate("modes")}>${t("zones.reviewModes")}</rubise-button>
-              <rubise-button raised @click=${() => this._navigate("sensors")}>${t("zones.manageSensors")}</rubise-button>
+              <rubise-button @click=${() => this._navigate("sensors")}>${t("zones.manageSensors")}</rubise-button>
             </div>
           </div>
         ` : ""}
@@ -887,19 +1024,38 @@ class HomeAlarmZones extends LitElement {
   }
 
   _renderSensorPicker() {
-    const options  = this._allSensorOptions();
+    const alertOnly = new Set(this._alertOnlyIds());
+    const options  = [
+      ...this._allSensorOptions(),
+      ...allKnownSensors(this.config, { t: this.t, managedOnly: true, includeAlertOnly: true }).filter(sensor => alertOnly.has(sensor.id)),
+    ];
     const selected = new Set(this._form.sensors ?? []);
     const t = this.t || ((key) => key);
     const editedKey = this._dialog?.zoneKey ?? null;
+    // A long list gets a search. Hidden sensors keep their tick.
+    const searchable = options.length > SEARCH_FROM;
+    const words = searchable ? searchWords(this._sensorFilter) : [];
+    const shown = words.length
+      ? options.filter(opt => {
+          const sensor = this._sensorRecord(opt.id);
+          return matchesWords(words, [sensor.name, opt.id, formatSensorType(sensor.type, this.t)]);
+        })
+      : options;
     return html`
       <section class="dialog-section">
         <div>
           <div class="dialog-section-title">${t("zones.sensorsInZone")}</div>
           <div class="dialog-help">${t("zones.sensorPickerHelp")}</div>
         </div>
+        ${searchable ? html`<rubise-textfield
+          type="search"
+          label=${t("sensors.modern.search")}
+          .value=${this._sensorFilter || ""}
+          @input=${event => { this._sensorFilter = event.target.value; }}></rubise-textfield>` : ""}
         <div class="sensor-options">
+          ${options.length && !shown.length ? html`<span class="empty-detail">${t("sensors.modern.empty.noMatchesTitle")}</span>` : ""}
           ${options.length === 0 ? html`<span class="empty-detail">${t("zones.noSensorsDiscovered")}</span>` : ""}
-          ${options.map(opt => {
+          ${shown.map(opt => {
             const sensor = this._sensorRecord(opt.id);
             const owners = this._sensorOwners(opt.id, editedKey);
             return html`
@@ -908,6 +1064,7 @@ class HomeAlarmZones extends LitElement {
               <span class="sensor-option-copy">
                 <span class="sensor-primary">${sensor.name}</span>
                 <span class="sensor-secondary">${formatSensorType(sensor.type, this.t)} · ${sensor.source}</span>
+                ${alertOnly.has(opt.id) ? html`<span class="membership-note">${t("zones.alertOnlyMember")}</span>` : ""}
                 ${owners.length && selected.has(opt.id) ? html`<span class="membership-note">${t("zones.alsoBelongsTo", { zones: owners.map(owner => owner.label).join(", ") })}</span>` : ""}
               </span>
             </label>
@@ -954,6 +1111,7 @@ class HomeAlarmZones extends LitElement {
     return html`
       <rubise-dialog open icon="mdi:map-marker-multiple" heading=${t("zones.editZone")} @closed=${this._closeDialog}>
         <div class="modern-dialog">
+          ${this._renderElsewhere()}
           ${this._overlapReview ? this._renderOverlapReview(() => this._saveEdit(true)) : html`
           ${this._error ? html`<ha-alert alert-type="error">${this._error}</ha-alert>` : ""}
           <section class="dialog-section">
@@ -974,7 +1132,7 @@ class HomeAlarmZones extends LitElement {
             </rubise-button>
             <div class="dialog-actions__group">
               <rubise-button @click=${this._closeDialog}>${t("common.cancel")}</rubise-button>
-              <rubise-button raised ?disabled=${this._saving} @click=${() => this._saveEdit(false)}>
+              <rubise-button raised ?disabled=${this._saving || this._elsewhere?.deleted === true} @click=${() => this._saveEdit(false)}>
                 ${this._saving ? t("common.saving") : t("common.save")}
               </rubise-button>
             </div>

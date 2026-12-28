@@ -52,6 +52,7 @@ from .const import (
     verify_pin,
     pin_hash_needs_upgrade,
 )
+from .notification_i18n import is_panel_language_supported, normalize_language
 from .notification_templates import normalize_message_templates_schema
 from .open_sensors import normalize_arming_policy
 from .pin_checks import async_prime_pin
@@ -430,7 +431,7 @@ _SUPPORTED_OVERVIEW_CARD_KEYPAD_BUTTON_SIZES = {"auto", "small", "medium", "larg
 _SUPPORTED_OVERVIEW_CARD_KEYPAD_DENSITIES = {"compact", "balanced", "comfortable"}
 _SUPPORTED_OVERVIEW_CARD_LAYOUTS = {"auto", "compact", "standard", "monitor", "wall_panel"}
 _SUPPORTED_OVERVIEW_CARD_PIN_PROMPTS = {"system", "always", "on_reject"}
-_SUPPORTED_OVERVIEW_CARD_THEMES = {"rubise", "blue", "noir", "red", "gold", "green", "pink"}
+_SUPPORTED_OVERVIEW_CARD_THEMES = {"rubise", "merlot", "blue", "noir", "red", "gold", "green", "pink"}
 _SUPPORTED_OVERVIEW_CARD_GLOW = {"off", "soft", "full"}
 _DEFAULT_OVERVIEW_CARD = {
     "size": 100,
@@ -1599,6 +1600,15 @@ def _migrate_rf_protocol_numbering(rf_bridge: dict) -> tuple[bool, int]:
     return True, len(mapping)
 
 
+def _panel_language(language: object) -> str:
+    """The panel language for a Home Assistant language, such as es-419 or de-CH."""
+    tag = str(language or "")
+    for candidate in (tag, tag.split("-", 1)[0]):
+        if is_panel_language_supported(candidate):
+            return normalize_language(candidate)
+    return "en"
+
+
 class AlarmStorage:
     @property
     def data(self) -> dict | None:
@@ -2232,7 +2242,10 @@ class AlarmStorage:
             stored["zones"]  = copy.deepcopy(DEFAULT_ZONES)
             stored["ui"]     = {
                 "hide_disabled_modes": True,
-                "language": "en",
+                # Open in the language of the installer. Unknown ones use English.
+                "language": _panel_language(
+                    getattr(getattr(self._hass, "config", None), "language", None)
+                ),
                 "clock_format": "auto",
                 "history": {"theme": "blue", "theme_ui_elements": "semantic"},
                 "overview_card": copy.deepcopy(_DEFAULT_OVERVIEW_CARD),
@@ -6025,7 +6038,9 @@ class AlarmStorage:
                 ],
             }
             migrated.append(replacement)
-        builder["modules"] = migrated
+        # In place: callers keep this list while they look a module up again,
+        # and a new list here would drop what they save into the old one.
+        builder["modules"][:] = migrated
         return builder
 
     def get_esphome_builder(self) -> dict:
@@ -6441,12 +6456,33 @@ class AlarmStorage:
             if normalized_binding:
                 normalized_reader_bindings.append(normalized_binding)
         registry["reader_bindings"] = normalized_reader_bindings
-        self._migrate_legacy_credential_reader_bindings(registry)
+        # Once per installation. Repeating it would pin every newly enrolled tag
+        # to the reader's settings of that moment, over its own policy.
+        if registry.get("reader_bindings_migrated") is not True:
+            self._migrate_legacy_credential_reader_bindings(registry)
+            registry["reader_bindings_migrated"] = True
         self._sync_legacy_credential_identities(target, registry)
         return registry
 
+    @staticmethod
+    def _open_unlinked_mqtt_reader_scope(source_type: Any, policy: Any) -> None:
+        """An MQTT reader has no controls of its own, so "linked" would match none."""
+        if (
+            source_type == "mqtt"
+            and isinstance(policy, dict)
+            and policy.get("behavior") == "authorize_next_action"
+            and policy.get("grant_scope") in (None, "", "linked_control_surface")
+        ):
+            policy["grant_scope"] = "any_rubise_control_surface"
+
     def _migrate_legacy_credential_reader_bindings(self, registry: dict) -> None:
         """Preserve proven legacy reader behavior without retaining reader-owned authorization."""
+        for row in registry.get("readers", []) or []:
+            if isinstance(row, dict):
+                # Tags enrolled on it later used to receive this scope here.
+                self._open_unlinked_mqtt_reader_scope(
+                    row.get("source_type"), row.get("authorization_policy")
+                )
         bindings = registry.setdefault("reader_bindings", [])
         existing = {
             (str(row.get("credential_id") or ""), str(row.get("reader_id") or ""))
@@ -7696,6 +7732,7 @@ class AlarmStorage:
             "alias_id": runtime.get("alias_id"),
             "completed_at": runtime.get("completed_at"),
             "last_error": runtime.get("last_error"),
+            "last_error_reader": copy.deepcopy(runtime.get("last_error_reader")),
         }
 
     def get_credential_audit_log(self) -> list[dict]:
@@ -8356,6 +8393,10 @@ class AlarmStorage:
             behavior = behaviors.get(incoming.get("operation_mode"))
             if behavior:
                 policy["behavior"] = behavior
+                if untouched("grant_scope"):
+                    AlarmStorage._open_unlinked_mqtt_reader_scope(
+                        existing.get("source_type"), policy
+                    )
         if policy.get("behavior") != stored.get("behavior"):
             # Choosing a mode anywhere settles which one is right.
             incoming["unapplied_operation_mode"] = None
@@ -9887,17 +9928,20 @@ class AlarmStorage:
         ]
         return identity
 
-    def mark_credential_identity_used(self, identity: dict | None, alias: dict | None = None) -> None:
+    def mark_credential_identity_used(
+        self, identity: dict | None, alias: dict | None = None, reader_id: str | None = None
+    ) -> None:
         now = _credential_now()
+        used = {"last_used_at": now, **({"last_used_reader_id": str(reader_id)} if reader_id else {})}
         if identity is not None:
-            identity["last_used_at"] = now
+            identity.update(used)
         if alias is not None:
             alias["last_seen_at"] = now
         # Reading the registry rebuilds its rows, so the caller usually holds
         # an older copy. Mark the stored row too.
         stored = self.get_credential_identity_by_id((identity or {}).get("credential_id"))
         if stored is not None:
-            stored["last_used_at"] = now
+            stored.update(used)
             for row in stored.get("aliases", []) or []:
                 if alias is not None and row.get("alias_id") == alias.get("alias_id"):
                     row["last_seen_at"] = now
@@ -10590,6 +10634,9 @@ class AlarmStorage:
         runtime.setdefault("sos_origin_identified", False)
         # The origins never sent this incident, so a restart cannot send them its clear.
         runtime.setdefault("sos_origin_unalerted_target_ids", [])
+        # Only a panel test sets these. Anything unknown counts as real.
+        runtime.setdefault("sos_is_test", False)
+        runtime.setdefault("alarm_test_incident_id", None)
 
         target.setdefault("sos_audit_log", [])
         return sos

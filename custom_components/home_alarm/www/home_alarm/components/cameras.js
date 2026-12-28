@@ -1,9 +1,9 @@
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import "./rubise_button.js?v=3";
-import { getLit, formatLocalizedApiError } from "../utils.js?v=31";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import "./rubise_button.js?v=4";
+import { getLit, formatLocalizedApiError } from "../utils.js?v=33";
 import { stableOperation, submitDialogMutation } from "./dialog_commit.js?v=4";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import "./rubise_dialog.js?v=3";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import "./rubise_dialog.js?v=5";
 
 const { LitElement, html, css } = getLit();
 const TYPES = ["motion", "person", "occupancy", "vehicle", "pet", "package", "sound", "crying", "glass_break", "doorbell", "line_crossing", "intrusion", "tamper", "scene_change", "health_problem", "custom"];

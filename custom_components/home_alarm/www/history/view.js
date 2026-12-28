@@ -53,15 +53,15 @@ if (!customElements.get("home-alarm-history")) {
 
   // ── Load components ──────────────────────────────────────────────────────────
   await Promise.all([
-    loadModule("./components/tab-timeline.js?v=32"),
-    loadModule("./components/tab-alarms.js?v=14"),
-    loadModule("./components/tab-sensors.js?v=14"),
-    loadModule("./components/tab-users.js?v=13"),
-    loadModule("./components/tab-heatmap.js?v=28"),
-    loadModule("./components/tab-maintenance.js?v=12"),
-    loadModule("./components/dialog-replay.js?v=6"),
-    loadModule("./components/dialog-calendar.js?v=8"),
-    loadModule("./components/dialog-heatmap-detail.js?v=8"),
+    loadModule("./components/tab-timeline.js?v=33"),
+    loadModule("./components/tab-alarms.js?v=15"),
+    loadModule("./components/tab-sensors.js?v=15"),
+    loadModule("./components/tab-users.js?v=14"),
+    loadModule("./components/tab-heatmap.js?v=29"),
+    loadModule("./components/tab-maintenance.js?v=14"),
+    loadModule("./components/dialog-replay.js?v=7"),
+    loadModule("./components/dialog-calendar.js?v=9"),
+    loadModule("./components/dialog-heatmap-detail.js?v=9"),
   ]);
 
   // ── Imports ───────────────────────────────────────────────────────────────────
@@ -69,11 +69,11 @@ if (!customElements.get("home-alarm-history")) {
     createTranslator,
     loadCatalog,
     normalizePanelLanguage,
-  } = await loadModule("../home_alarm/i18n/index.js?v=251");
+  } = await loadModule("../home_alarm/i18n/index.js?v=260");
 
   const {
     normalizeClockFormat,
-  } = await loadModule("../home_alarm/utils.js?v=27");
+  } = await loadModule("../home_alarm/utils.js?v=33");
 
   const { heartguard } = await loadModule("../home_alarm/components/rubise_brand.js?v=1");
 
@@ -88,7 +88,7 @@ if (!customElements.get("home-alarm-history")) {
     formatContextLabel,
     formatModeLabel,
     humanizeToken,
-  } = await loadModule("./utils.js?v=11");
+  } = await loadModule("./utils.js?v=12");
 
   const {
     getSavedPreference,

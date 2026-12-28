@@ -125,7 +125,9 @@ export default {
       "help": "Pomoč",
       "enabledLabel": "Omogočeno",
       "disabledLabel": "Onemogočeno",
-      "typeToConfirm": "Za potrditev vnesite besedno zvezo"
+      "typeToConfirm": "Za potrditev vnesite besedno zvezo",
+      "ok": "V redu",
+      "hide": "Skrij"
     },
     "errors": {
       "unexpected": "Prišlo je do nepričakovane napake",
@@ -147,7 +149,16 @@ export default {
       "transitionRecovered": {
         "title": "Prehod alarma obnovljen",
         "message": "Prejšnja operacija vklopa se ni dokončala in alarm je bil vrnjen v stanje Izklopljeno."
-      }
+      },
+      "adminPinNotEntered": "Ni shranjeno. Za to spremembo je potreben skrbniški PIN.",
+      "adminPinWrong": "Ni shranjeno. Ta skrbniški PIN je napačen.",
+      "door_side_unknown": "RUBISE vrat ni jasno slišal. Enkrat jih odprite ali zaprite, nato odgovorite znova.",
+      "integrated_rf_bridge_disabled": "RF Bridge je izklopljen. Vklopite ga v nastavitvah RF Bridge.",
+      "notifications_disabled": "Obvestila so izklopljena. Vklopite jih v razdelku Obvestila.",
+      "notification_device_disabled": "Ta naprava še ne prejema opozoril RUBISE. Najprej jo omogočite.",
+      "no_enabled_notification_targets": "Za obvestila še ni omogočena nobena naprava.",
+      "pin_already_in_use": "Ta PIN je že v uporabi. Izberite drugega.",
+      "invalid_pin_format": "PIN ima od 4 do 10 števk."
     },
     "overview": {
       "currentState": "Trenutno stanje",
@@ -690,6 +701,14 @@ export default {
             "title_few": "Nedostopni vhodi zaznave kamer: {{count}}",
             "impact": "Prizadeti kanali alarma ali opozoril kamere ne morejo poročati o novih zaznavah.",
             "description": "Nastavljena entiteta zaznave kamere v Home Assistant manjka ali ni na voljo."
+          },
+          "noProtectingSensors": {
+            "title": "Noben senzor ne varuje vašega doma",
+            "description": "Senzorje imate, vendar jih ne uporablja noben omogočen način vklopa.",
+            "impact": "Vklop ne bo zaznal ničesar, dokler kateri od načinov ne nadzira cone s senzorji."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Pravila opozoril brez prejemnika: {{count}}."
           }
         },
         "details": "Podrobnosti: {{count}}",
@@ -776,7 +795,8 @@ export default {
         "credentialUpdateFailed": "Poverilnice ni bilo mogoče posodobiti",
         "credentialRemoveFailed": "Poverilnice ni bilo mogoče odstraniti",
         "credentialCancelFailed": "Vpisa ni bilo mogoče preklicati",
-        "fingerprint_slot_in_use": "To mesto zdaj uporablja drug prstni odtis. Izbrišite tega in znova vpišite prst."
+        "fingerprint_slot_in_use": "To mesto zdaj uporablja drug prstni odtis. Izbrišite tega in znova vpišite prst.",
+        "enrollment_active": "Drug vpis še poteka. Najprej ga prekličite ali počakajte, da se konča."
       },
       "lockout": {
         "enable": "Omogoči zaklep",
@@ -964,7 +984,9 @@ export default {
           "sensor_error": "Senzor prstnih odtisov je zavrnil operacijo vpisa. Preverite njegovo povezavo in poskusite znova.",
           "image_too_messy": "Slika prstnega odtisa je bila preveč nejasna. Očistite senzor, premaknite prst in poskusite znova.",
           "invalid_slot": "Modul je zavrnil izbrano mesto prstnega odtisa. Osvežite popis shranjenih mest in poskusite znova.",
-          "scans_do_not_match": "Dva skena prstnega odtisa se nista ujemala. Nič ni bilo vpisano; poskusite znova z istim prstom in ga med skeni premaknite."
+          "scans_do_not_match": "Dva skena prstnega odtisa se nista ujemala. Nič ni bilo vpisano; poskusite znova z istim prstom in ga med skeni premaknite.",
+          "wrong_reader_named": "Sken je prišel z bralnika {{reader}}. Skenirajte na izbranem bralniku ali prekličite in izberite {{reader}}.",
+          "wrong_reader_disabled": "Sken je prišel z bralnika {{reader}}, ki je izklopljen. Prekličite, omogočite {{reader}} v razdelku »Povezave z bralniki« in ga izberite pri novem vpisu."
         },
         "tagVerified": "Značka preverjena – zajeta sta 2 od 2 ujemajočih se skenov.",
         "waitingForConfirmation": "Čakanje na potrditev skrbnika.",
@@ -1333,7 +1355,9 @@ export default {
         "safeguardTurnOn": "Vklopi zaščito gospodinjstva",
         "safeguardTurnOff": "Izklopi zaščito gospodinjstva",
         "safeguardOffWarning": "Ko je zaščita izklopljena, označitev vseh kot Odsotnih pomeni, da nihče ne izve, če se alarm sproži."
-      }
+      },
+      "pinRule": "PIN ima od 4 do 10 števk.",
+      "guestCannotDisarm": "Gost lahko vklopi alarm, ne more pa ga izklopiti. Izberite Uporabnik, če mora vstopati ob vklopljenem alarmu."
     },
     "modes": {
       "title": "Načini",
@@ -1603,7 +1627,7 @@ export default {
       "membershipWarning_one": "Sprememba članstva vpliva na omogočen način, ki uporablja to cono: {{count}}. Po shranjevanju preglejte njegovo zaščito.",
       "membershipWarning_two": "Sprememba članstva vpliva na omogočena načina, ki uporabljata to cono: {{count}}. Po shranjevanju preglejte njuno zaščito.",
       "membershipWarning_few": "Sprememba članstva vpliva na omogočene načine, ki uporabljajo to cono: {{count}}. Po shranjevanju preglejte njihovo zaščito.",
-      "unassignedWarning": "Ti senzorji niso zaščiteni prek običajne cone. Dodelite jih, preden se zanesete na način vklopa.",
+      "unassignedWarning": "Ti senzorji nimajo cone, zato štejejo v vsakem načinu vklopa. Za vsakega izberite cono.",
       "overlapReview": {
         "back": "Nazaj",
         "memberships": "Cone: {{zones}}",
@@ -1615,7 +1639,15 @@ export default {
         "body": "Ti senzorji že pripadajo drugi običajni coni. Pred shranjevanjem preglejte skupno zaščito.",
         "warning": "Aktivacija katere koli cone s skupnim senzorjem ščiti ta fizični senzor. Posamezen dogodek se ovrednoti samo enkrat."
       },
-      "alsoBelongsTo": "Pripada tudi: {{zones}}"
+      "alsoBelongsTo": "Pripada tudi: {{zones}}",
+      "chooseZone": "Izberite cono",
+      "elsewhere": {
+        "updated": "Ta cona je bila pravkar spremenjena drugje. Spremembe so zdaj vidne tudi tukaj.",
+        "conflict": "Tudi to je bilo spremenjeno drugje: {{changes}}. Ob shranjevanju ostane vaša različica.",
+        "deleted": "Ta cona je bila izbrisana drugje. Za nadaljevanje zaprite to okno."
+      },
+      "alertOnlyMember": "Zdaj samo opozorila: obvesti vas, vendar ne sproži alarma. Označite ga, da ga premaknete v to cono.",
+      "zoneNameTaken": "Cona z imenom »{{name}}« že obstaja. Izberite drugo ime."
     },
     "sensorTypes": {
       "door": "Vrata",
@@ -1780,7 +1812,8 @@ export default {
         "presetHealth": "Nastavi tudi vodena nastavitev: {{fields}}.",
         "supervisionHoursHelp": "Senzor označi kot tih in obvesti, če toliko časa ne prispe nič. 0 ali prazno to izklopi.",
         "autoClearSecondsHelp": "Za senzorje, ki poročajo le ob sprožitvi: po tem času se vrnejo v mirno stanje. Prezrto, če senzor sam poroča vrednost za mirno stanje.",
-        "retriggerSecondsHelp": "Ponovitve istega aktivnega sporočila znotraj tega okna štejejo kot en dogodek. Uporabno za RF senzorje, ki kodo pošljejo večkrat."
+        "retriggerSecondsHelp": "Ponovitve istega aktivnega sporočila znotraj tega okna štejejo kot en dogodek. Uporabno za RF senzorje, ki kodo pošljejo večkrat.",
+        "entityMissing": "Home Assistant nima entitete z imenom {{entity}}. Preverite, ali je pravilno zapisana. Dokler ne obstaja, ta senzor ne varuje ničesar."
       },
       "dialogs": {
         "injectEvent": "Vnesi dogodek",
@@ -2696,7 +2729,7 @@ export default {
           "enabled": "Omogočena pravila",
           "user_disabled": "Onemogočil uporabnik",
           "needs_attention": "Zahteva pozornost / ročno popravilo",
-          "temporarily_suspended": "Začasno ustavljeno zaradi odstranjenih naprav"
+          "temporarily_suspended": "Začasno ustavljeno"
         },
         "badges": {
           "needsAttention": "Zahteva pozornost",
@@ -2709,8 +2742,9 @@ export default {
           "enabled": "Ta pravila naj bi delovala in nimajo blokade zaradi odvisnosti od odstranjene naprave.",
           "user_disabled": "Ta pravila je onemogočil skrbnik in se nikoli ne omogočijo samodejno.",
           "needs_attention": "Obnovitev ni več varna ali mogoča. Pred omogočitvijo pravila preglejte in shranite veljaven nadomestni cilj.",
-          "temporarily_suspended": "Ta pravila, ki naj bi bila omogočena, trenutno ne najdejo aktivnega cilja obvestil. Obnovite in omogočite odstranjeno napravo ali uredite cilje."
-        }
+          "temporarily_suspended": "Ta pravila so vklopljena, vendar zdaj ne morejo ničesar poslati. Pri vsakem piše, na kaj čaka."
+        },
+        "noPhone": "Nihče ne bi bil obveščen. Vklopite telefon v razdelku Naprave ali uredite pravilo in izberite, koga obvestiti."
       },
       "alertSentCount": "Preizkusno opozorilo je sprejelo ciljev: {{count}}.",
       "alertSentCount_one": "Preizkusno opozorilo je sprejel cilj: {{count}}.",
@@ -2837,7 +2871,8 @@ export default {
           "addManualAlarmSensor": "Dodaj ročni alarmni senzor",
           "manageInMqttManager": "Upravljaj v Upravitelju MQTT",
           "manageInRfBridge": "Upravljaj v RF Bridge"
-        }
+        },
+        "typesHelp": "Kaj pomenijo te vrste?"
       },
       "eventSources": {
         "title": "Viri dogodkov",
@@ -5171,7 +5206,7 @@ export default {
       },
       "pushServices": {
         "title": "Storitve potisnih obvestil",
-        "description": "Kako oblačna opozorila dosežejo telefone, ko RUBISE ni povezan z Home Assistant. Vsak telefon izbere v Nastavitve > Dostava. Opozorila so šifrirana od konca do konca, ne glede na to, katera storitev jih prenaša.",
+        "description": "Kako oblačna opozorila dosežejo telefone, ko RUBISE ni povezan z Home Assistant. Vsak telefon izbere v Nastavitve > Napredno > Pripravljenost za dostavo > Storitev potisnih obvestil. Opozorila so šifrirana od konca do konca, ne glede na to, katera storitev jih prenaša.",
         "saved": "Shranjeno. Telefoni zdaj lahko izberejo projekt Firebase tega doma.",
         "removed": "Odstranjeno. Telefoni, ki ga uporabljajo, preidejo na Samo lokalno, dokler ne izberejo druge storitve.",
         "updated": "Posodobljeno.",
@@ -5204,6 +5239,8 @@ export default {
           "projectMismatch": "Obe datoteki pripadata različnima projektoma Firebase.",
           "keyInvalid": "To ni datoteka ključa storitvenega računa Firebase.",
           "clientInvalid": "Ta google-services.json nima aplikacije Android za eu.rubise.homealarm.",
+          "keyRefused": "Google je zavrnil ta ključ. Preverite, ali je še aktiven in sme pošiljati prek storitve Firebase Cloud Messaging.",
+          "googleUnreachable": "Google tega ključa ni mogel preveriti, zato ni bilo nič spremenjeno. Preverite internetno povezavo Home Assistanta in poskusite znova.",
           "failed": "Storitev potisnih obvestil ni bilo mogoče spremeniti. Poskusite znova.",
           "filesRequired": "Izberite obe datoteki.",
           "fileTooLarge": "Te datoteke nikoli niso večje od 64 KB.",
@@ -5354,7 +5391,7 @@ export default {
         },
         "noWarnings": "Ni opozoril senzorjev RF Bridge.",
         "warningGroups": {
-          "mappingPending": "Preslikava v teku",
+          "mappingPending": "Odprto/zaprto še ni znano",
           "modeBlocked": "Blokirano zaradi načina",
           "suppressed": "Zatrto",
           "needsReview": "Zahteva pregled",
@@ -5512,9 +5549,9 @@ export default {
         "mappingSource": "Vir preslikave",
         "transitions": "Prehodi",
         "longIdleResolutions": "Razrešitve dolgega mirovanja",
-        "bucketA": "Predal A",
+        "bucketA": "Signal A",
         "bucketAHelp": "Trenutni predal stanja A",
-        "bucketB": "Predal B",
+        "bucketB": "Signal B",
         "bucketBHelp": "Trenutni predal stanja B",
         "seedBucketA": "Seme predala A",
         "seedBucketAHelp": "Začetna semena seznanjanja strani A",
@@ -5605,7 +5642,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Preslikava v teku",
+          "label": "Odprto/zaprto še ni znano",
           "description": "Ta senzor še zahteva pregled, preden lahko RUBISE popolnoma razvrsti njegovo RF dejavnost.",
           "effect": "Senzor je morda prepoznan, vendar nekemu vedenju morda še ni mogoče zaupati.",
           "recommendedAction": "Odprite Senzorje in preglejte preslikavo senzorja."
@@ -5676,7 +5713,7 @@ export default {
       },
       "warningFilters": {
         "override": "Preglasitev",
-        "mapping_pending": "Preslikava v teku",
+        "mapping_pending": "Odprto/zaprto še ni znano",
         "suppressed": "Zatrto",
         "mode_blocked": "Blokirano zaradi načina",
         "unresolved": "Nerešeno",
@@ -5840,7 +5877,20 @@ export default {
           "saveAsRemoteAnyway": "Vseeno shrani kot daljinec/gumb"
         },
         "lastPendingConfirmation": "Zadnje seznanjanje je pripravljeno za potrditev: {{reason}}",
-        "sharedCodesWarning": "Uporablja jih tudi drug senzor: {{codes}}. Te kode ta senzor nikoli ne sprožijo."
+        "sharedCodesWarning": "Uporablja jih tudi drug senzor: {{codes}}. Te kode ta senzor nikoli ne sprožijo.",
+        "openSettings": "Odpri nastavitve RF",
+        "signalsHeard": "Zaznani signali: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE ni zaznal nobenega signala. Preverite, ali je modul RF povezan, približajte senzor in poskusite znova.",
+          "tooFew": "RUBISE ni zaznal dovolj jasnih signalov. Senzor sprožite 3- ali 4-krat v razmiku nekaj sekund in poskusite znova."
+        },
+        "doorNow": {
+          "question": "Ali so vrata trenutno odprta ali zaprta?",
+          "help": "Tako RUBISE ve, kateri signal pomeni odprto, zato zapiranje vrat nikoli ne bo videti kot odpiranje.",
+          "notSure": "Ne vem",
+          "savedOpen": "Shranjeno: vrata so odprta.",
+          "savedClosed": "Shranjeno: vrata so zaprta."
+        }
       },
       "actions": {
         "startPairing": "Začni seznanjanje",
@@ -6063,7 +6113,7 @@ export default {
           "diagnostics": {
             "title": "Diagnostika in opozorila",
             "points": {
-              "1": "Preslikava v teku in brez sidra sprožitve nakazujeta nepopolno učenje.",
+              "1": "»Odprto/zaprto še ni znano« in brez sidra sprožitve nakazujeta nepopolno učenje.",
               "2": "Blokirano zaradi načina pomeni, da je prepoznavanje uspelo, vendar je pravilnik alarma preprečil sprožitev.",
               "3": "Zatrto običajno nakazuje podvojen izbruh ali spremljajoči promet brez sprožitve.",
               "4": "Zahteva pregled, anomalija in dokazi o kodi zahtevajo namerno človeško razlago.",
@@ -6088,7 +6138,7 @@ export default {
             "summary": "Stanje vrat potrebuje zanesljive smerne dokaze.",
             "points": {
               "1": "Med seznanjanjem uporabite namerne cikle odpiranja in zapiranja in se izogibajte premikanju drugih RF naprav.",
-              "2": "Preslikava v teku pomeni, da lastništvo obstaja, vendar smerni pomen še ni gotov.",
+              "2": "»Odprto/zaprto še ni znano« pomeni, da RUBISE prepozna senzor, ne ve pa, kateri signal pomeni odprto.",
               "3": "Preslikave stanja ne vsiljujte ročno na podlagi enega samega opažanja.",
               "4": "Pred zanašanjem na zgodovino odprto/zaprto preizkusite oba prehoda v dejavnosti v živo."
             },
@@ -7099,7 +7149,87 @@ export default {
         "visualGuideDisplayBusSensor": "Vizualni vodnik po vodilu zaslona in izhodih LED senzorjev, ki so trenutno dodeljeni v generatorju.",
         "visualGuideEsp32RelayBoard": "Vizualni vodnik po plošči releja ESP32 in ožičenju RF-sprejemnika.",
         "wakeDisplayShowState": "Prebudi zaslon / prikaži stanje",
+        "wiringBoardPins": "Pini na vaši plošči",
+        "wiringBoardPinsHelp": "Preštejte pine ob obeh robovih plošče in tukaj izberite enako število.",
+        "wiringBuiltInScreen": "Vgrajeno v ploščo, ničesar ni treba priključiti.",
+        "wiringChoiceCaution": "{{net}}, uporablja ga tudi sam ESP32",
+        "wiringChoiceSwap": "{{net}}, zamenjaj z {{pin}}",
+        "wiringChoosePin": "Izberite pin",
+        "wiringClear": "Počisti kljukice",
+        "wiringFit": "Prilagodi oknu",
+        "wiringFixAll": "Popravi vse",
+        "wiringFixMove": "Premakni na {{pins}}",
+        "wiringFixScreen": "Uporabi te pine",
+        "wiringFixUse": "Uporabi {{pins}}",
+        "wiringGenericBoard": "RUBISE ne ve, kje so pini na tej plošči, zato navaja samo uporabljene. Ravnajte se po oznakah, natisnjenih na plošči.",
+        "wiringIntro": "Pokažite na žico, pin ali del, da sledite povezavi. Vsako povezavo odkljukajte, ko jo naredite.",
+        "wiringIssueBoot": "ESP32 ob zagonu preveri tudi te pine: {{pins}}. Če se plošča z vsem priključenim ne zažene, enega od njih premaknite na drug pin.",
+        "wiringIssueBuiltIn": "Zaslon na tej plošči je povezan na stalne pine, zato se morajo nastavitve ujemati: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} je uporabljen večkrat: {{parts}}.",
+        "wiringIssueConsole": "Povezava USB uporablja tudi te pine: {{pins}}. Nalaganje prek USB lahko spodleti, dokler je nanje kaj priključeno.",
+        "wiringIssueFlash": "{{pin}} pripada lastnemu pomnilniku ESP32 in ga ni mogoče uporabiti.",
+        "wiringIssueInputOnly": "{{pin}} lahko signale samo bere, zato ne more krmiliti: {{parts}}.",
+        "wiringIssueMissing": "{{pin}} še nima pina.",
+        "wiringIssueNoPull": "{{pin}} znotraj ESP32 nima upora pull, zato bi ga bilo treba za {{parts}} dodati ročno.",
+        "wiringIssueNotOnBoard": "{{pin}} ni med pini te plošče.",
+        "wiringIssueOctal": "Plošče z dodatnim pomnilnikom (ime modula se konča z R8 ali R16) zanj uporabljajo te pine: {{pins}}. Preverite svojo, preden tja kaj priključite.",
+        "wiringMove": "{{pin}} je na {{net}}. Če ga želite premakniti, izberite osvetljen pin. Zeleni pini so prosti. Oranžne zaseda druga žica, ki nato zamenja mesto, ali pa imajo na ESP32 drugo nalogo.",
+        "wiringMoveMissing": "{{pin}} še nima pina. Izberite enega od osvetljenih pinov.",
+        "wiringMoveNone": "Noben drug pin na tej plošči ni primeren za {{pin}}.",
+        "wiringMoveTo": "Premakni na",
+        "wiringNeedBaseResistor": "Upor 1 kΩ, za tranzistor",
+        "wiringNeedBreadboard": "Preizkusna ploščica ali tiskano vezje za spajkanje",
+        "wiringNeedButton": "Tipka",
+        "wiringNeedBuzzer3": "Aktivni brenčač, 3,3 V",
+        "wiringNeedBuzzer5": "Aktivni brenčač, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "Upor 220–330 Ω, za LED",
+        "wiringNeedPullResistor": "Upor 10 kΩ, za pine brez notranjega upora",
+        "wiringNeedRgbAnode": "RGB LED, skupna anoda",
+        "wiringNeedRgbCathode": "RGB LED, skupna katoda",
+        "wiringNeedTransistor": "Tranzistor NPN, na primer BC547 ali 2N2222",
+        "wiringNeedUsb": "Kabel USB, ki prenaša tudi podatke, ne samo napajanja",
+        "wiringNeedWires": "Povezovalne žice, raje nekaj več",
+        "wiringNeeds": "Kaj potrebujete",
+        "wiringNoFreePin": "Za to ni več prostega pina. Izklopite kakšen del ali uporabite ploščo z več pini.",
+        "wiringNotConnected": "Ni priključeno",
+        "wiringPinCount": "Število pinov: {{count}}",
+        "wiringPlaceLeft": "Levi rob plošče, pin {{hole}} od konca z anteno",
+        "wiringPlaceLeftInner": "Leva stran, notranja vrsta, pin {{hole}} od konca z anteno",
+        "wiringPlaceRight": "Desni rob plošče, pin {{hole}} od konca z anteno",
+        "wiringPlaceRightInner": "Desna stran, notranja vrsta, pin {{hole}} od konca z anteno",
         "wiringPreview": "Predogled ožičenja",
+        "wiringPrint": "Natisni",
+        "wiringPrintCheck": "Preverite, preden kar koli priključite",
+        "wiringPrintPart": "Del",
+        "wiringPrintPin": "Pin na delu",
+        "wiringPrintPlace": "Kje ga najdete",
+        "wiringPrintProblems": "Odpravite te težave, preden kar koli priključite",
+        "wiringPrintTarget": "Priključi na",
+        "wiringPrintWires": "Povezave",
+        "wiringProgress": "Povezano {{done}} od {{total}}",
+        "wiringRail": "Vodilo {{net}}",
+        "wiringRailHint": "Vodilo je ena dolga vrsta preizkusne ploščice ali majhna vrstna sponka. Napaja ga ena žica s plošče, nanj pa se priključi vsak del, ki potrebuje {{net}}.",
+        "wiringRails": "Napajalna vodila",
+        "wiringResistor": "Upor 220–330 Ω zaporedno z vsako barvo",
+        "wiringSave": "Shrani sliko",
+        "wiringStepBack": "Nazaj",
+        "wiringStepCount": "Žica {{step}} od {{total}}",
+        "wiringStepDone": "Končano, naprej",
+        "wiringStepPower": "Med priključevanjem žic naj bo plošča izklopljena iz napajanja.",
+        "wiringStepSkip": "Preskoči",
+        "wiringSteps": "Poveži korak za korakom",
+        "wiringStepsFinished": "Vse je povezano",
+        "wiringStepsFinishedHelp": "Preden ploščo priklopite na napajanje, še enkrat preverite, da se nobena žica 3V3 ali 5V ne dotika GND.",
+        "wiringStepsLeave": "Prikaži vse",
+        "wiringTick": "{{part}}: {{pin}} na {{target}}",
+        "wiringTransistor": "Uporabite tranzistor NPN, na primer BC547 ali 2N2222. Vrstni red nožic (C, B, E) se med tipi razlikuje, zato preverite svojega.",
+        "wiringUartCross": "TX in RX se med modulom in ploščo križata",
+        "wiringVoltageChoice": "Preverite svoj modul: nekateri potrebujejo 3,3 V, drugi 5 V.",
+        "wiringWhichBoard": "Vaša plošča",
+        "wiringWhichBoardHelp": "Plošče s tem ID-jem obstajajo v več oblikah. Izberite tisto, ki je videti kot vaša.",
+        "wiringZoomIn": "Povečaj",
+        "wiringZoomOut": "Pomanjšaj",
         "writePlainValuesYaml": "Zapiši preproste vrednosti v YAML",
         "writtenDirectlyMainYaml": "Zapisano neposredno v glavni YAML.",
         "writtenDirectlyMainYamlMust": "Zapisano neposredno v glavni YAML. Mora imeti vsaj 8 znakov.",
@@ -8009,7 +8139,8 @@ export default {
             "high": "Visoka prioriteta",
             "app_default": "Privzeto za aplikacijo"
           }
-        }
+        },
+        "textFallback": "Če nima lastnega besedila, ta dogodek uporabi vaše besedilo za »{{event}}«."
       },
       "messageEvents": {
         "alarmTriggered": "Alarm sprožen",
@@ -9254,7 +9385,7 @@ export default {
           "sensors": "Vodena nastavitev posluša, medtem ko sprožite vsak senzor.",
           "haMqtt": "Dodajte integracijo MQTT v Nastavitve → Naprave in storitve.",
           "broker": "Preverite, ali posrednik deluje in ali se integracija MQTT lahko prijavi.",
-          "zones": "Senzor brez cone šteje v vsakem načinu vklopa brez časa za izklop."
+          "zones": "Senzor brez cone šteje v vsakem načinu vklopa."
         },
         "description": "Nekaj korakov od brez MQTT do senzorjev, ki ščitijo vaš dom."
       }
@@ -9493,6 +9624,7 @@ export default {
           "label": "Tema kartice",
           "description": "Izberite barvni slog kartice alarma v Pregledu.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Modra",
             "noir": "Noir",
@@ -9930,7 +10062,9 @@ export default {
           "acknowledgeThenClear": "Najprej potrdi, ob drugem vnosu zaključi"
         },
         "newIncidentControlPin": "Nov PIN za nadzor dogodkov SOS",
-        "adminPinDialogHelp": "Za odobritev te spremembe nujnega PIN vnesite obstoječi PIN skrbnika."
+        "adminPinDialogHelp": "Za odobritev te spremembe nujnega PIN vnesite obstoječi PIN skrbnika.",
+        "defaultPinChanged": "Privzeti PIN je spremenjen.",
+        "offWarning": "SOS / Prisila je izklopljena, zato ti PIN-i še ne naredijo ničesar."
       },
       "notifications": {
         "title": "Obvestila in stopnjevanje",
@@ -10537,8 +10671,8 @@ export default {
           "camerasEmpty": "Še ni upravljanih kamer."
         },
         "sensorsGuide": {
-          "title": "Senzorji so upravljani register",
-          "description": "Vsak alarmni vhod sčasoma postane upravljani senzor. Različni zavihki te senzorje ustvarjajo na različne načine.",
+          "title": "Dodajte svoje senzorje",
+          "description": "Alarm se odziva samo na senzorje, ki jih dodate. Izberite, od kod prihajajo vaši.",
           "pathsTitle": "Od kod prihajajo senzorji",
           "assignReminder": "Ko senzorji obstajajo, jih dodelite conam in potrdite, da Vklopi – doma / Vklopi – odsoten pokriva te cone.",
           "paths": {
@@ -11516,7 +11650,7 @@ export default {
             "bullet3": "Opozorila senzorjev in viri samo za opozorila so ločeni od običajnega vrednotenja sprožitve con.",
             "body2": "Imena con so za ljudi; RUBISE ob preimenovanju obstoječe cone ohrani stabilen notranji ključ cone.",
             "bullet1": "Uporabljajte cone, ki ustrezajo vedenju zaščite, kot so Vhod, Obod, Notranjost ali nadstropje ali območje.",
-            "body": "Cona združuje upravljane alarmne senzorje, da lahko vsak način omogoči skupino in uporabi en pravilnik časov. Senzor je lahko hkrati samo v eni poimenovani coni."
+            "body": "Cona združuje upravljane alarmne senzorje, da lahko vsak način omogoči skupino in uporabi en pravilnik časov. Senzor lahko pripada več poimenovanim conam."
           },
           "troubleshooting": {
             "title": "Odpravljanje težav",
@@ -11530,14 +11664,14 @@ export default {
           "unassigned": {
             "title": "Nedodeljeni senzorji",
             "bullet1": "Vsak način lahko neodvisno ščiti ali prezre Nedodeljeno.",
-            "bullet2": "Izbris poimenovane cone njene nekdanje senzorje samodejno premakne v Nedodeljeno.",
+            "bullet2": "Ko poimenovano cono izbrišete, se njeni senzorji brez druge cone samodejno premaknejo v Nedodeljeno.",
             "bullet3": "Novi senzorji ostanejo Nedodeljeni, dokler jih namerno ne umestite v poimenovano cono.",
             "warning": "Ne predpostavljajte, da je nedodeljeni senzor prezrt. Privzeti pravilnik načina lahko ščiti Nedodeljeno.",
             "body": "Nedodeljeno je izračunana skupina upravljanih senzorjev, ki ne spadajo v nobeno poimenovano cono. To ni shranjena cona, ki bi jo bilo mogoče preimenovati ali izbrisati."
           },
           "testing": {
             "title": "Varno preizkusite spremembe con",
-            "bullet1": "Razširite vsako cono in potrdite, da se vsak senzor pojavi natanko enkrat.",
+            "bullet1": "Razširite vsako cono in potrdite, da vsebuje pričakovane senzorje.",
             "bullet3": "Odprite vsak omogočen način in potrdite aktivne cone in zakasnitve po conah.",
             "bullet2": "Na seznamu Nedodeljeno preverite senzorje, ki jih je premaknilo brisanje ali nepopolno urejanje.",
             "bullet4": "Vklopite nadzorovan preizkusni način in vklopite po en reprezentativen senzor za vsako spremenjeno cono.",
@@ -11546,18 +11680,18 @@ export default {
           },
           "membership": {
             "title": "Dodajanje, preimenovanje, premikanje in brisanje",
-            "bullet3": "Brisanje odstrani poimenovano cono in njene senzorje pusti Nedodeljene.",
+            "bullet3": "Brisanje odstrani poimenovano cono. Senzorji brez druge cone postanejo Nedodeljeni.",
             "bullet1": "Preimenovanje ohrani obstoječi notranji ključ cone in članstvo senzorjev.",
             "bullet4": "Brisanje cone ne izbriše njenih senzorjev ali zgodovine njihove dejavnosti.",
             "bullet2": "Premik senzorja spremeni, kateri pravilnik cone in zakasnitev po coni veljata za prihodnje dogodke.",
             "warning": "Trenutno brisanje samodejno ne prepiše vsake shranjene reference zakasnitve načina. Po brisanju preglejte in shranite prizadete načine.",
-            "body": "Dodajanje ali urejanje cone zahteva izbrane senzorje. Če je izbrani senzor pripadal drugi coni, ga RUBISE odstrani iz stare cone, da se ohrani članstvo en senzor – ena cona."
+            "body": "Z dodajanjem ali urejanjem cone določite, katere senzorje vsebuje. Izbrani senzorji ostanejo tudi v drugih poimenovanih conah, ki jim pripadajo."
           },
           "modeImpact": {
             "title": "Kako spremembe con vplivajo na načine",
             "bullet3": "Preimenovana cona ohrani svoj pravilnik, ker se notranji ključ ne spremeni.",
             "bullet2": "Novo ustvarjena cona brez izrecne starejše nastavitve načina se obravnava kot aktivna.",
-            "bullet4": "Izbrisana cona izgine iz vmesnika Cone; njeni senzorji sledijo pravilniku Nedodeljeno.",
+            "bullet4": "Izbrisana cona izgine iz vmesnika Cone; njeni senzorji brez druge cone sledijo pravilniku Nedodeljeno.",
             "bullet1": "Senzor, premaknjen v drugo cono, takoj sledi pravilniku načina ciljne cone.",
             "example": "Primer: premik notranjega senzorja gibanja v Vhod mu lahko v načinu Odsoten da zakasnitev vstopa, če ima Vhod preglasitev z zakasnitvijo.",
             "body": "Načini shranjujejo izbire aktivnih con in neobvezne zakasnitve po stabilnem ključu cone. Sprememba članstva lahko zato spremeni zaščito, ne da bi se spremenila sama kartica načina."
@@ -12924,8 +13058,8 @@ export default {
         "suggested": "Predlagano",
         "notify": "Obvesti me kadar koli",
         "noAlarmType": "Gumbi in daljinci nikoli ne oglasijo alarma; uporabite jih v Receptih.",
-        "noneHelp": "Ni priporočeno: senzor šteje v vsakem načinu vklopa brez časa za izklop.",
-        "noneWarning": "Brez cone je ta senzor aktiven v vsakem načinu vklopa brez zakasnitve vstopa: {{summary}}.",
+        "noneHelp": "Ni priporočeno: senzor šteje v vsakem načinu vklopa, z lastno zakasnitvijo vstopa posameznega načina.",
+        "noneWarning": "Brez cone je ta senzor aktiven v vsakem načinu vklopa: {{summary}}.",
         "noTargets": "V skupini {{group}} še ni nikogar, zato obvestila ne bi šla nikamor. Dodajte telefon v Obvestilih.",
         "notifyHelp": "Nikoli ne oglasi alarma. Ob vsaki sprožitvi, vklopljeno ali ne, pošlje obvestilo skupini {{group}}.",
         "introHazard": "Senzorji dima, puščanja in CO vas običajno obvestijo kadar koli, namesto da bi oglasili alarm proti vlomu.",
@@ -12936,7 +13070,9 @@ export default {
       "off": "Izklopljeno",
       "instant": "Takoj",
       "delay": "{{seconds}} s do izklopa",
-      "unassignedWarning": "Brez cone: aktiven v vsakem načinu vklopa brez časa za izklop. Izberite cono v Conah."
+      "unassignedWarning": "Brez cone: aktiven v vsakem načinu vklopa, z lastno zakasnitvijo posameznega načina. Izberite cono v Conah.",
+      "autoZone": "RUBISE je senzor {{sensor}} dal v cono {{zone}}, ko se je prvič javil.",
+      "changeZone": "Spremeni cono"
     }
   },
   "history": {
@@ -13558,8 +13694,8 @@ export default {
       "message": "Dogodek SOS / Prisila je še vedno aktiven po {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Stopnjevanje prisile",
-      "message": "Dogodek prisile je še vedno aktiven po {{duration_text}}."
+      "title": "Stopnjevanje SOS",
+      "message": "Dogodek SOS / Prisila je še vedno aktiven po {{duration_text}}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm sprožen",
@@ -13570,7 +13706,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Dogodek prisile aktiven",
+      "title": "Nujni primer SOS aktiven",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13626,11 +13762,11 @@ export default {
       "message": "Dogodek {{incident_id}} je aktiven že {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Dogodek prisile je še vedno aktiven",
+      "title": "Dogodek SOS je še vedno aktiven",
       "message": "Dogodek {{incident_id}} je aktiven že {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Dogodek prisile je še vedno aktiven",
+      "title": "Dogodek SOS je še vedno aktiven",
       "message": "Dogodek {{incident_id}} je aktiven že {{duration_text}}."
     },
     "entry_delay_started": {

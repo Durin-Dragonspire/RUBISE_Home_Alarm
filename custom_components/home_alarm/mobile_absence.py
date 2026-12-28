@@ -2,11 +2,11 @@
 
 Every phone may read whether its own RUBISE user is marked Absent. Reading
 everyone's absence, and starting or ending anyone's (also one's own), needs
-the shared app admin access (``mobile_admin_access``) proven with an
-administrator's alarm PIN. A grant proven another way (the signed-in
-administrator's own app password, or the Config Lock password) is not
-enough here: the server refuses it with ``absence_admin_pin_required`` and
-the app asks for an admin PIN, which replaces that grant.
+the shared app admin access (``mobile_admin_access``) proven by a named
+administrator, with their alarm PIN or app password. The shared Config Lock
+password is not enough here: the server refuses it with
+``absence_admin_pin_required`` and the app asks for an administrator, whose
+access replaces that grant.
 
 The absence itself is kept and enforced by ``user_absence``; this module only
 checks who may see and change it.
@@ -29,7 +29,7 @@ from .user_absence import (
     user_absence,
 )
 
-ADMIN_METHOD = "admin_pin"
+ADMIN_METHODS = frozenset({"admin_pin", "own_credential"})
 MAX_UNTIL_LENGTH = 64
 # AbsenceError codes from user_absence and what the app is told.
 _ERROR_CODES = {
@@ -68,9 +68,9 @@ class MobileAbsenceService:
         return record
 
     def _admin_grant(self, profile_id: str, record: dict, connection) -> dict | None:
-        """The admin grant, only when it was proven with an admin PIN."""
+        """The admin grant, only when an administrator proved it themselves."""
         grant = self.access.grant(profile_id, record["device_id"], connection)
-        if grant is None or grant.get("method") != ADMIN_METHOD:
+        if grant is None or grant.get("method") not in ADMIN_METHODS:
             return None
         return grant
 
@@ -100,6 +100,7 @@ class MobileAbsenceService:
             "schema_version": 1,
             "own": self._own(record, now),
             "admin": admin,
+            "admin_password_accepted": self.access.admin_password_accepted(),
         }
         if admin:
             members = household_member_ids(self.storage, now)

@@ -115,7 +115,7 @@ export function sanitizeConfig(config = {}) {
   merged.keypad_mode = clampChoice(merged.keypad_mode, ["auto", "always", "hidden"], "always");
   merged.fast_feedback = merged.fast_feedback === "auto" ? "auto" : merged.fast_feedback !== false;
   merged.unavailable_grace_seconds = autoNumber(merged.unavailable_grace_seconds, 0, 30);
-  merged.theme = clampChoice(merged.theme, ["auto", "rubise", "blue", "noir", "red", "gold", "green", "pink"], "auto");
+  merged.theme = clampChoice(merged.theme, ["auto", "rubise", "merlot", "blue", "noir", "red", "gold", "green", "pink"], "auto");
   merged.language = String(merged.language || "auto").trim() || "auto";
   merged.match_theme_elements = merged.match_theme_elements === "auto" ? "auto" : merged.match_theme_elements !== false;
   merged.show_header_icon = merged.show_header_icon === "auto" ? "auto" : merged.show_header_icon !== false;

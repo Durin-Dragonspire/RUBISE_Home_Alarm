@@ -36,6 +36,42 @@ export function sameValue(left, right) {
   return stableString(left) === stableString(right);
 }
 
+function mergeList(base, mine, latest) {
+  const before = new Set(base ?? []);
+  const kept = new Set(mine ?? []);
+  const result = (latest ?? []).filter(item => kept.has(item) || !before.has(item));
+  return [...new Set([...result, ...[...kept].filter(item => !before.has(item))])];
+}
+
+/**
+ * Bring an open edit form up to date after the saved record changed elsewhere.
+ *
+ * `base` is the record as the form last saw it. A field the user has not
+ * touched takes the newer value, lists combine both sets of changes, and a
+ * field changed on both sides keeps the user's value and is reported.
+ */
+export function mergeOpenForm(base, mine, latest) {
+  const form = { ...mine };
+  const updated = [];
+  const conflicts = [];
+  for (const field of Object.keys(latest)) {
+    if (sameValue(base[field], latest[field]) || sameValue(mine[field], latest[field])) continue;
+    if (Array.isArray(latest[field])) {
+      const merged = mergeList(base[field], mine[field], latest[field]);
+      if (!sameValue(merged, mine[field])) {
+        form[field] = merged;
+        updated.push(field);
+      }
+    } else if (sameValue(base[field], mine[field])) {
+      form[field] = latest[field];
+      updated.push(field);
+    } else {
+      conflicts.push(field);
+    }
+  }
+  return { form, updated, conflicts };
+}
+
 function pathParts(path) {
   if (Array.isArray(path)) return path;
   if (path === null || path === undefined || path === "") return [];

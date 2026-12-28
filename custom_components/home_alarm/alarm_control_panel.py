@@ -70,6 +70,8 @@ from .open_sensors import (
     sensor_is_one_way_contact,
 )
 from .zone_membership import (
+    ZONE_SOURCE_AUTO,
+    ZONE_SOURCE_USER,
     resolve_sensor_mode_policy,
     sensor_normal_zone_ids,
     sensor_system_zone_id,
@@ -2515,6 +2517,7 @@ class HomeAlarm(AlarmControlPanelEntity):
         self._store_transition_metadata(None)
         self._deadline = None
         self._exit_task = None
+        at_arming = self._open_sensor_check(target_state)
         await self._set_state(
             target_state,
             "armed",
@@ -2522,7 +2525,7 @@ class HomeAlarm(AlarmControlPanelEntity):
             defer_recipe_side_effects=True,
             notification_actor=transition.notification_actor,
         )
-        self._schedule_open_sensor_armed_check(target_state)
+        self._schedule_open_sensor_armed_check(target_state, at_arming)
         return {
             "changed": True,
             "state": self._state,
@@ -3187,6 +3190,12 @@ class HomeAlarm(AlarmControlPanelEntity):
         if context.get("action") == "false_alarm":
             await self._log_incident_annotation(user, "false_alarm", incident_id, extra)
 
+    def _treat_alarm_as_real(self) -> None:
+        """Forget that an SOS test started this alarm: something real happened."""
+        runtime = self._storage.data.get("security_runtime")
+        if isinstance(runtime, dict) and runtime.get("alarm_test_incident_id"):
+            runtime["alarm_test_incident_id"] = None
+
     async def _trigger_sos_locked(
         self, trigger_type, trigger_source, behavior, initiated_by=None, execution_guard=None,
         command_context=None,
@@ -3236,6 +3245,11 @@ class HomeAlarm(AlarmControlPanelEntity):
         incident_id = runtime.get("sos_incident_id") if runtime.get("sos_active") else None
         incident_id = incident_id or f"sos_{uuid4().hex[:12]}"
         ts = utcnow().isoformat(timespec="seconds")
+        # One real SOS makes the whole incident real, whichever came first.
+        raised_as_test = trigger_type == "manual_test"
+        is_test = raised_as_test and (
+            runtime.get("sos_active") is not True or runtime.get("sos_is_test") is True
+        )
         requested_behavior = None
         if profile != "duress" and runtime.get("sos_active") is True and runtime.get("sos_profile") == "duress":
             # An ordinary SOS during duress joins that incident. Responders are
@@ -3297,9 +3311,11 @@ class HomeAlarm(AlarmControlPanelEntity):
                 "sensor_id": "",
                 "event": "sos",
                 "state": "triggered",
-            }], execution_guard=execution_guard):
+            }], execution_guard=execution_guard, sos_test=is_test):
                 return False
 
+        if not raised_as_test:
+            self._treat_alarm_as_real()
         after = self._state
         notification_settings = sos.get("notification_settings") if isinstance(sos.get("notification_settings"), dict) else {}
         repeat_until = str(notification_settings.get("repeat_until") or "cleared")
@@ -3356,6 +3372,7 @@ class HomeAlarm(AlarmControlPanelEntity):
             "sos_origin_target_ids": origin_targets,
             "sos_origin_identified": origin_identified,
             "sos_origin_unalerted_target_ids": unalerted_origins,
+            "sos_is_test": is_test,
         })
         sos["active_incident_id"] = incident_id
         if continuing_duress and origin_targets:
@@ -3450,6 +3467,7 @@ class HomeAlarm(AlarmControlPanelEntity):
         ).isoformat(timespec="seconds")
         incident_id = runtime.get("sos_incident_id")
         triggered_at = runtime.get("sos_triggered_at")
+        started = parse_utc_timestamp(triggered_at) or now
         delivery_reports: dict[str, dict] = {}
         try:
             await _async_send_notification(
@@ -3462,6 +3480,7 @@ class HomeAlarm(AlarmControlPanelEntity):
                     "mode": runtime.get("sos_last_alarm_state") or self._state,
                     "is_reminder": True,
                     "incident_id": runtime.get("sos_incident_id"),
+                    "duration": max(0, int((now - started).total_seconds())),
                     "profile": runtime.get("sos_profile"),
                     "behavior": runtime.get("sos_behavior"),
                     "severity": settings.get("severity", "emergency"),
@@ -3605,6 +3624,7 @@ class HomeAlarm(AlarmControlPanelEntity):
             "sos_origin_target_ids": [],
             "sos_origin_identified": False,
             "sos_origin_unalerted_target_ids": [],
+            "sos_is_test": False,
         })
         self._storage.get_sos_config()["active_incident_id"] = None
         if isinstance(unalerted, list) and unalerted:
@@ -4172,6 +4192,7 @@ class HomeAlarm(AlarmControlPanelEntity):
             self._transition = None
             self._transition_watchdog_active = False
             self._store_transition_metadata(None)
+            at_arming = self._open_sensor_check(mode_key)
             await self._set_state(
                 mode_key,
                 "armed",
@@ -4179,7 +4200,7 @@ class HomeAlarm(AlarmControlPanelEntity):
                 defer_recipe_side_effects=defer_side_effects,
                 notification_actor=notification_actor,
             )
-            self._schedule_open_sensor_armed_check(mode_key)
+            self._schedule_open_sensor_armed_check(mode_key, at_arming)
         else:
             arming_state = STATE_ARMING_HOME if mode == "home" else STATE_ARMING_AWAY
             started_at = utcnow()
@@ -4529,20 +4550,32 @@ class HomeAlarm(AlarmControlPanelEntity):
             {"open_sensor_names": [row["name"] for row in payload["sensors"]]},
         )
 
-    def _schedule_open_sensor_armed_check(self, mode_key: str) -> None:
+    def _schedule_open_sensor_armed_check(self, mode_key: str, at_arming: dict) -> None:
         # Runs after the transition serializer is released: the violation
         # policy enters the normal entry-delay/trigger path, which takes it.
         self._create_task(
-            self._run_open_sensor_armed_check(mode_key),
+            self._run_open_sensor_armed_check(mode_key, at_arming),
             name="home_alarm_open_sensor_armed_check",
         )
 
-    async def _run_open_sensor_armed_check(self, mode_key: str) -> None:
-        """Second checkpoint: contacts still open when the alarm became armed."""
+    async def _run_open_sensor_armed_check(self, mode_key: str, at_arming: dict | None = None) -> None:
+        """Second checkpoint: contacts still open when the alarm became armed.
+
+        ``at_arming`` was read at that moment. Saving the armed state can take a
+        while, and a contact opened meanwhile must trigger, not be bypassed.
+        """
         try:
             if self._state != mode_key:
                 return
             check = self._open_sensor_check(mode_key)
+            if at_arming and not at_arming.get("verification_failed"):
+                was_open = {
+                    row["sensor_id"] for key in ("open", "allowed_open") for row in at_arming.get(key, [])
+                }
+                check = {**check, **{
+                    key: [row for row in check.get(key, []) if row["sensor_id"] in was_open]
+                    for key in ("open", "allowed_open")
+                }}
             runtime = self._storage.data.setdefault("security_runtime", {})
             if check.get("verification_failed"):
                 runtime["open_sensor_check_failed"] = True
@@ -4823,11 +4856,18 @@ class HomeAlarm(AlarmControlPanelEntity):
                 except ValueError:
                     pass  # already exists (concurrent event) — ignore
 
-        # Suggest a zone on the first report only when the sensor has no assignment.
+        # Pick a zone on the first report, unless someone already chose one or
+        # chose none. The panel tells the user where the sensor went.
         if not _prior_last_seen and not config_before["zones"]:
+            managed_sensor = self._storage.data.get("sensor_manager", {}).get("sensors", {}).get(sensor_id)
             target_zone = self._storage.data.get("zones", {}).get(_SENSOR_ZONE_DEFAULTS.get(sensor_type))
-            if isinstance(target_zone, dict):
+            if (
+                isinstance(target_zone, dict)
+                and isinstance(managed_sensor, dict)
+                and managed_sensor.get("zone_source") != ZONE_SOURCE_USER
+            ):
                 target_zone.setdefault("sensors", []).append(sensor_id)
+                managed_sensor["zone_source"] = ZONE_SOURCE_AUTO
                 config_changed = True
 
         if config_changed:
@@ -5051,6 +5091,10 @@ class HomeAlarm(AlarmControlPanelEntity):
                 return
 
         if self._state == STATE_TRIGGERED:
+            # Tested from Disarmed, every sensor counts as active here, so only
+            # an Always on one (smoke, water) means more than someone walking by.
+            if self._mode or _mode_policy.get("always_on"):
+                self._treat_alarm_as_real()
             _ev_zone_key  = self._get_sensor_zone(sensor_id)
             _ev_zone_name = (
                 self._storage.data.get("zones", {}).get(_ev_zone_key, {}).get("name")
@@ -5626,15 +5670,26 @@ class HomeAlarm(AlarmControlPanelEntity):
                 return True
         return False
 
-    async def _trigger(self, events, *, execution_guard=None):
+    async def _trigger(self, events, *, execution_guard=None, sos_test=False):
         generation = getattr(self, "_state_generation", 0)
         return await self._run_transition_serialized(
             lambda: self._trigger_locked(
                 events, execution_guard=execution_guard, expected_generation=generation,
+                sos_test=sos_test,
             )
         )
 
-    async def _trigger_locked(self, events, *, execution_guard=None, expected_generation=None):
+    async def _trigger_locked(
+        self, events, *, execution_guard=None, expected_generation=None, sos_test=False,
+    ):
+        sos_trigger = any(
+            isinstance(event, dict) and str(event.get("event") or "").lower() == "sos"
+            for event in (events or [])
+        )
+        if self._state == STATE_TRIGGERED and not sos_trigger:
+            # Before the checks below: a sensor that waited behind an SOS test
+            # is dropped as stale, but it still makes the alarm real.
+            self._treat_alarm_as_real()
         if getattr(self, "_removed", False) or (
             expected_generation is not None
             and getattr(self, "_state_generation", 0) != expected_generation
@@ -5644,10 +5699,6 @@ class HomeAlarm(AlarmControlPanelEntity):
             return False
         if self._guided_test_blocks_live_actions():
             return False
-        sos_trigger = any(
-            isinstance(event, dict) and str(event.get("event") or "").lower() == "sos"
-            for event in (events or [])
-        )
         always_on_trigger = self._has_always_on_event(events)
         if events:
             eligible_events = self._eligible_alarm_trigger_events(events)
@@ -5700,6 +5751,10 @@ class HomeAlarm(AlarmControlPanelEntity):
         if events:
             entry_incident_id = str(events[0].get("entry_delay_id") or "").strip()
         self._alarm_incident_id = entry_incident_id or getattr(self, "_alarm_incident_id", None) or f"alarm_{uuid4().hex[:12]}"
+        if sos_test and self._state != STATE_PENDING:
+            # Set with the state change, so a real sensor right after it wins.
+            self._storage.data.setdefault("security_runtime", {})[
+                "alarm_test_incident_id"] = self._alarm_incident_id
         self._entry_delay_notification_id = None
         self._clear_entry_transition_metadata()
         self._deadline = None

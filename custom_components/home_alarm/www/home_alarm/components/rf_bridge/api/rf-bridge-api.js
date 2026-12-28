@@ -101,6 +101,28 @@ async function call(hass, method, path, payload) {
         throw parseApiError(error);
     }
 }
+/**
+ * Send a change that does not depend on the rest of the configuration.
+ *
+ * RUBISE saves its own changes while a sensor is paired or moved, such as the
+ * first zone, so the panel's revision is often behind just as the user answers.
+ * Send the change again with the revision the server reports.
+ */
+async function sendIndependent(payload, send) {
+    const body = { ...payload };
+    for (let attempt = 0;; attempt += 1) {
+        try {
+            return await send(body);
+        }
+        catch (error) {
+            const revision = Number(error?.body?.sync?.revision || 0);
+            if (error?.body?.code !== "stale_config_revision" || !revision || attempt >= 3) {
+                throw parseApiError(error);
+            }
+            body.base_revision = revision;
+        }
+    }
+}
 export async function fetchSensors(hass) {
     return call(hass, "get", "home_alarm/rf_bridge/sensors");
 }
@@ -118,7 +140,7 @@ export async function fetchPairingResult(hass) {
     return normalizePairingResult(result);
 }
 export async function confirmPairing(hass, payload) {
-    const result = await call(hass, "post", "home_alarm/rf_bridge/pairing/confirm", payload);
+    const result = await sendIndependent(payload, (body) => hass.callApi("post", "home_alarm/rf_bridge/pairing/confirm", body));
     return normalizePairingResult(result);
 }
 export async function fetchActivity(hass) {
@@ -126,6 +148,11 @@ export async function fetchActivity(hass) {
 }
 export async function updateSensor(hass, payload) {
     return call(hass, "post", "home_alarm/rf_bridge/sensors/update", payload);
+}
+/** Save which way a door is right now. */
+export async function saveDoorStateNow(hass, sensorId, doorState) {
+    const payload = { sensor_id: sensorId, semantic_mapping_action: "now", door_state: doorState };
+    return sendIndependent(payload, (body) => hass.callApi("post", "home_alarm/rf_bridge/sensors/update", body));
 }
 /**
  * Create a sensor manually from the advanced pairing workflow.

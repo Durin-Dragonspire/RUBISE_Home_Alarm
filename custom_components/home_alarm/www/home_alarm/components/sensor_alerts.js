@@ -1,15 +1,16 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import "./rubise_button.js?v=3";
-import "./rubise_dialog.js?v=3";
-import { formatApiError, formatLocalDate, formatNotificationGroupLabel, formatTime, getLit } from "../utils.js?v=31";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import "./rubise_button.js?v=4";
+import "./rubise_dialog.js?v=5";
+import { formatApiError, formatLocalDate, formatNotificationGroupLabel, formatTime, getLit } from "../utils.js?v=33";
 import { notificationTargetCatalog } from "../notification_targets_ui.js?v=4";
 import deviceAlertLabels from "../device_alert_labels.js?v=3";
 import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=13";
+import "./context_help_dialog.js?v=14";
+import { alertTarget } from "./protection_choice.js?v=2";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
-import { rubiseStyles } from "./ui_theme.js?v=5";
+import { rubiseStyles } from "./ui_theme.js?v=6";
 
 const { LitElement, html, css } = getLit();
 
@@ -851,7 +852,10 @@ class HomeAlarmSensorAlerts extends LitElement {
 
   _defaultTarget() {
     const groups = this._groups();
-    const defaultGroup = this._defaultSettings().default_group;
+    let defaultGroup = this._defaultSettings().default_group;
+    // Security Admin has nobody in it until an administrator has a phone.
+    if ((defaultGroup || "security_admin") === "security_admin" && alertTarget(this.config).group === "all"
+      && groups.some(group => group.id === "all")) defaultGroup = "all";
     if (defaultGroup && groups.some(group => group.id === defaultGroup)) return { groups: [defaultGroup], devices: [] };
     if (groups.some(group => group.id === "security_admin")) return { groups: ["security_admin"], devices: [] };
     if (groups.some(group => group.id === "all")) return { groups: ["all"], devices: [] };
@@ -1596,7 +1600,9 @@ class HomeAlarmSensorAlerts extends LitElement {
           <div class="meta">
             ${selectionLabel} · ${targetLabel} · ${this._t("sensorAlerts.fields.cooldown")} ${Number(rule.cooldown_seconds ?? 0)}s
             ${warnings.includes("zone_has_no_sensors") ? html`<br>${this._t("sensorAlerts.zonePicker.emptyWarning")}` : ""}
-            ${suspension ? html`<br>${this._t("sensorAlerts.lifecycle.blockedBy", { devices: missingNames.join(", ") || this._t("sensorAlerts.lifecycle.unknownDevice") })}` : ""}
+            ${suspension && !missingNames.length && !(suspension.missing_sensor_ids || []).length && !suspension.requires_manual_retarget
+              ? html`<br>${this._t("sensorAlerts.lifecycle.noPhone")}`
+              : suspension ? html`<br>${this._t("sensorAlerts.lifecycle.blockedBy", { devices: missingNames.join(", ") || this._t("sensorAlerts.lifecycle.unknownDevice") })}` : ""}
             ${linkedReactions.length ? html`<br><span class="linked-reactions">${this._t("sensorAlerts.reactions.runs", { reactions: linkedReactions.join(", ") })}</span>` : ""}
           </div>
         </div>

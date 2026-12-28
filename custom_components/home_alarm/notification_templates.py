@@ -924,8 +924,8 @@ HARD_CODED_FALLBACKS = {
     "sos_triggered": {"title": "RUBISE Home Alarm", "message": "SOS / Duress incident"},
     "sos_incident_created": {"title": "RUBISE Home Alarm", "message": "SOS / Duress incident"},
     "sos_incident_created_actionable": {"title": "RUBISE Home Alarm", "message": "SOS / Duress incident"},
-    "duress_incident_created": {"title": "RUBISE Home Alarm", "message": "Duress incident"},
-    "duress_incident_created_actionable": {"title": "RUBISE Home Alarm", "message": "Duress incident"},
+    "duress_incident_created": {"title": "RUBISE Home Alarm", "message": "SOS / Duress incident"},
+    "duress_incident_created_actionable": {"title": "RUBISE Home Alarm", "message": "SOS / Duress incident"},
     "reminder_alarm_active": {"title": "RUBISE Home Alarm", "message": "Alarm still active"},
     "alarm_still_triggered_reminder": {"title": "RUBISE Home Alarm", "message": "Alarm still triggered"},
     "alarm_still_triggered_reminder_actionable": {"title": "RUBISE Home Alarm", "message": "Alarm still triggered"},
@@ -936,10 +936,10 @@ HARD_CODED_FALLBACKS = {
     "alarm_escalation": {"title": "RUBISE Home Alarm", "message": "Alarm escalation"},
     "sos_still_active_reminder": {"title": "RUBISE Home Alarm", "message": "SOS incident still active"},
     "sos_still_active_reminder_actionable": {"title": "RUBISE Home Alarm", "message": "SOS incident still active"},
-    "duress_still_active_reminder": {"title": "RUBISE Home Alarm", "message": "Duress incident still active"},
-    "duress_still_active_reminder_actionable": {"title": "RUBISE Home Alarm", "message": "Duress incident still active"},
+    "duress_still_active_reminder": {"title": "RUBISE Home Alarm", "message": "SOS incident still active"},
+    "duress_still_active_reminder_actionable": {"title": "RUBISE Home Alarm", "message": "SOS incident still active"},
     "sos_escalation": {"title": "RUBISE Home Alarm", "message": "SOS / Duress escalation"},
-    "duress_escalation": {"title": "RUBISE Home Alarm", "message": "Duress escalation"},
+    "duress_escalation": {"title": "RUBISE Home Alarm", "message": "SOS / Duress escalation"},
     "alarm_action_disarm_accepted": {"title": "RUBISE Home Alarm", "message": "Disarm accepted"},
     "alarm_action_disarm_rejected": {"title": "RUBISE Home Alarm", "message": "Disarm rejected"},
     "entry_delay_action_disarm_accepted": {"title": "RUBISE Home Alarm", "message": "Entry delay disarm accepted"},
@@ -963,6 +963,28 @@ HARD_CODED_FALLBACKS = {
 }
 
 
+# The Message Editor lists a plain event next to its variants (one per armed
+# mode, one with buttons), and delivery always sends the variant. A variant
+# without a text of its own uses the text written for the plain event, so that
+# text is never silently ignored.
+TEXT_FALLBACK_EVENTS: dict[str, tuple[str, ...]] = {
+    **{
+        f"alarm_armed_{mode}": ("alarm_armed",)
+        for mode in ("home", "away", "night", "vacation", "custom_bypass")
+    },
+    "alarm_triggered_actionable": ("alarm_triggered",),
+    "entry_delay_started_actionable": ("entry_delay_started",),
+    "alarm_still_triggered_reminder": ("alarm_still_active", "reminder_alarm_active"),
+    "alarm_still_triggered_reminder_actionable": (
+        "alarm_still_triggered_reminder", "alarm_still_active", "reminder_alarm_active",
+    ),
+    "sos_incident_created_actionable": ("sos_incident_created", "sos_triggered"),
+    "duress_incident_created_actionable": ("duress_incident_created", "sos_triggered"),
+    "sos_still_active_reminder_actionable": ("sos_still_active_reminder",),
+    "duress_still_active_reminder_actionable": ("duress_still_active_reminder",),
+}
+
+
 def event_type_registry() -> list[dict[str, Any]]:
     return [
         {
@@ -970,6 +992,7 @@ def event_type_registry() -> list[dict[str, Any]]:
             "label_key": definition["label_key"],
             "active": bool(definition.get("active")),
             "base_event": definition.get("base_event", event_type),
+            "text_fallbacks": list(TEXT_FALLBACK_EVENTS.get(event_type, ())),
             "default_delivery_behavior": event_default_delivery_behavior(event_type),
             "delivery_behaviors": delivery_behavior_options(event_type),
             "supports_rule_severity": bool(definition.get("supports_rule_severity")),
@@ -2083,6 +2106,33 @@ def _custom_template_chain(
     return chain
 
 
+def _text_template_chain(
+    storage_data: dict | None,
+    language: str,
+    event_type: str,
+    runtime_override: dict | None = None,
+    *,
+    device_id: str | None = None,
+    context: dict | None = None,
+) -> list[dict]:
+    """Custom texts for this event, then those of the plain event it varies.
+
+    Only the wording falls back: how an event is delivered stays its own.
+    """
+    chain = _custom_template_chain(
+        storage_data, language, event_type, runtime_override, device_id=device_id,
+    )
+    event_id = normalize_template_event_type(event_type)
+    fallbacks = TEXT_FALLBACK_EVENTS.get(event_id, ())
+    if event_id == "sos_triggered":
+        # Sent for both kinds of incident when their buttons are off.
+        profile = str((context or {}).get("profile") or "").strip().lower()
+        fallbacks = ("duress_incident_created",) if profile == "duress" else ("sos_incident_created",)
+    for fallback in fallbacks:
+        chain.extend(_custom_template_chain(storage_data, language, fallback, device_id=device_id))
+    return chain
+
+
 def resolve_notification_delivery_behavior(
     storage_data: dict | None,
     event_type: str,
@@ -2217,7 +2267,9 @@ def render_notification_template_field(
     lang = get_notification_language(language)
     event_id = normalize_template_event_type(event_type, context)
     values = template_context(event_id, context, language=lang)
-    custom_chain = _custom_template_chain(storage_data, lang, event_id, runtime_override, device_id=device_id)
+    custom_chain = _text_template_chain(
+        storage_data, lang, event_id, runtime_override, device_id=device_id, context=context,
+    )
     for custom in custom_chain:
         if field not in custom:
             continue
@@ -2302,12 +2354,13 @@ def render_notification_template_fields(
         if result.get("template"):
             custom_sources[field] = result["template"]
     actions: dict[str, str] = {}
-    custom_chain = _custom_template_chain(
+    custom_chain = _text_template_chain(
         storage_data,
         lang,
         event_id,
         runtime_override,
         device_id=device_id,
+        context=context,
     )
     for action in ACTION_FIELDS:
         for custom in custom_chain:

@@ -1,4 +1,4 @@
-import { LitElement, css, html } from "../lit-shim.js?v=5";
+import { LitElement, css, html } from "../lit-shim.js?v=6";
 class RfBridgeEmptyState extends LitElement {
     constructor() {
         super();

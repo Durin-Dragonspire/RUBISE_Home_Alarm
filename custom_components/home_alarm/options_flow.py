@@ -917,7 +917,7 @@ class HomeAlarmOptionsFlow(config_entries.OptionsFlow):
                     return self.async_abort(reason="alarm_unavailable")
                 await alarm_entity._trigger_sos(
                     "manual_test",
-                    {"source": "options_flow"},
+                    {"source": "options_flow", "is_test": True},
                     "standalone_sos",
                     initiated_by="options_flow",
                 )

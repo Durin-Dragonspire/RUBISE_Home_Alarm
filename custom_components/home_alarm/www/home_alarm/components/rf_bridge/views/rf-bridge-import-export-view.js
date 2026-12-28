@@ -1,5 +1,5 @@
-import { LitElement, css, html } from "../lit-shim.js?v=5";
-import "../components/rf-bridge-import-preview-table.js?v=7";
+import { LitElement, css, html } from "../lit-shim.js?v=6";
+import "../components/rf-bridge-import-preview-table.js?v=8";
 class RfBridgeImportExportView extends LitElement {
     constructor() {
         super();

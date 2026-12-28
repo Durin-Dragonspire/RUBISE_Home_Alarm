@@ -122,7 +122,9 @@ export default {
       "help": "Bantuan",
       "enabledLabel": "Aktif",
       "disabledLabel": "Nonaktif",
-      "typeToConfirm": "Ketik frasa untuk mengonfirmasi"
+      "typeToConfirm": "Ketik frasa untuk mengonfirmasi",
+      "ok": "OK",
+      "hide": "Sembunyikan"
     },
     "errors": {
       "unexpected": "Terjadi kesalahan tak terduga",
@@ -144,7 +146,16 @@ export default {
       "transitionRecovered": {
         "title": "Transisi alarm dipulihkan",
         "message": "Operasi penyiagaan sebelumnya tidak selesai dan alarm dikembalikan ke Tidak siaga."
-      }
+      },
+      "adminPinNotEntered": "Tidak disimpan. Perubahan ini memerlukan PIN admin.",
+      "adminPinWrong": "Tidak disimpan. PIN admin itu salah.",
+      "door_side_unknown": "RUBISE tidak mendengar pintu dengan jelas. Buka atau tutup sekali, lalu jawab lagi.",
+      "integrated_rf_bridge_disabled": "RF Bridge mati. Aktifkan di pengaturan RF Bridge.",
+      "notifications_disabled": "Notifikasi dimatikan. Aktifkan di Notifikasi.",
+      "notification_device_disabled": "Perangkat ini belum menerima peringatan RUBISE. Aktifkan dulu.",
+      "no_enabled_notification_targets": "Belum ada perangkat yang diaktifkan untuk notifikasi.",
+      "pin_already_in_use": "PIN ini sudah digunakan. Pilih yang lain.",
+      "invalid_pin_format": "PIN terdiri dari 4 hingga 10 digit."
     },
     "overview": {
       "currentState": "Status saat ini",
@@ -593,6 +604,14 @@ export default {
             "title": "{{count}} input deteksi kamera tidak tersedia",
             "impact": "Kanal alarm atau peringatan kamera yang terdampak tidak dapat melaporkan deteksi baru.",
             "description": "Entitas deteksi kamera yang dikonfigurasi hilang atau tidak tersedia di Home Assistant."
+          },
+          "noProtectingSensors": {
+            "title": "Tidak ada sensor yang melindungi rumah Anda",
+            "description": "Anda punya sensor, tetapi tidak ada mode siaga aktif yang memakainya.",
+            "impact": "Siaga tidak akan mendeteksi apa pun sampai ada mode yang mengawasi zona berisi sensor."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Aturan peringatan tanpa penerima: {{count}}."
           }
         },
         "details": "Detail ({{count}})",
@@ -670,7 +689,8 @@ export default {
         "credentialUpdateFailed": "Gagal memperbarui kredensial",
         "credentialRemoveFailed": "Gagal menghapus kredensial",
         "credentialCancelFailed": "Gagal membatalkan pendaftaran",
-        "fingerprint_slot_in_use": "Sidik jari lain kini memakai slot ini. Hapus yang ini dan daftarkan jari itu lagi."
+        "fingerprint_slot_in_use": "Sidik jari lain kini memakai slot ini. Hapus yang ini dan daftarkan jari itu lagi.",
+        "enrollment_active": "Pendaftaran lain masih berjalan. Batalkan dulu, atau tunggu sampai selesai."
       },
       "lockout": {
         "enable": "Aktifkan penguncian",
@@ -855,7 +875,9 @@ export default {
           "sensor_error": "Sensor sidik jari menolak operasi pendaftaran. Periksa sambungannya dan coba lagi.",
           "image_too_messy": "Gambar sidik jari terlalu buram. Bersihkan sensor, posisikan ulang jari, dan coba lagi.",
           "invalid_slot": "Modul menolak slot sidik jari yang dipilih. Segarkan inventaris slot tersimpan dan coba lagi.",
-          "scans_do_not_match": "Kedua pemindaian sidik jari tidak cocok. Tidak ada yang didaftarkan; coba lagi dengan jari yang sama dan posisikan ulang di antara pemindaian."
+          "scans_do_not_match": "Kedua pemindaian sidik jari tidak cocok. Tidak ada yang didaftarkan; coba lagi dengan jari yang sama dan posisikan ulang di antara pemindaian.",
+          "wrong_reader_named": "Pemindaian itu berasal dari {{reader}}. Pindai di pembaca yang dipilih, atau batalkan dan pilih {{reader}}.",
+          "wrong_reader_disabled": "Pemindaian itu berasal dari {{reader}}, yang sedang nonaktif. Batalkan, aktifkan {{reader}} di Pengikatan pembaca, lalu pilih saat mendaftar lagi."
         },
         "tagVerified": "Tag terverifikasi - 2 dari 2 pemindaian yang cocok diambil.",
         "waitingForConfirmation": "Menunggu konfirmasi admin.",
@@ -1215,7 +1237,9 @@ export default {
         "safeguardTurnOn": "Aktifkan pengaman rumah tangga",
         "safeguardTurnOff": "Nonaktifkan pengaman rumah tangga",
         "safeguardOffWarning": "Jika pengaman nonaktif, menandai semua orang Tidak di rumah berarti tidak ada yang diberi tahu jika alarm berbunyi."
-      }
+      },
+      "pinRule": "PIN terdiri dari 4 hingga 10 digit.",
+      "guestCannotDisarm": "Tamu dapat menyiagakan, tetapi tidak dapat mematikan siaga. Pilih Pengguna jika ia perlu masuk saat alarm aktif."
     },
     "modes": {
       "title": "Mode",
@@ -1461,7 +1485,7 @@ export default {
       "sensorPickerHelp": "Pilih sensor yang dilindungi zona ini. Sebuah sensor boleh termasuk dalam lebih dari satu zona normal.",
       "subtitle": "Atur sensor alarm ke dalam area perlindungan yang jelas dan tinjau bagaimana setiap zona berperan dalam mode siaga.",
       "membershipWarning": "Mengubah keanggotaan memengaruhi {{count}} mode aktif yang memakai zona ini. Tinjau perlindungannya setelah menyimpan.",
-      "unassignedWarning": "Sensor ini tidak dilindungi melalui zona normal. Tetapkan sebelum mengandalkan mode siaga.",
+      "unassignedWarning": "Sensor ini tidak punya zona, jadi dihitung di setiap mode siaga. Pilih zona untuk masing-masing.",
       "overlapReview": {
         "back": "Kembali",
         "memberships": "Zona: {{zones}}",
@@ -1476,7 +1500,15 @@ export default {
       "alsoBelongsTo": "Juga termasuk dalam {{zones}}",
       "sensorCount_one": "{{count}} sensor",
       "unassignedDescription_one": "{{count}} sensor tidak berada di zona mana pun",
-      "modeCount_one": "{{count}} mode aktif"
+      "modeCount_one": "{{count}} mode aktif",
+      "chooseZone": "Pilih zona",
+      "elsewhere": {
+        "updated": "Zona ini baru saja diubah di tempat lain. Perubahan itu sekarang juga ditampilkan di sini.",
+        "conflict": "Ini juga diubah di tempat lain: {{changes}}. Menyimpan akan mempertahankan versi Anda.",
+        "deleted": "Zona ini dihapus di tempat lain. Tutup jendela ini untuk melanjutkan."
+      },
+      "alertOnlyMember": "Saat ini khusus peringatan: sensor memberi tahu, tetapi tidak membunyikan alarm. Centang untuk memindahkannya ke zona ini.",
+      "zoneNameTaken": "Sudah ada zona bernama \"{{name}}\". Pilih nama lain."
     },
     "sensorTypes": {
       "door": "Pintu",
@@ -1638,7 +1670,8 @@ export default {
         "presetHealth": "Juga diatur oleh pengaturan terpandu: {{fields}}.",
         "supervisionHoursHelp": "Tandai sensor senyap dan beri tahu jika tidak ada yang masuk selama waktu ini. 0 atau kosong menonaktifkannya.",
         "autoClearSecondsHelp": "Untuk sensor yang hanya melapor saat terpicu: kembali ke normal setelah waktu ini. Diabaikan jika sensor melaporkan nilai normalnya sendiri.",
-        "retriggerSecondsHelp": "Pengulangan pesan aktif yang sama dalam jendela ini dihitung sebagai satu peristiwa. Berguna untuk sensor RF yang mengirim kodenya beberapa kali."
+        "retriggerSecondsHelp": "Pengulangan pesan aktif yang sama dalam jendela ini dihitung sebagai satu peristiwa. Berguna untuk sensor RF yang mengirim kodenya beberapa kali.",
+        "entityMissing": "Home Assistant tidak memiliki entitas bernama {{entity}}. Periksa ejaannya. Selama entitas itu belum ada, sensor ini tidak melindungi apa pun."
       },
       "dialogs": {
         "injectEvent": "Suntik peristiwa",
@@ -2528,7 +2561,7 @@ export default {
         "sections": {
           "enabled": "Aturan aktif",
           "needs_attention": "Perlu perhatian / perbaikan manual",
-          "temporarily_suspended": "Ditangguhkan sementara karena perangkat dihapus",
+          "temporarily_suspended": "Ditangguhkan sementara",
           "user_disabled": "Dinonaktifkan oleh pengguna"
         },
         "badges": {
@@ -2542,8 +2575,9 @@ export default {
           "enabled": "Aturan ini dimaksudkan untuk berjalan dan tidak memiliki penghalang dependensi perangkat yang dihapus.",
           "user_disabled": "Aturan ini dinonaktifkan oleh administrator dan tidak pernah diaktifkan otomatis.",
           "needs_attention": "Pemulihan tidak lagi aman atau mungkin. Tinjau dan simpan target pengganti yang valid sebelum mengaktifkan aturan.",
-          "temporarily_suspended": "Aturan yang dimaksudkan aktif ini saat ini tidak dapat menemukan target notifikasi aktif. Pulihkan dan aktifkan perangkat yang dihapus, atau edit targetnya."
-        }
+          "temporarily_suspended": "Aturan ini aktif, tetapi saat ini tidak dapat mengirim apa pun. Setiap aturan menjelaskan apa yang ditunggunya."
+        },
+        "noPhone": "Tidak ada yang akan diberi tahu. Aktifkan ponsel di Perangkat, atau edit aturan dan pilih siapa yang diberi tahu."
       },
       "alertSentCount": "Peringatan uji diterima oleh {{count}} target.",
       "testPartial": "Peringatan uji diterima oleh {{accepted}} target; {{failed}} target gagal.",
@@ -2667,7 +2701,8 @@ export default {
           "addManualAlarmSensor": "Tambah sensor alarm manual",
           "manageInMqttManager": "Kelola di Pengelola MQTT",
           "manageInRfBridge": "Kelola di RF Bridge"
-        }
+        },
+        "typesHelp": "Apa arti jenis-jenis ini?"
       },
       "eventSources": {
         "title": "Sumber Peristiwa",
@@ -4960,7 +4995,7 @@ export default {
       },
       "pushServices": {
         "title": "Layanan push",
-        "description": "Cara peringatan cloud menjangkau ponsel saat RUBISE tidak terhubung ke Home Assistant. Setiap ponsel memilih di Pengaturan > Pengiriman. Peringatan terenkripsi ujung ke ujung layanan apa pun yang membawanya.",
+        "description": "Cara peringatan cloud menjangkau ponsel saat RUBISE tidak terhubung ke Home Assistant. Setiap ponsel memilih di Pengaturan > Lanjutan > Kesiapan pengiriman > Layanan push. Peringatan terenkripsi ujung ke ujung layanan apa pun yang membawanya.",
         "saved": "Tersimpan. Ponsel kini dapat memilih proyek Firebase rumah ini.",
         "removed": "Dihapus. Ponsel yang memakainya beralih ke Hanya lokal sampai memilih layanan lain.",
         "updated": "Diperbarui.",
@@ -4993,6 +5028,8 @@ export default {
           "projectMismatch": "Kedua file milik proyek Firebase yang berbeda.",
           "keyInvalid": "Itu bukan file kunci akun layanan Firebase.",
           "clientInvalid": "google-services.json itu tidak memiliki aplikasi Android untuk eu.rubise.homealarm.",
+          "keyRefused": "Google menolak kunci ini. Periksa apakah kunci masih aktif dan boleh mengirim dengan Firebase Cloud Messaging.",
+          "googleUnreachable": "Google tidak dapat memeriksa kunci ini, jadi tidak ada yang diubah. Periksa koneksi internet Home Assistant dan coba lagi.",
           "failed": "Layanan push tidak dapat diubah. Coba lagi.",
           "filesRequired": "Pilih kedua file.",
           "fileTooLarge": "File ini tidak pernah lebih besar dari 64 KB.",
@@ -5137,7 +5174,7 @@ export default {
         },
         "noWarnings": "Tidak ada peringatan sensor RF Bridge.",
         "warningGroups": {
-          "mappingPending": "Pemetaan tertunda",
+          "mappingPending": "Terbuka/tertutup belum diketahui",
           "modeBlocked": "Mode diblokir",
           "suppressed": "Ditekan",
           "needsReview": "Perlu tinjauan",
@@ -5292,9 +5329,9 @@ export default {
         "mappingSource": "Sumber pemetaan",
         "transitions": "Transisi",
         "longIdleResolutions": "Resolusi idle panjang",
-        "bucketA": "Bucket A",
+        "bucketA": "Sinyal A",
         "bucketAHelp": "Bucket status saat ini A",
-        "bucketB": "Bucket B",
+        "bucketB": "Sinyal B",
         "bucketBHelp": "Bucket status saat ini B",
         "seedBucketA": "Bucket awal A",
         "seedBucketAHelp": "Seed pemasangan awal sisi A",
@@ -5376,7 +5413,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Pemetaan tertunda",
+          "label": "Terbuka/tertutup belum diketahui",
           "description": "Sensor ini masih perlu ditinjau sebelum RUBISE dapat sepenuhnya mengklasifikasikan aktivitas RF-nya.",
           "effect": "Sensor mungkin dikenali, tetapi sebagian perilaku mungkin belum dipercaya.",
           "recommendedAction": "Buka Sensor dan tinjau pemetaan sensor."
@@ -5447,7 +5484,7 @@ export default {
       },
       "warningFilters": {
         "override": "Penimpaan",
-        "mapping_pending": "Pemetaan tertunda",
+        "mapping_pending": "Terbuka/tertutup belum diketahui",
         "suppressed": "Ditekan",
         "mode_blocked": "Mode diblokir",
         "unresolved": "Belum terselesaikan",
@@ -5611,7 +5648,20 @@ export default {
           "saveAsRemoteAnyway": "Tetap simpan sebagai remote/tombol"
         },
         "lastPendingConfirmation": "Pemasangan terakhir siap dikonfirmasi: {{reason}}",
-        "sharedCodesWarning": "Juga dipakai oleh sensor lain: {{codes}}. Kode ini tidak pernah memicu sensor ini."
+        "sharedCodesWarning": "Juga dipakai oleh sensor lain: {{codes}}. Kode ini tidak pernah memicu sensor ini.",
+        "openSettings": "Buka pengaturan RF",
+        "signalsHeard": "Sinyal terdengar: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE tidak mendengar sinyal. Pastikan modul RF online, dekatkan sensor, lalu coba lagi.",
+          "tooFew": "RUBISE tidak mendengar cukup sinyal yang jelas. Picu sensor 3 atau 4 kali dengan jeda beberapa detik, lalu coba lagi."
+        },
+        "doorNow": {
+          "question": "Apakah pintu sekarang terbuka atau tertutup?",
+          "help": "Dengan begitu RUBISE tahu sinyal mana yang berarti terbuka, sehingga menutup pintu tidak pernah terlihat seperti membukanya.",
+          "notSure": "Tidak yakin",
+          "savedOpen": "Disimpan: pintu terbuka.",
+          "savedClosed": "Disimpan: pintu tertutup."
+        }
       },
       "actions": {
         "startPairing": "Mulai pemasangan",
@@ -5823,7 +5873,7 @@ export default {
           "diagnostics": {
             "title": "Diagnostik dan peringatan",
             "points": {
-              "1": "Pemetaan tertunda dan tidak ada jangkar pemicu menandakan pembelajaran belum lengkap.",
+              "1": "\"Terbuka/tertutup belum diketahui\" dan tidak ada jangkar pemicu menandakan pembelajaran belum lengkap.",
               "2": "Mode diblokir berarti pengenalan berhasil tetapi kebijakan alarm mencegah pemicu.",
               "3": "Ditekan biasanya menandakan burst duplikat atau lalu lintas pendamping yang tidak memicu.",
               "4": "Perlu tinjauan, anomali, dan bukti kode memerlukan penafsiran manusia yang disengaja.",
@@ -5848,7 +5898,7 @@ export default {
             "summary": "Status pintu memerlukan bukti arah yang dapat dipercaya.",
             "points": {
               "1": "Gunakan siklus buka dan tutup yang disengaja selama pemasangan dan hindari menggerakkan perangkat RF lain.",
-              "2": "Pemetaan tertunda berarti kepemilikan ada tetapi makna arah masih belum pasti.",
+              "2": "\"Terbuka/tertutup belum diketahui\" berarti RUBISE mengenali sensor, tetapi belum tahu sinyal mana yang berarti terbuka.",
               "3": "Jangan memaksakan pemetaan status secara manual dari satu pengamatan.",
               "4": "Uji kedua transisi di aktivitas langsung sebelum mengandalkan riwayat terbuka/tertutup."
             },
@@ -6854,7 +6904,87 @@ export default {
         "visualGuideDisplayBusSensor": "Panduan visual untuk bus layar dan keluaran LED sensor yang saat ini ditetapkan di generator.",
         "visualGuideEsp32RelayBoard": "Panduan visual untuk relai ESP32 dan pengkabelan penerima RF.",
         "wakeDisplayShowState": "Bangunkan layar / tampilkan status",
+        "wiringBoardPins": "Pin pada papan",
+        "wiringBoardPinsHelp": "Hitung pin di kedua sisi papan, lalu pilih jumlah yang sama di sini.",
+        "wiringBuiltInScreen": "Sudah terpasang di papan, tidak ada yang perlu disambungkan.",
+        "wiringChoiceCaution": "{{net}}, juga dipakai oleh ESP32 sendiri",
+        "wiringChoiceSwap": "{{net}}, tukar dengan {{pin}}",
+        "wiringChoosePin": "Pilih pin",
+        "wiringClear": "Hapus centang",
+        "wiringFit": "Sesuaikan dengan jendela",
+        "wiringFixAll": "Perbaiki semua",
+        "wiringFixMove": "Pindahkan ke {{pins}}",
+        "wiringFixScreen": "Gunakan pin ini",
+        "wiringFixUse": "Gunakan {{pins}}",
+        "wiringGenericBoard": "RUBISE tidak mengetahui letak pin pada papan ini, jadi hanya pin yang dipakai yang ditampilkan. Ikuti nama yang tercetak pada papan.",
+        "wiringIntro": "Arahkan ke kabel, pin, atau komponen untuk mengikuti sambungannya. Centang setiap sambungan setelah dibuat.",
+        "wiringIssueBoot": "ESP32 juga memeriksa pin ini saat mulai: {{pins}}. Jika papan tidak mau menyala dengan semua tersambung, pindahkan salah satunya ke pin lain.",
+        "wiringIssueBuiltIn": "Layar pada papan ini terhubung ke pin tetap, jadi pengaturannya harus sesuai: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} dipakai lebih dari sekali: {{parts}}.",
+        "wiringIssueConsole": "Koneksi USB juga memakai pin ini: {{pins}}. Pengunggahan lewat USB bisa gagal selama ada yang tersambung ke pin tersebut.",
+        "wiringIssueFlash": "{{pin}} milik memori ESP32 sendiri dan tidak dapat dipakai.",
+        "wiringIssueInputOnly": "{{pin}} hanya dapat membaca sinyal, jadi tidak dapat mengendalikan {{parts}}.",
+        "wiringIssueMissing": "{{pin}} belum punya pin.",
+        "wiringIssueNoPull": "{{pin}} tidak punya resistor pull di dalam ESP32, jadi untuk {{parts}} perlu ditambahkan secara manual.",
+        "wiringIssueNotOnBoard": "{{pin}} tidak termasuk pin pada papan ini.",
+        "wiringIssueOctal": "Papan dengan memori tambahan (nama modulnya berakhiran R8 atau R16) memakai pin ini untuk memori itu: {{pins}}. Periksa papan sebelum menyambungkan apa pun di sana.",
+        "wiringMove": "{{pin}} berada di {{net}}. Pilih pin yang menyala untuk memindahkannya. Pin hijau masih bebas. Pin oranye dipakai kabel lain, yang kemudian bertukar tempat, atau punya fungsi kedua pada ESP32.",
+        "wiringMoveMissing": "{{pin}} belum punya pin. Pilih salah satu pin yang menyala.",
+        "wiringMoveNone": "Tidak ada pin lain pada papan ini yang cocok untuk {{pin}}.",
+        "wiringMoveTo": "Pindahkan ke",
+        "wiringNeedBaseResistor": "Resistor 1 kΩ, untuk transistor",
+        "wiringNeedBreadboard": "Breadboard, atau papan sirkuit untuk disolder",
+        "wiringNeedButton": "Tombol tekan",
+        "wiringNeedBuzzer3": "Buzzer aktif, 3,3 V",
+        "wiringNeedBuzzer5": "Buzzer aktif, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "Resistor 220–330 Ω, untuk LED",
+        "wiringNeedPullResistor": "Resistor 10 kΩ, untuk pin tanpa resistor internal",
+        "wiringNeedRgbAnode": "LED RGB, anoda bersama",
+        "wiringNeedRgbCathode": "LED RGB, katoda bersama",
+        "wiringNeedTransistor": "Transistor NPN, seperti BC547 atau 2N2222",
+        "wiringNeedUsb": "Kabel USB yang juga membawa data, bukan hanya daya",
+        "wiringNeedWires": "Kabel jumper, sebaiknya dilebihkan beberapa",
+        "wiringNeeds": "Yang diperlukan",
+        "wiringNoFreePin": "Tidak ada lagi pin bebas untuk ini. Nonaktifkan satu komponen, atau gunakan papan dengan lebih banyak pin.",
+        "wiringNotConnected": "Tidak terhubung",
+        "wiringPinCount": "{{count}} pin",
+        "wiringPlaceLeft": "Sisi kiri papan, pin ke-{{hole}} dari ujung antena",
+        "wiringPlaceLeftInner": "Sisi kiri, baris dalam, pin ke-{{hole}} dari ujung antena",
+        "wiringPlaceRight": "Sisi kanan papan, pin ke-{{hole}} dari ujung antena",
+        "wiringPlaceRightInner": "Sisi kanan, baris dalam, pin ke-{{hole}} dari ujung antena",
         "wiringPreview": "Pratinjau pengkabelan",
+        "wiringPrint": "Cetak",
+        "wiringPrintCheck": "Periksa sebelum menyambungkan apa pun",
+        "wiringPrintPart": "Komponen",
+        "wiringPrintPin": "Pin pada komponen",
+        "wiringPrintPlace": "Letaknya",
+        "wiringPrintProblems": "Atasi masalah ini sebelum menyambungkan apa pun",
+        "wiringPrintTarget": "Sambungkan ke",
+        "wiringPrintWires": "Sambungan",
+        "wiringProgress": "{{done}} dari {{total}} tersambung",
+        "wiringRail": "Jalur {{net}}",
+        "wiringRailHint": "Jalur daya adalah satu baris panjang pada breadboard, atau blok terminal kecil. Satu kabel dari papan memasoknya, dan setiap komponen yang memerlukan {{net}} disambungkan ke sana.",
+        "wiringRails": "Jalur daya",
+        "wiringResistor": "Resistor 220–330 Ω seri untuk setiap warna",
+        "wiringSave": "Simpan gambar",
+        "wiringStepBack": "Kembali",
+        "wiringStepCount": "Kabel {{step}} dari {{total}}",
+        "wiringStepDone": "Selesai, berikutnya",
+        "wiringStepPower": "Jangan beri daya pada papan selama menyambungkan kabel.",
+        "wiringStepSkip": "Lewati",
+        "wiringSteps": "Sambungkan langkah demi langkah",
+        "wiringStepsFinished": "Semua sudah tersambung",
+        "wiringStepsFinishedHelp": "Sebelum memberi daya pada papan, periksa sekali lagi bahwa tidak ada kabel 3V3 atau 5V yang menyentuh GND.",
+        "wiringStepsLeave": "Tampilkan semua",
+        "wiringTick": "{{part}}: {{pin}} ke {{target}}",
+        "wiringTransistor": "Gunakan transistor NPN seperti BC547 atau 2N2222. Urutan kakinya (C, B, E) berbeda-beda menurut jenisnya, jadi periksa terlebih dahulu.",
+        "wiringUartCross": "TX dan RX disilangkan antara modul dan papan",
+        "wiringVoltageChoice": "Periksa modulnya: ada yang memerlukan 3,3 V, ada yang 5 V.",
+        "wiringWhichBoard": "Papan yang dipakai",
+        "wiringWhichBoardHelp": "Papan dengan id ini punya lebih dari satu bentuk. Pilih yang mirip dengan milik Anda.",
+        "wiringZoomIn": "Perbesar",
+        "wiringZoomOut": "Perkecil",
         "writePlainValuesYaml": "Tulis nilai sederhana ke YAML",
         "writtenDirectlyMainYaml": "Ditulis langsung ke YAML utama.",
         "writtenDirectlyMainYamlMust": "Ditulis langsung ke YAML utama. Harus minimal 8 karakter.",
@@ -7756,7 +7886,8 @@ export default {
             "high": "Prioritas tinggi",
             "app_default": "Bawaan aplikasi"
           }
-        }
+        },
+        "textFallback": "Tanpa teks sendiri, peristiwa ini memakai teks Anda untuk \"{{event}}\"."
       },
       "messageEvents": {
         "alarmTriggered": "Alarm terpicu",
@@ -8978,7 +9109,7 @@ export default {
           "sensors": "Pengaturan terpandu mendengarkan saat Anda memicu setiap sensor.",
           "haMqtt": "Tambahkan integrasi MQTT di Pengaturan → Perangkat & layanan.",
           "broker": "Pastikan broker berjalan dan integrasi MQTT dapat masuk.",
-          "zones": "Sensor tanpa zona dihitung di setiap mode siaga tanpa waktu untuk mematikan siaga."
+          "zones": "Sensor tanpa zona dihitung di setiap mode siaga."
         },
         "description": "Beberapa langkah dari tanpa MQTT hingga sensor yang melindungi rumah Anda."
       }
@@ -9208,6 +9339,7 @@ export default {
           "label": "Tema kartu",
           "description": "Pilih gaya warna yang dipakai kartu alarm Ikhtisar.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Biru",
             "noir": "Noir",
@@ -9639,7 +9771,9 @@ export default {
           "acknowledgeThenClear": "Akui dahulu, hapus pada masukan kedua"
         },
         "newIncidentControlPin": "PIN kontrol insiden SOS baru",
-        "adminPinDialogHelp": "Masukkan PIN admin yang ada untuk mengotorisasi perubahan PIN darurat ini."
+        "adminPinDialogHelp": "Masukkan PIN admin yang ada untuk mengotorisasi perubahan PIN darurat ini.",
+        "defaultPinChanged": "PIN default sudah diubah.",
+        "offWarning": "SOS / Paksaan nonaktif, jadi PIN ini belum berfungsi."
       },
       "notifications": {
         "title": "Notifikasi dan eskalasi",
@@ -10233,8 +10367,8 @@ export default {
           "camerasEmpty": "Belum ada kamera terkelola."
         },
         "sensorsGuide": {
-          "title": "Sensor adalah registri terkelola",
-          "description": "Setiap input alarm akhirnya menjadi sensor terkelola. Tab berbeda membuat sensor tersebut dengan cara berbeda.",
+          "title": "Tambahkan sensor Anda",
+          "description": "Alarm hanya bereaksi pada sensor yang Anda tambahkan. Pilih asal sensor Anda.",
           "pathsTitle": "Dari mana sensor berasal",
           "assignReminder": "Setelah sensor ada, tetapkan ke zona dan pastikan Siagakan di rumah / Siagakan keluar mencakup zona tersebut.",
           "paths": {
@@ -11188,7 +11322,7 @@ export default {
             "bullet3": "Peringatan Sensor dan sumber hanya-peringatan terpisah dari evaluasi pemicu zona normal.",
             "body2": "Nama zona untuk manusia; RUBISE mempertahankan kunci zona internal yang stabil saat Anda mengganti nama zona yang ada.",
             "bullet1": "Gunakan zona yang sesuai dengan perilaku perlindungan, seperti Pintu masuk, Perimeter, Dalam ruangan, atau lantai atau area.",
-            "body": "Zona mengelompokkan sensor alarm terkelola agar setiap mode dapat mengaktifkan kelompok itu dan menerapkan satu kebijakan waktu. Sensor hanya dapat menjadi anggota satu zona bernama pada satu waktu."
+            "body": "Zona mengelompokkan sensor alarm terkelola agar setiap mode dapat mengaktifkan kelompok itu dan menerapkan satu kebijakan waktu. Sebuah sensor dapat menjadi anggota lebih dari satu zona bernama."
           },
           "troubleshooting": {
             "title": "Pemecahan masalah",
@@ -11202,14 +11336,14 @@ export default {
           "unassigned": {
             "title": "Sensor belum ditetapkan",
             "bullet1": "Setiap mode dapat melindungi atau mengabaikan Belum ditetapkan secara independen.",
-            "bullet2": "Menghapus zona bernama memindahkan bekas sensornya ke Belum ditetapkan secara otomatis.",
+            "bullet2": "Saat zona bernama dihapus, sensornya yang tidak punya zona lain otomatis pindah ke Belum ditetapkan.",
             "bullet3": "Sensor baru tetap Belum ditetapkan sampai Anda menempatkannya dengan sengaja di zona bernama.",
             "warning": "Jangan berasumsi sensor yang belum ditetapkan diabaikan. Kebijakan mode default dapat melindungi Belum ditetapkan.",
             "body": "Belum ditetapkan adalah kelompok terhitung dari sensor terkelola yang tidak termasuk zona bernama mana pun. Ini bukan zona tersimpan yang dapat diganti nama atau dihapus."
           },
           "testing": {
             "title": "Uji perubahan zona dengan aman",
-            "bullet1": "Perluas setiap zona dan pastikan setiap sensor muncul tepat satu kali.",
+            "bullet1": "Perluas setiap zona dan pastikan isinya sensor yang Anda harapkan.",
             "bullet3": "Buka setiap mode aktif dan pastikan zona aktif serta jeda per zona.",
             "bullet2": "Periksa daftar Belum ditetapkan untuk sensor yang dipindahkan oleh penghapusan atau pengeditan yang tidak lengkap.",
             "bullet4": "Siagakan mode uji terkendali dan aktifkan satu sensor perwakilan per zona yang berubah.",
@@ -11218,18 +11352,18 @@ export default {
           },
           "membership": {
             "title": "Tambah, ganti nama, pindahkan, dan hapus",
-            "bullet3": "Menghapus menghilangkan zona bernama dan membiarkan sensornya Belum ditetapkan.",
+            "bullet3": "Menghapus menghilangkan zona bernama. Sensor tanpa zona lain menjadi Belum ditetapkan.",
             "bullet1": "Mengganti nama mempertahankan kunci zona internal dan keanggotaan sensor yang ada.",
             "bullet4": "Menghapus zona tidak menghapus sensornya atau riwayat aktivitasnya.",
             "bullet2": "Memindahkan sensor mengubah kebijakan zona dan jeda per zona yang berlaku untuk peristiwa berikutnya.",
             "warning": "Penghapusan saat ini tidak otomatis menulis ulang setiap referensi jeda mode yang tersimpan. Tinjau dan simpan mode yang terpengaruh setelah penghapusan.",
-            "body": "Menambah atau mengedit zona mengklaim sensor terpilih. Jika sensor terpilih berasal dari zona lain, RUBISE menghapusnya dari zona lama agar keanggotaan satu-sensor-satu-zona terjaga."
+            "body": "Menambah atau mengedit zona menentukan sensor yang ada di dalamnya. Sensor terpilih juga tetap berada di zona bernama lain yang memuatnya."
           },
           "modeImpact": {
             "title": "Bagaimana perubahan zona memengaruhi mode",
             "bullet3": "Zona yang diganti namanya mempertahankan kebijakannya karena kunci internal tidak berubah.",
             "bullet2": "Zona yang baru dibuat tanpa pengaturan mode lama yang eksplisit diperlakukan sebagai aktif.",
-            "bullet4": "Zona yang dihapus menghilang dari UI Zona; sensornya mengikuti kebijakan Belum ditetapkan.",
+            "bullet4": "Zona yang dihapus menghilang dari UI Zona; sensornya yang tidak punya zona lain mengikuti kebijakan Belum ditetapkan.",
             "bullet1": "Sensor yang dipindahkan ke zona lain langsung mengikuti kebijakan mode zona tujuan.",
             "example": "Contoh: memindahkan sensor gerak dalam ruangan ke Pintu masuk dapat memberinya jeda masuk di mode Keluar jika Pintu masuk memiliki penimpaan berjeda.",
             "body": "Mode menyimpan pilihan zona aktif dan jeda opsional berdasarkan kunci zona yang stabil. Karena itu, perubahan keanggotaan dapat mengubah perlindungan tanpa mengubah kartu mode itu sendiri."
@@ -12581,8 +12715,8 @@ export default {
         "suggested": "Disarankan",
         "notify": "Beri tahu saya kapan saja",
         "noAlarmType": "Tombol dan remote tidak pernah membunyikan alarm; gunakan di Resep.",
-        "noneHelp": "Tidak disarankan: sensor dihitung di setiap mode siaga tanpa waktu untuk mematikan siaga.",
-        "noneWarning": "Tanpa zona, sensor ini aktif di setiap mode siaga tanpa jeda masuk: {{summary}}.",
+        "noneHelp": "Tidak disarankan: sensor dihitung di setiap mode siaga, dengan jeda masuk masing-masing mode.",
+        "noneWarning": "Tanpa zona, sensor ini aktif di setiap mode siaga: {{summary}}.",
         "noTargets": "Belum ada siapa pun di {{group}}, jadi notifikasi tidak akan ke mana-mana. Tambahkan ponsel di Notifikasi.",
         "notifyHelp": "Tidak pernah membunyikan alarm. Mengirim notifikasi ke {{group}} setiap kali terpicu, siaga atau tidak.",
         "introHazard": "Sensor asap, kebocoran, dan CO biasanya memberi tahu Anda kapan saja alih-alih membunyikan alarm pencuri.",
@@ -12593,7 +12727,9 @@ export default {
       "off": "Mati",
       "instant": "Instan",
       "delay": "{{seconds}} dtk untuk mematikan siaga",
-      "unassignedWarning": "Tanpa zona: aktif di setiap mode siaga tanpa waktu untuk mematikan siaga. Pilih zona di Zona."
+      "unassignedWarning": "Tanpa zona: aktif di setiap mode siaga, dengan jeda masing-masing mode. Pilih zona di Zona.",
+      "autoZone": "RUBISE memasukkan {{sensor}} ke zona {{zone}} saat pertama kali melapor.",
+      "changeZone": "Ubah zona"
     }
   },
   "history": {
@@ -13152,8 +13288,8 @@ export default {
       "message": "Insiden SOS / Paksaan masih aktif setelah {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Eskalasi paksaan",
-      "message": "Insiden paksaan masih aktif setelah {{duration_text}}."
+      "title": "Eskalasi SOS",
+      "message": "Insiden SOS / Paksaan masih aktif setelah {{duration_text}}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm Terpicu",
@@ -13164,7 +13300,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Insiden paksaan aktif",
+      "title": "Darurat SOS aktif",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13220,11 +13356,11 @@ export default {
       "message": "Insiden {{incident_id}} telah aktif selama {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Insiden paksaan masih aktif",
+      "title": "Insiden SOS masih aktif",
       "message": "Insiden {{incident_id}} telah aktif selama {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Insiden paksaan masih aktif",
+      "title": "Insiden SOS masih aktif",
       "message": "Insiden {{incident_id}} telah aktif selama {{duration_text}}."
     },
     "entry_delay_started": {

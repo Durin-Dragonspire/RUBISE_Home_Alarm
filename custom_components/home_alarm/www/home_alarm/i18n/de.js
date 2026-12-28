@@ -123,7 +123,9 @@ export default {
       "help": "Hilfe",
       "enabledLabel": "Aktiviert",
       "disabledLabel": "Deaktiviert",
-      "typeToConfirm": "Gib zur Bestätigung den Text ein"
+      "typeToConfirm": "Gib zur Bestätigung den Text ein",
+      "ok": "OK",
+      "hide": "Ausblenden"
     },
     "errors": {
       "unexpected": "Ein unerwarteter Fehler ist aufgetreten",
@@ -145,7 +147,16 @@ export default {
       "transitionRecovered": {
         "title": "Alarmübergang wiederhergestellt",
         "message": "Der vorherige Scharfschaltvorgang wurde nicht abgeschlossen und der Alarm wurde auf „Unscharf“ zurückgesetzt."
-      }
+      },
+      "adminPinNotEntered": "Nicht gespeichert. Diese Änderung braucht eine Admin-PIN.",
+      "adminPinWrong": "Nicht gespeichert. Diese Admin-PIN ist falsch.",
+      "door_side_unknown": "RUBISE hat die Tür nicht deutlich gehört. Öffne oder schließe sie einmal und antworte dann erneut.",
+      "integrated_rf_bridge_disabled": "RF Bridge ist ausgeschaltet. Schalte sie in den RF-Bridge-Einstellungen ein.",
+      "notifications_disabled": "Benachrichtigungen sind ausgeschaltet. Schalte sie unter Benachrichtigungen ein.",
+      "notification_device_disabled": "Dieses Gerät empfängt noch keine RUBISE-Meldungen. Aktiviere es zuerst.",
+      "no_enabled_notification_targets": "Noch ist kein Gerät für Benachrichtigungen aktiviert.",
+      "pin_already_in_use": "Diese PIN wird bereits verwendet. Wähle eine andere.",
+      "invalid_pin_format": "Eine PIN hat 4 bis 10 Ziffern."
     },
     "overview": {
       "currentState": "Aktueller Status",
@@ -622,6 +633,14 @@ export default {
             "title_one": "{{count}} Kameraerkennungs-Eingang nicht verfügbar",
             "impact": "Betroffene Kamera-Alarm- oder -Meldekanäle können keine neuen Erkennungen melden.",
             "description": "Eine konfigurierte Kameraerkennungs-Entität fehlt oder ist in Home Assistant nicht verfügbar."
+          },
+          "noProtectingSensors": {
+            "title": "Kein Sensor schützt dein Zuhause",
+            "description": "Du hast Sensoren, aber kein aktivierter Scharf-Modus verwendet sie.",
+            "impact": "Scharfschalten erkennt nichts, solange kein Modus eine Zone mit Sensoren überwacht."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Melderegeln ohne Empfänger: {{count}}."
           }
         },
         "noConfigured": "Keine konfigurierten Systeme",
@@ -702,7 +721,8 @@ export default {
         "credentialUpdateFailed": "Die Zugangsdaten konnten nicht aktualisiert werden",
         "credentialRemoveFailed": "Die Zugangsdaten konnten nicht entfernt werden",
         "credentialCancelFailed": "Die Erfassung konnte nicht abgebrochen werden",
-        "fingerprint_slot_in_use": "Ein anderer Fingerabdruck nutzt jetzt diesen Slot. Lösche diesen hier und erfasse den Finger neu."
+        "fingerprint_slot_in_use": "Ein anderer Fingerabdruck nutzt jetzt diesen Slot. Lösche diesen hier und erfasse den Finger neu.",
+        "enrollment_active": "Eine andere Erfassung läuft noch. Brich sie zuerst ab oder warte, bis sie endet."
       },
       "lockout": {
         "enable": "Sperre aktivieren",
@@ -888,7 +908,9 @@ export default {
           "sensor_error": "Der Fingerabdrucksensor hat den Erfassungsvorgang abgelehnt. Prüfe seine Verbindung und versuche es erneut.",
           "image_too_messy": "Das Fingerabdruck-Bild war zu unklar. Reinige den Sensor, setze den Finger neu auf und versuche es erneut.",
           "invalid_slot": "Das Modul hat den gewählten Fingerabdruck-Slot abgelehnt. Aktualisiere die Liste der gespeicherten Slots und versuche es erneut.",
-          "scans_do_not_match": "Die beiden Fingerabdruck-Scans stimmten nicht überein. Es wurde nichts erfasst; versuche es mit demselben Finger erneut und setze ihn zwischen den Scans neu auf."
+          "scans_do_not_match": "Die beiden Fingerabdruck-Scans stimmten nicht überein. Es wurde nichts erfasst; versuche es mit demselben Finger erneut und setze ihn zwischen den Scans neu auf.",
+          "wrong_reader_named": "Dieser Scan kam von {{reader}}. Scanne am gewählten Leser, oder brich ab und wähle stattdessen {{reader}}.",
+          "wrong_reader_disabled": "Dieser Scan kam von {{reader}}. Dieser Leser ist ausgeschaltet. Brich ab, aktiviere {{reader}} unter „Leserzuordnungen“ und wähle ihn bei der neuen Erfassung aus."
         },
         "tagVerified": "Tag verifiziert – 2 von 2 übereinstimmenden Scans aufgenommen.",
         "waitingForConfirmation": "Warte auf Bestätigung durch einen Admin.",
@@ -1249,7 +1271,9 @@ export default {
         "safeguardTurnOn": "Haushalts-Schutz einschalten",
         "safeguardTurnOff": "Haushalts-Schutz ausschalten",
         "safeguardOffWarning": "Bei ausgeschaltetem Schutz bedeutet „alle abwesend“, dass niemand informiert wird, wenn der Alarm ausgelöst wird."
-      }
+      },
+      "pinRule": "Eine PIN hat 4 bis 10 Ziffern.",
+      "guestCannotDisarm": "Ein Gast kann scharf schalten, aber nicht unscharf. Wähle Benutzer, wenn die Person bei eingeschaltetem Alarm hereinkommen muss."
     },
     "modes": {
       "title": "Modi",
@@ -1501,7 +1525,7 @@ export default {
       "subtitle": "Ordne Alarmsensoren übersichtlichen Schutzbereichen zu und prüfe, wie jede Zone an den Scharf-Modi beteiligt ist.",
       "membershipWarning": "Die Änderung der Zugehörigkeit betrifft {{count}} aktivierte Modi, die diese Zone verwenden. Prüfe ihren Schutz nach dem Speichern.",
       "membershipWarning_one": "Die Änderung der Zugehörigkeit betrifft {{count}} aktivierten Modus, der diese Zone verwendet. Prüfe seinen Schutz nach dem Speichern.",
-      "unassignedWarning": "Diese Sensoren sind nicht über eine normale Zone geschützt. Weise sie zu, bevor du dich auf einen Scharf-Modus verlässt.",
+      "unassignedWarning": "Diese Sensoren haben keine Zone und zählen deshalb in jedem Scharf-Modus. Wähle für jeden eine Zone.",
       "overlapReview": {
         "back": "Zurück",
         "memberships": "Zonen: {{zones}}",
@@ -1513,7 +1537,15 @@ export default {
         "body": "Diese Sensoren gehören bereits zu einer anderen normalen Zone. Prüfe den gemeinsamen Schutz vor dem Speichern.",
         "warning": "Die Aktivierung jeder Zone mit einem gemeinsamen Sensor schützt diesen physischen Sensor. Ein Ereignis wird nur einmal ausgewertet."
       },
-      "alsoBelongsTo": "Gehört auch zu {{zones}}"
+      "alsoBelongsTo": "Gehört auch zu {{zones}}",
+      "chooseZone": "Zone wählen",
+      "elsewhere": {
+        "updated": "Diese Zone wurde gerade an anderer Stelle geändert. Die Änderungen werden jetzt auch hier angezeigt.",
+        "conflict": "Auch an anderer Stelle geändert: {{changes}}. Beim Speichern bleibt deine Version erhalten.",
+        "deleted": "Diese Zone wurde an anderer Stelle gelöscht. Schließe dieses Fenster, um fortzufahren."
+      },
+      "alertOnlyMember": "Derzeit „Nur Meldung“: Er benachrichtigt, löst aber keinen Alarm aus. Hake ihn an, um ihn in diese Zone zu verschieben.",
+      "zoneNameTaken": "Es gibt bereits eine Zone namens „{{name}}“. Wähle einen anderen Namen."
     },
     "sensorTypes": {
       "door": "Tür",
@@ -1676,7 +1708,8 @@ export default {
         "presetHealth": "Wird auch durch die geführte Einrichtung festgelegt: {{fields}}.",
         "supervisionHoursHelp": "Den Sensor als stumm markieren und benachrichtigen, wenn so lange nichts eintrifft. 0 oder leer schaltet das aus.",
         "autoClearSecondsHelp": "Für Sensoren, die nur beim Auslösen melden: Nach dieser Zeit in den Ruhezustand zurückkehren. Wird ignoriert, wenn der Sensor selbst einen Ruhewert meldet.",
-        "retriggerSecondsHelp": "Wiederholungen derselben aktiven Nachricht innerhalb dieses Fensters zählen als ein Ereignis. Nützlich für RF-Sensoren, die ihren Code mehrfach senden."
+        "retriggerSecondsHelp": "Wiederholungen derselben aktiven Nachricht innerhalb dieses Fensters zählen als ein Ereignis. Nützlich für RF-Sensoren, die ihren Code mehrfach senden.",
+        "entityMissing": "Home Assistant hat keine Entität namens {{entity}}. Prüfe die Schreibweise. Solange es sie nicht gibt, schützt dieser Sensor nichts."
       },
       "dialogs": {
         "injectEvent": "Ereignis einspeisen",
@@ -2572,7 +2605,7 @@ export default {
           "enabled": "Aktivierte Regeln",
           "user_disabled": "Vom Benutzer deaktiviert",
           "needs_attention": "Braucht Aufmerksamkeit / manuelle Reparatur",
-          "temporarily_suspended": "Vorübergehend ausgesetzt wegen entfernter Geräte"
+          "temporarily_suspended": "Vorübergehend ausgesetzt"
         },
         "badges": {
           "needsAttention": "Braucht Aufmerksamkeit",
@@ -2585,8 +2618,9 @@ export default {
           "enabled": "Diese Regeln sollen laufen und haben keine blockierende Abhängigkeit von entfernten Geräten.",
           "user_disabled": "Diese Regeln wurden von einem Administrator deaktiviert und werden nie automatisch aktiviert.",
           "needs_attention": "Eine Wiederherstellung ist nicht mehr sicher oder möglich. Prüfe und speichere ein gültiges Ersatzziel, bevor du die Regel aktivierst.",
-          "temporarily_suspended": "Diese eigentlich aktivierten Regeln finden derzeit kein aktives Benachrichtigungsziel. Stelle ein entferntes Gerät wieder her und aktiviere es, oder bearbeite die Ziele."
-        }
+          "temporarily_suspended": "Diese Regeln sind eingeschaltet, können aber gerade nichts senden. Bei jeder steht, worauf sie wartet."
+        },
+        "noPhone": "Niemand würde benachrichtigt. Schalte unter Geräte ein Telefon ein, oder bearbeite die Regel und wähle, wer benachrichtigt wird."
       },
       "alertSentCount": "Testmeldung von {{count}} Ziel(en) angenommen.",
       "alertSentCount_one": "Testmeldung von {{count}} Ziel angenommen.",
@@ -2711,7 +2745,8 @@ export default {
           "addManualAlarmSensor": "Manuellen Alarmsensor hinzufügen",
           "manageInMqttManager": "Im MQTT-Manager verwalten",
           "manageInRfBridge": "In der RF Bridge verwalten"
-        }
+        },
+        "typesHelp": "Was bedeuten diese Typen?"
       },
       "eventSources": {
         "title": "Ereignisquellen",
@@ -5015,7 +5050,7 @@ export default {
       },
       "pushServices": {
         "title": "Push-Dienste",
-        "description": "Wie Cloud-Meldungen Telefone erreichen, wenn RUBISE nicht mit Home Assistant verbunden ist. Jedes Telefon wählt unter Einstellungen > Zustellung. Meldungen sind Ende-zu-Ende-verschlüsselt, egal welcher Dienst sie transportiert.",
+        "description": "Wie Cloud-Meldungen Telefone erreichen, wenn RUBISE nicht mit Home Assistant verbunden ist. Jedes Telefon wählt unter Einstellungen > Erweitert > Zustellungsbereitschaft > Push-Dienst. Meldungen sind Ende-zu-Ende-verschlüsselt, egal welcher Dienst sie transportiert.",
         "saved": "Gespeichert. Telefone können jetzt das Firebase-Projekt dieses Zuhauses wählen.",
         "removed": "Entfernt. Telefone, die es nutzen, fallen auf „Nur lokal“ zurück, bis sie einen anderen Dienst wählen.",
         "updated": "Aktualisiert.",
@@ -5048,6 +5083,8 @@ export default {
           "projectMismatch": "Die beiden Dateien gehören zu verschiedenen Firebase-Projekten.",
           "keyInvalid": "Das ist keine Schlüsseldatei eines Firebase-Dienstkontos.",
           "clientInvalid": "Diese google-services.json enthält keine Android-App für eu.rubise.homealarm.",
+          "keyRefused": "Google hat diesen Schlüssel abgelehnt. Prüfe, ob er noch aktiv ist und mit Firebase Cloud Messaging senden darf.",
+          "googleUnreachable": "Google konnte diesen Schlüssel nicht prüfen, daher wurde nichts geändert. Prüfe die Internetverbindung von Home Assistant und versuche es erneut.",
           "failed": "Die Push-Dienste konnten nicht geändert werden. Versuche es erneut.",
           "filesRequired": "Wähle beide Dateien aus.",
           "fileTooLarge": "Diese Dateien sind nie größer als 64 KB.",
@@ -5194,7 +5231,7 @@ export default {
         },
         "noWarnings": "Keine Sensorwarnungen der RF Bridge.",
         "warningGroups": {
-          "mappingPending": "Zuordnung ausstehend",
+          "mappingPending": "Offen/geschlossen noch nicht bekannt",
           "modeBlocked": "Modus blockiert",
           "suppressed": "Unterdrückt",
           "needsReview": "Prüfung nötig",
@@ -5350,9 +5387,9 @@ export default {
         "mappingSource": "Quelle der Zuordnung",
         "transitions": "Übergänge",
         "longIdleResolutions": "Auflösungen nach langer Ruhe",
-        "bucketA": "Bucket A",
+        "bucketA": "Signal A",
         "bucketAHelp": "Aktueller Zustands-Bucket A",
-        "bucketB": "Bucket B",
+        "bucketB": "Signal B",
         "bucketBHelp": "Aktueller Zustands-Bucket B",
         "seedBucketA": "Start-Bucket A",
         "seedBucketAHelp": "Anfängliche Anlern-Seeds der A-Seite",
@@ -5437,7 +5474,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Zuordnung ausstehend",
+          "label": "Offen/geschlossen noch nicht bekannt",
           "description": "Dieser Sensor muss noch geprüft werden, bevor RUBISE seine RF-Aktivität vollständig einordnen kann.",
           "effect": "Der Sensor wird möglicherweise erkannt, aber manches Verhalten ist noch nicht vertrauenswürdig.",
           "recommendedAction": "Öffne „Sensoren“ und prüfe die Zuordnung des Sensors."
@@ -5508,7 +5545,7 @@ export default {
       },
       "warningFilters": {
         "override": "Übersteuerung",
-        "mapping_pending": "Zuordnung ausstehend",
+        "mapping_pending": "Offen/geschlossen noch nicht bekannt",
         "suppressed": "Unterdrückt",
         "mode_blocked": "Modus blockiert",
         "unresolved": "Ungelöst",
@@ -5672,7 +5709,20 @@ export default {
           "saveAsRemoteAnyway": "Trotzdem als Fernbedienung/Taste speichern"
         },
         "lastPendingConfirmation": "Das letzte Anlernen kann bestätigt werden: {{reason}}",
-        "sharedCodesWarning": "Wird auch von einem anderen Sensor verwendet: {{codes}}. Diese Codes lösen diesen Sensor nie aus."
+        "sharedCodesWarning": "Wird auch von einem anderen Sensor verwendet: {{codes}}. Diese Codes lösen diesen Sensor nie aus.",
+        "openSettings": "RF-Einstellungen öffnen",
+        "signalsHeard": "Gehörte Signale: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE hat kein Signal gehört. Prüfe, ob das RF-Modul online ist, bring den Sensor näher heran und versuche es erneut.",
+          "tooFew": "RUBISE hat nicht genug deutliche Signale gehört. Löse den Sensor 3- oder 4-mal im Abstand einiger Sekunden aus und versuche es erneut."
+        },
+        "doorNow": {
+          "question": "Ist die Tür gerade offen oder geschlossen?",
+          "help": "So weiß RUBISE, welches Signal „offen“ heißt, und das Schließen der Tür sieht nie wie ein Öffnen aus.",
+          "notSure": "Nicht sicher",
+          "savedOpen": "Gespeichert: Die Tür ist offen.",
+          "savedClosed": "Gespeichert: Die Tür ist geschlossen."
+        }
       },
       "actions": {
         "startPairing": "Anlernen starten",
@@ -5895,7 +5945,7 @@ export default {
           "diagnostics": {
             "title": "Diagnose und Warnungen",
             "points": {
-              "1": "„Zuordnung ausstehend“ und „kein Auslöseanker“ weisen auf unvollständiges Lernen hin.",
+              "1": "„Offen/geschlossen noch nicht bekannt“ und „kein Auslöseanker“ weisen auf unvollständiges Lernen hin.",
               "2": "„Modus blockiert“ bedeutet, dass die Erkennung gelang, die Alarmrichtlinie aber einen Alarm verhinderte.",
               "3": "„Unterdrückt“ weist meist auf einen doppelten Burst oder nicht auslösenden Begleitverkehr hin.",
               "4": "„Prüfung nötig“, Anomalie und Code-Nachweise erfordern eine bewusste Deutung durch einen Menschen.",
@@ -5920,7 +5970,7 @@ export default {
             "summary": "Der Türzustand braucht vertrauenswürdige Richtungsnachweise.",
             "points": {
               "1": "Nutze beim Anlernen gezielte Öffnen-und-Schließen-Zyklen und vermeide, andere RF-Geräte zu bewegen.",
-              "2": "„Zuordnung ausstehend“ bedeutet, dass die Zugehörigkeit besteht, die Richtungsbedeutung aber noch unsicher ist.",
+              "2": "„Offen/geschlossen noch nicht bekannt“ bedeutet: RUBISE erkennt den Sensor, weiß aber nicht, welches Signal „offen“ heißt.",
               "3": "Erzwinge keine Zustandszuordnung aus einer einzelnen Beobachtung.",
               "4": "Teste beide Übergänge in der Live-Aktivität, bevor du dich auf den Offen/Geschlossen-Verlauf verlässt."
             },
@@ -6919,7 +6969,87 @@ export default {
         "visualGuideDisplayBusSensor": "Visuelle Hilfe für den Displaybus und die LED-Ausgänge der Sensoren, die im Generator aktuell zugewiesen sind.",
         "visualGuideEsp32RelayBoard": "Visuelle Hilfe für das ESP32-Relaisboard und die Verdrahtung des RF-Empfängers.",
         "wakeDisplayShowState": "Display aufwecken / Status zeigen",
+        "wiringBoardPins": "Pins auf deinem Board",
+        "wiringBoardPinsHelp": "Zähle die Pins an beiden Kanten deines Boards und wähle hier dieselbe Anzahl.",
+        "wiringBuiltInScreen": "Im Board eingebaut, nichts anzuschließen.",
+        "wiringChoiceCaution": "{{net}}, wird auch vom ESP32 selbst verwendet",
+        "wiringChoiceSwap": "{{net}}, Tausch mit {{pin}}",
+        "wiringChoosePin": "Pin auswählen",
+        "wiringClear": "Haken entfernen",
+        "wiringFit": "An Fenster anpassen",
+        "wiringFixAll": "Alle beheben",
+        "wiringFixMove": "Auf {{pins}} verschieben",
+        "wiringFixScreen": "Diese Pins verwenden",
+        "wiringFixUse": "{{pins}} verwenden",
+        "wiringGenericBoard": "RUBISE kennt die Lage der Pins auf diesem Board nicht und listet deshalb nur die verwendeten auf. Richte dich nach den aufgedruckten Namen.",
+        "wiringIntro": "Zeige auf eine Leitung, einen Pin oder ein Bauteil, um der Verbindung zu folgen. Hake jede Verbindung ab, sobald sie steckt.",
+        "wiringIssueBoot": "Der ESP32 prüft beim Start auch diese Pins: {{pins}}. Wenn das Board mit allen Anschlüssen nicht startet, lege einen davon auf einen anderen Pin.",
+        "wiringIssueBuiltIn": "Das Display auf diesem Board ist fest mit bestimmten Pins verbunden, die Einstellungen müssen dazu passen: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} wird mehrfach verwendet: {{parts}}.",
+        "wiringIssueConsole": "Die USB-Verbindung nutzt auch diese Pins: {{pins}}. Das Hochladen per USB kann fehlschlagen, solange etwas daran angeschlossen ist.",
+        "wiringIssueFlash": "{{pin}} gehört zum eigenen Speicher des ESP32 und kann nicht verwendet werden.",
+        "wiringIssueInputOnly": "{{pin}} kann Signale nur lesen und deshalb {{parts}} nicht ansteuern.",
+        "wiringIssueMissing": "{{pin}} hat noch keinen Pin.",
+        "wiringIssueNoPull": "{{pin}} hat im ESP32 keinen Pull-Widerstand. Für {{parts}} müsste von Hand einer ergänzt werden.",
+        "wiringIssueNotOnBoard": "{{pin}} gehört nicht zu den Pins dieses Boards.",
+        "wiringIssueOctal": "Boards mit Zusatzspeicher (der Modulname endet auf R8 oder R16) nutzen dafür diese Pins: {{pins}}. Prüfe dein Board, bevor du dort etwas anschließt.",
+        "wiringMove": "{{pin}} liegt an {{net}}. Wähle einen leuchtenden Pin, um die Leitung umzustecken. Grüne Pins sind frei. Orangefarbene sind durch eine andere Leitung belegt, die dann den Platz tauscht, oder haben am ESP32 eine zweite Aufgabe.",
+        "wiringMoveMissing": "{{pin}} hat noch keinen Pin. Wähle einen der leuchtenden Pins.",
+        "wiringMoveNone": "Kein anderer Pin auf diesem Board eignet sich für {{pin}}.",
+        "wiringMoveTo": "Verschieben nach",
+        "wiringNeedBaseResistor": "Widerstand 1 kΩ, für den Transistor",
+        "wiringNeedBreadboard": "Steckbrett oder eine Platine zum Löten",
+        "wiringNeedButton": "Taster",
+        "wiringNeedBuzzer3": "Aktiver Summer, 3,3 V",
+        "wiringNeedBuzzer5": "Aktiver Summer, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "Widerstand 220–330 Ω, für die LEDs",
+        "wiringNeedPullResistor": "Widerstand 10 kΩ, für Pins ohne eigenen Pull-Widerstand",
+        "wiringNeedRgbAnode": "RGB-LED, gemeinsame Anode",
+        "wiringNeedRgbCathode": "RGB-LED, gemeinsame Kathode",
+        "wiringNeedTransistor": "NPN-Transistor, zum Beispiel BC547 oder 2N2222",
+        "wiringNeedUsb": "USB-Kabel, das auch Daten überträgt, nicht nur Strom",
+        "wiringNeedWires": "Steckbrücken, am besten ein paar mehr",
+        "wiringNeeds": "Was du brauchst",
+        "wiringNoFreePin": "Dafür ist kein Pin mehr frei. Schalte ein Bauteil aus oder verwende ein Board mit mehr Pins.",
+        "wiringNotConnected": "Nicht verbunden",
+        "wiringPinCount": "{{count}} Pins",
+        "wiringPlaceLeft": "Linke Kante des Boards, Pin {{hole}} von der Antennenseite aus",
+        "wiringPlaceLeftInner": "Linke Seite, innere Reihe, Pin {{hole}} von der Antennenseite aus",
+        "wiringPlaceRight": "Rechte Kante des Boards, Pin {{hole}} von der Antennenseite aus",
+        "wiringPlaceRightInner": "Rechte Seite, innere Reihe, Pin {{hole}} von der Antennenseite aus",
         "wiringPreview": "Verdrahtungsvorschau",
+        "wiringPrint": "Drucken",
+        "wiringPrintCheck": "Vor dem Anschließen prüfen",
+        "wiringPrintPart": "Bauteil",
+        "wiringPrintPin": "Pin am Bauteil",
+        "wiringPrintPlace": "Wo er zu finden ist",
+        "wiringPrintProblems": "Löse diese Probleme, bevor du etwas anschließt",
+        "wiringPrintTarget": "Verbinden mit",
+        "wiringPrintWires": "Verbindungen",
+        "wiringProgress": "{{done}} von {{total}} verbunden",
+        "wiringRail": "{{net}}-Schiene",
+        "wiringRailHint": "Eine Schiene ist eine durchgehende Reihe auf einem Steckbrett oder ein kleiner Klemmenblock. Eine Leitung vom Board versorgt sie, und alle Bauteile, die {{net}} brauchen, werden daran angeschlossen.",
+        "wiringRails": "Versorgungsschienen",
+        "wiringResistor": "Je Farbe ein Widerstand 220–330 Ω in Reihe",
+        "wiringSave": "Bild speichern",
+        "wiringStepBack": "Zurück",
+        "wiringStepCount": "Leitung {{step}} von {{total}}",
+        "wiringStepDone": "Fertig, weiter",
+        "wiringStepPower": "Lass das Board vom Strom getrennt, während du die Leitungen anschließt.",
+        "wiringStepSkip": "Überspringen",
+        "wiringSteps": "Schritt für Schritt verdrahten",
+        "wiringStepsFinished": "Alles ist verbunden",
+        "wiringStepsFinishedHelp": "Prüfe noch einmal, dass keine 3V3- oder 5V-Leitung GND berührt, bevor du das Board einsteckst.",
+        "wiringStepsLeave": "Alles anzeigen",
+        "wiringTick": "{{part}}: {{pin}} an {{target}}",
+        "wiringTransistor": "Verwende einen NPN-Transistor wie BC547 oder 2N2222. Die Reihenfolge der Beinchen (C, B, E) ist je nach Typ verschieden, prüfe sie also bei deinem.",
+        "wiringUartCross": "TX und RX zwischen Modul und Board kreuzen",
+        "wiringVoltageChoice": "Prüfe dein Modul: Manche brauchen 3,3 V, andere 5 V.",
+        "wiringWhichBoard": "Dein Board",
+        "wiringWhichBoardHelp": "Boards mit dieser Kennung gibt es in mehreren Bauformen. Wähle die, die wie deine aussieht.",
+        "wiringZoomIn": "Vergrößern",
+        "wiringZoomOut": "Verkleinern",
         "writePlainValuesYaml": "Klartextwerte in die YAML schreiben",
         "writtenDirectlyMainYaml": "Wird direkt in die Haupt-YAML geschrieben.",
         "writtenDirectlyMainYamlMust": "Wird direkt in die Haupt-YAML geschrieben. Muss mindestens 8 Zeichen lang sein.",
@@ -7823,7 +7953,8 @@ export default {
             "high": "Hohe Priorität",
             "app_default": "App-Standard"
           }
-        }
+        },
+        "textFallback": "Ohne eigenen Text verwendet dieses Ereignis deinen Text für „{{event}}“."
       },
       "messageEvents": {
         "alarmTriggered": "Alarm ausgelöst",
@@ -9052,7 +9183,7 @@ export default {
           "sensors": "Die geführte Einrichtung hört zu, während du jeden Sensor auslöst.",
           "haMqtt": "Füge die MQTT-Integration unter Einstellungen → Geräte & Dienste hinzu.",
           "broker": "Prüfe, ob der Broker läuft und die MQTT-Integration sich anmelden kann.",
-          "zones": "Ein Sensor ohne Zone zählt in jedem Scharf-Modus und ohne Zeit zum Unscharfschalten."
+          "zones": "Ein Sensor ohne Zone zählt in jedem Scharf-Modus."
         },
         "description": "Ein paar Schritte von „kein MQTT“ zu Sensoren, die dein Zuhause schützen."
       }
@@ -9283,6 +9414,7 @@ export default {
           "label": "Kartendesign",
           "description": "Wähle den Farbstil der Alarmkarte in der Übersicht.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Blau",
             "noir": "Noir",
@@ -9716,7 +9848,9 @@ export default {
           "acknowledgeThenClear": "Erst bestätigen, bei der zweiten Eingabe abschließen"
         },
         "newIncidentControlPin": "Neue SOS-Vorfall-Kontroll-PIN",
-        "adminPinDialogHelp": "Gib eine vorhandene Admin-PIN ein, um diese Änderung der Notfall-PIN zu autorisieren."
+        "adminPinDialogHelp": "Gib eine vorhandene Admin-PIN ein, um diese Änderung der Notfall-PIN zu autorisieren.",
+        "defaultPinChanged": "Die Standard-PIN wurde geändert.",
+        "offWarning": "SOS / Nötigung ist ausgeschaltet, daher bewirken diese PINs noch nichts."
       },
       "notifications": {
         "title": "Benachrichtigungen und Eskalation",
@@ -10313,8 +10447,8 @@ export default {
           "camerasEmpty": "Noch keine verwalteten Kameras."
         },
         "sensorsGuide": {
-          "title": "Sensoren sind das verwaltete Register",
-          "description": "Jeder Alarmeingang wird letztlich zu einem verwalteten Sensor. Verschiedene Tabs legen diese Sensoren auf unterschiedliche Weise an.",
+          "title": "Sensoren hinzufügen",
+          "description": "Die Alarmanlage reagiert nur auf Sensoren, die du hinzufügst. Wähle, woher deine kommen.",
           "pathsTitle": "Woher Sensoren kommen",
           "assignReminder": "Sind die Sensoren vorhanden, weise sie Zonen zu und bestätige, dass „Zuhause scharf“ / „Abwesend scharf“ diese Zonen abdeckt.",
           "paths": {
@@ -11274,7 +11408,7 @@ export default {
             "bullet3": "Sensor-Meldungen und Quellen nur für Meldungen sind von der normalen Auswertung der Zonenauslösung getrennt.",
             "body2": "Zonennamen sind für Menschen; RUBISE behält beim Umbenennen einer bestehenden Zone einen stabilen internen Zonenschlüssel bei.",
             "bullet1": "Nutze Zonen, die dem Schutzverhalten entsprechen, etwa Eingang, Außenhaut, Innenbereich oder ein Stockwerk oder Bereich.",
-            "body": "Eine Zone fasst verwaltete Alarmsensoren zusammen, damit jeder Modus die Gruppe aktivieren und eine einheitliche Zeitsteuerung anwenden kann. Ein Sensor kann jeweils nur zu einer benannten Zone gehören."
+            "body": "Eine Zone fasst verwaltete Alarmsensoren zusammen, damit jeder Modus die Gruppe aktivieren und eine einheitliche Zeitsteuerung anwenden kann. Ein Sensor kann zu mehreren benannten Zonen gehören."
           },
           "troubleshooting": {
             "title": "Fehlerbehebung",
@@ -11288,14 +11422,14 @@ export default {
           "unassigned": {
             "title": "Nicht zugewiesene Sensoren",
             "bullet1": "Jeder Modus kann „Nicht zugewiesen“ unabhängig schützen oder ignorieren.",
-            "bullet2": "Das Löschen einer benannten Zone verschiebt ihre bisherigen Sensoren automatisch nach „Nicht zugewiesen“.",
+            "bullet2": "Wird eine benannte Zone gelöscht, wechseln ihre Sensoren ohne andere Zone automatisch zu „Nicht zugewiesen“.",
             "bullet3": "Neue Sensoren bleiben „Nicht zugewiesen“, bis du sie bewusst in eine benannte Zone legst.",
             "warning": "Gehe nicht davon aus, dass ein nicht zugewiesener Sensor ignoriert wird. Die Standard-Modusrichtlinie kann „Nicht zugewiesen“ schützen.",
             "body": "„Nicht zugewiesen“ ist die berechnete Gruppe verwalteter Sensoren, die zu keiner benannten Zone gehören. Es ist keine gespeicherte Zone, die umbenannt oder gelöscht werden könnte."
           },
           "testing": {
             "title": "Zonenänderungen sicher testen",
-            "bullet1": "Klappe jede Zone auf und prüfe, dass jeder Sensor genau einmal erscheint.",
+            "bullet1": "Klappe jede Zone auf und prüfe, dass sie die erwarteten Sensoren enthält.",
             "bullet3": "Öffne jeden aktivierten Modus und prüfe aktive Zonen und Verzögerungen je Zone.",
             "bullet2": "Prüfe die Liste „Nicht zugewiesen“ auf Sensoren, die durch eine Löschung oder unvollständige Bearbeitung dorthin verschoben wurden.",
             "bullet4": "Schalte einen kontrollierten Testmodus scharf und aktiviere je geänderter Zone einen repräsentativen Sensor.",
@@ -11304,18 +11438,18 @@ export default {
           },
           "membership": {
             "title": "Hinzufügen, umbenennen, verschieben und löschen",
-            "bullet3": "Beim Löschen wird die benannte Zone entfernt, und ihre Sensoren bleiben „Nicht zugewiesen“.",
+            "bullet3": "Beim Löschen wird die benannte Zone entfernt. Sensoren ohne andere Zone werden „Nicht zugewiesen“.",
             "bullet1": "Beim Umbenennen bleiben der bestehende interne Zonenschlüssel und die Sensorzuordnung erhalten.",
             "bullet4": "Das Löschen einer Zone löscht weder ihre Sensoren noch deren Aktivitätsverlauf.",
             "bullet2": "Wird ein Sensor verschoben, ändert sich, welche Zonenrichtlinie und welche Verzögerung je Zone für künftige Ereignisse gelten.",
             "warning": "Das aktuelle Löschen schreibt nicht automatisch jeden gespeicherten Verweis auf Modusverzögerungen um. Prüfe nach dem Löschen die betroffenen Modi und speichere sie.",
-            "body": "Beim Hinzufügen oder Bearbeiten einer Zone werden die ausgewählten Sensoren beansprucht. Gehörte ein ausgewählter Sensor zu einer anderen Zone, entfernt RUBISE ihn aus der alten Zone, damit die Zuordnung ein Sensor zu einer Zone erhalten bleibt."
+            "body": "Beim Hinzufügen oder Bearbeiten einer Zone legst du fest, welche Sensoren sie enthält. Ausgewählte Sensoren bleiben auch in allen anderen benannten Zonen, zu denen sie gehören."
           },
           "modeImpact": {
             "title": "Wie Zonenänderungen die Modi beeinflussen",
             "bullet3": "Eine umbenannte Zone behält ihre Richtlinie, weil der interne Schlüssel unverändert bleibt.",
             "bullet2": "Eine neu erstellte Zone ohne ausdrückliche ältere Moduseinstellung gilt als aktiv.",
-            "bullet4": "Eine gelöschte Zone verschwindet aus der Zonen-Oberfläche; ihre Sensoren folgen der Richtlinie für „Nicht zugewiesen“.",
+            "bullet4": "Eine gelöschte Zone verschwindet aus der Zonen-Oberfläche; ihre Sensoren ohne andere Zone folgen der Richtlinie für „Nicht zugewiesen“.",
             "bullet1": "Ein in eine andere Zone verschobener Sensor folgt sofort der Modusrichtlinie der Zielzone.",
             "example": "Beispiel: Wird ein Bewegungsmelder im Innenbereich in „Eingang“ verschoben, kann er im Modus „Abwesend“ eine Eingangsverzögerung erhalten, wenn „Eingang“ eine verzögerte Überschreibung hat.",
             "body": "Modi speichern die Auswahl aktiver Zonen und optionale Verzögerungen über den stabilen Zonenschlüssel. Eine geänderte Mitgliedschaft kann daher den Schutz ändern, ohne dass sich die Modus-Karte selbst ändert."
@@ -12670,8 +12804,8 @@ export default {
         "suggested": "Empfohlen",
         "notify": "Jederzeit benachrichtigen",
         "noAlarmType": "Tasten und Fernbedienungen lösen nie den Alarm aus; verwende sie unter Rezepte.",
-        "noneHelp": "Nicht empfohlen: Der Sensor zählt in jedem Scharf-Modus und ohne Zeit zum Unscharfschalten.",
-        "noneWarning": "Ohne Zone ist dieser Sensor in jedem Scharf-Modus ohne Eingangsverzögerung aktiv: {{summary}}.",
+        "noneHelp": "Nicht empfohlen: Der Sensor zählt in jedem Scharf-Modus, mit der eigenen Eingangsverzögerung des Modus.",
+        "noneWarning": "Ohne Zone ist dieser Sensor in jedem Scharf-Modus aktiv: {{summary}}.",
         "noTargets": "In {{group}} ist noch niemand, daher würden Benachrichtigungen ins Leere gehen. Füge unter Benachrichtigungen ein Telefon hinzu.",
         "notifyHelp": "Löst nie den Alarm aus. Sendet bei jeder Auslösung eine Benachrichtigung an {{group}}, egal ob scharf oder unscharf.",
         "introHazard": "Rauch-, Wasser- und CO-Sensoren benachrichtigen dich meist jederzeit, statt den Einbruchalarm auszulösen.",
@@ -12682,7 +12816,9 @@ export default {
       "off": "Aus",
       "instant": "Sofort",
       "delay": "{{seconds}} s zum Unscharfschalten",
-      "unassignedWarning": "Keine Zone: in jedem Scharf-Modus aktiv und ohne Zeit zum Unscharfschalten. Wähle unter Zonen eine Zone."
+      "unassignedWarning": "Keine Zone: in jedem Scharf-Modus aktiv, mit der eigenen Verzögerung des Modus. Wähle unter Zonen eine Zone.",
+      "autoZone": "RUBISE hat {{sensor}} bei der ersten Meldung in die Zone „{{zone}}“ gelegt.",
+      "changeZone": "Zone ändern"
     }
   },
   "history": {
@@ -13262,8 +13398,8 @@ export default {
       "message": "Ein SOS- / Nötigungsvorfall ist nach {{duration_text}} weiterhin aktiv."
     },
     "duress_escalation": {
-      "title": "Nötigungs-Eskalation",
-      "message": "Ein Nötigungsvorfall ist nach {{duration_text}} weiterhin aktiv."
+      "title": "SOS-Eskalation",
+      "message": "Ein SOS- / Nötigungsvorfall ist nach {{duration_text}} weiterhin aktiv."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm ausgelöst",
@@ -13274,7 +13410,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Nötigungsvorfall aktiv",
+      "title": "SOS-Notfall aktiv",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13330,11 +13466,11 @@ export default {
       "message": "Vorfall {{incident_id}} ist seit {{duration_text}} aktiv."
     },
     "duress_still_active_reminder": {
-      "title": "Nötigungsvorfall weiterhin aktiv",
+      "title": "SOS-Vorfall weiterhin aktiv",
       "message": "Vorfall {{incident_id}} ist seit {{duration_text}} aktiv."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Nötigungsvorfall weiterhin aktiv",
+      "title": "SOS-Vorfall weiterhin aktiv",
       "message": "Vorfall {{incident_id}} ist seit {{duration_text}} aktiv."
     },
     "entry_delay_started": {

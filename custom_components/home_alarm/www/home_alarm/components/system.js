@@ -1,13 +1,13 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import "./rubise_button.js?v=3";
-import "./form_controls.js?v=10";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import "./rubise_button.js?v=4";
+import "./form_controls.js?v=11";
 
-import { formatApiError, formatDateTime, formatModeLabel, getLit, normalizeClockFormat } from "../utils.js?v=31";
+import { formatApiError, formatDateTime, formatModeLabel, getLit, normalizeClockFormat } from "../utils.js?v=33";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import { formatHealthArgs } from "./health_format.js?v=3";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import { formatHealthArgs } from "./health_format.js?v=4";
 import { heartguard, wordmark } from "./rubise_brand.js?v=1";
 
 const { LitElement, html, css } = getLit();
@@ -149,6 +149,7 @@ class HomeAlarmSystem extends LitElement {
     _pushServicesBusy:       { state: true },
     _pushServicesError:      { state: true },
     _pushServicesMessage:    { state: true },
+    _pushServicesFiles:      { state: true },
     _fingerprintVaultBusy:   { state: true },
     _fingerprintVaultError:  { state: true },
     _fingerprintVaultResult: { state: true },
@@ -241,6 +242,10 @@ class HomeAlarmSystem extends LitElement {
     }
     if (changed.has("config") && changed.get("config") && this._systemHealth) {
       this._scheduleSystemHealthRefresh();
+    }
+    // The restore buttons can be far below this message.
+    if ((changed.has("_backupError") && this._backupError) || (changed.has("_backupResult") && this._backupResult)) {
+      this.renderRoot.querySelector("#backup-status")?.scrollIntoView({ block: "nearest" });
     }
   }
 
@@ -835,6 +840,7 @@ class HomeAlarmSystem extends LitElement {
     .backup-panel .backup-message,
     .audit-panel .backup-message,
     .config-lock-editor .backup-message { margin-left: 0; margin-right: 0; background: var(--rubise-surface); }
+    .backup-panel .backup-message:not(:last-child) { margin-bottom: var(--rubise-space-3); }
     .backup-message.error {
       border-color: color-mix(in srgb, var(--rubise-danger) 35%, var(--rubise-border));
       background: var(--rubise-danger-tint);
@@ -904,6 +910,44 @@ class HomeAlarmSystem extends LitElement {
     }
     .backup-danger .field-desc,
     .backup-danger .backup-check { color: var(--rubise-text); }
+
+    /* ── Push services ───────────────────────────────────────── */
+    #push-services > .backup-message { margin-top: 0; margin-bottom: var(--rubise-space-4); }
+    .push-setup {
+      display: grid;
+      gap: var(--rubise-space-3);
+      padding: 0 var(--rubise-space-5) var(--rubise-space-4);
+    }
+    .push-files {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--rubise-space-3);
+    }
+    .push-file {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--rubise-space-3);
+      align-items: center;
+      min-height: 56px;
+      padding: var(--rubise-space-2) var(--rubise-space-4);
+      border: 1px dashed var(--rubise-border-strong);
+      border-radius: var(--rubise-radius-sm);
+      background: var(--rubise-surface-inset);
+      cursor: pointer;
+    }
+    .push-file:hover { border-color: var(--rubise-accent); background: var(--rubise-surface-hover); }
+    .push-file:focus-within { box-shadow: var(--rubise-focus-ring); }
+    .push-file.chosen { border-style: solid; }
+    .push-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .push-file ha-icon { --mdc-icon-size: 20px; color: var(--rubise-text-2); }
+    .push-file ha-icon.action { color: var(--rubise-accent); }
+    .push-file.chosen ha-icon.action { color: var(--rubise-success-text); }
+    .push-setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rubise-space-3); }
+    .push-phones-title { padding: var(--rubise-space-4) var(--rubise-space-5) var(--rubise-space-2); border-top: 1px solid var(--rubise-border); }
+    .push-phone { display: flex; align-items: center; gap: var(--rubise-space-2); min-width: 0; overflow-wrap: anywhere; }
+    .push-phone ha-icon { --mdc-icon-size: 18px; flex: 0 0 auto; }
+    .push-phone-service { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--rubise-space-2); }
 
     /* ── Audit log ───────────────────────────────────────────── */
     .audit-toolbar,
@@ -1030,6 +1074,8 @@ class HomeAlarmSystem extends LitElement {
       .activity-override-row,
       .config-lock-summary,
       .backup-intro,
+      .push-setup,
+      .push-phones-title,
       .guided-setup-card { padding-left: var(--rubise-space-4); padding-right: var(--rubise-space-4); }
       .stat-grid,
       .system-health-list,
@@ -1048,6 +1094,8 @@ class HomeAlarmSystem extends LitElement {
         flex-direction: column;
       }
       .info-value { text-align: left; }
+      .push-phone-service { justify-content: flex-start; }
+      #push-services .field-row { flex-direction: row; align-items: center; }
       .field-row > select,
       .field-row > rubise-textfield,
       .field-row > mwc-textfield,
@@ -1971,6 +2019,10 @@ class HomeAlarmSystem extends LitElement {
       this._backupError = this._backupText("backup.restore.confirmationRequired", "Type RESTORE to continue.");
       return;
     }
+    if (this._backupRestoreNeedsPin() && !this._backupAdminPin) {
+      this._backupError = this._backupText("configLock.system.errors.adminPinRequired", "Enter an admin PIN.");
+      return;
+    }
     const generation = this._viewGeneration;
     const connection = this.hass?.connection;
     this._backupBusy = true;
@@ -2377,6 +2429,8 @@ class HomeAlarmSystem extends LitElement {
     if (code.includes("home_firebase_project_mismatch")) return text("projectMismatch", "The two files belong to different Firebase projects.");
     if (code.includes("home_firebase_key_invalid")) return text("keyInvalid", "That isn't a Firebase service-account key file.");
     if (code.includes("home_firebase_client_invalid")) return text("clientInvalid", "That google-services.json has no Android app for eu.rubise.homealarm.");
+    if (code.includes("home_firebase_refused")) return text("keyRefused", "Google refused this key. Check that it's still active and may send with Firebase Cloud Messaging.");
+    if (code.includes("home_firebase_unreachable")) return text("googleUnreachable", "Google couldn't check this key, so nothing was changed. Check Home Assistant's internet connection and try again.");
     return text("failed", "Push services could not be changed. Try again.");
   }
 
@@ -2391,6 +2445,7 @@ class HomeAlarmSystem extends LitElement {
       if (generation !== this._viewGeneration) return;
       this._pushServices = result;
       this._pushServicesMessage = message;
+      if (body.action === "set_home_firebase") this._pushServicesFiles = {};
     } catch (error) {
       if (generation !== this._viewGeneration) return;
       this._pushServicesError = this._pushServicesErrorText(error);
@@ -2399,8 +2454,7 @@ class HomeAlarmSystem extends LitElement {
     }
   }
 
-  async _readPushServicesJson(selector) {
-    const file = this.renderRoot.querySelector(selector)?.files?.[0];
+  async _readPushServicesJson(file) {
     if (!file) throw new Error(this._backupText("system.pushServices.errors.filesRequired", "Choose both files."));
     if (file.size > 64 * 1024) throw new Error(this._backupText("system.pushServices.errors.fileTooLarge", "These files are never larger than 64 KB."));
     return JSON.parse(await file.text());
@@ -2411,8 +2465,8 @@ class HomeAlarmSystem extends LitElement {
     let googleServices;
     try {
       [serviceAccount, googleServices] = await Promise.all([
-        this._readPushServicesJson("#push-services-key-file"),
-        this._readPushServicesJson("#push-services-client-file"),
+        this._readPushServicesJson(this._pushServicesFiles?.key),
+        this._readPushServicesJson(this._pushServicesFiles?.client),
       ]);
     } catch (error) {
       this._pushServicesError = error instanceof SyntaxError
@@ -2426,12 +2480,34 @@ class HomeAlarmSystem extends LitElement {
     );
   }
 
+  _renderPushServicesFile(kind, icon, label) {
+    const file = this._pushServicesFiles?.[kind];
+    return html`
+      <label class="push-file ${file ? "chosen" : ""}">
+        <ha-icon icon=${icon}></ha-icon>
+        <span>
+          <span class="backup-row-title">${label}</span>
+          ${file ? html`<span class="backup-row-meta">${file.name}</span>` : ""}
+        </span>
+        <ha-icon class="action" icon=${file ? "mdi:check-circle" : "mdi:upload"}></ha-icon>
+        <input id="push-services-${kind}-file" type="file" accept="application/json,.json" ?disabled=${this._pushServicesBusy} @change=${(event) => { this._pushServicesFiles = { ...this._pushServicesFiles, [kind]: event.target.files?.[0] }; }} />
+      </label>
+    `;
+  }
+
+  async _setUnifiedPushAllowed(toggle, message) {
+    await this._pushServicesAction({ action: "set_unifiedpush", allowed: toggle.checked }, message);
+    // A failed save leaves the setting as it was, so put the switch back too.
+    toggle.checked = this._pushServices?.unifiedpush_allowed !== false;
+  }
+
   _renderPushServices() {
     this._queuePushServices();
     const text = (key, fallback, params = {}) => this._backupText(`system.pushServices.${key}`, fallback, params);
     const status = this._pushServices;
     const home = status?.home_firebase;
     const phones = Array.isArray(status?.phones) ? status.phones : [];
+    const filesChosen = Boolean(this._pushServicesFiles?.key && this._pushServicesFiles?.client);
     const serviceName = (value) => ({
       rubise_cloud: text("service.rubiseCloud", "RUBISE cloud"),
       home_firebase: text("service.homeFirebase", "This home's Firebase project"),
@@ -2441,39 +2517,52 @@ class HomeAlarmSystem extends LitElement {
     return html`
       <ha-card id="push-services" class="backup-card">
         <div class="section-title">${text("title", "Push services")}</div>
-        <div class="field-desc">${text("description", "How cloud alerts reach phones when RUBISE isn't connected to Home Assistant. Each phone chooses under Settings > Delivery. Alerts are end-to-end encrypted whichever service carries them.")}</div>
+        <div class="section-desc">${text("description", "How cloud alerts reach phones when RUBISE isn't connected to Home Assistant. Each phone chooses under Settings > Delivery. Alerts are end-to-end encrypted whichever service carries them.")}</div>
         ${this._pushServicesError ? html`<div class="backup-message error" role="alert">${this._pushServicesError}</div>` : ""}
         ${this._pushServicesMessage ? html`<div class="backup-message success" role="status" aria-live="polite">${this._pushServicesMessage}</div>` : ""}
-        <div class="backup-panel">
-          <div class="backup-row-title">${text("homeFirebase.title", "This home's Firebase project")}</div>
-          <div class="backup-row-meta">${text("homeFirebase.description", "Home Assistant sends alerts through your own Firebase project, with no RUBISE gateway in between. Google still carries them.")}</div>
-          ${home ? html`
-            <div class="info-row"><span class="info-key">${text("homeFirebase.project", "Project")}</span><span class="info-value">${home.project_id}</span></div>
-            <div class="info-row"><span class="info-key">${text("homeFirebase.sender", "Sends as")}</span><span class="info-value">${home.client_email}</span></div>
-            <div class="button-row" style="padding:0;border-top:none">
-              <rubise-button outlined ?disabled=${this._pushServicesBusy} @click=${() => this._pushServicesAction({ action: "remove_home_firebase" }, text("removed", "Removed. Phones using it fall back to Local only until they choose another service."))}>${text("homeFirebase.remove", "Remove")}</rubise-button>
-            </div>
-          ` : html`
-            <div class="backup-message">${text("homeFirebase.keyWarning", "The service-account key can send notifications as your project. Home Assistant keeps it private and never shows it again or includes it in backups.")}</div>
-            <div class="backup-grid">
-              <div class="backup-field"><label for="push-services-key-file">${text("homeFirebase.keyFile", "Service-account key (JSON)")}</label><input id="push-services-key-file" type="file" accept="application/json,.json" /></div>
-              <div class="backup-field"><label for="push-services-client-file">${text("homeFirebase.clientFile", "google-services.json")}</label><input id="push-services-client-file" type="file" accept="application/json,.json" /></div>
-            </div>
-            <div class="button-row" style="padding:0;border-top:none">
-              <rubise-button ?disabled=${this._pushServicesBusy} @click=${() => this._savePushServicesFirebase()}>${text("homeFirebase.save", "Use this project")}</rubise-button>
-            </div>
-          `}
+        <div class="field-row">
+          <div>
+            <div class="field-label">${text("homeFirebase.title", "This home's Firebase project")}</div>
+            <div class="field-desc">${text("homeFirebase.description", "Home Assistant sends alerts through your own Firebase project, with no RUBISE gateway in between. Google still carries them.")}</div>
+          </div>
+          ${home ? html`<rubise-button outlined ?disabled=${this._pushServicesBusy} @click=${() => this._pushServicesAction({ action: "remove_home_firebase" }, text("removed", "Removed. Phones using it fall back to Local only until they choose another service."))}>${text("homeFirebase.remove", "Remove")}</rubise-button>` : ""}
         </div>
-        <div class="backup-panel">
-          <label class="backup-summary-row"><span><span class="backup-row-title">${text("unifiedpush.title", "Allow UnifiedPush")}</span><span class="backup-row-meta">${text("unifiedpush.description", "Phones can use a UnifiedPush distributor such as ntfy, so no Google service carries alerts. Its address must use https.")}</span></span><input type="checkbox" .checked=${status ? status.unifiedpush_allowed !== false : true} ?disabled=${!status || this._pushServicesBusy} @change=${(event) => this._pushServicesAction({ action: "set_unifiedpush", allowed: event.target.checked }, text("updated", "Updated."))} /></label>
+        ${home ? html`
+          <div class="info-row"><span class="info-key">${text("homeFirebase.project", "Project")}</span><span class="info-value">${home.project_id}</span></div>
+          <div class="info-row"><span class="info-key">${text("homeFirebase.sender", "Sends as")}</span><span class="info-value">${home.client_email}</span></div>
+        ` : html`
+          <div class="push-setup">
+            <div class="push-files">
+              ${this._renderPushServicesFile("key", "mdi:key-variant", text("homeFirebase.keyFile", "Service-account key (JSON)"))}
+              ${this._renderPushServicesFile("client", "mdi:code-json", text("homeFirebase.clientFile", "google-services.json"))}
+            </div>
+            <div class="field-desc">${text("homeFirebase.keyWarning", "The service-account key can send notifications as your project. Home Assistant keeps it private and never shows it again or includes it in backups.")}</div>
+            <div class="push-setup-actions">
+              <rubise-button raised ?disabled=${this._pushServicesBusy || !filesChosen} @click=${() => this._savePushServicesFirebase()}>${text("homeFirebase.save", "Use this project")}</rubise-button>
+              ${filesChosen ? "" : html`<span class="field-desc">${text("errors.filesRequired", "Choose both files.")}</span>`}
+            </div>
+          </div>
+        `}
+        <div class="field-row">
+          <div>
+            <div class="field-label">${text("unifiedpush.title", "Allow UnifiedPush")}</div>
+            <div class="field-desc">${text("unifiedpush.description", "Phones can use a UnifiedPush distributor such as ntfy, so no Google service carries alerts. Its address must use https.")}</div>
+          </div>
+          <ha-switch
+            aria-label=${text("unifiedpush.title", "Allow UnifiedPush")}
+            .checked=${status?.unifiedpush_allowed !== false}
+            .disabled=${!status || Boolean(this._pushServicesBusy)}
+            @change=${(event) => this._setUnifiedPushAllowed(event.target, text("updated", "Updated."))}
+          ></ha-switch>
         </div>
         ${phones.length ? html`
-          <div class="backup-panel">
-            <div class="backup-row-title">${text("phones.title", "Phones")}</div>
-            ${phones.map((phone) => html`
-              <div class="info-row"><span class="info-key">${phone.name || phone.device_id}</span><span class="info-value">${serviceName(phone.push_service)}${phone.available ? "" : html` · ${text("phones.unavailable", "not available in this home")}`}</span></div>
-            `)}
-          </div>
+          <div class="field-label push-phones-title">${text("phones.title", "Phones")}</div>
+          ${phones.map((phone) => html`
+            <div class="info-row">
+              <span class="info-key push-phone"><ha-icon icon="mdi:cellphone"></ha-icon>${phone.name || phone.device_id}</span>
+              <span class="info-value push-phone-service">${serviceName(phone.push_service)}${phone.available ? "" : html`<span class="backup-badge warning">${text("phones.unavailable", "not available in this home")}</span>`}</span>
+            </div>
+          `)}
         ` : ""}
       </ha-card>
     `;
@@ -2542,8 +2631,8 @@ class HomeAlarmSystem extends LitElement {
           <div class="button-row" style="padding:0;border-top:none"><rubise-button outlined @click=${() => this._openBackupMode("export")}><ha-icon icon="mdi:download" style="--mdc-icon-size:16px;margin-right:4px"></ha-icon>${this._backupText("backup.actions.createBackup", "Create backup")}</rubise-button><rubise-button outlined @click=${() => this._openBackupMode("import")}><ha-icon icon="mdi:upload" style="--mdc-icon-size:16px;margin-right:4px"></ha-icon>${this._backupText("backup.actions.importBackup", "Import backup")}</rubise-button></div>
         </div>
         <div class="info-row"><span class="info-key">${this._backupText("backup.safety.title", "Restore readiness")}</span><span class="info-value">${safe ? (safe.safe ? this._backupText("backup.safety.ready", "Ready: alarm and security workflows are idle.") : this._backupText("backup.safety.blocked", `Blocked: ${safe.blockers.join(", ")}.`, { blockers: safe.blockers.join(", ") })) : this._backupText("common.loading", "Loading...")}</span></div>
-        ${this._backupError ? html`<div class="backup-message error">${this._backupError}</div>` : ""}
-        ${this._backupResult ? html`<div class="backup-message ${this._backupResult.type || ""}">${this._backupResult.message}</div>` : ""}
+        ${this._backupError ? html`<div class="backup-message error" id="backup-status" role="alert">${this._backupError}</div>` : ""}
+        ${this._backupResult ? html`<div class="backup-message ${this._backupResult.type || ""}" id=${this._backupError ? "backup-result" : "backup-status"} role="status">${this._backupResult.message}</div>` : ""}
         ${this._backupMode === "export" ? this._renderBackupExportPanel() : ""}
         ${this._backupMode === "import" ? this._renderBackupImportPanel() : ""}
         ${this._renderRecoverySnapshots()}
@@ -3498,7 +3587,7 @@ class HomeAlarmSystem extends LitElement {
   _renderStats() {
     const t = this.t || ((key) => key);
     const zones   = this.config?.zones ?? {};
-    const sensors = this.config?.sensor_stats ?? {};
+    const sensors = this.config?.sensor_manager?.sensors ?? {};
     const sa      = this.config?.notifications?.sensor_alerts ?? {};
     const rules   = sa.rules ?? [];
     const users   = this.config?.users ?? [];

@@ -450,6 +450,7 @@ class PhoneDepartureService:
             "elevation": self._elevation_view(profile_id, device_id, connection),
             "elevation_methods": self.elevation_methods(self._principal(connection, profile_id))
             if connection is not None else self.elevation_methods(),
+            "admin_password_accepted": self.access.admin_password_accepted(),
         }
 
     def _device_names(self) -> dict:
@@ -704,7 +705,7 @@ class PhoneDepartureService:
         elevated = grant is not None
         actor = {"type": "mobile_device", "id": device_id, "elevated": elevated}
         if grant is not None:
-            actor.update(elevated_by=grant["admin_user_id"] or None, elevation_method=grant["method"])
+            actor.update(elevated_by=grant["admin_user_id"] or None, elevation_method=grant["proof"])
         async with storage_config_transaction(self.storage):
             fresh = self._device(record["profile_id"], ha_user_id)
             if (fresh.get("device_id") != device_id

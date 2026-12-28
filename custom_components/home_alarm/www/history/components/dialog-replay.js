@@ -1,6 +1,6 @@
 export {};
 
-import { getLit, formatContextLabel, formatDuration, formatModeLabel } from "../utils.js?v=10";
+import { getLit, formatContextLabel, formatDuration, formatModeLabel } from "../utils.js?v=12";
 
 const { LitElement, html, css } = getLit();
 

@@ -124,7 +124,9 @@ export default {
       "help": "Pomocník",
       "enabledLabel": "Zapnuté",
       "disabledLabel": "Vypnuté",
-      "typeToConfirm": "Na potvrdenie napíšte frázu"
+      "typeToConfirm": "Na potvrdenie napíšte frázu",
+      "ok": "OK",
+      "hide": "Skryť"
     },
     "errors": {
       "unexpected": "Vyskytla sa neočakávaná chyba",
@@ -146,7 +148,16 @@ export default {
       "transitionRecovered": {
         "title": "Prechod alarmu obnovený",
         "message": "Predchádzajúca operácia zastrážiť sa nedokončila a alarm sa vrátil do stavu Odstrážené."
-      }
+      },
+      "adminPinNotEntered": "Neuložené. Táto zmena vyžaduje PIN správcu.",
+      "adminPinWrong": "Neuložené. Tento PIN správcu je nesprávny.",
+      "door_side_unknown": "RUBISE dvere nezachytil zreteľne. Raz ich otvorte alebo zatvorte a odpovedzte znova.",
+      "integrated_rf_bridge_disabled": "RF Bridge je vypnutý. Zapnite ho v nastaveniach RF Bridge.",
+      "notifications_disabled": "Upozornenia sú vypnuté. Zapnite ich v časti Upozornenia.",
+      "notification_device_disabled": "Toto zariadenie zatiaľ neprijíma upozornenia RUBISE. Najprv ho zapnite.",
+      "no_enabled_notification_targets": "Upozornenia zatiaľ nemá zapnuté žiadne zariadenie.",
+      "pin_already_in_use": "Tento PIN sa už používa. Zvoľte iný.",
+      "invalid_pin_format": "PIN má 4 až 10 číslic."
     },
     "overview": {
       "currentState": "Aktuálny stav",
@@ -656,6 +667,14 @@ export default {
             "title_few": "Nedostupné vstupy detekcie kamier: {{count}}",
             "impact": "Dotknuté kanály alarmu alebo upozornení kamery nemôžu hlásiť nové detekcie.",
             "description": "Nastavená entita detekcie kamery v Home Assistant chýba alebo je nedostupná."
+          },
+          "noProtectingSensors": {
+            "title": "Žiadny senzor nechráni váš domov",
+            "description": "Máte senzory, ale žiadny zapnutý režim zastrážania ich nepoužíva.",
+            "impact": "Zastráženie nič nezachytí, kým niektorý režim nebude strážiť zónu so senzormi."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Pravidlá upozornení, pri ktorých nie je komu dať vedieť: {{count}}."
           }
         },
         "details": "Podrobnosti ({{count}})",
@@ -739,7 +758,8 @@ export default {
         "credentialUpdateFailed": "Prístupový údaj sa nepodarilo aktualizovať",
         "credentialRemoveFailed": "Prístupový údaj sa nepodarilo odstrániť",
         "credentialCancelFailed": "Zápis sa nepodarilo zrušiť",
-        "fingerprint_slot_in_use": "Tento slot teraz používa iný odtlačok prsta. Vymažte tento odtlačok a zapíšte prst znova."
+        "fingerprint_slot_in_use": "Tento slot teraz používa iný odtlačok prsta. Vymažte tento odtlačok a zapíšte prst znova.",
+        "enrollment_active": "Ešte prebieha iný zápis. Najprv ho zrušte alebo počkajte, kým sa skončí."
       },
       "lockout": {
         "enable": "Zapnúť zablokovanie",
@@ -926,7 +946,9 @@ export default {
           "sensor_error": "Senzor odtlačkov prstov odmietol operáciu zápisu. Skontrolujte jeho pripojenie a skúste to znova.",
           "image_too_messy": "Obraz odtlačku prsta bol príliš nejasný. Vyčistite senzor, položte prst inak a skúste to znova.",
           "invalid_slot": "Modul odmietol vybraný slot odtlačku prsta. Obnovte zoznam uložených slotov a skúste to znova.",
-          "scans_do_not_match": "Dve skenovania odtlačku prsta sa nezhodovali. Nič sa nezapísalo; skúste to znova s rovnakým prstom a medzi skenovaniami ho položte inak."
+          "scans_do_not_match": "Dve skenovania odtlačku prsta sa nezhodovali. Nič sa nezapísalo; skúste to znova s rovnakým prstom a medzi skenovaniami ho položte inak.",
+          "wrong_reader_named": "Štítok načítala čítačka {{reader}}. Skenujte na vybranej čítačke, alebo zápis zrušte a zvoľte {{reader}}.",
+          "wrong_reader_disabled": "Štítok načítala čítačka {{reader}}, ktorá je vypnutá. Zrušte zápis, zapnite {{reader}} v časti Väzby čítačiek a pri novom zápise ju vyberte."
         },
         "tagVerified": "Štítok overený - zachytené 2 z 2 zhodných skenovaní.",
         "waitingForConfirmation": "Čaká sa na potvrdenie správcom.",
@@ -1291,7 +1313,9 @@ export default {
         "safeguardTurnOn": "Zapnúť ochranu domácnosti",
         "safeguardTurnOff": "Vypnúť ochranu domácnosti",
         "safeguardOffWarning": "Pri vypnutej ochrane znamená označenie všetkých ako Neprítomných, že nikto sa nedozvie, ak alarm zaznie."
-      }
+      },
+      "pinRule": "PIN má 4 až 10 číslic.",
+      "guestCannotDisarm": "Hosť môže zastrážiť, ale nie odstrážiť. Ak má prichádzať pri zapnutom alarme, vyberte rolu Používateľ."
     },
     "modes": {
       "title": "Režimy",
@@ -1552,7 +1576,7 @@ export default {
       "membershipWarning": "Zmena členstva ovplyvní zapnuté režimy, ktoré túto zónu používajú: {{count}}. Po uložení skontrolujte ich ochranu.",
       "membershipWarning_one": "Zmena členstva ovplyvní zapnutý režim, ktorý túto zónu používa: {{count}}. Po uložení skontrolujte jeho ochranu.",
       "membershipWarning_few": "Zmena členstva ovplyvní zapnuté režimy, ktoré túto zónu používajú: {{count}}. Po uložení skontrolujte ich ochranu.",
-      "unassignedWarning": "Tieto senzory nie sú chránené cez bežnú zónu. Pred použitím zastráženého režimu ich priraďte.",
+      "unassignedWarning": "Tieto senzory nemajú zónu, preto sa počítajú v každom režime zastrážania. Vyberte zónu pre každý z nich.",
       "overlapReview": {
         "back": "Späť",
         "memberships": "Zóny: {{zones}}",
@@ -1564,7 +1588,15 @@ export default {
         "body": "Tieto senzory už patria do inej bežnej zóny. Pred uložením skontrolujte zdieľanú ochranu.",
         "warning": "Aktivácia akejkoľvek zóny, ktorá obsahuje zdieľaný senzor, chráni tento fyzický senzor. Jedna udalosť sa vyhodnotí iba raz."
       },
-      "alsoBelongsTo": "Patrí aj do: {{zones}}"
+      "alsoBelongsTo": "Patrí aj do: {{zones}}",
+      "chooseZone": "Vyberte zónu",
+      "elsewhere": {
+        "updated": "Táto zóna bola práve zmenená inde. Tieto zmeny sa teraz zobrazujú aj tu.",
+        "conflict": "Toto bolo tiež zmenené inde: {{changes}}. Uložením zachováte svoju verziu.",
+        "deleted": "Táto zóna bola odstránená inde. Pokračujte zatvorením tohto okna."
+      },
+      "alertOnlyMember": "Teraz iba upozornenia: pošle oznámenie, ale nespustí alarm. Začiarknutím ho presuniete do tejto zóny.",
+      "zoneNameTaken": "Zóna s názvom „{{name}}“ už existuje. Zvoľte iný názov."
     },
     "sensorTypes": {
       "door": "Dvere",
@@ -1728,7 +1760,8 @@ export default {
         "presetHealth": "Nastavil to aj sprievodca nastavením: {{fields}}.",
         "supervisionHoursHelp": "Označí senzor ako nemý a upozorní, keď nič neprišlo po túto dobu. 0 alebo prázdne hodnotu vypne.",
         "autoClearSecondsHelp": "Pre senzory, ktoré hlásia iba pri spustení: po tomto čase sa vrátia do pokoja. Ignoruje sa, ak senzor hlási vlastnú hodnotu pokoja.",
-        "retriggerSecondsHelp": "Opakovania rovnakej aktívnej správy v tomto okne sa počítajú ako jedna udalosť. Užitočné pre RF senzory, ktoré odosielajú svoj kód viackrát."
+        "retriggerSecondsHelp": "Opakovania rovnakej aktívnej správy v tomto okne sa počítajú ako jedna udalosť. Užitočné pre RF senzory, ktoré odosielajú svoj kód viackrát.",
+        "entityMissing": "Home Assistant nemá entitu s názvom {{entity}}. Skontrolujte, či je napísaná správne. Kým nebude existovať, tento senzor nič nechráni."
       },
       "dialogs": {
         "injectEvent": "Vložiť udalosť",
@@ -2634,7 +2667,7 @@ export default {
           "enabled": "Zapnuté pravidlá",
           "user_disabled": "Vypnuté používateľom",
           "needs_attention": "Vyžaduje pozornosť / ručnú opravu",
-          "temporarily_suspended": "Dočasne pozastavené kvôli odstráneným zariadeniam"
+          "temporarily_suspended": "Dočasne pozastavené"
         },
         "badges": {
           "needsAttention": "Vyžaduje pozornosť",
@@ -2647,8 +2680,9 @@ export default {
           "enabled": "Tieto pravidlá majú bežať a nemajú žiadnu blokujúcu závislosť od odstráneného zariadenia.",
           "user_disabled": "Tieto pravidlá vypol správca a nikdy sa nezapnú automaticky.",
           "needs_attention": "Obnova už nie je bezpečná ani možná. Pred zapnutím pravidla skontrolujte a uložte platný náhradný cieľ.",
-          "temporarily_suspended": "Tieto pravidlá, ktoré majú byť zapnuté, momentálne nevedia nájsť aktívny cieľ upozornení. Obnovte a zapnite odstránené zariadenie alebo upravte ciele."
-        }
+          "temporarily_suspended": "Tieto pravidlá sú zapnuté, ale teraz nemôžu nič odoslať. Pri každom je uvedené, na čo čaká."
+        },
+        "noPhone": "Nikto by sa to nedozvedel. Zapnite telefón v časti Zariadenia alebo upravte pravidlo a vyberte, komu dať vedieť."
       },
       "alertSentCount": "Testovacie upozornenie prijalo cieľov: {{count}}.",
       "alertSentCount_one": "Testovacie upozornenie prijal cieľ: {{count}}.",
@@ -2774,7 +2808,8 @@ export default {
           "addManualAlarmSensor": "Pridať ručný alarmový senzor",
           "manageInMqttManager": "Spravovať v Správcovi MQTT",
           "manageInRfBridge": "Spravovať v RF Bridge"
-        }
+        },
+        "typesHelp": "Čo znamenajú tieto typy?"
       },
       "eventSources": {
         "title": "Zdroje udalostí",
@@ -5093,7 +5128,7 @@ export default {
       },
       "pushServices": {
         "title": "Push služby",
-        "description": "Ako sa cloudové upozornenia dostanú na telefóny, keď RUBISE nie je pripojený k Home Assistant. Každý telefón si vyberá v Nastavenia > Doručovanie. Upozornenia sú end-to-end šifrované bez ohľadu na to, ktorá služba ich prenáša.",
+        "description": "Ako sa cloudové upozornenia dostanú na telefóny, keď RUBISE nie je pripojený k Home Assistant. Každý telefón si vyberá v Nastavenia > Rozšírené > Pripravenosť doručovania > Služba push. Upozornenia sú end-to-end šifrované bez ohľadu na to, ktorá služba ich prenáša.",
         "saved": "Uložené. Telefóny si teraz môžu vybrať projekt Firebase tejto domácnosti.",
         "removed": "Odstránené. Telefóny, ktoré ho používali, prejdú na Iba lokálne, kým si nevyberú inú službu.",
         "updated": "Aktualizované.",
@@ -5126,6 +5161,8 @@ export default {
           "projectMismatch": "Tieto dva súbory patria rôznym projektom Firebase.",
           "keyInvalid": "Toto nie je súbor kľúča servisného účtu Firebase.",
           "clientInvalid": "Tento google-services.json neobsahuje aplikáciu pre Android pre eu.rubise.homealarm.",
+          "keyRefused": "Google tento kľúč odmietol. Skontrolujte, či je stále aktívny a smie odosielať cez Firebase Cloud Messaging.",
+          "googleUnreachable": "Google nemohol tento kľúč overiť, takže sa nič nezmenilo. Skontrolujte pripojenie Home Assistant k internetu a skúste to znova.",
           "failed": "Push služby sa nepodarilo zmeniť. Skúste to znova.",
           "filesRequired": "Vyberte oba súbory.",
           "fileTooLarge": "Tieto súbory nikdy nie sú väčšie ako 64 KB.",
@@ -5274,7 +5311,7 @@ export default {
         },
         "noWarnings": "Žiadne upozornenia senzorov RF Bridge.",
         "warningGroups": {
-          "mappingPending": "Čakajúce mapovanie",
+          "mappingPending": "Otvorené/zatvorené zatiaľ nie je známe",
           "modeBlocked": "Zablokované režimom",
           "suppressed": "Potlačené",
           "needsReview": "Vyžaduje kontrolu",
@@ -5431,9 +5468,9 @@ export default {
         "mappingSource": "Zdroj mapovania",
         "transitions": "Prechody",
         "longIdleResolutions": "Rozlíšenia dlhej nečinnosti",
-        "bucketA": "Skupina A",
+        "bucketA": "Signál A",
         "bucketAHelp": "Aktuálna skupina stavu A",
-        "bucketB": "Skupina B",
+        "bucketB": "Signál B",
         "bucketBHelp": "Aktuálna skupina stavu B",
         "seedBucketA": "Východisková skupina A",
         "seedBucketAHelp": "Počiatočné údaje párovania strany A",
@@ -5521,7 +5558,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Čakajúce mapovanie",
+          "label": "Otvorené/zatvorené zatiaľ nie je známe",
           "description": "Tento senzor stále vyžaduje kontrolu, kým RUBISE dokáže úplne klasifikovať jeho aktivitu RF.",
           "effect": "Senzor sa môže rozpoznať, ale niektorému správaniu sa zatiaľ nemusí dať dôverovať.",
           "recommendedAction": "Otvorte Senzory a skontrolujte mapovanie senzora."
@@ -5592,7 +5629,7 @@ export default {
       },
       "warningFilters": {
         "override": "Prepísanie",
-        "mapping_pending": "Čakajúce mapovanie",
+        "mapping_pending": "Otvorené/zatvorené zatiaľ nie je známe",
         "suppressed": "Potlačené",
         "mode_blocked": "Zablokované režimom",
         "unresolved": "Nevyriešené",
@@ -5756,7 +5793,20 @@ export default {
           "saveAsRemoteAnyway": "Aj tak uložiť ako diaľkový ovládač/tlačidlo"
         },
         "lastPendingConfirmation": "Posledné párovanie je pripravené na potvrdenie: {{reason}}",
-        "sharedCodesWarning": "Používa ich aj iný senzor: {{codes}}. Tieto kódy tento senzor nikdy nespúšťajú."
+        "sharedCodesWarning": "Používa ich aj iný senzor: {{codes}}. Tieto kódy tento senzor nikdy nespúšťajú.",
+        "openSettings": "Otvoriť nastavenia RF",
+        "signalsHeard": "Zachytené signály: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE nezachytil žiadny signál. Skontrolujte, či je modul RF online, presuňte senzor bližšie a skúste to znova.",
+          "tooFew": "RUBISE nezachytil dosť zreteľných signálov. Aktivujte senzor 3- alebo 4-krát s odstupom niekoľkých sekúnd a skúste to znova."
+        },
+        "doorNow": {
+          "question": "Sú dvere práve teraz otvorené alebo zatvorené?",
+          "help": "RUBISE tak vie, ktorý signál znamená otvorenie, a zatvorenie dverí nikdy nebude vyzerať ako otvorenie.",
+          "notSure": "Neviem",
+          "savedOpen": "Uložené: dvere sú otvorené.",
+          "savedClosed": "Uložené: dvere sú zatvorené."
+        }
       },
       "actions": {
         "startPairing": "Spustiť párovanie",
@@ -5979,7 +6029,7 @@ export default {
           "diagnostics": {
             "title": "Diagnostika a upozornenia",
             "points": {
-              "1": "Čakajúce mapovanie a chýbajúca kotva spúšťača naznačujú neúplné učenie.",
+              "1": "„Otvorené/zatvorené zatiaľ nie je známe“ a chýbajúca kotva spúšťača naznačujú neúplné učenie.",
               "2": "Zablokované režimom znamená, že rozpoznanie uspelo, ale pravidlo alarmu zabránilo spusteniu.",
               "3": "Potlačené zvyčajne naznačuje duplicitný záber alebo sprievodný prenos, ktorý nespúšťa.",
               "4": "Vyžaduje kontrolu, anomália a dôkazy kódov si vyžadujú zámerný ľudský výklad.",
@@ -6004,7 +6054,7 @@ export default {
             "summary": "Stav dverí vyžaduje dôveryhodný smerový dôkaz.",
             "points": {
               "1": "Počas párovania použite zámerné cykly otvorenia a zatvorenia a vyhnite sa pohybu ostatných zariadení RF.",
-              "2": "Čakajúce mapovanie znamená, že vlastníctvo existuje, ale smerový význam je stále neistý.",
+              "2": "„Otvorené/zatvorené zatiaľ nie je známe“ znamená, že RUBISE senzor rozpozná, ale nevie, ktorý signál znamená otvorenie.",
               "3": "Priradenie stavu ručne nevynucujte z jediného pozorovania.",
               "4": "Pred spoľahnutím sa na históriu otvorené/zatvorené otestujte oba prechody v živej aktivite."
             },
@@ -7009,7 +7059,87 @@ export default {
         "visualGuideDisplayBusSensor": "Vizuálny sprievodca zbernicou displeja a výstupmi LED senzorov aktuálne priradenými v generátore.",
         "visualGuideEsp32RelayBoard": "Vizuálny sprievodca doskou relé ESP32 a zapojením RF prijímača.",
         "wakeDisplayShowState": "Zobudiť displej / zobraziť stav",
+        "wiringBoardPins": "Piny na vašej doske",
+        "wiringBoardPinsHelp": "Spočítajte piny pozdĺž oboch okrajov dosky a vyberte tu rovnaký počet.",
+        "wiringBuiltInScreen": "Vstavané v doske, nie je čo pripájať.",
+        "wiringChoiceCaution": "{{net}}, používa ho aj samotný ESP32",
+        "wiringChoiceSwap": "{{net}}, vymeniť s {{pin}}",
+        "wiringChoosePin": "Vyberte pin",
+        "wiringClear": "Zrušiť odškrtnutie",
+        "wiringFit": "Prispôsobiť oknu",
+        "wiringFixAll": "Opraviť všetko",
+        "wiringFixMove": "Presunúť na {{pins}}",
+        "wiringFixScreen": "Použiť tieto piny",
+        "wiringFixUse": "Použiť {{pins}}",
+        "wiringGenericBoard": "RUBISE nepozná rozmiestnenie pinov na tejto doske, preto uvádza len tie použité. Riaďte sa názvami vytlačenými na doske.",
+        "wiringIntro": "Ukážte na vodič, pin alebo súčiastku a uvidíte, kam vedie. Každé hotové spojenie si odškrtnite.",
+        "wiringIssueBoot": "ESP32 pri štarte kontroluje aj tieto piny: {{pins}}. Ak sa doska so všetkým zapojeným nespustí, presuňte jeden z nich na iný pin.",
+        "wiringIssueBuiltIn": "Displej na tejto doske je zapojený na pevné piny, nastavenia im preto musia zodpovedať: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} je použitý viackrát: {{parts}}.",
+        "wiringIssueConsole": "Pripojenie USB používa aj tieto piny: {{pins}}. Nahrávanie cez USB môže zlyhať, kým je k nim niečo pripojené.",
+        "wiringIssueFlash": "{{pin}} patrí vlastnej pamäti ESP32 a nedá sa použiť.",
+        "wiringIssueInputOnly": "{{pin}} vie signály iba čítať, takže nemôže ovládať {{parts}}.",
+        "wiringIssueMissing": "{{pin}} zatiaľ nemá pin.",
+        "wiringIssueNoPull": "{{pin}} nemá vnútri ESP32 žiadny pull rezistor, takže pre {{parts}} by ho bolo potrebné pridať ručne.",
+        "wiringIssueNotOnBoard": "{{pin}} nie je medzi pinmi tejto dosky.",
+        "wiringIssueOctal": "Dosky s prídavnou pamäťou (názov modulu sa končí na R8 alebo R16) na ňu používajú tieto piny: {{pins}}. Skôr než tam niečo pripojíte, skontrolujte svoju dosku.",
+        "wiringMove": "{{pin}} je na {{net}}. Ak ho chcete presunúť, vyberte rozsvietený pin. Zelené piny sú voľné. Oranžové obsadil iný vodič, ktorý si potom vymení miesto, alebo majú na ESP32 druhú úlohu.",
+        "wiringMoveMissing": "{{pin}} zatiaľ nemá pin. Vyberte jeden z rozsvietených pinov.",
+        "wiringMoveNone": "Žiadny iný pin na tejto doske sa pre {{pin}} nehodí.",
+        "wiringMoveTo": "Presunúť na",
+        "wiringNeedBaseResistor": "Rezistor 1 kΩ, pre tranzistor",
+        "wiringNeedBreadboard": "Kontaktné pole alebo doska na spájkovanie",
+        "wiringNeedButton": "Tlačidlo",
+        "wiringNeedBuzzer3": "Aktívny bzučiak, 3,3 V",
+        "wiringNeedBuzzer5": "Aktívny bzučiak, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "Rezistor 220–330 Ω, pre LED",
+        "wiringNeedPullResistor": "Rezistor 10 kΩ, pre piny bez vnútorného rezistora",
+        "wiringNeedRgbAnode": "RGB LED, spoločná anóda",
+        "wiringNeedRgbCathode": "RGB LED, spoločná katóda",
+        "wiringNeedTransistor": "Tranzistor NPN, napríklad BC547 alebo 2N2222",
+        "wiringNeedUsb": "Kábel USB, ktorý prenáša aj dáta, nielen napájanie",
+        "wiringNeedWires": "Prepojovacie vodiče, radšej o pár viac",
+        "wiringNeeds": "Čo budete potrebovať",
+        "wiringNoFreePin": "Nezostáva na to žiadny voľný pin. Vypnite niektorú súčiastku alebo použite dosku s viacerými pinmi.",
+        "wiringNotConnected": "Nezapojené",
+        "wiringPinCount": "Počet pinov: {{count}}",
+        "wiringPlaceLeft": "Ľavý okraj dosky, pin {{hole}} od konca s anténou",
+        "wiringPlaceLeftInner": "Ľavá strana, vnútorný rad, pin {{hole}} od konca s anténou",
+        "wiringPlaceRight": "Pravý okraj dosky, pin {{hole}} od konca s anténou",
+        "wiringPlaceRightInner": "Pravá strana, vnútorný rad, pin {{hole}} od konca s anténou",
         "wiringPreview": "Náhľad zapojenia",
+        "wiringPrint": "Tlačiť",
+        "wiringPrintCheck": "Skontrolujte, skôr než čokoľvek pripojíte",
+        "wiringPrintPart": "Súčiastka",
+        "wiringPrintPin": "Pin na súčiastke",
+        "wiringPrintPlace": "Kde ho nájdete",
+        "wiringPrintProblems": "Vyriešte tieto problémy, skôr než čokoľvek pripojíte",
+        "wiringPrintTarget": "Pripojiť k",
+        "wiringPrintWires": "Spojenia",
+        "wiringProgress": "Zapojené {{done}} z {{total}}",
+        "wiringRail": "Lišta {{net}}",
+        "wiringRailHint": "Lišta je jeden dlhý rad kontaktného poľa alebo malá svorkovnica. Napája ju jeden vodič z dosky a pripojí sa k nej každá súčiastka, ktorá potrebuje {{net}}.",
+        "wiringRails": "Napájacie lišty",
+        "wiringResistor": "Rezistor 220–330 Ω v sérii s každou farbou",
+        "wiringSave": "Uložiť obrázok",
+        "wiringStepBack": "Späť",
+        "wiringStepCount": "Vodič {{step}} z {{total}}",
+        "wiringStepDone": "Hotovo, ďalší",
+        "wiringStepPower": "Počas zapájania vodičov majte dosku odpojenú od napájania.",
+        "wiringStepSkip": "Preskočiť",
+        "wiringSteps": "Zapojiť krok za krokom",
+        "wiringStepsFinished": "Všetko je zapojené",
+        "wiringStepsFinishedHelp": "Skôr než dosku pripojíte k napájaniu, ešte raz skontrolujte, že sa žiadny vodič 3V3 ani 5V nedotýka GND.",
+        "wiringStepsLeave": "Zobraziť všetko",
+        "wiringTick": "{{part}}: {{pin}} na {{target}}",
+        "wiringTransistor": "Použite tranzistor NPN, napríklad BC547 alebo 2N2222. Poradie jeho vývodov (C, B, E) sa podľa typu líši, preto si ho overte.",
+        "wiringUartCross": "TX a RX sa medzi modulom a doskou krížia",
+        "wiringVoltageChoice": "Skontrolujte svoj modul: niektoré potrebujú 3,3 V, iné 5 V.",
+        "wiringWhichBoard": "Vaša doska",
+        "wiringWhichBoardHelp": "Dosky s týmto ID existujú vo viacerých vyhotoveniach. Vyberte to, ktoré vyzerá ako vaše.",
+        "wiringZoomIn": "Priblížiť",
+        "wiringZoomOut": "Oddialiť",
         "writePlainValuesYaml": "Zapísať jednoduché hodnoty do YAML",
         "writtenDirectlyMainYaml": "Zapisuje sa priamo do hlavného YAML.",
         "writtenDirectlyMainYamlMust": "Zapisuje sa priamo do hlavného YAML. Musí mať aspoň 8 znakov.",
@@ -7916,7 +8046,8 @@ export default {
             "high": "Vysoká priorita",
             "app_default": "Predvolená hodnota aplikácie"
           }
-        }
+        },
+        "textFallback": "Ak nemá vlastný text, táto udalosť použije váš text pre „{{event}}“."
       },
       "messageEvents": {
         "alarmTriggered": "Alarm spustený",
@@ -9153,7 +9284,7 @@ export default {
           "sensors": "Sprievodné nastavenie počúva, kým spúšťate každý senzor.",
           "haMqtt": "Pridajte integráciu MQTT v Nastavenia → Zariadenia a služby.",
           "broker": "Skontrolujte, či broker beží a či sa integrácia MQTT vie prihlásiť.",
-          "zones": "Senzor bez zóny sa počíta v každom režime zastrážania bez času na odstrážanie."
+          "zones": "Senzor bez zóny sa počíta v každom režime zastrážania."
         },
         "description": "Niekoľko krokov od stavu bez MQTT po senzory, ktoré chránia váš domov."
       }
@@ -9388,6 +9519,7 @@ export default {
           "label": "Motív karty",
           "description": "Vyberte farebný štýl karty alarmu v Prehľade.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Modrý",
             "noir": "Noir",
@@ -9823,7 +9955,9 @@ export default {
           "acknowledgeThenClear": "Najprv potvrdiť, pri druhom zadaní uzavrieť"
         },
         "newIncidentControlPin": "Nový ovládací PIN incidentov SOS",
-        "adminPinDialogHelp": "Na autorizáciu tejto zmeny núdzového PIN zadajte existujúci PIN správcu."
+        "adminPinDialogHelp": "Na autorizáciu tejto zmeny núdzového PIN zadajte existujúci PIN správcu.",
+        "defaultPinChanged": "Predvolený PIN bol zmenený.",
+        "offWarning": "SOS / Nátlak je vypnuté, takže tieto PIN kódy zatiaľ nič nerobia."
       },
       "notifications": {
         "title": "Upozornenia a eskalácia",
@@ -10425,8 +10559,8 @@ export default {
           "camerasEmpty": "Zatiaľ žiadne spravované kamery."
         },
         "sensorsGuide": {
-          "title": "Senzory sú spravovaný register",
-          "description": "Každý vstup alarmu sa nakoniec stane spravovaným senzorom. Rôzne karty tieto senzory vytvárajú rôznymi spôsobmi.",
+          "title": "Pridajte svoje senzory",
+          "description": "Alarm reaguje len na senzory, ktoré pridáte. Vyberte, odkiaľ pochádzajú vaše.",
           "pathsTitle": "Odkiaľ senzory pochádzajú",
           "assignReminder": "Keď senzory existujú, priraďte ich do zón a overte, že Zastrážiť doma / Zastrážiť preč tieto zóny pokrýva.",
           "paths": {
@@ -11395,7 +11529,7 @@ export default {
             "bullet3": "Upozornenia senzorov a zdroje iba s upozornením sú oddelené od bežného vyhodnotenia spustenia zóny.",
             "body2": "Názvy zón sú pre ľudí; RUBISE pri premenovaní existujúcej zóny zachováva stabilný interný kľúč zóny.",
             "bullet1": "Používajte zóny zodpovedajúce správaniu ochrany, napríklad Vstup, Obvod, Interiér alebo poschodie či oblasť.",
-            "body": "Zóna zoskupuje spravované senzory alarmu, aby každý režim mohol skupinu zapnúť a použiť jedno pravidlo časovania. Senzor môže patriť naraz iba do jednej pomenovanej zóny."
+            "body": "Zóna zoskupuje spravované senzory alarmu, aby každý režim mohol skupinu zapnúť a použiť jedno pravidlo časovania. Senzor môže patriť do viacerých pomenovaných zón."
           },
           "troubleshooting": {
             "title": "Riešenie problémov",
@@ -11409,14 +11543,14 @@ export default {
           "unassigned": {
             "title": "Nepriradené senzory",
             "bullet1": "Každý režim môže Nepriradené chrániť alebo ignorovať nezávisle.",
-            "bullet2": "Odstránenie pomenovanej zóny automaticky presunie jej bývalé senzory do Nepriradených.",
+            "bullet2": "Po odstránení pomenovanej zóny sa jej senzory bez inej zóny automaticky presunú do Nepriradených.",
             "bullet3": "Nové senzory zostávajú Nepriradené, kým ich zámerne neumiestnite do pomenovanej zóny.",
             "warning": "Nepredpokladajte, že nepriradený senzor sa ignoruje. Predvolené pravidlo režimu môže chrániť Nepriradené.",
             "body": "Nepriradené je vypočítaná skupina spravovaných senzorov, ktoré nepatria do žiadnej pomenovanej zóny. Nie je to uložená zóna, ktorú by sa dalo premenovať alebo odstrániť."
           },
           "testing": {
             "title": "Bezpečné testovanie zmien zón",
-            "bullet1": "Rozbaľte každú zónu a overte, že sa každý senzor zobrazuje presne raz.",
+            "bullet1": "Rozbaľte každú zónu a overte, že obsahuje senzory, ktoré v nej čakáte.",
             "bullet3": "Otvorte každý zapnutý režim a overte aktívne zóny a oneskorenia pre jednotlivé zóny.",
             "bullet2": "Skontrolujte zoznam Nepriradených na senzory presunuté odstránením alebo neúplnou úpravou.",
             "bullet4": "Zastrážte kontrolovaný testovací režim a aktivujte jeden reprezentatívny senzor v každej zmenenej zóne.",
@@ -11425,18 +11559,18 @@ export default {
           },
           "membership": {
             "title": "Pridanie, premenovanie, presun a odstránenie",
-            "bullet3": "Odstránenie odstráni pomenovanú zónu a jej senzory ponechá Nepriradené.",
+            "bullet3": "Odstránenie odstráni pomenovanú zónu. Senzory bez inej zóny budú Nepriradené.",
             "bullet1": "Premenovanie zachová existujúci interný kľúč zóny a členstvo senzorov.",
             "bullet4": "Odstránenie zóny neodstráni jej senzory ani históriu ich aktivity.",
             "bullet2": "Presun senzora mení, ktoré pravidlo zóny a oneskorenie pre jednotlivé zóny sa uplatní na budúce udalosti.",
             "warning": "Súčasné odstránenie automaticky neprepíše každý uložený odkaz na oneskorenie režimu. Po odstránení skontrolujte a uložte dotknuté režimy.",
-            "body": "Pridanie alebo úprava zóny si nárokuje vybrané senzory. Ak vybraný senzor patril do inej zóny, RUBISE ho zo starej zóny odstráni, aby sa zachovalo členstvo jeden senzor – jedna zóna."
+            "body": "Pridaním alebo úpravou zóny určíte, ktoré senzory obsahuje. Vybrané senzory zostanú aj v ostatných pomenovaných zónach, do ktorých patria."
           },
           "modeImpact": {
             "title": "Ako zmeny zón ovplyvňujú režimy",
             "bullet3": "Premenovaná zóna si zachová svoje pravidlo, pretože interný kľúč sa nezmenil.",
             "bullet2": "Novo vytvorená zóna bez výslovného staršieho nastavenia režimu sa považuje za aktívnu.",
-            "bullet4": "Odstránená zóna zmizne z rozhrania Zón; jej senzory sledujú pravidlo Nepriradených.",
+            "bullet4": "Odstránená zóna zmizne z rozhrania Zón; jej senzory bez inej zóny sledujú pravidlo Nepriradených.",
             "bullet1": "Senzor presunutý do inej zóny okamžite sleduje pravidlo režimu cieľovej zóny.",
             "example": "Príklad: presun interiérového senzora pohybu do Vstupu mu v režime Preč môže dať oneskorenie vstupu, ak má Vstup oneskorené prepísanie.",
             "body": "Režimy ukladajú voľby aktívnych zón a voliteľné oneskorenia podľa stabilného kľúča zóny. Zmena členstva teda môže zmeniť ochranu bez zmeny samotnej karty režimu."
@@ -12797,8 +12931,8 @@ export default {
         "suggested": "Navrhované",
         "notify": "Upozorniť ma kedykoľvek",
         "noAlarmType": "Tlačidlá a diaľkové ovládače nikdy nespúšťajú alarm; použite ich v Receptoch.",
-        "noneHelp": "Neodporúča sa: senzor sa počíta v každom režime zastrážania bez času na odstrážanie.",
-        "noneWarning": "Bez zóny je tento senzor aktívny v každom režime zastrážania bez oneskorenia vstupu: {{summary}}.",
+        "noneHelp": "Neodporúča sa: senzor sa počíta v každom režime zastrážania s vlastným oneskorením vstupu daného režimu.",
+        "noneWarning": "Bez zóny je tento senzor aktívny v každom režime zastrážania: {{summary}}.",
         "noTargets": "V skupine {{group}} zatiaľ nikto nie je, takže upozornenia by nešli nikam. Pridajte telefón v Upozorneniach.",
         "notifyHelp": "Nikdy nespustí alarm. Pri každom spustení pošle upozornenie skupine {{group}}, zastrážené alebo nie.",
         "introHazard": "Senzory dymu, úniku a CO vás zvyčajne upozorňujú kedykoľvek namiesto spustenia alarmu proti vlámaniu.",
@@ -12809,7 +12943,9 @@ export default {
       "off": "Vypnuté",
       "instant": "Okamžite",
       "delay": "{{seconds}} s na odstrážanie",
-      "unassignedWarning": "Žiadna zóna: aktívne v každom režime zastrážania bez času na odstrážanie. Vyberte zónu v Zónach."
+      "unassignedWarning": "Žiadna zóna: aktívne v každom režime zastrážania s vlastným oneskorením daného režimu. Vyberte zónu v Zónach.",
+      "autoZone": "RUBISE zaradil senzor {{sensor}} do zóny {{zone}}, keď sa prvýkrát ohlásil.",
+      "changeZone": "Zmeniť zónu"
     }
   },
   "history": {
@@ -13410,8 +13546,8 @@ export default {
       "message": "Incident SOS / Nátlak je stále aktívny po {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Eskalácia nátlaku",
-      "message": "Incident nátlaku je stále aktívny po {{duration_text}}."
+      "title": "Eskalácia SOS",
+      "message": "Incident SOS / Nátlak je stále aktívny po {{duration_text}}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm spustený",
@@ -13422,7 +13558,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Incident nátlaku je aktívny",
+      "title": "Núdza SOS je aktívna",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13478,11 +13614,11 @@ export default {
       "message": "Incident {{incident_id}} je aktívny už {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Incident nátlaku je stále aktívny",
+      "title": "Incident SOS je stále aktívny",
       "message": "Incident {{incident_id}} je aktívny už {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incident nátlaku je stále aktívny",
+      "title": "Incident SOS je stále aktívny",
       "message": "Incident {{incident_id}} je aktívny už {{duration_text}}."
     },
     "entry_delay_started": {

@@ -1,9 +1,9 @@
-import { rfSelectStyles } from "../utils/select-styles.js?v=3";
-import { LitElement, css, html } from "../lit-shim.js?v=5";
-import { formatCountMap, formatDateTime, formatPercent, translatedLabel } from "../utils/formatters.js?v=9";
-import "../components/rf-bridge-code-list.js?v=6";
-import "../components/rf-bridge-empty-state.js?v=7";
-import "../components/rf-bridge-status-chip.js?v=6";
+import { rfSelectStyles } from "../utils/select-styles.js?v=4";
+import { LitElement, css, html } from "../lit-shim.js?v=6";
+import { formatCountMap, formatDateTime, formatPercent, translatedLabel } from "../utils/formatters.js?v=10";
+import "../components/rf-bridge-code-list.js?v=7";
+import "../components/rf-bridge-empty-state.js?v=8";
+import "../components/rf-bridge-status-chip.js?v=7";
 class RfBridgeSensorDetail extends LitElement {
     constructor() {
         super();

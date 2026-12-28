@@ -2094,7 +2094,7 @@ export default {
         "sections": {
           "overview": {
             "title": "What zones do",
-            "body": "A zone groups managed alarm sensors so each mode can enable the group and apply one timing policy. A sensor can belong to only one named zone at a time.",
+            "body": "A zone groups managed alarm sensors so each mode can enable the group and apply one timing policy. A sensor can belong to more than one named zone.",
             "body2": "Zone names are for people; RUBISE keeps a stable internal zone key when you rename an existing zone.",
             "bullet1": "Use zones that match protection behavior, such as Entrance, Perimeter, Interior, or a floor or area.",
             "bullet2": "A zone can be empty while devices are being planned or replaced.",
@@ -2104,16 +2104,16 @@ export default {
             "title": "Unassigned sensors",
             "body": "Unassigned is the calculated group of managed sensors that do not belong to any named zone. It is not a stored zone that can be renamed or deleted.",
             "bullet1": "Each mode can protect or ignore Unassigned independently.",
-            "bullet2": "Deleting a named zone moves its former sensors into Unassigned automatically.",
+            "bullet2": "When a named zone is deleted, its sensors with no other zone become Unassigned automatically.",
             "bullet3": "New sensors remain Unassigned until you deliberately place them in a named zone.",
             "warning": "Do not assume an unassigned sensor is ignored. The default mode policy may protect Unassigned."
           },
           "membership": {
             "title": "Add, rename, move, and delete",
-            "body": "Adding or editing a zone claims the selected sensors. If a selected sensor belonged to another zone, RUBISE removes it from the old zone so one-sensor-one-zone membership is preserved.",
+            "body": "Adding or editing a zone sets which sensors it contains. Selected sensors also stay in any other named zones they belong to.",
             "bullet1": "Renaming keeps the existing internal zone key and sensor membership.",
             "bullet2": "Moving a sensor changes which zone policy and per-zone delay apply to future events.",
-            "bullet3": "Deleting removes the named zone and leaves its sensors Unassigned.",
+            "bullet3": "Deleting removes the named zone. Sensors with no other zone become Unassigned.",
             "bullet4": "Deleting a zone does not delete its sensors or their activity history.",
             "warning": "Current deletion does not automatically rewrite every saved mode delay reference. Review and save affected modes after deletion."
           },
@@ -2123,7 +2123,7 @@ export default {
             "bullet1": "A sensor moved to another zone immediately follows the destination zone's mode policy.",
             "bullet2": "A newly created zone without an explicit older mode setting is treated as active.",
             "bullet3": "A renamed zone keeps its policy because the internal key is unchanged.",
-            "bullet4": "A deleted zone disappears from the Zones UI; its sensors follow Unassigned policy.",
+            "bullet4": "A deleted zone disappears from the Zones UI; its sensors with no other zone follow Unassigned policy.",
             "example": "Example: moving an interior motion sensor into Entrance can give it an entry delay in Away mode if Entrance has a delayed override."
           },
           "behavior": {
@@ -2147,7 +2147,7 @@ export default {
           "testing": {
             "title": "Test zone changes safely",
             "body": "After editing zones, verify the resulting policy from both the Zones and Modes pages before arming normally.",
-            "bullet1": "Expand each zone and confirm every sensor appears exactly once.",
+            "bullet1": "Expand each zone and confirm it contains the sensors you expect.",
             "bullet2": "Check the Unassigned list for sensors moved by a deletion or incomplete edit.",
             "bullet3": "Open every enabled mode and confirm active zones and per-zone delays.",
             "bullet4": "Arm a controlled test mode and activate one representative sensor per changed zone.",
@@ -2249,7 +2249,9 @@ export default {
       },
       "enabledLabel": "At work",
       "disabledLabel": "Stood down",
-      "typeToConfirm": "Scribe the words to confirm"
+      "typeToConfirm": "Scribe the words to confirm",
+      "ok": "Aye",
+      "hide": "Hide"
     },
     "settingsSave": {
       "saved": "Scratched down",
@@ -2375,7 +2377,16 @@ export default {
       "transitionRecovered": {
         "title": "The watch change was put right",
         "message": "The last setting o' the watch never finished, so the alarm went back to Disarmed."
-      }
+      },
+      "adminPinNotEntered": "Not kept. This change needs a steward's PIN.",
+      "adminPinWrong": "Not kept. That steward's PIN is wrong.",
+      "door_side_unknown": "RUBISE did not hear the door clearly. Open or shut it once, then answer again.",
+      "integrated_rf_bridge_disabled": "RF Bridge is asleep. Rouse it in the RF Bridge choosings.",
+      "notifications_disabled": "The Town Crier is silenced. Give him voice again under Town Crier.",
+      "notification_device_disabled": "This device gets no RUBISE tidings yet. Enable it first.",
+      "no_enabled_notification_targets": "No device is enabled for tidings yet.",
+      "pin_already_in_use": "This PIN be taken already. Pick another.",
+      "invalid_pin_format": "A PIN hath 4 to 10 numbers."
     },
     "overview": {
       "currentState": "How things stand",
@@ -2801,6 +2812,14 @@ export default {
             "title": "A health check of the manor failed",
             "description": "One part could not reckon its health.",
             "impact": "The other health tidings hold, but this part's state is not known."
+          },
+          "noProtectingSensors": {
+            "title": "No lookout guards thy home",
+            "description": "Thou hast lookouts, but no enabled watch duty uses any of them.",
+            "impact": "Keeping watch will notice naught until a duty minds a field with lookouts in it."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Holler rules with nary a soul to tell: {{count}}."
           }
         }
       },
@@ -3144,8 +3163,8 @@ export default {
           "camerasEmpty": "No tended cameras yet."
         },
         "sensorsGuide": {
-          "title": "Lookouts are the tended roll",
-          "description": "Every alarm input becomes a tended lookout in the end. Different tabs make 'em in different ways.",
+          "title": "Add thy lookouts",
+          "description": "The alarm heeds only the lookouts thou addest. Choose where thine come from.",
           "pathsTitle": "Where lookouts come from",
           "assignReminder": "Once lookouts exist, give 'em fields an' see Arm Home / Arm Away guards those fields.",
           "paths": {
@@ -3399,6 +3418,7 @@ export default {
           "label": "Card dye",
           "description": "Pick the colour fashion o' the Village Green alarm card.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "auto": "Auto",
             "blue": "Blue",
@@ -3779,7 +3799,8 @@ export default {
         "credentialUpdateFailed": "Could not update the key",
         "credentialRemoveFailed": "Could not take the key away",
         "credentialCancelFailed": "Could not call off enrolling",
-        "fingerprint_slot_in_use": "Another thumb mark now holds this slot. Cast this one out an' enroll the finger anew."
+        "fingerprint_slot_in_use": "Another thumb mark now holds this slot. Cast this one out an' enroll the finger anew.",
+        "enrollment_active": "Another enrolling is still afoot. Call it off first, or wait till it be done."
       },
       "lockout": {
         "enable": "Set barring going",
@@ -4141,7 +4162,9 @@ export default {
           "storage_write_failed": "The module could not keep the print. Check it an' try again.",
           "sensor_error": "The thumb-mark sensor refused enrolling. Check its link an' try again.",
           "device_failed": "The thumb-mark module could not finish enrolling.",
-          "fingerprint_slot_owned": "This thumb-mark is already given to a RUBISE villager. Naught was changed."
+          "fingerprint_slot_owned": "This thumb-mark is already given to a RUBISE villager. Naught was changed.",
+          "wrong_reader_named": "That scan came from {{reader}}. Scan at the chosen reader, or call it off and pick {{reader}} instead.",
+          "wrong_reader_disabled": "That scan came from {{reader}}, which is stood down. Call it off, enable {{reader}} under Reader ties, then enroll again and pick it."
         },
         "tagReaderChoiceHelp": "Pick the reader ye'll scan the tag on. After ye start enrolling, scan the tag twice.",
         "tagScanFirst": "Scan the tag on the chosen reader.",
@@ -4203,7 +4226,9 @@ export default {
         "safeguardTurnOn": "Set the household safeguard going",
         "safeguardTurnOff": "Stand down the household safeguard",
         "safeguardOffWarning": "With the safeguard off, marking all away means nobody is told if the alarm rings."
-      }
+      },
+      "pinRule": "A PIN hath 4 to 10 numbers.",
+      "guestCannotDisarm": "A guest may set the watch but not lift it. Choose Villager if they must enter while the watch is on."
     },
     "sos": {
       "title": "SOS / Duress, Help Ho!",
@@ -4305,7 +4330,9 @@ export default {
         "adminPinDialogHelp": "Give a present steward PIN to grant this dire PIN change.",
         "newDuressPin": "New Duress PIN",
         "newSosPin": "New SOS PIN",
-        "newIncidentControlPin": "New SOS trouble command PIN"
+        "newIncidentControlPin": "New SOS trouble command PIN",
+        "defaultPinChanged": "The usual PIN hath been changed.",
+        "offWarning": "SOS / Duress is stood down, so these PINs do naught yet."
       },
       "notifications": {
         "title": "Cries an' louder cries",
@@ -4815,7 +4842,7 @@ export default {
       "manageSensors": "Tend lookouts",
       "assignSensors": "Give out lookouts",
       "reviewModes": "Look over duties",
-      "unassignedWarning": "These lookouts have no common field to guard 'em. Give 'em one afore ye lean on a watch duty.",
+      "unassignedWarning": "These lookouts have no field, so they count in every watch duty. Pick a field for each.",
       "unassignedEmpty": "All found lookouts are given a field",
       "unassignedHelp": "New lookouts not yet given will show here.",
       "sensorPickerHelp": "Pick the lookouts this field guards. A lookout may sit in more than one common field.",
@@ -4863,7 +4890,15 @@ export default {
       },
       "sensorCount_one": "{{count}} lookout",
       "unassignedDescription_one": "{{count}} lookout not in any field",
-      "modeCount_one": "{{count}} duty at work"
+      "modeCount_one": "{{count}} duty at work",
+      "chooseZone": "Pick a field",
+      "elsewhere": {
+        "updated": "This field was changed elsewhere just now. Them changes show here too.",
+        "conflict": "This was changed elsewhere as well: {{changes}}. Scratchin' it down keeps thy version.",
+        "deleted": "This field was struck off elsewhere. Shut this window to carry on."
+      },
+      "alertOnlyMember": "Holler-only for now: it brings word but rings no alarm. Mark it to move it into this field.",
+      "zoneNameTaken": "A field called \"{{name}}\" lies here already. Pray choose another name."
     },
     "sensorTypes": {
       "door": "Door",
@@ -5370,7 +5405,8 @@ export default {
           "jsonStatePathRequired": "JSON state path is needed",
           "payloadMappingOverlap": "The same tidied value cannot mean both astir an' idle: {{values}}",
           "invalidNumber": "Give a whole number from 0 to {{max}}."
-        }
+        },
+        "entityMissing": "Home Assistant knows no entity called {{entity}}. Look to thy spelling. Until it exists, this lookout guards naught."
       },
       "mqttHealth": {
         "inputOff": "MQTT lookout input is off. MQTT lookouts are not heeded till 'tis on.",
@@ -5933,13 +5969,13 @@ export default {
       "lifecycle": {
         "sections": {
           "enabled": "Rules at work",
-          "temporarily_suspended": "Held back by contraptions taken away",
+          "temporarily_suspended": "Held back a while",
           "user_disabled": "Stood down by hand",
           "needs_attention": "Wants a look / hand mending"
         },
         "descriptions": {
           "enabled": "These rules are meant to run an' no missing contraption holds 'em back.",
-          "temporarily_suspended": "These meant-to-run rules can find no working crier's target just now. Restore an' set going a taken contraption, or mend the targets.",
+          "temporarily_suspended": "These rules be set, yet can send naught for now. Each telleth what it waiteth for.",
           "user_disabled": "These rules were stood down by a steward an' are never set going by themselves.",
           "needs_attention": "Mending is no longer safe or possible. Look over an' keep a proper new target afore setting the rule going."
         },
@@ -5949,7 +5985,8 @@ export default {
         },
         "blockedBy": "Blocked for want o' a crier's contraption: {{devices}}",
         "unknownDevice": "taken away or stood-down target",
-        "openDevices": "Open Contraptions"
+        "openDevices": "Open Contraptions",
+        "noPhone": "Nary a soul would be told. Set a phone going in Contraptions, or mend the rule and choose whom to tell."
       },
       "deviceRules": {
         "help": "Rules made by tended contraptions, such as an ESPHome alarm panel. Mend 'em here or on the contraption.",
@@ -6095,7 +6132,8 @@ export default {
           "addManualAlarmSensor": "Add hand alarm lookout",
           "manageInMqttManager": "Tend in MQTT Pigeon Loft",
           "manageInRfBridge": "Tend in RF Bridge"
-        }
+        },
+        "typesHelp": "What do these kinds mean?"
       },
       "eventSources": {
         "title": "Event Sources",
@@ -9007,7 +9045,7 @@ export default {
       },
       "pushServices": {
         "title": "Push services",
-        "description": "How cloud hollers reach pocket-glasses when RUBISE is not linked to Home Assistant. Each one picks under Settings > Delivery. Hollers are locked end to end whichever service bears them.",
+        "description": "How cloud hollers reach pocket-glasses when RUBISE is not linked to Home Assistant. Each one picks under Settings > Advanced > Delivery readiness > Push service. Hollers are locked end to end whichever service bears them.",
         "saved": "Kept. Pocket-glasses can now pick this home's Firebase project.",
         "removed": "Taken away. Pocket-glasses using it fall back to Local only till they pick another service.",
         "updated": "Freshened.",
@@ -9040,6 +9078,8 @@ export default {
           "projectMismatch": "The two files belong to different Firebase projects.",
           "keyInvalid": "That isn't a Firebase service-account key file.",
           "clientInvalid": "That google-services.json has no Android app for eu.rubise.homealarm.",
+          "keyRefused": "Google refused this key. Check that it's still active and may send with Firebase Cloud Messaging.",
+          "googleUnreachable": "Google couldn't check this key, so nothing was changed. Check Home Assistant's internet connection and try again.",
           "failed": "Push services could not be changed. Try again.",
           "filesRequired": "Choose both files.",
           "fileTooLarge": "These files are never bigger than 64 KB.",
@@ -9224,7 +9264,7 @@ export default {
             "intro": "A paired contact can be recognized before RUBISE confidently knows which observation means open or closed.",
             "points": {
               "1": "Use deliberate open and close cycles during pairing and avoid moving other RF devices.",
-              "2": "Mapping pending means ownership exists but directional meaning is still uncertain.",
+              "2": "\"Open/closed not known yet\" means RUBISE recognizes the sensor but not which signal means open.",
               "3": "Do not manually force a state mapping from a single observation.",
               "4": "Test both transitions in live activity before relying on open/closed history."
             }
@@ -9255,7 +9295,7 @@ export default {
             "summary": "Read evidence, suppression, and policy blockers without exposing raw household signals.",
             "intro": "Diagnostics explain recognition quality and why an observation did or did not become an activation.",
             "points": {
-              "1": "Mapping pending and no trigger anchor indicate incomplete learning.",
+              "1": "\"Open/closed not known yet\" and no trigger anchor indicate incomplete learning.",
               "2": "Mode blocked means recognition succeeded but alarm policy prevented a trigger.",
               "3": "Suppressed usually indicates duplicate burst or non-triggering companion traffic.",
               "4": "Needs review, anomaly, and code evidence require deliberate human interpretation.",
@@ -9490,7 +9530,7 @@ export default {
         },
         "noWarnings": "No RF Bridge lookout warnings.",
         "warningGroups": {
-          "mappingPending": "Mapping waiting",
+          "mappingPending": "Open or shut not known yet",
           "modeBlocked": "Duty blocked",
           "suppressed": "Held down",
           "needsReview": "Wants a look",
@@ -9645,9 +9685,9 @@ export default {
         "mappingSource": "Map source",
         "transitions": "Changes",
         "longIdleResolutions": "Long idle settlings",
-        "bucketA": "Bucket A",
+        "bucketA": "Signal A",
         "bucketAHelp": "State bucket A now",
-        "bucketB": "Bucket B",
+        "bucketB": "Signal B",
         "bucketBHelp": "State bucket B now",
         "seedBucketA": "Seed bucket A",
         "seedBucketAHelp": "First A-side pairing seeds",
@@ -9744,7 +9784,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Mapping waiting",
+          "label": "Open or shut not known yet",
           "description": "This lookout still wants a look afore RUBISE can fully sort its RF goings-on.",
           "effect": "The lookout may be known, but some ways are not yet trusted.",
           "recommendedAction": "Open Sensors an' look over the lookout's mapping."
@@ -9815,7 +9855,7 @@ export default {
       },
       "warningFilters": {
         "override": "Override",
-        "mapping_pending": "Mapping waiting",
+        "mapping_pending": "Open or shut not known yet",
         "suppressed": "Held down",
         "mode_blocked": "Duty blocked",
         "unresolved": "Unsettled",
@@ -9979,7 +10019,20 @@ export default {
           "failed": "Failed",
           "duplicate": "Make a Twin"
         },
-        "sharedCodesWarning": "Also used by another lookout: {{codes}}. These codes never trigger this one."
+        "sharedCodesWarning": "Also used by another lookout: {{codes}}. These codes never trigger this one.",
+        "openSettings": "Open the RF choosings",
+        "signalsHeard": "Signals heard: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE heard no signal. See that the RF module is online, bring the lookout nearer and try again.",
+          "tooFew": "RUBISE heard too few clear signals. Rouse the lookout 3 or 4 times, a few seconds apart, and try again."
+        },
+        "doorNow": {
+          "question": "Is the door open or shut right now?",
+          "help": "This tells RUBISE which signal means open, so shutting the door never looks like opening it.",
+          "notSure": "I know not",
+          "savedOpen": "Kept: the door is open.",
+          "savedClosed": "Kept: the door is shut."
+        }
       },
       "actions": {
         "startPairing": "Start pairing",
@@ -10901,7 +10954,87 @@ export default {
         "visualGuideDisplayBusSensor": "A picture guide for the display bus an' lookout LED outputs given now in the builder.",
         "visualGuideEsp32RelayBoard": "A picture guide for the ESP32 relay board an' RF receiver wiring.",
         "wakeDisplayShowState": "Wake display / show state",
+        "wiringBoardPins": "Pins on yer board",
+        "wiringBoardPinsHelp": "Count the pins along both edges o' yer board an' pick the same number here.",
+        "wiringBuiltInScreen": "Built into the board, naught to join.",
+        "wiringChoiceCaution": "{{net}}, also used by the ESP32 itself",
+        "wiringChoiceSwap": "{{net}}, swap with {{pin}}",
+        "wiringChoosePin": "Choose a pin",
+        "wiringClear": "Wipe the ticks",
+        "wiringFit": "Fit to window",
+        "wiringFixAll": "Mend all",
+        "wiringFixMove": "Move to {{pins}}",
+        "wiringFixScreen": "Use these pins",
+        "wiringFixUse": "Use {{pins}}",
+        "wiringGenericBoard": "RUBISE knows not where the pins sit on this board, so it lists only those in use. Go by the names printed on it.",
+        "wiringIntro": "Point at a wire, a pin or a part to follow it. Tick each joining when 'tis done.",
+        "wiringIssueBoot": "The ESP32 also checks these pins when it wakes: {{pins}}. If the board won't start with all joined, move one o' them to another pin.",
+        "wiringIssueBuiltIn": "The screen on this board be wired to fixed pins, so the settings must match: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} be used more than once: {{parts}}.",
+        "wiringIssueConsole": "The USB line also uses these pins: {{pins}}. Loading by USB can fail whilst aught be joined to them.",
+        "wiringIssueFlash": "{{pin}} belongs to the ESP32's own memory an' can't be used.",
+        "wiringIssueInputOnly": "{{pin}} can only read signals, so it can't drive {{parts}}.",
+        "wiringIssueMissing": "{{pin}} has no pin yet.",
+        "wiringIssueNoPull": "{{pin}} has no pull resistor inside the ESP32, so {{parts}} would need one added by hand.",
+        "wiringIssueNotOnBoard": "{{pin}} be not among the pins o' this board.",
+        "wiringIssueOctal": "Boards with extra memory (their module name ends in R8 or R16) use these pins for it: {{pins}}. Check yers afore ye join aught there.",
+        "wiringMove": "{{pin}} sits on {{net}}. Pick a lit pin to move it. Green pins be free. Orange ones be taken by another wire, which then swaps places, or have a second chore on the ESP32.",
+        "wiringMoveMissing": "{{pin}} has no pin yet. Pick one o' the lit pins.",
+        "wiringMoveNone": "No other pin on this board suits {{pin}}.",
+        "wiringMoveTo": "Move to",
+        "wiringNeedBaseResistor": "1 kΩ resistor, for the transistor",
+        "wiringNeedBreadboard": "Breadboard, or a circuit board to solder on",
+        "wiringNeedButton": "Push button",
+        "wiringNeedBuzzer3": "Active buzzer, 3.3 V",
+        "wiringNeedBuzzer5": "Active buzzer, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "220–330 Ω resistor, for the LEDs",
+        "wiringNeedPullResistor": "10 kΩ resistor, for pins without one inside",
+        "wiringNeedRgbAnode": "RGB LED, common anode",
+        "wiringNeedRgbCathode": "RGB LED, common cathode",
+        "wiringNeedTransistor": "NPN transistor, such as a BC547 or 2N2222",
+        "wiringNeedUsb": "USB cable that carries data too, not only power",
+        "wiringNeedWires": "Jumper wires, or a few more",
+        "wiringNeeds": "What ye need",
+        "wiringNoFreePin": "No free pin be left for this. Turn off a part, or use a board with more pins.",
+        "wiringNotConnected": "Not joined",
+        "wiringPinCount": "{{count}} pins",
+        "wiringPlaceLeft": "Left edge o' the board, pin {{hole}} from the antenna end",
+        "wiringPlaceLeftInner": "Left side, inner row, pin {{hole}} from the antenna end",
+        "wiringPlaceRight": "Right edge o' the board, pin {{hole}} from the antenna end",
+        "wiringPlaceRightInner": "Right side, inner row, pin {{hole}} from the antenna end",
         "wiringPreview": "Wiring peek",
+        "wiringPrint": "Print",
+        "wiringPrintCheck": "Check afore ye join aught",
+        "wiringPrintPart": "Part",
+        "wiringPrintPin": "Pin on the part",
+        "wiringPrintPlace": "Where to find it",
+        "wiringPrintProblems": "Mend these woes afore ye join aught",
+        "wiringPrintTarget": "Joins to",
+        "wiringPrintWires": "Joinings",
+        "wiringProgress": "{{done}} of {{total}} joined",
+        "wiringRail": "{{net}} rail",
+        "wiringRailHint": "A rail be one long row of a breadboard, or a wee connector block. One wire from the board feeds it, an' every part that needs {{net}} joins it.",
+        "wiringRails": "Power rails",
+        "wiringResistor": "A 220–330 Ω resistor in line with each color",
+        "wiringSave": "Keep picture",
+        "wiringStepBack": "Back",
+        "wiringStepCount": "Wire {{step}} of {{total}}",
+        "wiringStepDone": "Done, next",
+        "wiringStepPower": "Keep the board unplugged whilst ye join the wires.",
+        "wiringStepSkip": "Skip",
+        "wiringSteps": "Wire it step by step",
+        "wiringStepsFinished": "All be joined",
+        "wiringStepsFinishedHelp": "Afore ye plug the board in, check once more that no 3V3 or 5V wire touches GND.",
+        "wiringStepsLeave": "Show all",
+        "wiringTick": "{{part}}: {{pin}} to {{target}}",
+        "wiringTransistor": "Use an NPN transistor such as a BC547 or 2N2222. The order o' its legs (C, B, E) differs by type, so check yers.",
+        "wiringUartCross": "TX an' RX cross over 'twixt module an' board",
+        "wiringVoltageChoice": "Check yer module: some need 3.3 V, others 5 V.",
+        "wiringWhichBoard": "Yer board",
+        "wiringWhichBoardHelp": "Boards with this id come in more than one shape. Pick the one that looks like yers.",
+        "wiringZoomIn": "Peer closer",
+        "wiringZoomOut": "Step back",
         "writePlainValuesYaml": "Write plain values into the YAML",
         "writtenDirectlyMainYaml": "Written straight into the chief YAML.",
         "writtenDirectlyMainYamlMust": "Written straight into the chief YAML. Must be 8 characters at least.",
@@ -11769,7 +11902,8 @@ export default {
             "high": "High rank",
             "app_default": "App usual"
           }
-        }
+        },
+        "textFallback": "Having no words of its own, this event borrows yer words for \"{{event}}\"."
       },
       "history": {
         "title": "Chronicle",
@@ -12715,7 +12849,9 @@ export default {
       "off": "Off",
       "instant": "At once",
       "delay": "{{seconds}} s to stand easy",
-      "unassignedWarning": "No field: on watch in every duty, with no time to stand easy. Pick a field in The Fields."
+      "unassignedWarning": "No field: on watch in every duty, with each duty's own delay. Pick a field in The Fields.",
+      "autoZone": "RUBISE set {{sensor}} in the {{zone}} field when it first gave word.",
+      "changeZone": "Change field"
     },
     "mqttWizard": {
       "title": "Add MQTT lookout",
@@ -12868,8 +13004,8 @@ export default {
         "notify": "Cry to me at any hour",
         "notifyHelp": "Never sounds the alarm. Sends a cry to {{group}} whenever it triggers, on watch or not.",
         "none": "No field",
-        "noneHelp": "Not counselled: the lookout counts in every watch duty with no time to disarm.",
-        "noneWarning": "Without a field this lookout is astir in every watch duty with no coming-in delay: {{summary}}.",
+        "noneHelp": "Not counselled: the lookout counts in every watch duty, with that duty's own coming-in delay.",
+        "noneWarning": "Without a field this lookout is astir in every watch duty: {{summary}}.",
         "suggested": "Counselled",
         "noTargets": "Nobody is in {{group}} yet, so cries would go nowhere. Add a pocket-glass in Town Crier.",
         "noAlarmType": "Buttons an' far-switches never sound the alarm; use 'em in Old Customs."
@@ -12944,7 +13080,7 @@ export default {
           "broker": "Check the broker is running an' the MQTT joining can log in.",
           "input": "Turns on the MQTT bridge an' per-lookout ties.",
           "sensors": "The guided setup hearkens while ye trigger each lookout.",
-          "zones": "A lookout without a field counts in every watch duty with no time to disarm."
+          "zones": "A lookout without a field counts in every watch duty."
         },
         "fix": {
           "haMqtt": "Set up MQTT",
@@ -13879,7 +14015,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Duress trouble afoot",
+      "title": "SOS emergency afoot",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -14023,11 +14159,11 @@ export default {
       "message": "Trouble {{incident_id}} has been afoot for {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Duress trouble still afoot",
+      "title": "SOS trouble still afoot",
       "message": "Trouble {{incident_id}} has been afoot for {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Duress trouble still afoot",
+      "title": "SOS trouble still afoot",
       "message": "Trouble {{incident_id}} has been afoot for {{duration_text}}."
     },
     "sos_escalation": {
@@ -14035,8 +14171,8 @@ export default {
       "message": "An SOS / Duress trouble is still afoot after {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Duress cries louder",
-      "message": "A duress trouble is still afoot after {{duration_text}}."
+      "title": "SOS cries louder",
+      "message": "An SOS / Duress trouble is still afoot after {{duration_text}}."
     },
     "alarm_action_silence_accepted": {
       "title": "Siren hushed",

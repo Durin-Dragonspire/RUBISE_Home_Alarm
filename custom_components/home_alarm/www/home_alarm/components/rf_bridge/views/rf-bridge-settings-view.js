@@ -1,7 +1,14 @@
-import { LitElement, css, html } from "../lit-shim.js?v=5";
-import "../../form_controls.js?v=10";
+import { LitElement, css, html } from "../lit-shim.js?v=6";
+import "../../form_controls.js?v=11";
 
 class RfBridgeSettingsView extends LitElement {
+  // Without these the page draws once and a refused save leaves its switches wrong.
+  static properties = {
+    config: { attribute: false },
+    layoutMode: { attribute: false },
+    t: { attribute: false },
+  };
+
   constructor() {
     super();
     this.config = {};

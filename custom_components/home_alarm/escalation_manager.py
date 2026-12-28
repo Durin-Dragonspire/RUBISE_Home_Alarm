@@ -822,6 +822,23 @@ class EscalationManager:
                     return False
         return False
 
+    def _started_by_test(self, kind: str, context: dict) -> bool:
+        """Whether only a panel test started this incident.
+
+        Read when the event fires, because a real SOS or sensor can join a test.
+        """
+        runtime = self._storage.data.get("security_runtime")
+        incident_id = context.get("incident_id")
+        if not isinstance(runtime, dict) or not incident_id:
+            return False
+        if kind == "alarm":
+            return runtime.get("alarm_test_incident_id") == incident_id
+        return (
+            runtime.get("sos_active") is True
+            and runtime.get("sos_is_test") is True
+            and runtime.get("sos_incident_id") == incident_id
+        )
+
     def _fire_escalation_event_once(
         self,
         kind: str,
@@ -837,6 +854,8 @@ class EscalationManager:
         payload = self._event_payload(
             kind, cfg, context, repeat_index=repeat_index, target_ids=target_ids,
         )
+        if self._started_by_test(kind, context):
+            payload["is_test"] = True
         if kind == "sos":
             get_sos_config = getattr(self._storage, "get_sos_config", None)
             payload = public_escalation_payload(

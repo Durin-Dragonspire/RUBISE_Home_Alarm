@@ -10,7 +10,7 @@ import {
   formatTime,
   formatUserActionLabel,
   groupByLocalDate,
-} from "../utils.js?v=10";
+} from "../utils.js?v=12";
 
 const { LitElement, html, css } = getLit();
 

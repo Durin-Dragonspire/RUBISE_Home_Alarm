@@ -1,6 +1,6 @@
-import { LitElement, css, html } from "../lit-shim.js?v=5";
-import { formatRelativeActivity } from "../utils/formatters.js?v=9";
-import "./rf-bridge-empty-state.js?v=7";
+import { LitElement, css, html } from "../lit-shim.js?v=6";
+import { formatRelativeActivity } from "../utils/formatters.js?v=10";
+import "./rf-bridge-empty-state.js?v=8";
 class RfBridgeLiveActivityDrawer extends LitElement {
     constructor() {
         super();

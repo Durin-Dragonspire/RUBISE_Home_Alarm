@@ -1,6 +1,6 @@
 export {};
 
-import { getLit } from "../utils.js?v=31";
+import { getLit } from "../utils.js?v=33";
 
 // ─────────────────────────────────────────────────────────────
 // RUBISE Home Alarm — shared visual foundation for the config panel.
@@ -12,7 +12,7 @@ import { getLit } from "../utils.js?v=31";
 // tints are produced with color-mix() against transparent or the surface.
 //
 // Usage (inside a Lit component):
-//   import { rubiseStyles } from "./ui_theme.js?v=5";
+//   import { rubiseStyles } from "./ui_theme.js?v=6";
 //   static styles = rubiseStyles(css`...component-specific rules...`);
 //
 // The helpers are lazy because panel.js only back-fills window.css after

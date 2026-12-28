@@ -128,6 +128,10 @@ from .duress_sound import BLOCKED_AUDIT_ACTION, unclassified_sound_actions
 from .zone_membership import (
     CONFIRMATION_WINDOW_MAX,
     CONFIRMATION_WINDOW_MIN,
+    ZONE_SOURCE_USER,
+    mark_user_zone_choices,
+    protecting_sensor_ids,
+    zone_assignments,
     zone_confirmation_window,
     zone_is_always_on,
     zone_overlap_delay_conflicts,
@@ -344,7 +348,7 @@ SUPPORTED_OVERVIEW_CARD_KEYPAD_BUTTON_SIZES = {"auto", "small", "medium", "large
 SUPPORTED_OVERVIEW_CARD_KEYPAD_DENSITIES = {"compact", "balanced", "comfortable"}
 SUPPORTED_OVERVIEW_CARD_LAYOUTS = {"auto", "compact", "standard", "monitor", "wall_panel"}
 SUPPORTED_OVERVIEW_CARD_PIN_PROMPTS = {"system", "always", "on_reject"}
-SUPPORTED_OVERVIEW_CARD_THEMES = {"rubise", "blue", "noir", "red", "gold", "green", "pink"}
+SUPPORTED_OVERVIEW_CARD_THEMES = {"rubise", "merlot", "blue", "noir", "red", "gold", "green", "pink"}
 SUPPORTED_OVERVIEW_CARD_GLOW = {"off", "soft", "full"}
 CARD_PIN_CANCEL_ACTIONS = {
     "arm_home",
@@ -357,7 +361,7 @@ CARD_PIN_CANCEL_ACTIONS = {
     "sos_clear",
 }
 CARD_PIN_CANCEL_REASONS = {"user_cancelled", "timeout"}
-SMART_CARD_RESOURCE_URL = "/home_alarm_static/card/rubise-alarm-card.js?v=70"
+SMART_CARD_RESOURCE_URL = "/home_alarm_static/card/rubise-alarm-card.js?v=80"
 SMART_CARD_RESOURCE_TYPE = "module"
 SMART_CARD_TYPE = "custom:rubise-alarm-card"
 SMART_CARD_DEFAULT_DASHBOARD = "lovelace"
@@ -1466,6 +1470,19 @@ def _error(message, status=400):
     return web.json_response({"error": message}, status=status)
 
 
+def _pin_in_use_error():
+    """Refuse a PIN another person or emergency code has; the panel translates the code."""
+    return web.json_response(
+        {"error": "pin_already_in_use", "message": "PIN already in use"}, status=400
+    )
+
+
+def _pin_format_error():
+    return web.json_response(
+        {"error": "invalid_pin_format", "message": "PIN must be 4 to 10 ASCII digits"}, status=400
+    )
+
+
 def _camera_mutation_http_status(code: str) -> int:
     """Map camera ValueError codes to HTTP status (validation vs conflict)."""
     text = str(code or "")
@@ -1536,6 +1553,7 @@ async def _apply_user_absence(hass, storage, data: dict, admin_user: dict | None
         changed = await manager.async_set_household_safeguard(data["household_safeguard"], set_by=admin_id)
         return web.json_response({
             "ok": True,
+            "sync": storage.get_panel_sync_state(),
             "changed": bool(changed),
             "absences": describe_absences(storage),
             "absence_policy": absence_policy_payload(storage),
@@ -1566,6 +1584,9 @@ async def _apply_user_absence(hass, storage, data: dict, admin_user: dict | None
     policy = absence_policy_payload(storage)
     return web.json_response({
         "ok": True,
+        # The panel needs the revision (and the snapshot added because of it)
+        # to confirm the save; without them it reports "Save failed".
+        "sync": storage.get_panel_sync_state(),
         "changed": bool(changed),
         "absences": describe_absences(storage),
         "absence_policy": policy,
@@ -1914,6 +1935,7 @@ def _card_timer_payload(alarm_entity, storage) -> dict:
     mode = getattr(alarm_entity, "_mode", storage.data.get("last_armed"))
     kind = None
     total = 0
+    resets = True
     if phase == "exit":
         kind = "exit_delay"
         total = int(storage.data.get("modes", {}).get(mode, {}).get("exit_delay", 0) or 0)
@@ -1922,7 +1944,10 @@ def _card_timer_payload(alarm_entity, storage) -> dict:
         total = int(storage.data.get("modes", {}).get(mode, {}).get("entry_delay", 0) or 0)
     elif state == "triggered":
         kind = "trigger_timeout"
-        total = int(storage.data.get("modes", {}).get(mode, {}).get("trigger_delay", 0) or 0)
+        mode_data = storage.data.get("modes", {}).get(mode, {})
+        total = int(mode_data.get("trigger_delay", 0) or 0)
+        # Without auto-reset the alarm stays triggered when this time is up.
+        resets = bool(mode_data.get("watchdog_retrigger", False))
 
     remaining = 0
     ends_at = None
@@ -1935,6 +1960,7 @@ def _card_timer_payload(alarm_entity, storage) -> dict:
         "total": total,
         "started_at": None,
         "ends_at": ends_at,
+        "resets": resets,
     }
 
 
@@ -2717,7 +2743,13 @@ def _sanitize_credential_runtime(runtime: dict | None) -> dict:
         "scan_count": int(runtime.get("scan_count") or 0),
         "masked_value": runtime.get("first_scan_masked_value"),
         "source_device_id": runtime.get("first_scan_source_device_id"),
+        # The wizard's scan checklist and its "wrong reader" advice.
+        "tag_material_mode": runtime.get("tag_material_mode") or "uid_only",
+        "uid_read": bool(runtime.get("uid_read")),
+        "ndef_read": bool(runtime.get("ndef_read")),
+        "ha_tag_uuid_present": bool(runtime.get("ha_tag_uuid_present")),
         "last_error": runtime.get("last_error"),
+        "last_error_reader": copy.deepcopy(runtime.get("last_error_reader")),
         "started_at": runtime.get("started_at"),
         "scan_expires_at": runtime.get("scan_expires_at"),
         "confirmation_expires_at": runtime.get("confirmation_expires_at"),
@@ -2915,6 +2947,7 @@ def _rf_bridge_summary_payload(hass: HomeAssistant, storage) -> dict:
 SETUP_WIZARD_STEPS = (
     "welcome",
     "users",
+    "sensors_guide",
     "zones",
     "modes",
     "notifications",
@@ -2923,7 +2956,6 @@ SETUP_WIZARD_STEPS = (
     "sos",
     "history_card",
     "devices",
-    "sensors_guide",
     "review",
 )
 
@@ -3025,6 +3057,22 @@ def _normal_alarm_zone_entries(zones: dict | None) -> list[tuple[str, dict]]:
         and zone_key not in system_zones
         and not str(zone_key or "").startswith("__")
     ]
+
+
+def _setup_wizard_sensors_status(enabled: int, protecting: int, skipped: bool) -> tuple[str, str]:
+    """Return the sensors step's status and summary.
+
+    An alarm without sensors detects nothing, so reading the page or skipping
+    it never makes the step ready.
+    """
+    if not enabled:
+        return (
+            "warning" if skipped else "missing",
+            "Add at least one sensor. Without sensors the alarm can't detect anything.",
+        )
+    if not protecting:
+        return "warning", f"{enabled} enabled sensor(s), but no enabled arm mode uses any of them."
+    return "ready", f"{protecting} of {enabled} enabled sensor(s) protect the home in at least one arm mode."
 
 
 def _setup_wizard_readiness(hass: HomeAssistant, storage) -> dict:
@@ -3182,10 +3230,10 @@ def _setup_wizard_readiness(hass: HomeAssistant, storage) -> dict:
     devices_reviewed = isinstance(setup.get("reviewed_tabs"), dict) and bool(
         (setup.get("reviewed_tabs") or {}).get("devices")
     )
-    sensors_guide_done = (
-        "sensors_guide" in set(setup.get("completed_steps") or [])
-        or "sensors_guide" in skipped_steps
-        or str(setup.get("last_step") or "") == "sensors_guide"
+    sensors_status, sensors_summary = _setup_wizard_sensors_status(
+        len(enabled_managed),
+        len(protecting_sensor_ids(zones, modes, managed)),
+        "sensors_guide" in skipped_steps,
     )
 
     readiness = {
@@ -3352,17 +3400,9 @@ def _setup_wizard_readiness(hass: HomeAssistant, storage) -> dict:
             },
         ),
         "sensors_guide": _setup_status(
-            "ready" if sensors_guide_done or enabled_managed else "optional",
-            "Sensors orientation",
-            (
-                f"{len(enabled_managed)} enabled managed sensor(s) are already available."
-                if enabled_managed
-                else (
-                    "Sensors guide reviewed. Add sensors from Sensors, RF Bridge, MQTT, ESPHome, or Cameras when ready."
-                    if sensors_guide_done
-                    else "Review how sensors enter RUBISE from Sensors, RF Bridge, MQTT Manager, ESPHome, and Cameras."
-                )
-            ),
+            sensors_status,
+            "Sensors",
+            sensors_summary,
             action="open_sensors",
             details={
                 "managed": len(managed),
@@ -4547,7 +4587,8 @@ def _validate_config_update_shape(section: str, data, storage=None):
             if not isinstance(zone_data, dict):
                 return _error(f"Zone {zone_key} must be an object", 400)
             if err := _reject_unknown_keys(
-                f"zone {zone_key}", zone_data, {"name", "sensors", "always_on", "confirmation"},
+                f"zone {zone_key}", zone_data,
+                {"name", "sensors", "always_on", "confirmation", "from_alert_only"},
             ):
                 return err
             if "always_on" in zone_data and not isinstance(zone_data["always_on"], bool):
@@ -4580,6 +4621,13 @@ def _validate_config_update_shape(section: str, data, storage=None):
                     return _error(f"Zone {zone_key} contains duplicate sensor IDs", 400)
                 if known_sensors is not None and any(sensor_id not in known_sensors for sensor_id in members):
                     return _error(f"Zone {zone_key} references an unknown sensor", 400)
+            # Sensors the user moves here on purpose from the alert-only zone.
+            moved = zone_data.get("from_alert_only", [])
+            if not isinstance(moved, list) or any(
+                not isinstance(sensor_id, str) or sensor_id not in zone_data.get("sensors", [])
+                for sensor_id in moved
+            ):
+                return _error(f"Zone {zone_key} can only move sensors it contains", 400)
             if "name" in zone_data:
                 name = zone_data.get("name")
                 if not isinstance(name, str) or not name.strip():
@@ -4597,7 +4645,11 @@ def _validate_config_update_shape(section: str, data, storage=None):
             for system_zone_id in (SOS_ZONE, ALERT_ONLY_ZONE):
                 system_zone = candidate_zones.get(system_zone_id)
                 if isinstance(system_zone, dict):
-                    system_members.update(system_zone.get("sensors", []))
+                    members = set(system_zone.get("sensors", []))
+                    if system_zone_id == ALERT_ONLY_ZONE:
+                        for zone_data in data.values():
+                            members.difference_update(zone_data.get("from_alert_only", []))
+                    system_members |= members
             shared_with_system = sorted({
                 sensor_id
                 for zone_key, zone in candidate_zones.items()
@@ -4835,7 +4887,7 @@ def _validate_config_update_shape(section: str, data, storage=None):
         "security_sos_recent_clear": {},
         "sensor_manager_add": {
             "sensor_id", "sensor_name", "sensor_type", "enabled", "bindings",
-            "origin", "origin_detail",
+            "origin", "origin_detail", "protection",
         },
         "sensor_manager_edit": {"sensor_id", "sensor_instance_id", "revision", "patch"},
         "sensor_manager_delete": {
@@ -4981,6 +5033,10 @@ def _validate_config_update_shape(section: str, data, storage=None):
             return _error("enabled_must_be_boolean", 400)
         if "origin" in data and str(data.get("origin") or "") not in _MANAGED_SENSOR_ORIGINS:
             return _error("invalid_sensor_origin", 400)
+        if err := _validate_sensor_protection(
+            data.get("protection"), storage.data.get("zones", {}) if storage is not None else {},
+        ):
+            return err
         if "bindings" in data:
             return _validate_sensor_bindings(data.get("bindings"), mqtt_candidate)
         return None
@@ -4996,6 +5052,9 @@ def _validate_config_update_shape(section: str, data, storage=None):
                 return err
         if "origin" in patch and str(patch.get("origin") or "") not in _MANAGED_SENSOR_ORIGINS:
             return _error("invalid_sensor_origin", 400)
+        # Only the alarm itself records an automatic choice.
+        if "zone_source" in patch and patch.get("zone_source") != ZONE_SOURCE_USER:
+            return _error("invalid_zone_source", 400)
         return None
 
     if section == "security":
@@ -5213,6 +5272,87 @@ _ESPHOME_BOARD_PRESETS = [
     },
 ]
 
+
+# Pin facts of the newer chips, from the Espressif datasheets. `exposed` is every
+# pin the chip has; a board below lists the ones that reach its edge.
+_ESPHOME_CHIP_GPIO_CAPABILITIES = {
+    "esp32s2": {
+        "exposed": [*range(0, 22), *range(33, 47)],
+        "input_only": [46], "reserved": list(range(26, 33)),
+        "bootstrap": [0, 45, 46], "uart_console": [19, 20, 43, 44],
+    },
+    "esp32s3": {
+        "exposed": [*range(0, 22), *range(33, 49)],
+        "input_only": [], "reserved": list(range(26, 33)),
+        "bootstrap": [0, 3, 45, 46], "uart_console": [19, 20, 43, 44],
+    },
+    "esp32c3": {
+        "exposed": [*range(0, 11), *range(18, 22)],
+        "input_only": [], "reserved": list(range(11, 18)),
+        "bootstrap": [2, 8, 9], "uart_console": [18, 19, 20, 21],
+    },
+    "esp32c6": {
+        "exposed": [*range(0, 14), *range(15, 24)],
+        "input_only": [], "reserved": list(range(24, 31)),
+        "bootstrap": [4, 5, 8, 9, 15], "uart_console": [12, 13, 16, 17],
+    },
+}
+
+
+def _esphome_chip_preset(board: str, label: str, family: str, exposed: list[int], safe: list[int], spi: tuple, i2c: tuple, uart: tuple, **rules) -> dict:
+    """Describe one board with a newer chip; `safe` is in the planner's order of preference."""
+    return {
+        "id": board, "label": label, "family": family, "board": board, "framework": "esp-idf",
+        "recommended_buses": {
+            "spi": {"clk_pin": f"GPIO{spi[0]}", "mosi_pin": f"GPIO{spi[1]}", "miso_pin": f"GPIO{spi[2]}"},
+            "i2c": {"sda_pin": f"GPIO{i2c[0]}", "scl_pin": f"GPIO{i2c[1]}"},
+            "uart": {"tx_pin": f"GPIO{uart[0]}", "rx_pin": f"GPIO{uart[1]}"},
+        },
+        "gpio_capabilities": {
+            **_ESPHOME_CHIP_GPIO_CAPABILITIES[family],
+            "exposed": exposed, "safe_output": safe, "safe_input": safe, **rules,
+        },
+    }
+
+
+# The original ESP32 stays first: the first entry is the default board.
+_ESPHOME_BOARD_PRESETS += [
+    _esphome_chip_preset(
+        "esp32-s3-devkitc-1", "ESP32-S3 DevKitC-1", "esp32s3",
+        [*range(0, 22), *range(35, 49)],
+        # Left out: 35-37 (extra memory on some modules), 38 and 48 (the light on the board).
+        [4, 5, 6, 7, 15, 16, 17, 18, 8, 9, 10, 11, 12, 13, 14, 1, 2, 21, 47, 42, 41, 40, 39],
+        (12, 11, 13), (8, 9), (17, 18),
+    ),
+    _esphome_chip_preset(
+        "esp32-c3-devkitm-1", "ESP32-C3 DevKitM-1 / SuperMini", "esp32c3",
+        [*range(0, 11), *range(18, 22)], [3, 4, 5, 6, 7, 10, 0, 1], (4, 6, 5), (0, 1), (10, 3),
+    ),
+    _esphome_chip_preset(
+        "esp32-c3-devkitc-02", "ESP32-C3 DevKitC-02", "esp32c3",
+        [*range(0, 11), *range(18, 22)], [3, 4, 5, 6, 7, 10, 0, 1], (4, 6, 5), (0, 1), (10, 3),
+    ),
+    _esphome_chip_preset(
+        "esp32-c6-devkitc-1", "ESP32-C6 DevKitC-1", "esp32c6",
+        [*range(0, 14), *range(15, 24)], [0, 1, 2, 3, 6, 7, 10, 11, 18, 19, 20, 21, 22, 23], (6, 7, 2), (22, 23), (10, 11),
+    ),
+    _esphome_chip_preset(
+        "lolin_s2_mini", "WEMOS S2 mini", "esp32s2",
+        [*range(1, 19), 21, *range(33, 41)],
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 21, 33, 34, 35, 36, 37, 38, 39, 40],
+        (7, 11, 9), (33, 35), (17, 18),
+    ),
+    # These two have their own USB socket, so the serial pins are free.
+    _esphome_chip_preset(
+        "seeed_xiao_esp32c3", "Seeed XIAO ESP32-C3", "esp32c3",
+        [2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 21], [3, 4, 5, 6, 7, 10, 20, 21], (3, 4, 5), (6, 7), (21, 20), uart_console=[],
+    ),
+    _esphome_chip_preset(
+        "seeed_xiao_esp32s3", "Seeed XIAO ESP32-S3", "esp32s3",
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 43, 44], [1, 2, 4, 5, 6, 7, 8, 9, 44, 43], (7, 9, 8), (5, 6), (43, 44), uart_console=[],
+    ),
+]
+
 _ESPHOME_FRAMEWORKS = ("esp-idf", "arduino")
 _ESPHOME_YAML_GENERATOR_VERSION = "v4.1"
 _ESPHOME_RELAY_YAML_GENERATOR_VERSION = "v3"
@@ -5249,10 +5389,6 @@ _ESPHOME_OTA_ENCRYPTION_MIN_VERSION = "2026.9.0"
 # Oldest ESPHome the generated firmware supports in legacy OTA password mode.
 _ESPHOME_FIRMWARE_MIN_VERSION = "2026.8.1"
 _GPIO_RE = re.compile(r"^(?:GPIO)?(\d{1,2})$", re.IGNORECASE)
-_ESP32_RESERVED_FLASH_GPIOS = set(range(6, 12))
-_ESP32_BOOTSTRAP_GPIOS = {0, 2, 5, 12, 15}
-_ESP32_UART_GPIOS = {1, 3}
-_ESP32_INPUT_ONLY_GPIOS = {34, 35, 36, 39}
 
 
 def _esphome_logger_level(value: Any) -> str:
@@ -6452,6 +6588,17 @@ def _unique_esphome_module_label(module_type: str, modules: list[dict], *, exclu
     return f"{base} {uuid.uuid4().hex[:6]}"
 
 
+def _numbered_esphome_module_label(label: str, modules: list[dict], *, exclude_id: str | None = None) -> str:
+    """Keep the person's own name and add the next free number to it."""
+    labels, slugs = _existing_builder_labels_and_slugs(modules, exclude_id=exclude_id)
+    base = re.sub(r"\s+\d+$", "", label.strip()) or label.strip()
+    for idx in range(2, 1000):
+        candidate = f"{base} {idx}"
+        if candidate.lower() not in labels and _slugify_esphome(candidate).lower() not in slugs:
+            return candidate
+    return f"{base} {uuid.uuid4().hex[:6]}"
+
+
 def _make_unique_esphome_slug(slug: str, modules: list[dict], *, exclude_id: str | None = None) -> str:
     _labels, slugs = _existing_builder_labels_and_slugs(modules, exclude_id=exclude_id)
     base = _slugify_esphome(slug, "home-alarm-device")
@@ -6487,7 +6634,11 @@ def _assign_unique_esphome_builder_identity(module: dict, modules: list[dict], *
     label_conflicts = bool(_esphome_builder_identity_errors({"label": label, "config": {}}, modules, exclude_id=exclude_id))
     label_changed = False
     if not label or label.lower() == default_label or label_conflicts:
-        label = _unique_esphome_module_label(module.get("type") or "relay", modules, exclude_id=exclude_id)
+        label = (
+            _numbered_esphome_module_label(label, modules, exclude_id=exclude_id)
+            if label_conflicts and label.lower() != default_label
+            else _unique_esphome_module_label(module.get("type") or "relay", modules, exclude_id=exclude_id)
+        )
         module["label"] = label
         label_changed = True
     cfg = module.setdefault("config", {})
@@ -6524,8 +6675,14 @@ def _esphome_board_id(board: dict) -> str:
     return str((preset_record or {}).get("board") or preset)
 
 
+# ESPHome builds these chips with ESP-IDF only.
+_ESPHOME_ARDUINO_FAMILIES = {"esp32", "esp32s2", "esp32s3", "esp32c3"}
+
+
 def _esphome_framework_type(board: dict) -> str:
     board = board or {}
+    if _esphome_board_gpio_capabilities(board)["family"] not in _ESPHOME_ARDUINO_FAMILIES:
+        return "esp-idf"
     manual_framework = str(board.get("framework") or "").strip()
     if manual_framework in _ESPHOME_FRAMEWORKS:
         return manual_framework
@@ -6634,13 +6791,40 @@ _ALARM_PANEL_LEGACY_PIN_VALUES = {
 
 
 def _esphome_board_gpio_capabilities(board: dict | None) -> dict:
+    """Return the pin rules of a board: a listed one, or else its chip's.
+
+    A board id typed by hand counts as listed when the id is known. Otherwise the
+    chip is read from the id, and an id that names no chip is an original ESP32.
+    """
     board = board or {}
-    preset = _normalize_esphome_board_preset_id(board.get("preset") or "esp32dev")
+    manual = str(board.get("manual_board") or "").strip().lower()
+    preset = manual or _normalize_esphome_board_preset_id(board.get("preset") or "esp32dev")
     record = next((item for item in _ESPHOME_BOARD_PRESETS if item["id"] == preset), None)
-    capabilities = copy.deepcopy((record or {}).get("gpio_capabilities") or {})
-    if not capabilities:
-        capabilities = copy.deepcopy(_ESPHOME_BOARD_PRESETS[0]["gpio_capabilities"])
-    return capabilities
+    if record:
+        return {"family": record["family"], **copy.deepcopy(record["gpio_capabilities"])}
+    chip = re.search(r"(?:^|[^a-z0-9]|esp32)(s2|s3|c2|c3|c5|c61|c6|h2|p4)(?!\d)", manual)
+    if not chip:
+        return {"family": "esp32", **copy.deepcopy(_ESPHOME_BOARD_PRESETS[0]["gpio_capabilities"])}
+    family = f"esp32{chip.group(1)}"
+    capabilities = copy.deepcopy(_ESPHOME_CHIP_GPIO_CAPABILITIES.get(family) or {
+        # A chip without pin rules here: accept every number and leave the check to ESPHome.
+        "exposed": list(range(0, 55)), "input_only": [], "reserved": [], "bootstrap": [], "uart_console": [],
+    })
+    safe = [pin for pin in capabilities["exposed"] if pin not in {*capabilities["bootstrap"], *capabilities["uart_console"], *capabilities["input_only"]}]
+    return {"family": family, **capabilities, "safe_output": safe, "safe_input": safe}
+
+
+def _esphome_max_gpio(capabilities: dict, config: dict | None = None) -> int:
+    if (config or {}).get("allow_unverified_board_gpios"):
+        return 99
+    return max(39, *capabilities["exposed"])
+
+
+def _esphome_board_buses(board: dict | None) -> dict:
+    board = board or {}
+    preset = str(board.get("manual_board") or "").strip().lower() or _normalize_esphome_board_preset_id(board.get("preset") or "esp32dev")
+    record = next((item for item in _ESPHOME_BOARD_PRESETS if item["id"] == preset), None)
+    return (record or {}).get("recommended_buses") or {}
 
 
 def _alarm_panel_pin_source(config: dict, key: str, value: str) -> str:
@@ -6685,24 +6869,36 @@ def _plan_alarm_panel_gpios(config: dict, board: dict | None, *, reapply: bool =
             return
         owner = used.get(value)
         if owner and owner != share_group:
-            conflicts.append(f"{value} is assigned to both {owner} and {key}")
+            names = {role[0]: role[1] for role in (*unique_roles, *array_roles)}
+            conflicts.append(
+                f"{value} is assigned to both {names.get(owner, owner.upper())} and {names.get(key, key)}."
+            )
         else:
             used[value] = share_group or key
+
+    # The original ESP32 keeps its fixed preferences. Other chips have other pins, so
+    # there the buses follow the board and everything else takes the next free pin.
+    buses = _esphome_board_buses(board)
+
+    def preferred(classic: str, bus: str = "", pin: str = "") -> str | None:
+        if capabilities["family"] == "esp32":
+            return classic
+        return ((buses.get(bus) or {}).get(pin) or None) if bus else None
 
     scalar_roles: list[tuple[str, str, bool, str | None, str | None]] = []
     display = _ESPHOME_ALARM_PANEL_DISPLAY_PRESETS.get(planned.get("display_preset"))
     if planned.get("display_enabled", True) and display:
         if display.get("bus_type") == "i2c":
             scalar_roles += [
-                ("i2c_sda_gpio", "I2C SDA", True, "GPIO21", "i2c"),
-                ("i2c_scl_gpio", "I2C SCL", True, "GPIO22", "i2c"),
+                ("i2c_sda_gpio", "I2C SDA", True, preferred("GPIO21", "i2c", "sda_pin"), "i2c"),
+                ("i2c_scl_gpio", "I2C SCL", True, preferred("GPIO22", "i2c", "scl_pin"), "i2c"),
             ]
         else:
             scalar_roles += [
-                ("spi_clk_gpio", "SPI CLK", True, "GPIO18", "spi"),
-                ("spi_mosi_gpio", "SPI MOSI", True, "GPIO23", "spi"),
-                ("display_cs_gpio", "Display CS", True, "GPIO26", None),
-                ("display_dc_gpio", "Display DC", True, "GPIO25", None),
+                ("spi_clk_gpio", "SPI CLK", True, preferred("GPIO18", "spi", "clk_pin"), "spi"),
+                ("spi_mosi_gpio", "SPI MOSI", True, preferred("GPIO23", "spi", "mosi_pin"), "spi"),
+                ("display_cs_gpio", "Display CS", True, preferred("GPIO26"), None),
+                ("display_dc_gpio", "Display DC", True, preferred("GPIO25"), None),
             ]
             if "display_reset_gpio" in display.get("required_pins", []):
                 scalar_roles.append(("display_reset_gpio", "Display reset", True, None, None))
@@ -6712,29 +6908,29 @@ def _plan_alarm_panel_gpios(config: dict, board: dict | None, *, reapply: bool =
             scalar_roles.append(("display_backlight_gpio", "Display backlight", True, None, None))
     if planned.get("rc522_enabled"):
         scalar_roles += [
-            ("spi_clk_gpio", "SPI CLK", True, "GPIO18", "spi"),
-            ("spi_mosi_gpio", "SPI MOSI", True, "GPIO23", "spi"),
-            ("spi_miso_gpio", "SPI MISO", False, "GPIO19", "spi"),
-            ("rc522_cs_gpio", "RC522 CS", True, "GPIO27", None),
+            ("spi_clk_gpio", "SPI CLK", True, preferred("GPIO18", "spi", "clk_pin"), "spi"),
+            ("spi_mosi_gpio", "SPI MOSI", True, preferred("GPIO23", "spi", "mosi_pin"), "spi"),
+            ("spi_miso_gpio", "SPI MISO", False, preferred("GPIO19", "spi", "miso_pin"), "spi"),
+            ("rc522_cs_gpio", "RC522 CS", True, preferred("GPIO27"), None),
         ]
         if planned.get("rc522_reset_gpio"):
             scalar_roles.append(("rc522_reset_gpio", "RC522 reset", True, None, None))
     if planned.get("pn532_enabled"):
         scalar_roles += [
-            ("spi_clk_gpio", "SPI CLK", True, "GPIO18", "spi"),
-            ("spi_mosi_gpio", "SPI MOSI", True, "GPIO23", "spi"),
-            ("spi_miso_gpio", "SPI MISO", False, "GPIO19", "spi"),
-            ("pn532_cs_gpio", "PN532 CS", True, "GPIO27", None),
+            ("spi_clk_gpio", "SPI CLK", True, preferred("GPIO18", "spi", "clk_pin"), "spi"),
+            ("spi_mosi_gpio", "SPI MOSI", True, preferred("GPIO23", "spi", "mosi_pin"), "spi"),
+            ("spi_miso_gpio", "SPI MISO", False, preferred("GPIO19", "spi", "miso_pin"), "spi"),
+            ("pn532_cs_gpio", "PN532 CS", True, preferred("GPIO27"), None),
         ]
     if planned.get("fingerprint_enabled"):
         scalar_roles += [
-            ("fingerprint_uart_tx_gpio", "Fingerprint UART TX", True, "GPIO17", None),
-            ("fingerprint_uart_rx_gpio", "Fingerprint UART RX", False, "GPIO16", None),
+            ("fingerprint_uart_tx_gpio", "Fingerprint UART TX", True, preferred("GPIO17", "uart", "tx_pin"), None),
+            ("fingerprint_uart_rx_gpio", "Fingerprint UART RX", False, preferred("GPIO16", "uart", "rx_pin"), None),
         ]
         if planned.get("fingerprint_sensing_gpio"):
             scalar_roles.append(("fingerprint_sensing_gpio", "Fingerprint sensing", False, None, None))
     if planned.get("speaker_enabled"):
-        scalar_roles.append(("speaker_gpio", "Buzzer", True, "GPIO25", None))
+        scalar_roles.append(("speaker_gpio", "Buzzer", True, preferred("GPIO25"), None))
 
     # Collapse shared bus roles while retaining one assignment record per consumer.
     unique_roles: list[tuple[str, str, bool, str | None, str | None]] = []
@@ -6810,9 +7006,27 @@ def _plan_alarm_panel_gpios(config: dict, board: dict | None, *, reapply: bool =
         if source == "custom" and value:
             reserve(key, value, share_group=share_group)
 
+    # On newer chips an automatic pin that suits the board stays where it is: it may
+    # already be wired. Reapply, or a reader on the board's own SPI pins, plans anew.
+    kept: set[str] = set()
+    if capabilities["family"] != "esp32" and not reapply:
+        reader = _alarm_panel_spi_credential_reader(planned)
+        board_spi = bool(buses) and bool(reader) and planned.get(f"{reader}_use_board_spi_defaults") is not False
+        for key, _label, output_required, _preferred, share_group in roles:
+            value = current_value(key)
+            suitable = {gpio_value(pin) for pin in (safe_outputs if output_required else safe_inputs)}
+            if sources[key] != "automatic" or value not in suitable or (share_group == "spi" and board_spi):
+                continue
+            if value not in used or used[value] == share_group:
+                reserve(key, value, share_group=share_group)
+                kept.add(key)
+
     for key, label, output_required, preferred, share_group in roles:
         value = current_value(key)
         source = sources[key]
+        if key in kept:
+            assignments.append({"key": key, "label": label, "gpio": value, "source": source, "share_group": share_group})
+            continue
         if source == "automatic":
             candidates = []
             if preferred: candidates.append(preferred)
@@ -6946,6 +7160,31 @@ def _state_checker_led_slots(config: dict) -> list[dict[str, str]]:
             }
         )
     return slots
+
+
+def _fit_state_checker_default_pins(config: dict, board: dict) -> None:
+    """Move default pins that a newer chip does not have; pins somebody chose stay as they are."""
+    rules = _esphome_board_gpio_capabilities(board)
+    if rules["family"] == "esp32":
+        return
+    usable = {f"GPIO{pin}" for pin in rules["exposed"] if pin not in rules["reserved"]}
+    slots = config["led_slots"][:config["led_count"]]
+    i2c = _esphome_board_buses(board).get("i2c") or {}
+    pins = [
+        (config, "i2c_sda_gpio", "GPIO21", i2c.get("sda_pin")),
+        (config, "i2c_scl_gpio", "GPIO22", i2c.get("scl_pin")),
+        *((slot, "gpio", default, None) for slot, default in zip(slots, _STATE_CHECKER_LED_DEFAULT_GPIOS)),
+    ]
+    bus_keys = ("spi_clk_gpio", "spi_mosi_gpio", "display_cs_gpio", "display_dc_gpio", "display_reset_gpio", "display_backlight_gpio")
+    used = {config.get(key) for key in bus_keys} | {owner.get(key) for owner, key, _default, _preferred in pins}
+    for owner, key, default, preferred in pins:
+        if owner.get(key) != default or default in usable:
+            continue
+        candidates = [preferred, *(f"GPIO{pin}" for pin in rules["safe_output"])]
+        free = next((pin for pin in candidates if pin and pin not in used), None)
+        if free:
+            owner[key] = free
+            used.add(free)
 
 
 def _credential_yaml_value(config: dict, name_key: str, value_key: str) -> str:
@@ -7093,7 +7332,7 @@ def _validate_esphome_credentials(
                 errors.append(f"{label_name} is required when plain credentials are used")
 
 
-def _normalised_gpio_or_error(value, label: str, errors: list[str], *, required: bool = True, max_number: int = 39) -> tuple[str | None, int | None]:
+def _normalised_gpio_or_error(value, label: str, errors: list[str], *, required: bool = True, max_number: int) -> tuple[str | None, int | None]:
     raw = str(value or "").strip()
     if not raw:
         if required:
@@ -7106,16 +7345,22 @@ def _normalised_gpio_or_error(value, label: str, errors: list[str], *, required:
     return gpio, number
 
 
-def _warn_gpio_safety(gpio: str, number: int | None, warnings: list[str], *, input_only_ok: bool = False, output_required: bool = True) -> None:
+def _require_board_pin(gpio: str, number: int | None, label: str, errors: list[str], capabilities: dict) -> None:
+    """Refuse a pin the board lacks. The original ESP32 comes in too many shapes for that."""
+    if capabilities["family"] != "esp32" and number not in capabilities["exposed"] and number not in capabilities["reserved"]:
+        errors.append(f"{label}: {gpio} is not exposed by the selected board profile")
+
+
+def _warn_gpio_safety(gpio: str, number: int | None, warnings: list[str], capabilities: dict, *, input_only_ok: bool = False, output_required: bool = True) -> None:
     if number is None:
         return
-    if number in _ESP32_BOOTSTRAP_GPIOS:
+    if number in capabilities["bootstrap"]:
         warnings.append(f"{gpio} is a boot strapping pin on many ESP32 boards")
-    if number in _ESP32_UART_GPIOS:
+    if number in capabilities["uart_console"]:
         warnings.append(f"{gpio} is commonly used by the USB serial console")
-    if output_required and number in _ESP32_INPUT_ONLY_GPIOS:
+    if output_required and number in capabilities["input_only"]:
         warnings.append(f"{gpio} is input-only and cannot drive outputs")
-    elif input_only_ok and number in _ESP32_INPUT_ONLY_GPIOS:
+    elif input_only_ok and number in capabilities["input_only"]:
         warnings.append(f"{gpio} is input-only, which is acceptable for this input")
 
 
@@ -7156,17 +7401,18 @@ def _validate_alarm_panel_gpios(
                 "pn532_cs_gpio": resolved_pn532.get("cs_pin") or "",
             })
     assignments: list[tuple[str, str, int | None, bool]] = []
-    max_gpio = 99 if config.get("allow_unverified_board_gpios") else 39
+    capabilities = _esphome_board_gpio_capabilities(board)
+    max_gpio = _esphome_max_gpio(capabilities, config)
 
     def add(field: str, label: str, *, required: bool = True, output_required: bool = True, input_only_ok: bool = False) -> str | None:
         gpio, number = _normalised_gpio_or_error(config.get(field), label, errors, required=required, max_number=max_gpio)
         if not gpio:
             return None
-        if number in _ESP32_RESERVED_FLASH_GPIOS:
+        if number in capabilities["reserved"]:
             errors.append(f"{label}: {gpio} is normally reserved for ESP32 flash and should not be used")
-        if output_required and number in _ESP32_INPUT_ONLY_GPIOS:
+        if output_required and number in capabilities["input_only"]:
             errors.append(f"{label}: {gpio} is input-only and cannot drive this output")
-        _warn_gpio_safety(gpio, number, warnings, input_only_ok=input_only_ok, output_required=output_required)
+        _warn_gpio_safety(gpio, number, warnings, capabilities, input_only_ok=input_only_ok, output_required=output_required)
         assignments.append((field, gpio, number, False))
         return gpio
 
@@ -7205,14 +7451,14 @@ def _validate_alarm_panel_gpios(
         for idx in range(rows):
             gpio, number = _normalised_gpio_or_error(row_pins[idx] if idx < len(row_pins) else "", f"Keypad row {idx + 1}", errors, max_number=max_gpio)
             if gpio:
-                if number in _ESP32_INPUT_ONLY_GPIOS:
+                if number in capabilities["input_only"]:
                     errors.append(f"Keypad row {idx + 1}: {gpio} is input-only and cannot be used for matrix rows")
-                _warn_gpio_safety(gpio, number, warnings)
+                _warn_gpio_safety(gpio, number, warnings, capabilities)
                 assignments.append((f"keypad_row_{idx}", gpio, number, False))
         for idx in range(cols):
             gpio, number = _normalised_gpio_or_error(col_pins[idx] if idx < len(col_pins) else "", f"Keypad column {idx + 1}", errors, max_number=max_gpio)
             if gpio:
-                _warn_gpio_safety(gpio, number, warnings, input_only_ok=True, output_required=False)
+                _warn_gpio_safety(gpio, number, warnings, capabilities, input_only_ok=True, output_required=False)
                 assignments.append((f"keypad_col_{idx}", gpio, number, False))
 
     led_type = str(config.get("led_type") or "single")
@@ -7224,11 +7470,11 @@ def _validate_alarm_panel_gpios(
             field = f"single_led_{idx - 1}"
             gpio, number = _normalised_gpio_or_error(led.get("gpio"), f"Single LED {idx} GPIO", errors, max_number=max_gpio)
             if gpio:
-                if number in _ESP32_RESERVED_FLASH_GPIOS:
+                if number in capabilities["reserved"]:
                     errors.append(f"Single LED {idx} GPIO: {gpio} is normally reserved for ESP32 flash and should not be used")
-                if number in _ESP32_INPUT_ONLY_GPIOS:
+                if number in capabilities["input_only"]:
                     errors.append(f"Single LED {idx} GPIO: {gpio} is input-only and cannot drive this output")
-                _warn_gpio_safety(gpio, number, warnings, output_required=True)
+                _warn_gpio_safety(gpio, number, warnings, capabilities, output_required=True)
                 assignments.append((field, gpio, number, False))
                 pin_map[field] = gpio
     elif config.get("led_enabled", True):
@@ -7248,7 +7494,7 @@ def _validate_alarm_panel_gpios(
         for idx, button in enumerate(config.get("action_buttons", []), start=1):
             gpio, number = _normalised_gpio_or_error(button.get("gpio"), f"Action button {idx} GPIO", errors, max_number=max_gpio)
             if gpio:
-                _warn_gpio_safety(gpio, number, warnings, input_only_ok=True, output_required=False)
+                _warn_gpio_safety(gpio, number, warnings, capabilities, input_only_ok=True, output_required=False)
                 assignments.append((f"action_button_{idx}", gpio, number, False))
 
     if config.get("speaker_enabled"):
@@ -7281,31 +7527,46 @@ def _validate_alarm_panel_gpios(
     seen: dict[str, str] = {}
     for field, gpio, _number, _shareable in assignments:
         if gpio in seen:
-            errors.append(f"{gpio} is assigned to both {seen[gpio]} and {field}; duplicate GPIOs are not allowed")
+            errors.append(f"{gpio} is assigned to both {_esphome_pin_name(seen[gpio])} and {_esphome_pin_name(field)}; duplicate GPIOs are not allowed")
         else:
             seen[gpio] = field
-    exposed = set(_esphome_board_gpio_capabilities(board).get("exposed") or [])
+    exposed = set(capabilities["exposed"])
     for field, gpio, number, _shareable in assignments:
         if number is not None and number not in exposed:
             if config.get("allow_unverified_board_gpios"):
-                warnings.append(f"{field}: {gpio} is outside the selected board profile and relies on the confirmed custom-board override")
+                warnings.append(f"{_esphome_pin_name(field)}: {gpio} is outside the selected board profile and relies on the confirmed custom-board override")
             else:
-                errors.append(f"{field}: {gpio} is not exposed by the selected board profile")
+                errors.append(f"{_esphome_pin_name(field)}: {gpio} is not exposed by the selected board profile")
     return pin_map
 
 
-def _validate_state_checker_gpios(config: dict, errors: list[str], warnings: list[str]) -> dict[str, str]:
+def _esphome_pin_name(field: str) -> str:
+    """Name a pin's job the way the builder page does ("Keypad row 1")."""
+    match = re.fullmatch(r"(keypad_row|keypad_col|single_led|led_slot)_(\d+)", field)
+    if match:
+        name = {"keypad_row": "Keypad row", "keypad_col": "Keypad column",
+                "single_led": "Single LED", "led_slot": "LED slot"}[match.group(1)]
+        return f"{name} {int(match.group(2)) + 1}"
+    words = field.removesuffix("_gpio").split("_")
+    acronyms = {"i2c", "spi", "sda", "scl", "clk", "mosi", "miso", "cs", "dc", "led", "uart", "tx", "rx", "rc522", "pn532"}
+    text = " ".join(word.upper() if word in acronyms else word for word in words)
+    return text[:1].upper() + text[1:]
+
+
+def _validate_state_checker_gpios(config: dict, errors: list[str], warnings: list[str], *, board: dict | None = None) -> dict[str, str]:
+    capabilities = _esphome_board_gpio_capabilities(board)
     assignments: list[tuple[str, str, int | None]] = []
 
     def add(field: str, value, label: str, *, required: bool = True, output_required: bool = True, input_only_ok: bool = False) -> str | None:
-        gpio, number = _normalised_gpio_or_error(value, label, errors, required=required)
+        gpio, number = _normalised_gpio_or_error(value, label, errors, required=required, max_number=_esphome_max_gpio(capabilities))
         if not gpio:
             return None
-        if number in _ESP32_RESERVED_FLASH_GPIOS:
+        _require_board_pin(gpio, number, label, errors, capabilities)
+        if number in capabilities["reserved"]:
             errors.append(f"{label}: {gpio} is normally reserved for ESP32 flash and should not be used")
-        if output_required and number in _ESP32_INPUT_ONLY_GPIOS:
+        if output_required and number in capabilities["input_only"]:
             errors.append(f"{label}: {gpio} is input-only and cannot drive this output")
-        _warn_gpio_safety(gpio, number, warnings, input_only_ok=input_only_ok, output_required=output_required)
+        _warn_gpio_safety(gpio, number, warnings, capabilities, input_only_ok=input_only_ok, output_required=output_required)
         assignments.append((field, gpio, number))
         return gpio
 
@@ -7353,7 +7614,7 @@ def _validate_state_checker_gpios(config: dict, errors: list[str], warnings: lis
     seen: dict[str, str] = {}
     for field, gpio, _number in assignments:
         if gpio in seen:
-            errors.append(f"{gpio} is assigned to both {seen[gpio]} and {field}; duplicate GPIOs are not allowed")
+            errors.append(f"{gpio} is assigned to both {_esphome_pin_name(seen[gpio])} and {_esphome_pin_name(field)}; duplicate GPIOs are not allowed")
         else:
             seen[gpio] = field
     return pin_map
@@ -7585,6 +7846,8 @@ def _normalize_esphome_module(raw: dict | None, existing: dict | None = None) ->
     }
     if board["framework"] not in _ESPHOME_FRAMEWORKS:
         board["framework"] = default_framework
+    if _esphome_board_gpio_capabilities(board)["family"] not in _ESPHOME_ARDUINO_FAMILIES:
+        board["framework"] = "esp-idf"
 
     defaults = _default_esphome_config(module_type, label)
     config = copy.deepcopy(defaults)
@@ -7698,6 +7961,7 @@ def _normalize_esphome_module(raw: dict | None, existing: dict | None = None) ->
         except (TypeError, ValueError):
             config["led_count"] = 14
         config["led_slots"] = _state_checker_led_slots(config)
+        _fit_state_checker_default_pins(config, board)
         config["display_messages"] = _state_checker_display_messages(config)
     elif module_type in {"alarm_panel", "credential_reader"}:
         config["friendly_name"] = str(config.get("friendly_name") or label).strip() or label
@@ -8009,7 +8273,7 @@ def _normalize_esphome_module(raw: dict | None, existing: dict | None = None) ->
     }
 
 
-def _normalize_gpio(value: str | int | None, *, max_number: int = 39) -> tuple[str | None, int | None, str | None]:
+def _normalize_gpio(value: str | int | None, *, max_number: int = 99) -> tuple[str | None, int | None, str | None]:
     raw = str(value or "").strip().upper().replace(" ", "")
     match = _GPIO_RE.fullmatch(raw)
     if not match:
@@ -8106,17 +8370,19 @@ def _validate_esphome_module(
                 "before generating firmware."
             )
 
-        gpio, number, gpio_error = _normalize_gpio(config.get("rf_gpio"))
+        capabilities = _esphome_board_gpio_capabilities(board)
+        gpio, number, gpio_error = _normalize_gpio(config.get("rf_gpio"), max_number=_esphome_max_gpio(capabilities))
         if gpio_error:
             errors.append(f"RF receiver pin: {gpio_error}")
         elif number is not None:
-            if number in _ESP32_RESERVED_FLASH_GPIOS:
+            _require_board_pin(gpio, number, "RF receiver pin", errors, capabilities)
+            if number in capabilities["reserved"]:
                 errors.append(f"{gpio} is normally reserved for ESP32 flash and should not be used")
-            if number in _ESP32_BOOTSTRAP_GPIOS:
+            if number in capabilities["bootstrap"]:
                 warnings.append(f"{gpio} is a boot strapping pin on many ESP32 boards")
-            if number in _ESP32_UART_GPIOS:
+            if number in capabilities["uart_console"]:
                 warnings.append(f"{gpio} is commonly used by the USB serial console")
-            if number in _ESP32_INPUT_ONLY_GPIOS:
+            if number in capabilities["input_only"]:
                 warnings.append(f"{gpio} is input-only, which is acceptable for the RF receiver")
 
         _validate_esphome_credentials(
@@ -8162,7 +8428,7 @@ def _validate_esphome_module(
         if led_count < 1 or led_count > 14:
             errors.append("LED count must be between 1 and 14")
 
-        _validate_state_checker_gpios(config, errors, warnings)
+        _validate_state_checker_gpios(config, errors, warnings, board=board)
         if managed_sensor_ids is not None:
             for idx, slot in enumerate(_state_checker_active_slots(config), start=1):
                 sensor_id = str(slot.get("managed_sensor_id") or "").strip()
@@ -8520,7 +8786,7 @@ def _service_prefix_from_slug(device_slug: str) -> str:
 
 
 def _pin_value(config: dict, key: str, fallback: str = "") -> str:
-    gpio, _, _ = _normalize_gpio(config.get(key), max_number=99 if config.get("allow_unverified_board_gpios") else 39)
+    gpio, _, _ = _normalize_gpio(config.get(key))
     return gpio or fallback
 
 
@@ -9469,7 +9735,7 @@ def _alarm_panel_buttons_section(config: dict) -> str:
         return ""
     lines = ["binary_sensor:"]
     for idx, button in enumerate(config.get("action_buttons", []), start=1):
-        gpio, _, _ = _normalize_gpio(button.get("gpio"), max_number=99 if config.get("allow_unverified_board_gpios") else 39)
+        gpio, _, _ = _normalize_gpio(button.get("gpio"))
         if not gpio:
             continue
         lines.extend([
@@ -14148,16 +14414,16 @@ class AlarmSetPinView(AlarmControlBase):
 
         new_pin = data.get("new_pin")
         if not is_valid_user_pin(new_pin):
-            return _error("Invalid new PIN", 400)
+            return _pin_format_error()
         await async_prime_new_pin(storage, new_pin)
         user = storage.find_user_by_id(user["id"])
         if user is None:
             return _error("User not found", 404)
 
         if not storage.is_pin_unique(str(new_pin), exclude_id=user["id"]):
-            return _error("PIN already in use", 400)
+            return _pin_in_use_error()
         if storage.get_sos_config().get("enabled") and storage.is_emergency_pin(str(new_pin)):
-            return _error("PIN already in use", 400)
+            return _pin_in_use_error()
 
         storage.set_user_pin(user, str(new_pin))
         await _save_api_config(storage, "users")
@@ -15399,6 +15665,8 @@ class AlarmSetupWizardNotificationTestView(HomeAssistantView):
             target_id = enabled_devices[0]
             target_type = "device"
 
+        if notifications.get("enabled") is False:
+            return _error("notifications_disabled", 400)
         if target_type == "group":
             if target_id == "all":
                 target_ids = enabled_devices
@@ -16009,6 +16277,13 @@ class AlarmConfigUpdateView(HomeAssistantView):
             elif section == "zones":
                 if any(zone_key in {SOS_ZONE, ALERT_ONLY_ZONE} for zone_key in data):
                     return _error("System zones are managed internally", 400)
+                assignments_before = zone_assignments(storage.data.get("zones"))
+                moved = [
+                    sensor_id for zone_data in data.values()
+                    for sensor_id in zone_data.pop("from_alert_only", [])
+                ]
+                if moved:
+                    storage.unassign_alert_only_sensors(moved)
                 for zone_key, zone_data in data.items():
                     if zone_key in storage.data.get("zones", {}):
                         _deep_update(storage.data["zones"][zone_key], zone_data)
@@ -16023,6 +16298,7 @@ class AlarmConfigUpdateView(HomeAssistantView):
                                 if option in zone_data:
                                     new_zone[option] = copy.deepcopy(zone_data[option])
                             storage.data.setdefault("zones", {})[zone_key] = new_zone
+                mark_user_zone_choices(storage.data, assignments_before)
                 storage.sync_alert_only_zone()
                 storage.sync_sos_zone()
 
@@ -16031,7 +16307,9 @@ class AlarmConfigUpdateView(HomeAssistantView):
                 if zone_key in {SOS_ZONE, ALERT_ONLY_ZONE}:
                     return _error("System zones are managed internally", 400)
                 if zone_key:
+                    assignments_before = zone_assignments(storage.data.get("zones"))
                     storage.delete_zone(zone_key)
+                    mark_user_zone_choices(storage.data, assignments_before)
                     storage.sync_alert_only_zone()
                     storage.sync_sos_zone()
 
@@ -16880,7 +17158,7 @@ class AlarmConfigUpdateView(HomeAssistantView):
                 if not name:
                     return _error("User name is required", 400)
                 if not is_valid_user_pin(new_pin):
-                    return _error("PIN must be 4 to 10 ASCII digits", 400)
+                    return _pin_format_error()
                 if role not in ("admin", "user", "guest"):
                     return _error("Invalid role", 400)
                 await async_prime_new_pin(storage, new_pin)
@@ -16897,9 +17175,9 @@ class AlarmConfigUpdateView(HomeAssistantView):
                         # A fresh operation must not silently no-op / re-audit.
                         return _error("user_id_already_exists", 409)
                     if not storage.is_pin_unique(new_pin):
-                        return _error("PIN already in use", 400)
+                        return _pin_in_use_error()
                     if storage.get_sos_config().get("enabled") and storage.is_emergency_pin(new_pin):
-                        return _error("PIN already in use", 400)
+                        return _pin_in_use_error()
                     new_user = {
                         "id":       requested_id,
                         "name":     name,
@@ -16920,9 +17198,9 @@ class AlarmConfigUpdateView(HomeAssistantView):
                     users.append(new_user)
                 else:
                     if not storage.is_pin_unique(new_pin):
-                        return _error("PIN already in use", 400)
+                        return _pin_in_use_error()
                     if storage.get_sos_config().get("enabled") and storage.is_emergency_pin(new_pin):
-                        return _error("PIN already in use", 400)
+                        return _pin_in_use_error()
                     new_user = {
                         "id":       uuid.uuid4().hex[:12],
                         "name":     name,
@@ -17008,11 +17286,11 @@ class AlarmConfigUpdateView(HomeAssistantView):
                 if not target:
                     return _error("User not found", 404)
                 if not is_valid_user_pin(new_pin):
-                    return _error("PIN must be 4 to 10 ASCII digits", 400)
+                    return _pin_format_error()
                 if not storage.is_pin_unique(new_pin, exclude_id=user_id):
-                    return _error("PIN already in use", 400)
+                    return _pin_in_use_error()
                 if storage.get_sos_config().get("enabled") and storage.is_emergency_pin(new_pin):
-                    return _error("PIN already in use", 400)
+                    return _pin_in_use_error()
                 storage.set_user_pin(target, new_pin)
 
             elif section == "users_remove":
@@ -17554,6 +17832,11 @@ class AlarmConfigUpdateView(HomeAssistantView):
                     origin=str(data.get("origin") or "").strip() or None,
                     origin_detail=str(data.get("origin_detail") or "").strip() or None,
                 )
+                if isinstance(data.get("protection"), dict):
+                    operation_result = _apply_sensor_protection(storage, [{
+                        "sensor_id": sensor_id, "sensor_name": sensor_name,
+                        "protection": data["protection"],
+                    }], hass)
                 storage.sync_sos_zone()
 
             elif section == "sensor_manager_edit":
@@ -17927,9 +18210,12 @@ class AlarmConfigUpdateView(HomeAssistantView):
                         new_history_generation=True,
                     )
             else:
+                changed_domains = _config_sync_domains(str(section))
+                if section == "sensor_manager_add" and isinstance(operation_result, dict):
+                    changed_domains |= {"zones", "notifications", "sensor_alerts"}
                 sync = await storage.save(
                     emit_config_changed=True,
-                    changed_domains=_config_sync_domains(str(section)),
+                    changed_domains=changed_domains,
                     change_source="panel",
                     operation_id=operation_id,
                 )
@@ -17964,9 +18250,9 @@ class AlarmConfigUpdateView(HomeAssistantView):
         if section == "recipes_smart_arm_triggers":
             smart_arm_mgr = hass.data.get(DOMAIN, {}).get("smart_arm_triggers")
             if smart_arm_mgr:
+                # The manager forgets only departures whose own rule changed.
                 preserve_location_episodes = (
-                    previous_location_config
-                    == smart_arm_config.get("location_aware_arming", {})
+                    smart_arm_config.get("location_aware_arming", {}).get("enabled") is True
                 )
 
                 async def reload_smart_arm_runtime():
@@ -18058,9 +18344,11 @@ class AlarmConfigUpdateView(HomeAssistantView):
         }:
             manager = _get_mqtt_manager(hass)
             if manager:
-                async def reload_mqtt_runtime():
-                    await manager.async_reload()
-                    status = manager.get_status()
+                # Bound now: a later branch reuses the name `manager`, and this
+                # runs only after the whole request has been handled.
+                async def reload_mqtt_runtime(mqtt_manager=manager):
+                    await mqtt_manager.async_reload()
+                    status = mqtt_manager.get_status()
                     return {
                         "status": (
                             "partial_failure"
@@ -18091,12 +18379,16 @@ class AlarmConfigUpdateView(HomeAssistantView):
             section == "notifications"
             and isinstance(data, dict)
             and ("enabled" in data or "sensor_alerts" in data)
+        ) or (
+            section == "sensor_manager_add"
+            and isinstance(operation_result, dict)
+            and operation_result.get("alert_rule_id")
         ):
-            manager = hass.data.get(DOMAIN, {}).get("notification_manager")
-            if manager:
+            notification_manager = hass.data.get(DOMAIN, {}).get("notification_manager")
+            if notification_manager:
                 defer_post_commit(
                     request,
-                    manager.async_reload_sensor_alerts,
+                    notification_manager.async_reload_sensor_alerts,
                     name="sensor_alerts",
                     background=True,
                 )
@@ -19062,6 +19354,7 @@ class AlarmPushServicesView(HomeAssistantView):
 
     async def post(self, request):
         from .mobile_cloud_state import CloudStateError
+        from .mobile_home_firebase import FirebaseCheckError
 
         admin_err = _require_admin_session(request)
         if admin_err:
@@ -19076,14 +19369,14 @@ class AlarmPushServicesView(HomeAssistantView):
         action = str(body.get("action") or "")
         try:
             if action == "set_home_firebase":
-                await cloud.settings.set_home_firebase(body.get("service_account"), body.get("google_services"))
+                await cloud.set_home_firebase(body.get("service_account"), body.get("google_services"))
             elif action == "remove_home_firebase":
                 await cloud.settings.remove_home_firebase()
             elif action == "set_unifiedpush":
                 await cloud.settings.set_unifiedpush_allowed(body.get("allowed"))
             else:
                 return _error("push_services_action_invalid", 400)
-        except CloudStateError as error:
+        except (CloudStateError, FirebaseCheckError) as error:
             return _error(str(error), 400)
         _LOGGER.info("RUBISE push services changed: %s", action)
         return self._status(cloud)
@@ -22366,6 +22659,11 @@ class AlarmNotificationDeviceLifecyclePreviewView(HomeAssistantView):
             return _error(str(exc), 409)
         return _no_cache_json({"ok": True, "preview": preview})
 
+def _notification_test_message(severity: str) -> str:
+    """Say what kind of test this is; a phone may show it like a real alert."""
+    return f"This is only a test ({severity} level). Notifications from RUBISE reach this device."
+
+
 class AlarmNotificationDeviceTestView(HomeAssistantView):
     url = "/api/home_alarm/notifications/test_device"
     name = "api:home_alarm:notifications_test_device"
@@ -22426,14 +22724,15 @@ class AlarmNotificationDeviceTestView(HomeAssistantView):
                 return _error(f"html5_{status}", 409)
 
         event_type = "notification_action_test" if test_kind == "actionable" else "sensor_alert"
+        severity = _normalize_sensor_alert_severity_value(body.get("severity") or "emergency")
         ctx = {
             "sensor": "RUBISE Home Alarm test",
             "mode": "Test",
-            "severity": _normalize_sensor_alert_severity_value(body.get("severity") or "emergency"),
+            "severity": severity,
             "test": True,
             "force_notification_test": True,
             "notification_title": "RUBISE actionable notification test" if test_kind == "actionable" else "RUBISE Home Alarm test",
-            "notification_message": "Test the protected callback and PIN input buttons. Test input is ignored and never operates the alarm." if test_kind == "actionable" else "Critical notification override test.",
+            "notification_message": "Test the protected callback and PIN input buttons. Test input is ignored and never operates the alarm." if test_kind == "actionable" else _notification_test_message(severity),
         }
 
         from .notifications import async_send_notification, _prepare_notification_delivery
@@ -24483,7 +24782,7 @@ def _validate_mqtt_sensor_import(storage, sensors, mqtt_candidate: dict):
     for item in sensors:
         if not isinstance(item, dict) or set(item) - {"sensor_id", "sensor_name", "sensor_type", "binding", "protection"}:
             return _error("invalid_sensor_import", 400)
-        if err := _validate_mqtt_import_protection(item.get("protection"), zones):
+        if err := _validate_sensor_protection(item.get("protection"), zones):
             return err
         sensor_id = item.get("sensor_id")
         name = item.get("sensor_name")
@@ -24515,7 +24814,7 @@ def _validate_mqtt_sensor_import(storage, sensors, mqtt_candidate: dict):
     return None
 
 
-def _validate_mqtt_import_protection(protection, zones):
+def _validate_sensor_protection(protection, zones):
     """``{}`` (no zone), ``{"zone_id": <normal zone>}`` or ``{"notify": true}``."""
     if protection is None:
         return None
@@ -24537,7 +24836,7 @@ def _validate_mqtt_import_protection(protection, zones):
     return None
 
 
-def _apply_mqtt_import_protection(storage, sensors, hass=None) -> dict:
+def _apply_sensor_protection(storage, sensors, hass=None) -> dict:
     """Put new sensors in their chosen zone, or make them notify-only.
 
     Notify-only sensors (smoke, leak, CO) move to the alert-only zone, so
@@ -24545,10 +24844,14 @@ def _apply_mqtt_import_protection(storage, sensors, hass=None) -> dict:
     watches them. Sensor Alerts are switched on when they were off.
     """
     zones = storage.data.setdefault("zones", {})
+    managed = storage.data.get("sensor_manager", {}).get("sensors", {})
     assigned: dict[str, str] = {}
     notify: list[dict] = []
     for item in sensors:
         protection = item.get("protection") or {}
+        # "No zone" is a choice too: never pick a zone for this sensor later.
+        if isinstance(item.get("protection"), dict) and isinstance(managed.get(item["sensor_id"]), dict):
+            managed[item["sensor_id"]]["zone_source"] = ZONE_SOURCE_USER
         zone_id = protection.get("zone_id")
         if zone_id:
             members = zones[zone_id].setdefault("sensors", [])
@@ -24569,9 +24872,24 @@ def _apply_mqtt_import_protection(storage, sensors, hass=None) -> dict:
         if group not in groups:
             group = "security_admin"
             groups.setdefault(group, [])
+        devices = notifications.get("devices", {}) if isinstance(notifications.get("devices"), dict) else {}
+
+        def reaches_a_phone(device_ids) -> bool:
+            return any(
+                isinstance(devices.get(device_id), dict) and devices[device_id].get("enabled", True) is not False
+                for device_id in device_ids or []
+            )
+
+        reachable = reaches_a_phone(groups.get(group))
+        if group == "security_admin" and not reachable:
+            reachable = bool(security_admin_fallback_target_ids(storage.data))
+            if not reachable:
+                # Until an administrator has a phone, a smoke or leak alert
+                # would reach nobody. Tell every phone instead.
+                group, reachable = "all", reaches_a_phone(devices)
         rules = [rule for rule in sensor_alerts.get("rules", []) if isinstance(rule, dict)]
         existing_ids = {str(rule.get("id") or "") for rule in rules}
-        base_id = f"mqtt_hazard_{notify[0]['sensor_id']}"[:60]
+        base_id = f"hazard_{notify[0]['sensor_id']}"[:60]
         rule_id, counter = base_id, 2
         while rule_id in existing_ids:
             rule_id, counter = f"{base_id}_{counter}", counter + 1
@@ -24601,11 +24919,7 @@ def _apply_mqtt_import_protection(storage, sensors, hass=None) -> dict:
             affected_rule_ids={rule_id},
         )
         result["alert_rule_id"] = rule_id
-        devices = notifications.get("devices", {}) if isinstance(notifications.get("devices"), dict) else {}
-        if not any(
-            isinstance(devices.get(device_id), dict) and devices[device_id].get("enabled", True) is not False
-            for device_id in groups.get(group, []) or []
-        ) and not (group == "security_admin" and security_admin_fallback_target_ids(storage.data)):
+        if not reachable:
             result["warnings"].append("notification_targets_empty")
     storage.sync_alert_only_zone()
     storage.sync_sos_zone()
@@ -24668,7 +24982,7 @@ class AlarmMQTTSensorImportView(HomeAssistantView):
                 live = storage.get_mqtt()
                 live["enabled"] = True
                 live.setdefault("sensor_bindings", {})["enabled"] = True
-            protection = _apply_mqtt_import_protection(storage, sensors, hass)
+            protection = _apply_sensor_protection(storage, sensors, hass)
         except ValueError as exc:
             restore_configuration_snapshot(storage.data, original)
             return _error(str(exc), 400)
@@ -25703,7 +26017,9 @@ async def _build_sensor_alert_candidates(hass: HomeAssistant, storage) -> dict:
             "enabled": managed.get("enabled", True),
             "alert_only": zone_key == ALERT_ONLY_ZONE,
         }
-        if row["alert_only"] or source == "custom":
+        # Alert-only sensors stay in the group of their source; the row says
+        # they are alert-only.
+        if source == "custom":
             rows["managed"]["custom"].append(row)
         elif "rf_bridge" in source:
             rows["managed"]["rf_bridge"].append(row)
@@ -28574,7 +28890,11 @@ class AlarmESPHomeBuilderModuleView(HomeAssistantView):
                     return _error("Builder module not found", 404)
                 module = copy.deepcopy(existing)
                 module["id"] = f"esp_{uuid.uuid4().hex[:10]}"
-                module["label"] = _unique_esphome_module_label(module.get("type") or "relay", modules)
+                module["label"] = (
+                    _numbered_esphome_module_label(str(existing["label"]), modules)
+                    if str(existing.get("label") or "").strip()
+                    else _unique_esphome_module_label(module.get("type") or "relay", modules)
+                )
                 cfg = module.setdefault("config", {})
                 if module.get("type") in {"relay", "state_checker", "alarm_panel", "credential_reader"}:
                     cfg["friendly_name"] = module["label"]

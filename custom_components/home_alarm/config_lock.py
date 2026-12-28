@@ -814,12 +814,14 @@ def config_lock_policy_digest(storage) -> str:
 
 
 async def async_authorize_config_lock_secret(
-    storage, secret: str, requested_method: str, action_id: str
+    storage, secret: str, requested_method: str, action_id: str, *, find_admin_by_password=None
 ) -> dict:
     """Check one Config Lock secret with the lock's own lockout and audit.
 
     Shared by panel requests and the RUBISE app, so a secret tried from a
     phone counts against the same failure budget as one typed in the panel.
+    ``find_admin_by_password`` is given only by the app, for an administrator's
+    app password typed where the lock accepts an admin PIN.
     Returns ``ok``, ``admin_user``, ``method``, ``error`` and ``retry_after``.
     """
     cfg = storage.get_config_lock()
@@ -827,8 +829,12 @@ async def async_authorize_config_lock_secret(
     if retry_after > 0:
         return {"ok": False, "error": "config_lock_locked_out", "retry_after": retry_after}
     secret = str(secret or "")
+    password_admin = None
     if secret and len(secret) <= MAX_CONFIG_LOCK_SECRET_LENGTH:
-        await async_prime_pin(storage, secret, "admins", "config_lock", ignore_lockout=True)
+        if find_admin_by_password is not None:
+            password_admin = await find_admin_by_password(secret)
+        else:
+            await async_prime_pin(storage, secret, "admins", "config_lock", ignore_lockout=True)
         # Another wrong secret may have locked it while this one was hashed.
         cfg = storage.get_config_lock()
         retry_after = _seconds_until(cfg.get("lockout_until"))
@@ -838,7 +844,11 @@ async def async_authorize_config_lock_secret(
     admin_user = None
     authorized_method = None
     if secret and len(secret) <= MAX_CONFIG_LOCK_SECRET_LENGTH and _method_allowed(configured_method, requested_method):
-        if requested_method in {"auto", "admin_pin"}:
+        if find_admin_by_password is not None:
+            admin_user = password_admin if requested_method == "admin_pin" else None
+            if admin_user:
+                authorized_method = "admin_password"
+        elif requested_method in {"auto", "admin_pin"}:
             admin_user = storage.find_authorized_admin_by_pin(secret)
             if admin_user:
                 authorized_method = "admin_pin"

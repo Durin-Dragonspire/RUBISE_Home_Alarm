@@ -122,7 +122,9 @@ export default {
       "help": "帮助",
       "enabledLabel": "已启用",
       "disabledLabel": "已停用",
-      "typeToConfirm": "输入短语以确认"
+      "typeToConfirm": "输入短语以确认",
+      "ok": "确定",
+      "hide": "隐藏"
     },
     "errors": {
       "unexpected": "发生意外错误",
@@ -144,7 +146,16 @@ export default {
       "transitionRecovered": {
         "title": "警报转换已恢复",
         "message": "上一次的布防操作未完成，警报已恢复为撤防状态。"
-      }
+      },
+      "adminPinNotEntered": "未保存。此更改需要管理员 PIN。",
+      "adminPinWrong": "未保存。管理员 PIN错误。",
+      "door_side_unknown": "RUBISE 没有清楚地收到门的信号。请开门或关门一次，然后重新回答。",
+      "integrated_rf_bridge_disabled": "RF Bridge 已关闭。请在 RF Bridge 设置中开启。",
+      "notifications_disabled": "通知已关闭。请在“通知”中开启。",
+      "notification_device_disabled": "此设备尚未接收 RUBISE 警报。请先启用它。",
+      "no_enabled_notification_targets": "尚未有设备启用通知。",
+      "pin_already_in_use": "此 PIN 已被使用。请选择其他 PIN。",
+      "invalid_pin_format": "PIN 为 4 至 10 位数字。"
     },
     "overview": {
       "currentState": "当前状态",
@@ -593,6 +604,14 @@ export default {
             "title": "{{count}}个摄像头检测输入不可用",
             "impact": "受影响的摄像头警报或提醒通道无法报告新的检测。",
             "description": "已配置的摄像头检测实体在 Home Assistant 中缺失或不可用。"
+          },
+          "noProtectingSensors": {
+            "title": "没有传感器在保护您的家",
+            "description": "您有传感器，但没有任何已启用的布防模式使用它们。",
+            "impact": "在某个模式监视包含传感器的区域之前，布防不会检测到任何情况。"
+          },
+          "sensorAlertsNoPhone": {
+            "description": "没有通知对象的提醒规则：{{count}}条。"
           }
         },
         "details": "详情（{{count}}）",
@@ -670,7 +689,8 @@ export default {
         "credentialUpdateFailed": "更新凭据失败",
         "credentialRemoveFailed": "移除凭据失败",
         "credentialCancelFailed": "取消录入失败",
-        "fingerprint_slot_in_use": "此槽位现由另一枚指纹使用。请删除这枚指纹，然后重新录入手指。"
+        "fingerprint_slot_in_use": "此槽位现由另一枚指纹使用。请删除这枚指纹，然后重新录入手指。",
+        "enrollment_active": "另一项录入仍在进行。请先取消它，或等待其结束。"
       },
       "lockout": {
         "enable": "启用锁定",
@@ -855,7 +875,9 @@ export default {
           "sensor_error": "指纹传感器拒绝了录入操作。请检查其连接并重试。",
           "image_too_messy": "指纹图像过于模糊。请清洁传感器，重新放置手指，然后重试。",
           "invalid_slot": "模块拒绝了所选的指纹槽位。请刷新已保存槽位清单后重试。",
-          "scans_do_not_match": "两次指纹扫描不匹配。未录入任何内容；请用同一根手指重试，并在两次扫描之间重新放置手指。"
+          "scans_do_not_match": "两次指纹扫描不匹配。未录入任何内容；请用同一根手指重试，并在两次扫描之间重新放置手指。",
+          "wrong_reader_named": "这次扫描来自“{{reader}}”。请在所选读卡器上扫描，或取消后改选“{{reader}}”。",
+          "wrong_reader_disabled": "这次扫描来自已关闭的“{{reader}}”。请先取消，在“读卡器绑定”中启用“{{reader}}”，再重新录入并选择它。"
         },
         "tagVerified": "标签已验证——已采集 2/2 次匹配扫描。",
         "waitingForConfirmation": "等待管理员确认。",
@@ -1215,7 +1237,9 @@ export default {
         "safeguardTurnOn": "开启家庭保护措施",
         "safeguardTurnOff": "关闭家庭保护措施",
         "safeguardOffWarning": "关闭保护措施后，将所有人标记为缺席意味着警报响起时没有人会收到通知。"
-      }
+      },
+      "pinRule": "PIN 为 4 至 10 位数字。",
+      "guestCannotDisarm": "访客可以布防，但不能撤防。如果对方需要在警报开启时进入，请选择“用户”。"
     },
     "modes": {
       "title": "模式",
@@ -1461,7 +1485,7 @@ export default {
       "sensorPickerHelp": "选择此区域保护的传感器。一个传感器可以属于多个普通区域。",
       "subtitle": "将警报传感器整理成清晰的防护区域，并查看每个区域如何参与布防模式。",
       "membershipWarning": "更改成员会影响使用此区域的{{count}}种已启用模式。保存后请检查它们的防护。",
-      "unassignedWarning": "这些传感器没有通过普通区域受到保护。在依赖布防模式之前，请先分配它们。",
+      "unassignedWarning": "这些传感器没有区域，因此在每种布防模式下都会计入。请为每个传感器选择一个区域。",
       "overlapReview": {
         "back": "返回",
         "memberships": "区域：{{zones}}",
@@ -1476,7 +1500,15 @@ export default {
       "alsoBelongsTo": "同时属于{{zones}}",
       "sensorCount_one": "{{count}}个传感器",
       "unassignedDescription_one": "{{count}}个传感器不在任何区域中",
-      "modeCount_one": "{{count}}种活动模式"
+      "modeCount_one": "{{count}}种活动模式",
+      "chooseZone": "选择区域",
+      "elsewhere": {
+        "updated": "此区域刚刚在别处被更改。这些更改现在也显示在这里。",
+        "conflict": "以下内容也在别处被更改：{{changes}}。保存后将保留您的版本。",
+        "deleted": "此区域已在别处被删除。请关闭此窗口以继续。"
+      },
+      "alertOnlyMember": "目前仅提醒：它会发送通知，但不会触发警报。勾选后会移到此区域。",
+      "zoneNameTaken": "已存在名为“{{name}}”的区域。请选择其他名称。"
     },
     "sensorTypes": {
       "door": "门",
@@ -1638,7 +1670,8 @@ export default {
         "presetHealth": "引导设置也会设置：{{fields}}。",
         "supervisionHoursHelp": "当这么长时间没有任何消息到达时，将传感器标记为静默并发出通知。0 或留空则关闭。",
         "autoClearSecondsHelp": "适用于仅在被触发时才上报的传感器：经过此时间后返回正常。如果传感器自己上报正常值，则忽略此项。",
-        "retriggerSecondsHelp": "在此窗口内重复的同一活动消息只算一次事件。适用于多次发送其代码的 RF 传感器。"
+        "retriggerSecondsHelp": "在此窗口内重复的同一活动消息只算一次事件。适用于多次发送其代码的 RF 传感器。",
+        "entityMissing": "Home Assistant 中没有名为 {{entity}} 的实体。请检查拼写。在该实体存在之前，此传感器不会提供任何保护。"
       },
       "dialogs": {
         "injectEvent": "注入事件",
@@ -2529,7 +2562,7 @@ export default {
           "enabled": "已启用的规则",
           "user_disabled": "已被用户停用",
           "needs_attention": "需要关注／手动修复",
-          "temporarily_suspended": "因已移除的设备而暂时挂起"
+          "temporarily_suspended": "暂时挂起"
         },
         "badges": {
           "needsAttention": "需要关注",
@@ -2542,8 +2575,9 @@ export default {
           "enabled": "这些规则预期会运行，且没有已移除设备依赖造成的阻碍。",
           "user_disabled": "这些规则已被管理员停用，且绝不会自动启用。",
           "needs_attention": "恢复已不再安全或不可能。启用规则之前，请先审核并保存有效的替代目标。",
-          "temporarily_suspended": "这些预期已启用的规则目前无法解析出可用的通知目标。请恢复并启用已移除的设备，或编辑目标。"
-        }
+          "temporarily_suspended": "这些规则已开启，但目前无法发送任何内容。每条规则都会说明它在等待什么。"
+        },
+        "noPhone": "不会通知任何人。请在“设备”中开启一部手机，或编辑规则并选择要通知的人。"
       },
       "alertSentCount": "测试提醒已被{{count}}个目标接受。",
       "testPartial": "测试提醒已被{{accepted}}个目标接受；{{failed}}个目标失败。",
@@ -2667,7 +2701,8 @@ export default {
           "addManualAlarmSensor": "添加手动警报传感器",
           "manageInMqttManager": "在 MQTT 管理器中管理",
           "manageInRfBridge": "在 RF Bridge 中管理"
-        }
+        },
+        "typesHelp": "这些类型是什么意思？"
       },
       "eventSources": {
         "title": "事件源",
@@ -4960,7 +4995,7 @@ export default {
       },
       "pushServices": {
         "title": "推送服务",
-        "description": "当 RUBISE 未连接到 Home Assistant 时，云端提醒如何送达手机。每部手机在“设置”>“送达”下进行选择。无论由哪种服务传送，提醒都经过端到端加密。",
+        "description": "当 RUBISE 未连接到 Home Assistant 时，云端提醒如何送达手机。每部手机在“设置”>“高级”>“送达就绪状态”>“推送服务”下进行选择。无论由哪种服务传送，提醒都经过端到端加密。",
         "saved": "已保存。手机现在可以选择此家庭的 Firebase 项目。",
         "removed": "已移除。使用它的手机会回退到“仅本地”，直到它们选择另一种服务。",
         "updated": "已更新。",
@@ -4993,6 +5028,8 @@ export default {
           "projectMismatch": "这两个文件属于不同的 Firebase 项目。",
           "keyInvalid": "这不是 Firebase 服务账号密钥文件。",
           "clientInvalid": "该 google-services.json 中没有 eu.rubise.homealarm 的 Android 应用。",
+          "keyRefused": "Google 拒绝了此密钥。请检查它是否仍然有效，并且可以通过 Firebase Cloud Messaging 发送。",
+          "googleUnreachable": "Google 无法检查此密钥，因此未作任何更改。请检查 Home Assistant 的互联网连接，然后重试。",
           "failed": "无法更改推送服务。请重试。",
           "filesRequired": "请选择这两个文件。",
           "fileTooLarge": "这些文件的大小绝不会超过 64 KB。",
@@ -5137,7 +5174,7 @@ export default {
         },
         "noWarnings": "没有 RF Bridge 传感器警告。",
         "warningGroups": {
-          "mappingPending": "映射待处理",
+          "mappingPending": "尚不清楚开/关",
           "modeBlocked": "模式被阻止",
           "suppressed": "已抑制",
           "needsReview": "需要审核",
@@ -5292,9 +5329,9 @@ export default {
         "mappingSource": "映射来源",
         "transitions": "转换",
         "longIdleResolutions": "长时间空闲的解析",
-        "bucketA": "分组 A",
+        "bucketA": "信号 A",
         "bucketAHelp": "当前状态分组 A",
-        "bucketB": "分组 B",
+        "bucketB": "信号 B",
         "bucketBHelp": "当前状态分组 B",
         "seedBucketA": "分组 A 种子",
         "seedBucketAHelp": "初始的 A 侧配对种子",
@@ -5376,7 +5413,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "映射待处理",
+          "label": "尚不清楚开/关",
           "description": "此传感器仍需要审核，RUBISE 才能完全分类其 RF 活动。",
           "effect": "该传感器可能已被识别，但部分行为可能尚未受到信任。",
           "recommendedAction": "请打开“传感器”并查看传感器映射。"
@@ -5447,7 +5484,7 @@ export default {
       },
       "warningFilters": {
         "override": "覆盖",
-        "mapping_pending": "映射待处理",
+        "mapping_pending": "尚不清楚开/关",
         "suppressed": "已抑制",
         "mode_blocked": "模式被阻止",
         "unresolved": "未解决",
@@ -5611,7 +5648,20 @@ export default {
           "saveAsRemoteAnyway": "仍然保存为遥控器／按钮"
         },
         "lastPendingConfirmation": "上次配对已准备好确认：{{reason}}",
-        "sharedCodesWarning": "也被另一个传感器使用：{{codes}}。这些码绝不会触发此传感器。"
+        "sharedCodesWarning": "也被另一个传感器使用：{{codes}}。这些码绝不会触发此传感器。",
+        "openSettings": "打开 RF 设置",
+        "signalsHeard": "收到的信号：{{count}}",
+        "failure": {
+          "noSignal": "RUBISE 没有收到信号。请检查 RF 模块是否在线，将传感器移近后重试。",
+          "tooFew": "RUBISE 没有收到足够清晰的信号。请每隔几秒触发传感器一次，共 3 或 4 次，然后重试。"
+        },
+        "doorNow": {
+          "question": "门现在是开着还是关着？",
+          "help": "这样 RUBISE 就知道哪个信号表示打开，关门就不会被当成开门。",
+          "notSure": "不确定",
+          "savedOpen": "已保存：门开着。",
+          "savedClosed": "已保存：门关着。"
+        }
       },
       "actions": {
         "startPairing": "开始配对",
@@ -5834,7 +5884,7 @@ export default {
           "diagnostics": {
             "title": "诊断和警告",
             "points": {
-              "1": "映射待处理和无触发锚点表示学习不完整。",
+              "1": "“尚不清楚开/关”和无触发锚点表示学习不完整。",
               "2": "模式被阻止表示识别成功，但警报策略阻止了触发。",
               "3": "已抑制通常表示重复的突发或不触发的伴随流量。",
               "4": "需要审核、异常和码证据需要人工审慎地解读。",
@@ -5859,7 +5909,7 @@ export default {
             "summary": "门状态需要可信的方向性证据。",
             "points": {
               "1": "在配对期间进行有意的打开和关闭循环，并避免移动其他 RF 设备。",
-              "2": "映射待处理表示归属已存在，但方向含义仍不确定。",
+              "2": "“尚不清楚开/关”表示 RUBISE 能识别该传感器，但不知道哪个信号表示打开。",
               "3": "请勿根据单次观察手动强制指定状态映射。",
               "4": "在依赖打开／关闭历史之前，请在实时活动中测试这两种转换。"
             },
@@ -6854,7 +6904,87 @@ export default {
         "visualGuideDisplayBusSensor": "显示屏总线以及当前在生成器中分配的传感器 LED 输出的可视化指南。",
         "visualGuideEsp32RelayBoard": "ESP32 继电器和射频接收器接线的可视化指南。",
         "wakeDisplayShowState": "唤醒显示屏 / 显示状态",
+        "wiringBoardPins": "开发板上的引脚",
+        "wiringBoardPinsHelp": "数一数开发板两侧的引脚，然后在这里选择相同的数量。",
+        "wiringBuiltInScreen": "已内置在开发板上，无需连接。",
+        "wiringChoiceCaution": "{{net}}，ESP32自身也在使用",
+        "wiringChoiceSwap": "{{net}}，与{{pin}}互换",
+        "wiringChoosePin": "选择引脚",
+        "wiringClear": "清除勾选",
+        "wiringFit": "适应窗口",
+        "wiringFixAll": "全部修复",
+        "wiringFixMove": "移动到{{pins}}",
+        "wiringFixScreen": "使用这些引脚",
+        "wiringFixUse": "使用{{pins}}",
+        "wiringGenericBoard": "RUBISE不知道这块开发板的引脚位置，因此只列出正在使用的引脚。请以开发板上印刷的名称为准。",
+        "wiringIntro": "指向导线、引脚或元件即可查看它的连接。每接好一根就打一个勾。",
+        "wiringIssueBoot": "ESP32启动时还会检查这些引脚：{{pins}}。如果全部接好后开发板无法启动，请把其中一个移到别的引脚。",
+        "wiringIssueBuiltIn": "这块开发板的屏幕接在固定引脚上，因此设置必须一致：{{pins}}。",
+        "wiringIssueConflict": "{{pin}}被重复使用：{{parts}}。",
+        "wiringIssueConsole": "USB连接也会使用这些引脚：{{pins}}。如果上面接有东西，通过USB上传可能会失败。",
+        "wiringIssueFlash": "{{pin}}由ESP32自身的存储器占用，无法使用。",
+        "wiringIssueInputOnly": "{{pin}}只能读取信号，无法驱动{{parts}}。",
+        "wiringIssueMissing": "{{pin}}还没有引脚。",
+        "wiringIssueNoPull": "{{pin}}在ESP32内部没有上拉或下拉电阻，因此{{parts}}需要手动加一个。",
+        "wiringIssueNotOnBoard": "{{pin}}不在这块开发板的引脚之中。",
+        "wiringIssueOctal": "带扩展内存的开发板（模块名称以R8或R16结尾）会占用这些引脚：{{pins}}。在这些引脚上接线之前，请先核对开发板。",
+        "wiringMove": "{{pin}}当前接在{{net}}。选择一个亮起的引脚即可移动。绿色引脚空闲。橙色引脚已被另一根导线占用，选择后两者互换位置；或者在ESP32上另有用途。",
+        "wiringMoveMissing": "{{pin}}还没有引脚。请选择一个亮起的引脚。",
+        "wiringMoveNone": "这块开发板上没有其他适合{{pin}}的引脚。",
+        "wiringMoveTo": "移动到",
+        "wiringNeedBaseResistor": "1 kΩ电阻，用于晶体管",
+        "wiringNeedBreadboard": "面包板，或用于焊接的电路板",
+        "wiringNeedButton": "按钮",
+        "wiringNeedBuzzer3": "有源蜂鸣器，3.3 V",
+        "wiringNeedBuzzer5": "有源蜂鸣器，5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "220–330 Ω电阻，用于LED",
+        "wiringNeedPullResistor": "10 kΩ电阻，用于没有内部电阻的引脚",
+        "wiringNeedRgbAnode": "RGB LED，共阳极",
+        "wiringNeedRgbCathode": "RGB LED，共阴极",
+        "wiringNeedTransistor": "NPN晶体管，例如BC547或2N2222",
+        "wiringNeedUsb": "能传输数据而不仅是供电的USB数据线",
+        "wiringNeedWires": "跳线，最好多备几根",
+        "wiringNeeds": "需要准备",
+        "wiringNoFreePin": "没有空闲的引脚了。请关闭一个元件，或使用引脚更多的开发板。",
+        "wiringNotConnected": "未连接",
+        "wiringPinCount": "{{count}}个引脚",
+        "wiringPlaceLeft": "开发板左侧，从天线一端数第{{hole}}个引脚",
+        "wiringPlaceLeftInner": "左侧内排，从天线一端数第{{hole}}个引脚",
+        "wiringPlaceRight": "开发板右侧，从天线一端数第{{hole}}个引脚",
+        "wiringPlaceRightInner": "右侧内排，从天线一端数第{{hole}}个引脚",
         "wiringPreview": "接线预览",
+        "wiringPrint": "打印",
+        "wiringPrintCheck": "连接之前请先检查",
+        "wiringPrintPart": "元件",
+        "wiringPrintPin": "元件上的引脚",
+        "wiringPrintPlace": "位置",
+        "wiringPrintProblems": "连接之前请先解决这些问题",
+        "wiringPrintTarget": "连接到",
+        "wiringPrintWires": "连接",
+        "wiringProgress": "已连接{{done}}/{{total}}",
+        "wiringRail": "{{net}}电源轨",
+        "wiringRailHint": "电源轨是面包板上的一整条长排，或一个小接线端子。由开发板引出一根导线为它供电，所有需要{{net}}的元件都接到这里。",
+        "wiringRails": "电源轨",
+        "wiringResistor": "每种颜色串联一个220–330 Ω电阻",
+        "wiringSave": "保存图片",
+        "wiringStepBack": "返回",
+        "wiringStepCount": "第{{step}}根导线，共{{total}}根",
+        "wiringStepDone": "完成，下一根",
+        "wiringStepPower": "连接导线时，请让开发板保持断电。",
+        "wiringStepSkip": "跳过",
+        "wiringSteps": "逐步接线",
+        "wiringStepsFinished": "全部连接完成",
+        "wiringStepsFinishedHelp": "给开发板通电前，请再次确认没有任何3V3或5V导线碰到GND。",
+        "wiringStepsLeave": "显示全部",
+        "wiringTick": "{{part}}：{{pin}}接到{{target}}",
+        "wiringTransistor": "使用NPN晶体管，例如BC547或2N2222。不同型号的引脚顺序（C、B、E）不同，请核对手中的型号。",
+        "wiringUartCross": "模块与开发板之间的TX和RX需要交叉连接",
+        "wiringVoltageChoice": "请检查模块：有些需要3.3 V，有些需要5 V。",
+        "wiringWhichBoard": "你的开发板",
+        "wiringWhichBoardHelp": "使用此ID的开发板有多种外形。请选择与手中开发板相似的一种。",
+        "wiringZoomIn": "放大",
+        "wiringZoomOut": "缩小",
         "writePlainValuesYaml": "将简单值写入 YAML",
         "writtenDirectlyMainYaml": "直接写入主 YAML。",
         "writtenDirectlyMainYamlMust": "直接写入主 YAML。至少需要 8 个字符。",
@@ -7756,7 +7886,8 @@ export default {
             "high": "高优先级",
             "app_default": "应用默认"
           }
-        }
+        },
+        "textFallback": "如果此事件没有自己的文本，则使用你为“{{event}}”编写的文本。"
       },
       "messageEvents": {
         "alarmTriggered": "警报已触发",
@@ -8978,7 +9109,7 @@ export default {
           "sensors": "在你触发每个传感器时，设置向导会进行监听。",
           "haMqtt": "请在“设置”→“设备与服务”中添加 MQTT 集成。",
           "broker": "请检查 broker 是否正在运行，以及 MQTT 集成能否登录。",
-          "zones": "没有区域的传感器会在每种布防模式下计入，且没有撤防时间。"
+          "zones": "没有区域的传感器会在每种布防模式下计入。"
         },
         "description": "只需几步，即可从没有 MQTT 到拥有保护你家的传感器。"
       }
@@ -9208,6 +9339,7 @@ export default {
           "label": "卡片主题",
           "description": "选择“概览”警报卡片使用的配色风格。",
           "options": {
+            "merlot": "梅洛红",
             "rubise": "RUBISE",
             "blue": "蓝色",
             "noir": "黑夜",
@@ -9639,7 +9771,9 @@ export default {
           "acknowledgeThenClear": "先确认，第二次输入时解除"
         },
         "newIncidentControlPin": "新的 SOS 事件控制 PIN",
-        "adminPinDialogHelp": "请输入现有的管理员 PIN，以授权此次紧急 PIN 更改。"
+        "adminPinDialogHelp": "请输入现有的管理员 PIN，以授权此次紧急 PIN 更改。",
+        "defaultPinChanged": "默认 PIN 已更改。",
+        "offWarning": "SOS／胁迫已关闭，因此这些 PIN 目前不起作用。"
       },
       "notifications": {
         "title": "通知和升级",
@@ -10233,8 +10367,8 @@ export default {
           "camerasEmpty": "尚无受管摄像头。"
         },
         "sensorsGuide": {
-          "title": "传感器是受管的注册表",
-          "description": "每个警报输入最终都会成为受管传感器。不同的选项卡以不同方式创建这些传感器。",
+          "title": "添加您的传感器",
+          "description": "警报只对您添加的传感器作出反应。请选择您的传感器来自哪里。",
           "pathsTitle": "传感器的来源",
           "assignReminder": "传感器创建之后，请将它们分配到区域，并确认在家布防／离家布防覆盖了这些区域。",
           "paths": {
@@ -11189,7 +11323,7 @@ export default {
             "bullet3": "传感器提醒和仅提醒的来源，与常规的区域触发评估是分开的。",
             "body2": "区域名称是给人看的；当你重命名现有区域时，RUBISE 会保留一个稳定的内部区域键。",
             "bullet1": "请使用与保护行为相符的区域，例如“入口”、“外围”、“室内”，或某个楼层或区域。",
-            "body": "区域会将受管的警报传感器分组，使每种模式都可以启用该分组并应用一项时间策略。一个传感器一次只能属于一个命名区域。"
+            "body": "区域会将受管的警报传感器分组，使每种模式都可以启用该分组并应用一项时间策略。一个传感器可以属于多个命名区域。"
           },
           "troubleshooting": {
             "title": "故障排除",
@@ -11203,14 +11337,14 @@ export default {
           "unassigned": {
             "title": "未分配的传感器",
             "bullet1": "每种模式都可以独立地保护或忽略“未分配”。",
-            "bullet2": "删除命名区域，会自动将其原有的传感器移入“未分配”。",
+            "bullet2": "删除命名区域后，其中没有其他区域的传感器会自动移入“未分配”。",
             "bullet3": "新传感器会一直保持“未分配”，直到你有意将它们放入命名区域。",
             "warning": "请勿假定未分配的传感器会被忽略。默认的模式策略可能会保护“未分配”。",
             "body": "“未分配”是由不属于任何命名区域的受管传感器所组成的、计算得出的分组。它不是可以重命名或删除的已存储区域。"
           },
           "testing": {
             "title": "安全地测试区域的更改",
-            "bullet1": "展开每个区域，并确认每个传感器恰好出现一次。",
+            "bullet1": "展开每个区域，并确认其中包含您预期的传感器。",
             "bullet3": "打开每一种已启用的模式，并确认活动区域和每个区域的延迟。",
             "bullet2": "请检查“未分配”列表中，是否有因删除或不完整的编辑而被移入的传感器。",
             "bullet4": "对一个受控的测试模式布防，并为每个更改过的区域，激活一个有代表性的传感器。",
@@ -11219,18 +11353,18 @@ export default {
           },
           "membership": {
             "title": "添加、重命名、移动和删除",
-            "bullet3": "删除会移除该命名区域，并让其传感器变为“未分配”。",
+            "bullet3": "删除会移除该命名区域。没有其他区域的传感器将变为“未分配”。",
             "bullet1": "重命名会保留现有的内部区域键和传感器成员。",
             "bullet4": "删除区域不会删除其传感器或其活动历史。",
             "bullet2": "移动传感器会改变适用于之后事件的区域策略和每个区域的延迟。",
             "warning": "目前的删除不会自动改写每一个已保存的模式延迟引用。删除之后，请检查并保存受影响的模式。",
-            "body": "添加或编辑区域会占用所选的传感器。如果所选的传感器原本属于另一个区域，RUBISE 会将其从旧区域中移除，以保持“一个传感器对应一个区域”的成员关系。"
+            "body": "添加或编辑区域时，您可以决定它包含哪些传感器。所选的传感器也会继续留在其所属的其他命名区域中。"
           },
           "modeImpact": {
             "title": "区域的更改如何影响模式",
             "bullet3": "重命名的区域会保留其策略，因为内部键没有变化。",
             "bullet2": "没有明确的旧模式设置的新建区域，会被视为处于活动状态。",
-            "bullet4": "已删除的区域会从“区域”界面中消失；其传感器遵循“未分配”的策略。",
+            "bullet4": "已删除的区域会从“区域”界面中消失；其中没有其他区域的传感器遵循“未分配”的策略。",
             "bullet1": "移到另一个区域的传感器，会立即遵循目标区域的模式策略。",
             "example": "示例：如果“入口”有延迟覆盖，将室内移动传感器移入“入口”，可以让它在离家模式下拥有进入延迟。",
             "body": "模式按稳定的区域键，存储活动区域的选择和可选的延迟。因此，更改成员可能会改变保护，而模式卡片本身不会变化。"
@@ -12581,8 +12715,8 @@ export default {
         "suggested": "建议",
         "notify": "随时通知我",
         "noAlarmType": "按钮和遥控器绝不会触发警报；请在“配方”中使用它们。",
-        "noneHelp": "不推荐：该传感器在每种布防模式下都会计入，且没有撤防时间。",
-        "noneWarning": "没有区域时，此传感器在每种布防模式下都处于活动状态，且没有进入延迟：{{summary}}。",
+        "noneHelp": "不推荐：该传感器在每种布防模式下都会计入，并使用各模式自己的进入延迟。",
+        "noneWarning": "没有区域时，此传感器在每种布防模式下都处于活动状态：{{summary}}。",
         "noTargets": "{{group}}中还没有人，因此通知将无处可去。请在“通知”中添加一部手机。",
         "notifyHelp": "绝不会响起警报。每当触发时（无论是否布防），都会向{{group}}发送通知。",
         "introHazard": "烟雾、漏水和 CO 传感器通常会随时通知你，而不是触发防盗警报。",
@@ -12593,7 +12727,9 @@ export default {
       "off": "关",
       "instant": "立即",
       "delay": "{{seconds}}秒内撤防",
-      "unassignedWarning": "没有区域：在每种布防模式下都处于活动状态，且没有撤防时间。请在“区域”中选择一个区域。"
+      "unassignedWarning": "没有区域：在每种布防模式下都处于活动状态，并使用各模式自己的延迟。请在“区域”中选择一个区域。",
+      "autoZone": "{{sensor}} 首次上报时，RUBISE 将其放入了“{{zone}}”区域。",
+      "changeZone": "更改区域"
     }
   },
   "history": {
@@ -13152,8 +13288,8 @@ export default {
       "message": "经过{{duration_text}}后，SOS／胁迫事件仍在进行。"
     },
     "duress_escalation": {
-      "title": "胁迫升级",
-      "message": "经过{{duration_text}}后，胁迫事件仍在进行。"
+      "title": "SOS 升级",
+      "message": "经过{{duration_text}}后，SOS／胁迫事件仍在进行。"
     },
     "alarm_triggered_actionable": {
       "title": "🚨 警报已触发",
@@ -13164,7 +13300,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "胁迫事件进行中",
+      "title": "SOS 紧急情况进行中",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13220,11 +13356,11 @@ export default {
       "message": "事件 {{incident_id}} 已持续{{duration_text}}。"
     },
     "duress_still_active_reminder": {
-      "title": "胁迫事件仍在进行",
+      "title": "SOS 事件仍在进行",
       "message": "事件 {{incident_id}} 已持续{{duration_text}}。"
     },
     "duress_still_active_reminder_actionable": {
-      "title": "胁迫事件仍在进行",
+      "title": "SOS 事件仍在进行",
       "message": "事件 {{incident_id}} 已持续{{duration_text}}。"
     },
     "entry_delay_started": {

@@ -2307,6 +2307,9 @@ class SmartArmTriggerManager:
             if not preserve_episodes:
                 runtime["episode"] = None
                 self._location_arm_offers.pop(profile_id, None)
+            elif not self._episode_matches_rule(runtime.get("episode"), profile):
+                runtime["episode"] = None
+                runtime["last_reset_reason"] = "profile_changed"
             reliability = runtime.setdefault("reliability", {})
             if isinstance(reliability.get("pending_request"), dict):
                 reliability["last_result"] = {
@@ -2317,6 +2320,15 @@ class SmartArmTriggerManager:
                 }
                 reliability["pending_request"] = None
             runtime["baseline_at"] = dt_util.utcnow().isoformat(timespec="seconds")
+
+    def _episode_matches_rule(self, episode, profile: dict | None) -> bool:
+        """Whether a departure started under the rule as it is now.
+
+        A saved rule counts at once, but its reload waits for the disk. Someone
+        who leaves in between starts a departure that the reload must keep.
+        """
+        digest = episode.get("rule_digest") if isinstance(episode, dict) else None
+        return not digest or (profile is not None and digest == self._location_rule_digest(profile))
 
     def _restore_location_episode_handles(self) -> None:
         """Restore unchanged Phone Departure grace timers after a config reload."""
@@ -2476,6 +2488,10 @@ class SmartArmTriggerManager:
         """Reload while keeping unrelated departures, resetting only edited rules."""
         for profile_id in changed_profile_ids:
             runtime = self._location_runtime.get(profile_id)
+            episode = runtime.get("episode") if isinstance(runtime, dict) else None
+            if (isinstance(episode, dict) and episode.get("rule_digest")
+                    and self._episode_matches_rule(episode, self._get_location_profile(profile_id))):
+                continue  # Someone left after the edit; the reload restores the timer.
             if isinstance(runtime, dict):
                 runtime["episode"] = None
                 runtime["last_reset_reason"] = "profile_changed"
@@ -4439,6 +4455,7 @@ class SmartArmTriggerManager:
             "suppressed": False,
             "trigger_source": trigger_source,
             "wifi_departed_at": runtime.get("wifi_departed_at") if trigger_source == "wifi" else None,
+            "rule_digest": self._location_rule_digest(profile),
         }
         trigger_fix_at = self._location_fix_report_time(trigger_entity, self._presence_state_object(trigger_entity))
         episode["trigger_fix_at"] = trigger_fix_at.isoformat() if trigger_fix_at else None

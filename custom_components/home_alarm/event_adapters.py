@@ -119,6 +119,16 @@ class EventAdapterManager:
             self._last_real_states[key] = new_state.state
         return previous
 
+    def rename_entity(self, old: str, new: str) -> None:
+        """Carry the last known state over to an entity's new ID.
+
+        Home Assistant removes and re-adds a renamed entity, so its next report
+        has no previous state. Without this, an already open door would look
+        like a new activation.
+        """
+        for key in [key for key in self._last_real_states if key[2] == old]:
+            self._last_real_states[(key[0], key[1], new)] = self._last_real_states.pop(key)
+
     def _sensor_guard(self, sensor_id: str):
         """Return the check that keeps a waiting event tied to its sensor.
 

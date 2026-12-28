@@ -2090,7 +2090,7 @@ export default {
         "sections": {
           "overview": {
             "title": "What zones do",
-            "body": "A zone groups managed alarm sensors so each mode can enable the group and apply one timing policy. A sensor can belong to only one named zone at a time.",
+            "body": "A zone groups managed alarm sensors so each mode can enable the group and apply one timing policy. A sensor can belong to more than one named zone.",
             "body2": "Zone names are for people; RUBISE keeps a stable internal zone key when you rename an existing zone.",
             "bullet1": "Use zones that match protection behavior, such as Entrance, Perimeter, Interior, or a floor or area.",
             "bullet2": "A zone can be empty while devices are being planned or replaced.",
@@ -2100,16 +2100,16 @@ export default {
             "title": "Unassigned sensors",
             "body": "Unassigned is the calculated group of managed sensors that do not belong to any named zone. It is not a stored zone that can be renamed or deleted.",
             "bullet1": "Each mode can protect or ignore Unassigned independently.",
-            "bullet2": "Deleting a named zone moves its former sensors into Unassigned automatically.",
+            "bullet2": "When a named zone is deleted, its sensors with no other zone become Unassigned automatically.",
             "bullet3": "New sensors remain Unassigned until you deliberately place them in a named zone.",
             "warning": "Do not assume an unassigned sensor is ignored. The default mode policy may protect Unassigned."
           },
           "membership": {
             "title": "Add, rename, move, and delete",
-            "body": "Adding or editing a zone claims the selected sensors. If a selected sensor belonged to another zone, RUBISE removes it from the old zone so one-sensor-one-zone membership is preserved.",
+            "body": "Adding or editing a zone sets which sensors it contains. Selected sensors also stay in any other named zones they belong to.",
             "bullet1": "Renaming keeps the existing internal zone key and sensor membership.",
             "bullet2": "Moving a sensor changes which zone policy and per-zone delay apply to future events.",
-            "bullet3": "Deleting removes the named zone and leaves its sensors Unassigned.",
+            "bullet3": "Deleting removes the named zone. Sensors with no other zone become Unassigned.",
             "bullet4": "Deleting a zone does not delete its sensors or their activity history.",
             "warning": "Current deletion does not automatically rewrite every saved mode delay reference. Review and save affected modes after deletion."
           },
@@ -2119,7 +2119,7 @@ export default {
             "bullet1": "A sensor moved to another zone immediately follows the destination zone's mode policy.",
             "bullet2": "A newly created zone without an explicit older mode setting is treated as active.",
             "bullet3": "A renamed zone keeps its policy because the internal key is unchanged.",
-            "bullet4": "A deleted zone disappears from the Zones UI; its sensors follow Unassigned policy.",
+            "bullet4": "A deleted zone disappears from the Zones UI; its sensors with no other zone follow Unassigned policy.",
             "example": "Example: moving an interior motion sensor into Entrance can give it an entry delay in Away mode if Entrance has a delayed override."
           },
           "behavior": {
@@ -2143,7 +2143,7 @@ export default {
           "testing": {
             "title": "Test zone changes safely",
             "body": "After editing zones, verify the resulting policy from both the Zones and Modes pages before arming normally.",
-            "bullet1": "Expand each zone and confirm every sensor appears exactly once.",
+            "bullet1": "Expand each zone and confirm it contains the sensors you expect.",
             "bullet2": "Check the Unassigned list for sensors moved by a deletion or incomplete edit.",
             "bullet3": "Open every enabled mode and confirm active zones and per-zone delays.",
             "bullet4": "Arm a controlled test mode and activate one representative sensor per changed zone.",
@@ -2245,7 +2245,9 @@ export default {
       },
       "enabledLabel": "On watch",
       "disabledLabel": "In the brig",
-      "typeToConfirm": "Type the magic words"
+      "typeToConfirm": "Type the magic words",
+      "ok": "Got it",
+      "hide": "Stow away"
     },
     "settingsSave": {
       "saved": "Buried",
@@ -2371,7 +2373,16 @@ export default {
       "transitionRecovered": {
         "title": "Alarm hiccup sorted",
         "message": "The last arming got stuck, so the alarm is Disarmed again."
-      }
+      },
+      "adminPinNotEntered": "Not saved. This change needs an admin PIN.",
+      "adminPinWrong": "Not saved. That admin PIN be wrong.",
+      "door_side_unknown": "RUBISE didn't hear the door clearly. Open or shut it once, then answer again.",
+      "integrated_rf_bridge_disabled": "RF Bridge be off. Turn it on in RF Bridge setup.",
+      "notifications_disabled": "Parrot Mail be turned off. Turn it on in Parrot Mail.",
+      "notification_device_disabled": "This device gets no RUBISE alerts yet. Enable it first.",
+      "no_enabled_notification_targets": "No device be enabled for Parrot Mail yet.",
+      "pin_already_in_use": "That PIN be taken already. Pick another.",
+      "invalid_pin_format": "A PIN has 4 to 10 digits."
     },
     "overview": {
       "currentState": "How she sails",
@@ -2797,6 +2808,14 @@ export default {
             "title": "A health check failed",
             "description": "One part couldn't work out its health.",
             "impact": "Other results hold, but this part's state is a mystery."
+          },
+          "noProtectingSensors": {
+            "title": "No snitch guards yer home",
+            "description": "Ye have snitches, but no enabled arm mode uses any of 'em.",
+            "impact": "Armin' won't spot a thing till a mode watches a deck with snitches on it."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Alert rules with no soul to tell: {{count}}."
           }
         }
       },
@@ -3140,8 +3159,8 @@ export default {
           "camerasEmpty": "No spyglasses yet."
         },
         "sensorsGuide": {
-          "title": "Snitches are the looked-after list",
-          "description": "Every alarm input ends up a looked-after snitch. Different tabs make 'em different ways.",
+          "title": "Add yer snitches",
+          "description": "The alarm only heeds snitches ye add. Choose where yers come from.",
           "pathsTitle": "Where snitches come from",
           "assignReminder": "Once snitches exist, post 'em to decks and check Arm Home / Arm Away covers those.",
           "paths": {
@@ -3395,6 +3414,7 @@ export default {
           "label": "Card colours",
           "description": "Pick the colours of the Overview alarm card.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "auto": "Auto",
             "blue": "Blue",
@@ -3775,7 +3795,8 @@ export default {
         "credentialUpdateFailed": "Couldn't update key",
         "credentialRemoveFailed": "Couldn't remove key",
         "credentialCancelFailed": "Couldn't cancel enrollin'",
-        "fingerprint_slot_in_use": "Another fingerprint holds this slot now. Sink this one and enroll the finger again."
+        "fingerprint_slot_in_use": "Another fingerprint holds this slot now. Sink this one and enroll the finger again.",
+        "enrollment_active": "Another enrollin' be still under way. Cancel it first, or wait till it ends."
       },
       "lockout": {
         "enable": "Rouse lockout",
@@ -4137,7 +4158,9 @@ export default {
           "storage_write_failed": "The module couldn't save the print. Check it and retry.",
           "sensor_error": "The print sensor refused. Check its wirin' and try again.",
           "device_failed": "The print module couldn't finish enrollin'.",
-          "fingerprint_slot_owned": "This print already belongs to a RUBISE crewmate. Nothin' was changed."
+          "fingerprint_slot_owned": "This print already belongs to a RUBISE crewmate. Nothin' was changed.",
+          "wrong_reader_named": "That scan came from {{reader}}. Scan at the picked reader, or cancel and pick {{reader}} instead.",
+          "wrong_reader_disabled": "That scan came from {{reader}}, and she be in the brig. Cancel, enable {{reader}} under Reader links, then enroll again and pick her."
         },
         "tagReaderChoiceHelp": "Pick the reader for scannin'. Once enrollin' starts, scan the tag twice.",
         "tagScanFirst": "Scan the tag on the picked reader.",
@@ -4199,7 +4222,9 @@ export default {
         "safeguardTurnOn": "Rouse the household safeguard",
         "safeguardTurnOff": "Brig the household safeguard",
         "safeguardOffWarning": "With the safeguard off, all Absent means nobody is told if the alarm goes off."
-      }
+      },
+      "pinRule": "A PIN has 4 to 10 digits.",
+      "guestCannotDisarm": "A passenger can arm but not disarm. Pick Crewmate if they need to board while the alarm be on."
     },
     "sos": {
       "title": "SOS / Duress!",
@@ -4301,7 +4326,9 @@ export default {
         "adminPinDialogHelp": "Enter an admin PIN to approve this emergency PIN change.",
         "newDuressPin": "New Duress PIN",
         "newSosPin": "New SOS PIN",
-        "newIncidentControlPin": "New SOS incident control PIN"
+        "newIncidentControlPin": "New SOS incident control PIN",
+        "defaultPinChanged": "The default PIN has been swapped out.",
+        "offWarning": "SOS / Duress be in the brig, so these PINs do nothin' yet."
       },
       "notifications": {
         "title": "Parrots and escalation",
@@ -4811,7 +4838,7 @@ export default {
       "manageSensors": "Mind snitches",
       "assignSensors": "Post snitches",
       "reviewModes": "Check watches",
-      "unassignedWarning": "These snitches aren't guarded by a normal deck. Post 'em before ye rely on an armed watch.",
+      "unassignedWarning": "These snitches have no deck, so they count in every arm mode. Pick a deck for each one.",
       "unassignedEmpty": "All found snitches are posted",
       "unassignedHelp": "Fresh unposted snitches show here.",
       "sensorPickerHelp": "Pick the snitches this deck guards. One can sit in many normal decks.",
@@ -4859,7 +4886,15 @@ export default {
       },
       "sensorCount_one": "{{count}} snitch",
       "unassignedDescription_one": "{{count}} snitch on no deck",
-      "modeCount_one": "{{count}} active watch"
+      "modeCount_one": "{{count}} active watch",
+      "chooseZone": "Pick a deck",
+      "elsewhere": {
+        "updated": "This deck was just changed elsewhere. Them changes show here now too.",
+        "conflict": "This was changed elsewhere too: {{changes}}. Buryin' it keeps yer version.",
+        "deleted": "This deck was scuttled elsewhere. Close this window to sail on."
+      },
+      "alertOnlyMember": "Squawk-only now: it sends word but don't sound the alarm. Tick it to move it to this deck.",
+      "zoneNameTaken": "There be a deck called \"{{name}}\" already. Pick another name."
     },
     "sensorTypes": {
       "door": "Door",
@@ -5366,7 +5401,8 @@ export default {
           "jsonStatePathRequired": "JSON state path needed",
           "payloadMappingOverlap": "One value can't mean both active and quiet: {{values}}",
           "invalidNumber": "Give a whole number from 0 to {{max}}."
-        }
+        },
+        "entityMissing": "Home Assistant knows no entity called {{entity}}. Check yer spellin'. Till it be there, this snitch guards nothin'."
       },
       "mqttHealth": {
         "inputOff": "MQTT sensor input is off. MQTT snitches be ignored till it's on.",
@@ -5929,13 +5965,13 @@ export default {
       "lifecycle": {
         "sections": {
           "enabled": "Rules on watch",
-          "temporarily_suspended": "Paused by removed gear",
+          "temporarily_suspended": "Paused fer now",
           "user_disabled": "Brigged by ye",
           "needs_attention": "Needs swabbin' / hand fix"
         },
         "descriptions": {
           "enabled": "These should run and have no missin' gear.",
-          "temporarily_suspended": "These want to run but have no live target. Restore and rouse the gear, or edit targets.",
+          "temporarily_suspended": "These rules be on, but can't send nothin' right now. Each one says what it be waitin' for.",
           "user_disabled": "A captain brigged these. They never rouse themselves.",
           "needs_attention": "No safe fix left. Check and bury a valid target before rousin' the rule."
         },
@@ -5945,7 +5981,8 @@ export default {
         },
         "blockedBy": "Stuck on parrot gear: {{devices}}",
         "unknownDevice": "sunk or brigged target",
-        "openDevices": "Open Devices"
+        "openDevices": "Open Devices",
+        "noPhone": "Not a soul would be told. Rouse a phone in Ship's Gear, or edit the rule and pick who to tell."
       },
       "deviceRules": {
         "help": "Rules made by minded gear, like an ESPHome panel. Edit here or on the gear.",
@@ -6091,7 +6128,8 @@ export default {
           "addManualAlarmSensor": "Add alarm snitch by hand",
           "manageInMqttManager": "Mind in MQTT Manager",
           "manageInRfBridge": "Mind in RF Bridge"
-        }
+        },
+        "typesHelp": "What do these kinds mean?"
       },
       "eventSources": {
         "title": "Event Springs",
@@ -9003,7 +9041,7 @@ export default {
       },
       "pushServices": {
         "title": "Push services",
-        "description": "How cloud alerts reach phones when RUBISE ain't linked to Home Assistant. Each phone picks under Settings > Delivery. Alerts are end-to-end encrypted whichever carries 'em.",
+        "description": "How cloud alerts reach phones when RUBISE ain't linked to Home Assistant. Each phone picks under Settings > Advanced > Delivery readiness > Push service. Alerts are end-to-end encrypted whichever carries 'em.",
         "saved": "Buried. Phones can now pick this home's Firebase project.",
         "removed": "Removed. Phones on it drop to Local only till they pick another.",
         "updated": "Freshened.",
@@ -9036,6 +9074,8 @@ export default {
           "projectMismatch": "The two files belong to different Firebase projects.",
           "keyInvalid": "That ain't a Firebase service-account key file.",
           "clientInvalid": "That google-services.json has no Android app for eu.rubise.homealarm.",
+          "keyRefused": "Google refused this key. Check it's still active and may send with Firebase Cloud Messaging.",
+          "googleUnreachable": "Couldn't reach Google to check this key, so nothin' was changed. Check Home Assistant's internet and try again.",
           "failed": "Couldn't change push services. Try again.",
           "filesRequired": "Pick both files.",
           "fileTooLarge": "These files are never over 64 KB.",
@@ -9220,7 +9260,7 @@ export default {
             "intro": "A paired contact can be recognized before RUBISE confidently knows which observation means open or closed.",
             "points": {
               "1": "Use deliberate open and close cycles during pairing and avoid moving other RF devices.",
-              "2": "Mapping pending means ownership exists but directional meaning is still uncertain.",
+              "2": "\"Open/closed not known yet\" means RUBISE recognizes the sensor but not which signal means open.",
               "3": "Do not manually force a state mapping from a single observation.",
               "4": "Test both transitions in live activity before relying on open/closed history."
             }
@@ -9251,7 +9291,7 @@ export default {
             "summary": "Read evidence, suppression, and policy blockers without exposing raw household signals.",
             "intro": "Diagnostics explain recognition quality and why an observation did or did not become an activation.",
             "points": {
-              "1": "Mapping pending and no trigger anchor indicate incomplete learning.",
+              "1": "\"Open/closed not known yet\" and no trigger anchor indicate incomplete learning.",
               "2": "Mode blocked means recognition succeeded but alarm policy prevented a trigger.",
               "3": "Suppressed usually indicates duplicate burst or non-triggering companion traffic.",
               "4": "Needs review, anomaly, and code evidence require deliberate human interpretation.",
@@ -9486,7 +9526,7 @@ export default {
         },
         "noWarnings": "No RF Bridge grumbles.",
         "warningGroups": {
-          "mappingPending": "Mappin' pendin'",
+          "mappingPending": "Open/shut not known yet",
           "modeBlocked": "Mode blocked",
           "suppressed": "Hushed",
           "needsReview": "Needs a squint",
@@ -9641,9 +9681,9 @@ export default {
         "mappingSource": "Map source",
         "transitions": "Changes",
         "longIdleResolutions": "Long idle fixes",
-        "bucketA": "Bucket A",
+        "bucketA": "Signal A",
         "bucketAHelp": "Current state bucket A",
-        "bucketB": "Bucket B",
+        "bucketB": "Signal B",
         "bucketBHelp": "Current state bucket B",
         "seedBucketA": "Seed bucket A",
         "seedBucketAHelp": "First A-side pairin' seeds",
@@ -9740,7 +9780,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Mappin' pendin'",
+          "label": "Open/shut not known yet",
           "description": "This snitch needs a squint before RUBISE can fully sort its RF doin's.",
           "effect": "The snitch may be known, but not all it does is trusted yet.",
           "recommendedAction": "Open Sensors and check the snitch mappin'."
@@ -9811,7 +9851,7 @@ export default {
       },
       "warningFilters": {
         "override": "Override",
-        "mapping_pending": "Mappin' pendin'",
+        "mapping_pending": "Open/shut not known yet",
         "suppressed": "Hushed",
         "mode_blocked": "Mode blocked",
         "unresolved": "Unsolved",
@@ -9975,7 +10015,20 @@ export default {
           "failed": "Flopped",
           "duplicate": "Clone it"
         },
-        "sharedCodesWarning": "Another snitch uses these too: {{codes}}. These codes never trigger this one."
+        "sharedCodesWarning": "Another snitch uses these too: {{codes}}. These codes never trigger this one.",
+        "openSettings": "Open RF setup",
+        "signalsHeard": "Signals heard: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE heard no signal. Check the RF module be online, bring the snitch closer and try again.",
+          "tooFew": "RUBISE didn't hear enough clear signals. Set off the snitch 3 or 4 times, a few seconds apart, and try again."
+        },
+        "doorNow": {
+          "question": "Be the door open or shut right now?",
+          "help": "This tells RUBISE which signal means open, so shuttin' the door never looks like openin' it.",
+          "notSure": "Not sure",
+          "savedOpen": "Saved: the door be open.",
+          "savedClosed": "Saved: the door be shut."
+        }
       },
       "actions": {
         "startPairing": "Start pairin'",
@@ -10897,7 +10950,87 @@ export default {
         "visualGuideDisplayBusSensor": "A picture of the screen bus and snitch LEDs now picked in the builder.",
         "visualGuideEsp32RelayBoard": "A picture of the ESP32 relay board and RF receiver wirin'.",
         "wakeDisplayShowState": "Wake screen / show state",
+        "wiringBoardPins": "Pins on yer board",
+        "wiringBoardPinsHelp": "Count the pins along both edges o' yer board and pick the same number here.",
+        "wiringBuiltInScreen": "Built into the board, nothin' to connect.",
+        "wiringChoiceCaution": "{{net}}, also used by the ESP32 itself",
+        "wiringChoiceSwap": "{{net}}, swap with {{pin}}",
+        "wiringChoosePin": "Pick a pin",
+        "wiringClear": "Swab the ticks",
+        "wiringFit": "Fit to window",
+        "wiringFixAll": "Fix all",
+        "wiringFixMove": "Move to {{pins}}",
+        "wiringFixScreen": "Use these pins",
+        "wiringFixUse": "Use {{pins}}",
+        "wiringGenericBoard": "RUBISE has no chart o' the pins on this board, so it lists only those in use. Steer by the names printed on it.",
+        "wiringIntro": "Point at a wire, a pin or a part to follow it. Tick off each line as ye tie it.",
+        "wiringIssueBoot": "The ESP32 also checks these pins when it sets sail: {{pins}}. If the board won't start with all connected, move one o' them to another pin.",
+        "wiringIssueBuiltIn": "The screen on this board be wired to fixed pins, so the settings must match: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} be used more than once: {{parts}}.",
+        "wiringIssueConsole": "The USB line also uses these pins: {{pins}}. Loadin' by USB can fail while somethin' be connected to them.",
+        "wiringIssueFlash": "{{pin}} belongs to the ESP32's own memory and can't be used.",
+        "wiringIssueInputOnly": "{{pin}} can only read signals, so it can't drive {{parts}}.",
+        "wiringIssueMissing": "{{pin}} has no pin yet.",
+        "wiringIssueNoPull": "{{pin}} has no pull resistor inside the ESP32, so {{parts}} would need one added by hand.",
+        "wiringIssueNotOnBoard": "{{pin}} be not among the pins o' this board.",
+        "wiringIssueOctal": "Boards with extra memory (their module name ends in R8 or R16) use these pins for it: {{pins}}. Check yers afore ye connect anythin' there.",
+        "wiringMove": "{{pin}} be on {{net}}. Pick a lit pin to move it. Green pins be free. Orange ones be taken by another wire, which then swaps berths, or have a second duty on the ESP32.",
+        "wiringMoveMissing": "{{pin}} has no pin yet. Pick one o' the lit pins.",
+        "wiringMoveNone": "No other pin on this board suits {{pin}}.",
+        "wiringMoveTo": "Move to",
+        "wiringNeedBaseResistor": "1 kΩ resistor, for the transistor",
+        "wiringNeedBreadboard": "Breadboard, or a circuit board to solder on",
+        "wiringNeedButton": "Push button",
+        "wiringNeedBuzzer3": "Active buzzer, 3.3 V",
+        "wiringNeedBuzzer5": "Active buzzer, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "220–330 Ω resistor, for the LEDs",
+        "wiringNeedPullResistor": "10 kΩ resistor, for pins without one inside",
+        "wiringNeedRgbAnode": "RGB LED, common anode",
+        "wiringNeedRgbCathode": "RGB LED, common cathode",
+        "wiringNeedTransistor": "NPN transistor, such as a BC547 or 2N2222",
+        "wiringNeedUsb": "USB cable that hauls data too, not only power",
+        "wiringNeedWires": "Jumper wires, or a few more",
+        "wiringNeeds": "What ye need",
+        "wiringNoFreePin": "No free pin be left for this. Turn off a part, or use a board with more pins.",
+        "wiringNotConnected": "Not connected",
+        "wiringPinCount": "{{count}} pins",
+        "wiringPlaceLeft": "Port edge o' the board (left), pin {{hole}} from the antenna end",
+        "wiringPlaceLeftInner": "Left side, inner row, pin {{hole}} from the antenna end",
+        "wiringPlaceRight": "Starboard edge o' the board (right), pin {{hole}} from the antenna end",
+        "wiringPlaceRightInner": "Right side, inner row, pin {{hole}} from the antenna end",
         "wiringPreview": "Wirin' peek",
+        "wiringPrint": "Print",
+        "wiringPrintCheck": "Check afore ye connect anythin'",
+        "wiringPrintPart": "Part",
+        "wiringPrintPin": "Pin on the part",
+        "wiringPrintPlace": "Where to find it",
+        "wiringPrintProblems": "Solve these troubles afore ye connect anythin'",
+        "wiringPrintTarget": "Connects to",
+        "wiringPrintWires": "Connections",
+        "wiringProgress": "{{done}} of {{total}} connected",
+        "wiringRail": "{{net}} rail",
+        "wiringRailHint": "A rail be one long line of a breadboard, or a wee connector block. One wire from the board feeds it, and every part that needs {{net}} ties up to it.",
+        "wiringRails": "Power rails",
+        "wiringResistor": "A 220–330 Ω resistor in series with each color",
+        "wiringSave": "Stow picture",
+        "wiringStepBack": "Back",
+        "wiringStepCount": "Wire {{step}} of {{total}}",
+        "wiringStepDone": "Done, next",
+        "wiringStepPower": "Keep the board unplugged while ye connect the wires.",
+        "wiringStepSkip": "Skip",
+        "wiringSteps": "Wire it step by step",
+        "wiringStepsFinished": "All be connected",
+        "wiringStepsFinishedHelp": "Afore ye plug the board in, check once more that no 3V3 or 5V wire touches GND.",
+        "wiringStepsLeave": "Show all",
+        "wiringTick": "{{part}}: {{pin}} to {{target}}",
+        "wiringTransistor": "Use an NPN transistor such as a BC547 or 2N2222. The order o' its legs (C, B, E) differs by type, so check yers.",
+        "wiringUartCross": "TX and RX cross over betwixt module and board",
+        "wiringVoltageChoice": "Check yer module: some need 3.3 V, others 5 V.",
+        "wiringWhichBoard": "Yer board",
+        "wiringWhichBoardHelp": "Boards with this id come in more than one shape. Pick the one that looks like yers.",
+        "wiringZoomIn": "Zoom in",
+        "wiringZoomOut": "Zoom out",
         "writePlainValuesYaml": "Write plain values into the YAML",
         "writtenDirectlyMainYaml": "Written straight into the main YAML.",
         "writtenDirectlyMainYamlMust": "Written straight into the main YAML. 8 characters or more.",
@@ -11765,7 +11898,8 @@ export default {
             "high": "High priority",
             "app_default": "App default"
           }
-        }
+        },
+        "textFallback": "With no words of its own, this event borrows yer words for \"{{event}}\"."
       },
       "history": {
         "title": "Ship's Log",
@@ -12711,7 +12845,9 @@ export default {
       "off": "Off",
       "instant": "At once",
       "delay": "{{seconds}} s to disarm",
-      "unassignedWarning": "No deck: on in every watch with no time to disarm. Pick one in Decks."
+      "unassignedWarning": "No deck: on in every watch, with each watch's own delay. Pick one in Decks.",
+      "autoZone": "RUBISE put {{sensor}} on the {{zone}} deck when it first sang out.",
+      "changeZone": "Change deck"
     },
     "mqttWizard": {
       "title": "Add MQTT snitch",
@@ -12864,8 +13000,8 @@ export default {
         "notify": "Tell me any time",
         "notifyHelp": "Never sounds the alarm. Parrots {{group}} whenever it triggers, armed or not.",
         "none": "No deck",
-        "noneHelp": "Not advised: the snitch counts in every arm mode with no time to disarm.",
-        "noneWarning": "With no deck this snitch is live in every arm mode with no entry delay: {{summary}}.",
+        "noneHelp": "Not advised: the snitch counts in every arm mode, with that mode's own entry delay.",
+        "noneWarning": "With no deck this snitch is live in every arm mode: {{summary}}.",
         "suggested": "Suggested",
         "noTargets": "Nobody's in {{group}} yet, so parrots would fly nowhere. Add a phone in Notifications.",
         "noAlarmType": "Buttons and remotes never sound the alarm; use 'em in Orders."
@@ -12940,7 +13076,7 @@ export default {
           "broker": "Check the broker runs and the MQTT integration can log in.",
           "input": "Switches on the MQTT bridge and per-snitch bindings.",
           "sensors": "Guided riggin' listens while ye poke each snitch.",
-          "zones": "A snitch with no deck counts in every arm mode with no time to disarm."
+          "zones": "A snitch with no deck counts in every arm mode."
         },
         "fix": {
           "haMqtt": "Set up MQTT",
@@ -13875,7 +14011,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Duress incident afoot",
+      "title": "SOS mayday! Emergency active",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -14019,11 +14155,11 @@ export default {
       "message": "Incident {{incident_id}} be active fer {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Duress incident still afoot",
+      "title": "SOS incident still afoot",
       "message": "Incident {{incident_id}} be active fer {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Duress incident still afoot",
+      "title": "SOS incident still afoot",
       "message": "Incident {{incident_id}} be active fer {{duration_text}}."
     },
     "sos_escalation": {
@@ -14031,8 +14167,8 @@ export default {
       "message": "An SOS / Duress incident be still active after {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Duress escalation",
-      "message": "A duress incident be still active after {{duration_text}}."
+      "title": "SOS escalation",
+      "message": "An SOS / Duress incident be still active after {{duration_text}}."
     },
     "alarm_action_silence_accepted": {
       "title": "Siren hushed",

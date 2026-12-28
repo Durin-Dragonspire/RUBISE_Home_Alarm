@@ -1,10 +1,10 @@
-import { rfSelectStyles } from "../utils/select-styles.js?v=3";
-import { LitElement, css, html } from "../lit-shim.js?v=5";
-import { translatedLabel } from "../utils/formatters.js?v=9";
+import { rfSelectStyles } from "../utils/select-styles.js?v=4";
+import { LitElement, css, html } from "../lit-shim.js?v=6";
+import { translatedLabel } from "../utils/formatters.js?v=10";
 import { getSensorWarnings, hasWarning } from "../utils/warnings.js?v=7";
-import "../components/rf-bridge-empty-state.js?v=7";
-import "../components/rf-bridge-sensor-row.js?v=12";
-import "./rf-bridge-sensor-detail.js?v=18";
+import "../components/rf-bridge-empty-state.js?v=8";
+import "../components/rf-bridge-sensor-row.js?v=13";
+import "./rf-bridge-sensor-detail.js?v=19";
 class RfBridgeSensorsView extends LitElement {
     constructor() {
         super();

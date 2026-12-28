@@ -487,6 +487,48 @@ class LearningMixin:
         state_model.last_semantic_state = self.current_state(sensor_id)
         return True
 
+    def last_door_side(self, sensor_id: str, bursts: Iterable[Any]) -> str | None:
+        """Return the side of the last door signal heard, or None if unknown.
+
+        ``bursts`` is the stored RF history, oldest first. It also covers
+        movements between pairing and saving, before the sensor had a model.
+        """
+
+        model = self._sensor_models.get(sensor_id)
+        if model is None:
+            return None
+        state_model = model.state_model
+        side_a = set(state_model.bucket_a_codes) | set(state_model.seed_bucket_a_codes)
+        side_b = set(state_model.bucket_b_codes) | set(state_model.seed_bucket_b_codes)
+        only_a, only_b = side_a - side_b, side_b - side_a
+        for burst in reversed(list(bursts)):
+            payload = burst.get("payload") if isinstance(burst, dict) else None
+            codes = {
+                frame.get("v") for frame in (payload if isinstance(payload, list) else [])
+                if isinstance(frame, dict)
+            }
+            heard_a, heard_b = bool(codes & only_a), bool(codes & only_b)
+            if heard_a and heard_b:
+                return None
+            if heard_a or heard_b:
+                return BUCKET_A if heard_a else BUCKET_B
+        return None
+
+    def set_door_state_now(self, sensor_id: str, state: str, bursts: Iterable[Any]) -> bool:
+        """Learn open/closed from the door's state right now, as told by the user."""
+
+        side = self.last_door_side(sensor_id, bursts)
+        if side is None or state not in (SENSOR_STATE_OPEN, SENSOR_STATE_CLOSED):
+            return False
+        other = SENSOR_STATE_CLOSED if state == SENSOR_STATE_OPEN else SENSOR_STATE_OPEN
+        mapping = {BUCKET_A: other, BUCKET_B: other, side: state}
+        if not self.set_semantic_state_mapping(sensor_id, mapping):
+            return False
+        state_model = self._sensor_models[sensor_id].state_model
+        state_model.last_bucket = side
+        state_model.last_semantic_state = self.current_state(sensor_id)
+        return True
+
     def swap_semantic_state_mapping(self, sensor_id: str) -> bool:
         """Swap the current open/closed bucket mapping and lock it manually."""
 

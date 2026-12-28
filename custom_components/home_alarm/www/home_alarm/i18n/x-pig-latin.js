@@ -2094,7 +2094,7 @@ export default {
         "sections": {
           "overview": {
             "title": "Atwhay oneszay do",
-            "body": "A onezay oupsgray anagedmay alarmway ensorssay so eachway odemay ancay enableway ethay oupgray andway applyway oneway imingtay olicypay. A ensorsay ancay elongbay to onlyway oneway amednay onezay at a imetay.",
+            "body": "A onezay oupsgray anagedmay alarmway ensorssay so eachway odemay ancay enableway ethay oupgray andway applyway oneway imingtay olicypay. A ensorsay ancay elongbay to oremay anthay oneway amednay onezay.",
             "body2": "Onezay amesnay areway orfay eoplepay; RUBISE eepskay a ablestay internalway onezay eykay enwhay ouyay enameray an existingway onezay.",
             "bullet1": "Useway oneszay atthay atchmay otectionpray ehaviorbay, uchsay as Entranceway, Erimeterpay, Interiorway, or a oorflay or areaway.",
             "bullet2": "A onezay ancay be emptyway ilewhay evicesday areway eingbay annedplay or eplacedray.",
@@ -2104,16 +2104,16 @@ export default {
             "title": "Unassignedway ensorssay",
             "body": "Unassignedway is ethay alculatedcay oupgray of anagedmay ensorssay atthay do otnay elongbay to anyway amednay onezay. It is otnay a oredstay onezay atthay ancay be enamedray or eletedday.",
             "bullet1": "Eachway odemay ancay otectpray or ignoreway Unassignedway independentlyway.",
-            "bullet2": "Eletingday a amednay onezay ovesmay itsway ormerfay ensorssay intoway Unassignedway automaticallyway.",
+            "bullet2": "Enwhay a amednay onezay isway eletedday, itsway ensorssay ithway no otherway onezay ecomebay Unassignedway automaticallyway.",
             "bullet3": "Ewnay ensorssay emainray Unassignedway untilway ouyay eliberatelyday aceplay emthay in a amednay onezay.",
             "warning": "Do otnay assumeway an unassignedway ensorsay is ignoredway. Ethay efaultday odemay olicypay aymay otectpray Unassignedway."
           },
           "membership": {
             "title": "Addway, enameray, ovemay, andway eleteday",
-            "body": "Addingway or editingway a onezay aimsclay ethay electedsay ensorssay. If a electedsay ensorsay elongedbay to anotherway onezay, RUBISE emovesray it omfray ethay oldway onezay so one-sensor-one-zoneway embershipmay is eservedpray.",
+            "body": "Addingway or editingway a onezay etssay ichwhay ensorssay itway ontainscay. Electedsay ensorssay alsoway aystay inway anyway otherway amednay oneszay eythay elongbay to.",
             "bullet1": "Enamingray eepskay ethay existingway internalway onezay eykay andway ensorsay embershipmay.",
             "bullet2": "Ovingmay a ensorsay angeschay ichwhay onezay olicypay andway er-zonepay elayday applyway to uturefay eventsway.",
-            "bullet3": "Eletingday emovesray ethay amednay onezay andway eaveslay itsway ensorssay Unassignedway.",
+            "bullet3": "Eletingday emovesray ethay amednay onezay. Ensorssay ithway no otherway onezay ecomebay Unassignedway.",
             "bullet4": "Eletingday a onezay oesday otnay eleteday itsway ensorssay or eirthay activityway istoryhay.",
             "warning": "Urrentcay eletionday oesday otnay automaticallyway ewriteray everyway avedsay odemay elayday eferenceray. Eviewray andway avesay affectedway odesmay afterway eletionday."
           },
@@ -2123,7 +2123,7 @@ export default {
             "bullet1": "A ensorsay ovedmay to anotherway onezay immediatelyway ollowsfay ethay estinationday one'szay odemay olicypay.",
             "bullet2": "A ewlynay eatedcray onezay ithoutway an explicitway olderway odemay ettingsay is eatedtray as activeway.",
             "bullet3": "A enamedray onezay eepskay itsway olicypay ecausebay ethay internalway eykay is unchangedway.",
-            "bullet4": "A eletedday onezay isappearsday omfray ethay Oneszay UI; itsway ensorssay ollowfay Unassignedway olicypay.",
+            "bullet4": "A eletedday onezay isappearsday omfray ethay Oneszay UI; itsway ensorssay ithway no otherway onezay ollowfay Unassignedway olicypay.",
             "example": "Exampleway: ovingmay an interiorway otionmay ensorsay intoway Entranceway ancay ivegay it an entryway elayday in Awayway odemay if Entranceway ashay a elayedday overrideway."
           },
           "behavior": {
@@ -2147,7 +2147,7 @@ export default {
           "testing": {
             "title": "Esttay onezay angeschay afelysay",
             "body": "Afterway editingway oneszay, erifyvay ethay esultingray olicypay omfray othbay ethay Oneszay andway Odesmay agespay eforebay armingway ormallynay.",
-            "bullet1": "Expandway eachway onezay andway onfirmcay everyway ensorsay appearsway exactlyway onceway.",
+            "bullet1": "Expandway eachway onezay andway onfirmcay itway ontainscay ethay ensorssay ouyay expectway.",
             "bullet2": "Eckchay ethay Unassignedway istlay orfay ensorssay ovedmay by a eletionday or incompleteway editway.",
             "bullet3": "Openway everyway enabledway odemay andway onfirmcay activeway oneszay andway er-zonepay elaysday.",
             "bullet4": "Armway a ontrolledcay esttay odemay andway activateway oneway epresentativeray ensorsay erpay angedchay onezay.",
@@ -2249,7 +2249,9 @@ export default {
       },
       "enabledLabel": "Enabledway",
       "disabledLabel": "Isabledday",
-      "typeToConfirm": "Ypetay ethay asephray to onfirmcay"
+      "typeToConfirm": "Ypetay ethay asephray to onfirmcay",
+      "ok": "OK",
+      "hide": "Idehay"
     },
     "settingsSave": {
       "saved": "Avedsay",
@@ -2375,7 +2377,16 @@ export default {
       "transitionRecovered": {
         "title": "Alarmway ansitiontray ecoveredray",
         "message": "Ethay eviouspray armingway operationway idday otnay ompletecay andway ethay alarmway asway eturnedray to Isarmedday."
-      }
+      },
+      "adminPinNotEntered": "Otnay avedsay. Isthay angechay eedsnay anway adminway PIN.",
+      "adminPinWrong": "Otnay avedsay. Atthay adminway PIN is ongwray.",
+      "door_side_unknown": "RUBISE idn'tday earhay ethay oorday earlyclay. Openway orway oseclay itway onceway, enthay answerway againway.",
+      "integrated_rf_bridge_disabled": "RF Bridge is offway. Urntay itway onway in RF Bridge Ettingssay.",
+      "notifications_disabled": "Otificationsnay areway urnedtay offway. Urntay emthay onway in Otificationsnay.",
+      "notification_device_disabled": "Isthay eviceday oesn'tday eceiveray RUBISE alertsway etyay. Enableway itway irstfay.",
+      "no_enabled_notification_targets": "No eviceday is enabledway orfay otificationsnay etyay.",
+      "pin_already_in_use": "Isthay PIN isway alreadyway inway useway. Oosechay away ifferentday oneway.",
+      "invalid_pin_format": "A PIN ashay 4 otay 10 igitsday."
     },
     "overview": {
       "currentState": "Urrentcay atestay",
@@ -2801,6 +2812,14 @@ export default {
             "title": "A ystemsay ealthhay eckchay ailedfay",
             "description": "Oneway ubsystemsay ouldcay otnay alculatecay itsway urrentcay ealthhay.",
             "impact": "Otherway ealthhay esultsray emainray alidvay, utbay isthay ubsystem'ssay atestay is unknownway."
+          },
+          "noProtectingSensors": {
+            "title": "No ensorsay otectspray ouryay omehay",
+            "description": "Ouyay avehay ensorssay, utbay no enabledway armway odemay usesway anyway ofway emthay.",
+            "impact": "Armingway on'tway etectday anythingway untilway a odemay atchesway a onezay ithway ensorssay in itway."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Alertway ulesray ithway obodynay otay elltay: {{count}}."
           }
         }
       },
@@ -3144,8 +3163,8 @@ export default {
           "camerasEmpty": "No anagedmay amerascay etyay."
         },
         "sensorsGuide": {
-          "title": "Ensorssay areway ethay anagedmay egistryray",
-          "description": "Everyway alarmway inputway eventuallyway ecomesbay a anagedmay ensorsay. Ifferentday abstay eatecray osethay ensorssay in ifferentday aysway.",
+          "title": "Addway ouryay ensorssay",
+          "description": "Ethay alarmway onlyway eactsray otay ensorssay ouyay addway. Oosechay erewhay oursyay omecay omfray.",
           "pathsTitle": "Erewhay ensorssay omecay omfray",
           "assignReminder": "Afterway ensorssay existway, assignway emthay to oneszay andway onfirmcay Armway Omehay / Armway Awayway overscay osethay oneszay.",
           "paths": {
@@ -3399,6 +3418,7 @@ export default {
           "label": "Ardcay emethay",
           "description": "Oosechay ethay olorcay ylestay usedway by ethay Overviewway alarmway ardcay.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "auto": "Autoway",
             "blue": "Ueblay",
@@ -3779,7 +3799,8 @@ export default {
         "credentialUpdateFailed": "Ailedfay to updateway edentialcray",
         "credentialRemoveFailed": "Ailedfay to emoveray edentialcray",
         "credentialCancelFailed": "Ailedfay to ancelcay enrollmentway",
-        "fingerprint_slot_in_use": "Anotherway ingerprintfay ownay usesway isthay otslay. Eleteday isthay oneway andway enrollway ethay ingerfay againway."
+        "fingerprint_slot_in_use": "Anotherway ingerprintfay ownay usesway isthay otslay. Eleteday isthay oneway andway enrollway ethay ingerfay againway.",
+        "enrollment_active": "Anotherway enrollmentway isway illstay unningray. Ancelcay itway irstfay, orway aitway untilway itway endsway."
       },
       "lockout": {
         "enable": "Enableway ockoutlay",
@@ -4141,7 +4162,9 @@ export default {
           "storage_write_failed": "Ethay odulemay ouldcay otnay avesay ethay ingerprintfay emplatetay. Eckchay ethay odulemay andway etryray.",
           "sensor_error": "Ethay ingerprintfay ensorsay ejectedray ethay enrollmentway operationway. Eckchay itsway onnectioncay andway ytray againway.",
           "device_failed": "Ethay ingerprintfay odulemay ouldcay otnay ompletecay enrollmentway.",
-          "fingerprint_slot_owned": "Isthay ingerprintfay is alreadyway egisteredray to away RUBISE userway. Othingnay asway angedchay."
+          "fingerprint_slot_owned": "Isthay ingerprintfay is alreadyway egisteredray to away RUBISE userway. Othingnay asway angedchay.",
+          "wrong_reader_named": "Atthay anscay amecay omfray {{reader}}. Anscay onway ethay electedsay eaderray, orway ancelcay andway oosechay {{reader}} insteadway.",
+          "wrong_reader_disabled": "Atthay anscay amecay omfray {{reader}}, ichwhay isway urnedtay offway. Ancelcay, enableway {{reader}} underway Eaderray indingsbay, enthay enrollway againway andway oosechay itway."
         },
         "tagReaderChoiceHelp": "Oosechay ethay eaderray ouyay illway anscay ethay agtay on. Afterway ouyay artstay enrollmentway, anscay ethay agtay icetway.",
         "tagScanFirst": "Anscay ethay agtay on ethay electedsay eaderray.",
@@ -4203,7 +4226,9 @@ export default {
         "safeguardTurnOn": "Urntay on ethay ouseholdhay afeguardsay",
         "safeguardTurnOff": "Urntay offway ethay ouseholdhay afeguardsay",
         "safeguardOffWarning": "Ithway ethay afeguardsay offway, arkingmay everyoneway Absentway eansmay obodynay is oldtay if ethay alarmway oesgay offway."
-      }
+      },
+      "pinRule": "A PIN ashay 4 otay 10 igitsday.",
+      "guestCannotDisarm": "Away uestgay ancay armway utbay otnay isarmday. Oosechay Userway ifway eythay eednay otay omecay inway ilewhay ethay alarmway isway onway."
     },
     "sos": {
       "title": "SOS / Duress Uressday",
@@ -4305,7 +4330,9 @@ export default {
         "adminPinDialogHelp": "Enterway an existingway adminway PIN to authorizeway isthay emergencyway PIN angechay.",
         "newDuressPin": "Ewnay Uressday PIN",
         "newSosPin": "Ewnay SOS PIN",
-        "newIncidentControlPin": "Ewnay SOS incidentway ontrolcay PIN"
+        "newIncidentControlPin": "Ewnay SOS incidentway ontrolcay PIN",
+        "defaultPinChanged": "Ethay efaultday PIN ashay eenbay angedchay.",
+        "offWarning": "SOS / Duress isway offway, osay esethay PINs on'tday oday anythingway etyay."
       },
       "notifications": {
         "title": "Otificationsnay andway escalationway",
@@ -4815,7 +4842,7 @@ export default {
       "manageSensors": "Anagemay ensorssay",
       "assignSensors": "Assignway ensorssay",
       "reviewModes": "Eviewray odesmay",
-      "unassignedWarning": "Esethay ensorssay areway otnay otectedpray oughthray a ormalnay onezay. Assignway emthay eforebay elyingray on an armedway odemay.",
+      "unassignedWarning": "Esethay ensorssay avehay no onezay, osay eythay ountcay in everyway armway odemay. Oosechay a onezay orfay eachway oneway.",
       "unassignedEmpty": "Allway iscoveredday ensorssay areway assignedway",
       "unassignedHelp": "Ewnay ensorssay atthay areway otnay etyay assignedway illway appearway erehay.",
       "sensorPickerHelp": "Oosechay ethay ensorssay otectedpray by isthay onezay. A ensorsay aymay elongbay to oremay anthay oneway ormalnay onezay.",
@@ -4863,7 +4890,15 @@ export default {
       },
       "sensorCount_one": "{{count}} ensorsay",
       "unassignedDescription_one": "{{count}} ensorsay otnay in anyway onezay",
-      "modeCount_one": "{{count}} activeway odemay"
+      "modeCount_one": "{{count}} activeway odemay",
+      "chooseZone": "Oosechay a onezay",
+      "elsewhere": {
+        "updated": "Isthay onezay asway ustjay angedchay omewheresay elseway. Osethay angeschay areway ownshay erehay ootay.",
+        "conflict": "Isthay asway alsoway angedchay omewheresay elseway: {{changes}}. Avingsay eepskay ouryay ersionvay.",
+        "deleted": "Isthay onezay asway eletedday omewheresay elseway. Oseclay isthay indowway otay ontinuecay."
+      },
+      "alertOnlyMember": "Alert-onlyway ownay: itway otifiesnay utbay oesn'tday oundsay ethay alarmway. Icktay itway otay ovemay itway intoway isthay onezay.",
+      "zoneNameTaken": "Erethay isway alreadyway away onezay alledcay \"{{name}}\". Oosechay anotherway amenay."
     },
     "sensorTypes": {
       "door": "Oorday",
@@ -5370,7 +5405,8 @@ export default {
           "jsonStatePathRequired": "JSON atestay athpay is equiredray",
           "payloadMappingOverlap": "Ethay amesay ormalizednay aluevay annotcay eanmay othbay activeway andway inactiveway: {{values}}",
           "invalidNumber": "Enterway a olewhay umbernay omfray 0 to {{max}}."
-        }
+        },
+        "entityMissing": "Home Assistant ashay onay entityway alledcay {{entity}}. Eckchay ethay ellingspay. Untilway itway existsway, isthay ensorsay otectspray othingnay."
       },
       "mqttHealth": {
         "inputOff": "MQTT ensorsay inputway is offway. MQTT ensorssay areway ignoredway untilway it is on.",
@@ -5933,13 +5969,13 @@ export default {
       "lifecycle": {
         "sections": {
           "enabled": "Enabledway ulesray",
-          "temporarily_suspended": "Emporarilytay uspendedsay by emovedray evicesday",
+          "temporarily_suspended": "Emporarilytay uspendedsay",
           "user_disabled": "Isabledday by userway",
           "needs_attention": "Eedsnay attentionway / anualmay epairray"
         },
         "descriptions": {
           "enabled": "Esethay ulesray areway intendedway to unray andway avehay no emoved-deviceray ependencyday ockerblay.",
-          "temporarily_suspended": "Esethay intended-enabledway ulesray annotcay urrentlycay esolveray an activeway otificationnay argettay. Estoreray andway enableway a emovedray eviceday, or editway ethay argetstay.",
+          "temporarily_suspended": "Esethay ulesray areway onway, utbay an'tcay endsay anythingway ightray ownay. Eachway oneway ayssay atwhay itway isway aitingway orfay.",
           "user_disabled": "Esethay ulesray ereway isabledday by an administratorway andway areway evernay enabledway automaticallyway.",
           "needs_attention": "Ecoveryray is no ongerlay afesay or ossiblepay. Eviewray andway avesay a alidvay eplacementray argettay eforebay enablingway ethay uleray."
         },
@@ -5949,7 +5985,8 @@ export default {
         },
         "blockedBy": "Ockedblay by otificationnay eviceday ependencyday: {{devices}}",
         "unknownDevice": "emovedray or isabledday argettay",
-        "openDevices": "Openway Evicesday"
+        "openDevices": "Openway Evicesday",
+        "noPhone": "Obodynay ouldway ebay oldtay. Urntay onway away onephay inway Evicesday, orway editway ethay uleray andway oosechay owhay otay elltay."
       },
       "deviceRules": {
         "help": "Ulesray eatedcray by anagedmay evicesday, uchsay as an ESPHome alarmway anelpay. Editway emthay erehay or on ethay eviceday.",
@@ -6095,7 +6132,8 @@ export default {
           "addManualAlarmSensor": "Addway anualmay alarmway ensorsay",
           "manageInMqttManager": "Anagemay in MQTT Anagermay",
           "manageInRfBridge": "Anagemay in RF Bridge"
-        }
+        },
+        "typesHelp": "Atwhay oday esethay ypestay eanmay?"
       },
       "eventSources": {
         "title": "Eventway Ourcessay",
@@ -9007,7 +9045,7 @@ export default {
       },
       "pushServices": {
         "title": "Ushpay ervicessay",
-        "description": "Owhay oudclay alertsway eachray onesphay enwhay RUBISE isn'tway onnectedcay to Home Assistant. Eachway onephay ooseschay underway Settings > Delivery. Alertsway areway end-to-endway encryptedway ichwheverway ervicesay arriescay emthay.",
+        "description": "Owhay oudclay alertsway eachray onesphay enwhay RUBISE isn'tway onnectedcay to Home Assistant. Eachway onephay ooseschay underway Settings > Advanced > Delivery readiness > Push service. Alertsway areway end-to-endway encryptedway ichwheverway ervicesay arriescay emthay.",
         "saved": "Avedsay. Onesphay ancay ownay oosechay isthay ome'shay Firebase ojectpray.",
         "removed": "Emovedray. Onesphay usingway it allfay ackbay to Ocallay onlyway untilway eythay oosechay anotherway ervicesay.",
         "updated": "Updatedway.",
@@ -9040,6 +9078,8 @@ export default {
           "projectMismatch": "Ethay otway ilesfay elongbay to ifferentday Firebase ojectspray.",
           "keyInvalid": "Atthay isn'tway a Firebase ervice-accountsay eykay ilefay.",
           "clientInvalid": "Atthay google-services.json ashay no Android appway orfay eu.rubise.homealarm.",
+          "keyRefused": "Google efusedray isthay eykay. Eckchay atthay it'sway illstay activeway andway aymay endsay ithway Firebase Cloud Messaging.",
+          "googleUnreachable": "Google ouldn'tcay eckchay isthay eykay, osay othingnay asway angedchay. Eckchay Home Assistant's internetway onnectioncay andway ytray againway.",
           "failed": "Ushpay ervicessay ouldcay otnay be angedchay. Ytray againway.",
           "filesRequired": "Oosechay othbay ilesfay.",
           "fileTooLarge": "Esethay ilesfay areway evernay argerlay anthay 64 KB.",
@@ -9224,7 +9264,7 @@ export default {
             "intro": "A airedpay ontactcay ancay be ecognizedray eforebay RUBISE onfidentlycay owsknay ichwhay observationway eansmay openway or osedclay.",
             "points": {
               "1": "Useway eliberateday openway andway oseclay yclescay uringday airingpay andway avoidway ovingmay otherway RF evicesday.",
-              "2": "Appingmay endingpay eansmay ownershipway existsway utbay irectionalday eaningmay is illstay uncertainway.",
+              "2": "\"Open/closed not known yet\" means RUBISE recognizes the sensor but not which signal means open.",
               "3": "Do otnay anuallymay orcefay a atestay appingmay omfray a inglesay observationway.",
               "4": "Esttay othbay ansitionstray in ivelay activityway eforebay elyingray on openway/closed istoryhay."
             }
@@ -9255,7 +9295,7 @@ export default {
             "summary": "Eadray evidenceway, uppressionsay, andway olicypay ockersblay ithoutway exposingway awray ouseholdhay ignalssay.",
             "intro": "Iagnosticsday explainway ecognitionray alityquay andway ywhay an observationway idday or idday otnay ecomebay an activationway.",
             "points": {
-              "1": "Appingmay endingpay andway no iggertray anchorway indicateway incompleteway earninglay.",
+              "1": "\"Open/closed not known yet\" and no trigger anchor indicate incomplete learning.",
               "2": "Odemay ockedblay eansmay ecognitionray ucceededsay utbay alarmway olicypay eventedpray a iggertray.",
               "3": "Uppressedsay usuallyway indicatesway uplicateday urstbay or on-triggeringnay ompanioncay affictray.",
               "4": "Eedsnay eviewray, anomalyway, andway odecay evidenceway equireray eliberateday umanhay interpretationway.",
@@ -9490,7 +9530,7 @@ export default {
         },
         "noWarnings": "No RF Bridge ensorsay arningsway.",
         "warningGroups": {
-          "mappingPending": "Appingmay endingpay",
+          "mappingPending": "Openway/osedclay otnay ownknay etyay",
           "modeBlocked": "Odemay ockedblay",
           "suppressed": "Uppressedsay",
           "needsReview": "Eedsnay eviewray",
@@ -9645,9 +9685,9 @@ export default {
         "mappingSource": "Appingmay ourcesay",
         "transitions": "Ansitionstray",
         "longIdleResolutions": "Onglay idleway esolutionsray",
-        "bucketA": "Ucketbay A",
+        "bucketA": "Ignalsay A",
         "bucketAHelp": "Urrentcay atestay ucketbay A",
-        "bucketB": "Ucketbay B",
+        "bucketB": "Ignalsay B",
         "bucketBHelp": "Urrentcay atestay ucketbay B",
         "seedBucketA": "Eedsay ucketbay A",
         "seedBucketAHelp": "Initialway A-sideway airingpay eedssay",
@@ -9744,7 +9784,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Appingmay endingpay",
+          "label": "Openway/osedclay otnay ownknay etyay",
           "description": "Isthay ensorsay illstay eedsnay eviewray eforebay RUBISE ancay ullyfay assifyclay itsway RF activityway.",
           "effect": "Ethay ensorsay aymay be ecognizedray, utbay omesay ehaviorbay aymay otnay be ustedtray etyay.",
           "recommendedAction": "Openway Ensorssay andway eviewray ethay ensorsay appingmay."
@@ -9815,7 +9855,7 @@ export default {
       },
       "warningFilters": {
         "override": "Overrideway",
-        "mapping_pending": "Appingmay endingpay",
+        "mapping_pending": "Openway/osedclay otnay ownknay etyay",
         "suppressed": "Uppressedsay",
         "mode_blocked": "Odemay ockedblay",
         "unresolved": "Unresolvedway",
@@ -9979,7 +10019,20 @@ export default {
           "failed": "Ailedfay",
           "duplicate": "Uplicateday"
         },
-        "sharedCodesWarning": "Alsoway usedway by anotherway ensorsay: {{codes}}. Esethay odescay evernay iggertray isthay ensorsay."
+        "sharedCodesWarning": "Alsoway usedway by anotherway ensorsay: {{codes}}. Esethay odescay evernay iggertray isthay ensorsay.",
+        "openSettings": "Openway RF ettingssay",
+        "signalsHeard": "Ignalssay eardhay: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE eardhay no ignalsay. Eckchay atthay ethay RF odulemay is onlineway, ovemay ethay ensorsay oserclay andway tryay againway.",
+          "tooFew": "RUBISE idn'tday earhay enoughway earclay ignalssay. Iggertray ethay ensorsay 3 orway 4 imestay, a ewfay econdssay apartway, andway tryay againway."
+        },
+        "doorNow": {
+          "question": "Isway ethay oorday openway orway osedclay ightray ownay?",
+          "help": "Isthay ellstay RUBISE ichwhay ignalsay eansmay openway, osay osingclay ethay oorday evernay ookslay ikelay openingway itway.",
+          "notSure": "Otnay uresay",
+          "savedOpen": "Avedsay: ethay oorday is openway.",
+          "savedClosed": "Avedsay: ethay oorday is osedclay."
+        }
       },
       "actions": {
         "startPairing": "Artstay airingpay",
@@ -10901,7 +10954,87 @@ export default {
         "visualGuideDisplayBusSensor": "Isualvay uidegay orfay ethay isplayday usbay andway ethay ensorsay LED outputsway urrentlycay assignedway in ethay uilderbay.",
         "visualGuideEsp32RelayBoard": "Isualvay uidegay orfay ethay ESP32 elayray oardbay andway ethay RF eceiverray iringway athpay.",
         "wakeDisplayShowState": "Akeway isplayday / owshay atestay",
+        "wiringBoardPins": "Inspay on ouryay oardbay",
+        "wiringBoardPinsHelp": "Ountcay ethay inspay alongway othbay edgesway of ouryay oardbay andway ickpay ethay amesay umbernay erehay.",
+        "wiringBuiltInScreen": "Uiltbay intoway ethay oardbay, othingnay to onnectcay.",
+        "wiringChoiceCaution": "{{net}}, alsoway usedway by ethay ESP32 itselfway",
+        "wiringChoiceSwap": "{{net}}, apsway ithway {{pin}}",
+        "wiringChoosePin": "Oosechay a pin",
+        "wiringClear": "Earclay ickstay",
+        "wiringFit": "Itfay to indowway",
+        "wiringFixAll": "Ixfay allway",
+        "wiringFixMove": "Ovemay to {{pins}}",
+        "wiringFixScreen": "Useway esethay inspay",
+        "wiringFixUse": "Useway {{pins}}",
+        "wiringGenericBoard": "RUBISE oesday otnay owknay erewhay ethay inspay areway on isthay oardbay, so it onlyway istslay ethay onesway in useway. Go by ethay amesnay intedpray on ethay oardbay.",
+        "wiringIntro": "Ointpay at a ireway, a pin or a artpay to ollowfay it. Icktay eachway onnectioncay offway as ouyay akemay it.",
+        "wiringIssueBoot": "Ethay ESP32 alsoway eckschay esethay inspay enwhay it artsstay: {{pins}}. If ethay oardbay on'tway artstay ithway everythingway onnectedcay, ovemay oneway of emthay to anotherway pin.",
+        "wiringIssueBuiltIn": "Ethay eenscray on isthay oardbay is iredway to ixedfay inspay, so ethay ettingssay ustmay atchmay: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} is usedway oremay anthay onceway: {{parts}}.",
+        "wiringIssueConsole": "Ethay USB onnectioncay alsoway usesway esethay inspay: {{pins}}. Uploadingway by USB ancay ailfay ilewhay omethingsay is onnectedcay to emthay.",
+        "wiringIssueFlash": "{{pin}} elongsbay to ethay ESP32's ownway emorymay andway an'tcay be usedway.",
+        "wiringIssueInputOnly": "{{pin}} ancay onlyway eadray ignalssay, so it an'tcay ivedray {{parts}}.",
+        "wiringIssueMissing": "{{pin}} ashay no pin etyay.",
+        "wiringIssueNoPull": "{{pin}} ashay no ullpay esistorray insideway ethay ESP32, so {{parts}} ouldway eednay oneway addedway by andhay.",
+        "wiringIssueNotOnBoard": "{{pin}} is otnay amongway ethay inspay of isthay oardbay.",
+        "wiringIssueOctal": "Oardsbay ithway extraway emorymay (eirthay odulemay amenay endsway in R8 or R16) useway esethay inspay orfay it: {{pins}}. Eckchay oursyay eforebay ouyay onnectcay anythingway erethay.",
+        "wiringMove": "{{pin}} is on {{net}}. Ickpay a itlay pin to ovemay it. Eengray inspay areway eefray. Orangeway onesway areway akentay by anotherway ireway, ichwhay enthay apssway acesplay, or avehay a econdsay objay on ethay ESP32.",
+        "wiringMoveMissing": "{{pin}} ashay no pin etyay. Ickpay oneway of ethay itlay inspay.",
+        "wiringMoveNone": "No otherway pin on isthay oardbay uitssay {{pin}}.",
+        "wiringMoveTo": "Ovemay to",
+        "wiringNeedBaseResistor": "1 kΩ esistorray, orfay ethay ansistortray",
+        "wiringNeedBreadboard": "Eadboardbray, or a ircuitcay oardbay to oldersay on",
+        "wiringNeedButton": "Ushpay uttonbay",
+        "wiringNeedBuzzer3": "Activeway uzzerbay, 3.3 V",
+        "wiringNeedBuzzer5": "Activeway uzzerbay, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "220–330 Ω esistorray, orfay ethay LEDs",
+        "wiringNeedPullResistor": "10 kΩ esistorray, orfay inspay ithoutway oneway insideway",
+        "wiringNeedRgbAnode": "RGB LED, ommoncay anodeway",
+        "wiringNeedRgbCathode": "RGB LED, ommoncay athodecay",
+        "wiringNeedTransistor": "NPN ansistortray, uchsay as a BC547 or 2N2222",
+        "wiringNeedUsb": "USB ablecay atthay alsoway arriescay ataday, otnay onlyway owerpay",
+        "wiringNeedWires": "Umperjay iresway, or a ewfay oremay",
+        "wiringNeeds": "Atwhay ouyay eednay",
+        "wiringNoFreePin": "No eefray pin is eftlay orfay isthay. Urntay offway a artpay, or useway a oardbay ithway oremay inspay.",
+        "wiringNotConnected": "Otnay onnectedcay",
+        "wiringPinCount": "{{count}} inspay",
+        "wiringPlaceLeft": "Eftlay edgeway of ethay oardbay, pin {{hole}} omfray ethay antennaway endway",
+        "wiringPlaceLeftInner": "Eftlay idesay, innerway owray, pin {{hole}} omfray ethay antennaway endway",
+        "wiringPlaceRight": "Ightray edgeway of ethay oardbay, pin {{hole}} omfray ethay antennaway endway",
+        "wiringPlaceRightInner": "Ightray idesay, innerway owray, pin {{hole}} omfray ethay antennaway endway",
         "wiringPreview": "Iringway eviewpray",
+        "wiringPrint": "Intpray",
+        "wiringPrintCheck": "Eckchay eforebay ouyay onnectcay anythingway",
+        "wiringPrintPart": "Artpay",
+        "wiringPrintPin": "Pin on ethay artpay",
+        "wiringPrintPlace": "Erewhay to indfay it",
+        "wiringPrintProblems": "Olvesay esethay oblemspray eforebay ouyay onnectcay anythingway",
+        "wiringPrintTarget": "Onnectscay to",
+        "wiringPrintWires": "Onnectionscay",
+        "wiringProgress": "{{done}} of {{total}} onnectedcay",
+        "wiringRail": "{{net}} ailray",
+        "wiringRailHint": "A ailray is oneway onglay inelay of a eadboardbray, or a allsmay onnectorcay ockblay. Oneway ireway omfray ethay oardbay eedsfay it, andway everyway artpay atthay eedsnay {{net}} onnectscay to it.",
+        "wiringRails": "Owerpay ailsray",
+        "wiringResistor": "A 220–330 Ω esistorray in eriessay ithway eachway olorcay",
+        "wiringSave": "Avesay icturepay",
+        "wiringStepBack": "Ackbay",
+        "wiringStepCount": "Ireway {{step}} of {{total}}",
+        "wiringStepDone": "Oneday, extnay",
+        "wiringStepPower": "Eepkay ethay oardbay unpluggedway ilewhay ouyay onnectcay ethay iresway.",
+        "wiringStepSkip": "Ipskay",
+        "wiringSteps": "Ireway it epstay by epstay",
+        "wiringStepsFinished": "Everythingway is onnectedcay",
+        "wiringStepsFinishedHelp": "Eforebay ouyay ugplay ethay oardbay in, eckchay onceway oremay atthay no 3V3 or 5V ireway ouchestay GND.",
+        "wiringStepsLeave": "Owshay everythingway",
+        "wiringTick": "{{part}}: {{pin}} to {{target}}",
+        "wiringTransistor": "Useway an NPN ansistortray uchsay as a BC547 or 2N2222. Ethay orderway of itsway egslay (C, B, E) iffersday etweenbay ypestay, so eckchay oursyay.",
+        "wiringUartCross": "TX andway RX osscray overway etweenbay odulemay andway oardbay",
+        "wiringVoltageChoice": "Eckchay ouryay odulemay: omesay eednay 3.3 V, othersway 5 V.",
+        "wiringWhichBoard": "Ouryay oardbay",
+        "wiringWhichBoardHelp": "Oardsbay ithway isthay id omecay in oremay anthay oneway apeshay. Ickpay ethay oneway atthay ookslay ikelay oursyay.",
+        "wiringZoomIn": "Oomzay in",
+        "wiringZoomOut": "Oomzay outway",
         "writePlainValuesYaml": "Itewray ainplay aluesvay intoway ethay YAML",
         "writtenDirectlyMainYaml": "Ittenwray irectlyday intoway ethay ainmay YAML.",
         "writtenDirectlyMainYamlMust": "Ittenwray irectlyday intoway ethay ainmay YAML. Ustmay be at eastlay 8 aracterschay.",
@@ -11769,7 +11902,8 @@ export default {
             "high": "Ighhay ioritypray",
             "app_default": "Appway efaultday"
           }
-        }
+        },
+        "textFallback": "Ithoutway away exttay ofway itsway ownway, isthay eventway usesway ouryay exttay orfay \"{{event}}\"."
       },
       "history": {
         "title": "Istoryhay",
@@ -12715,7 +12849,9 @@ export default {
       "off": "Offway",
       "instant": "Instantway",
       "delay": "{{seconds}} s to isarmday",
-      "unassignedWarning": "No onezay: activeway in everyway armway odemay ithway no imetay to isarmday. Oosechay a onezay in Oneszay."
+      "unassignedWarning": "No onezay: activeway in everyway armway odemay, ithway eachway ode'smay ownway elayday. Oosechay a onezay in Oneszay.",
+      "autoZone": "RUBISE utpay {{sensor}} in ethay {{zone}} onezay enwhay itway irstfay eportedray.",
+      "changeZone": "Angechay onezay"
     },
     "mqttWizard": {
       "title": "Addway MQTT ensorsay",
@@ -12868,8 +13004,8 @@ export default {
         "notify": "Otifynay me anyway imetay",
         "notifyHelp": "Evernay oundssay ethay alarmway. Endssay a otificationnay to {{group}} eneverwhay it iggerstray, armedway or otnay.",
         "none": "No onezay",
-        "noneHelp": "Otnay ecommendedray: ethay ensorsay ountscay in everyway armway odemay ithway no imetay to isarmday.",
-        "noneWarning": "Ithoutway a onezay isthay ensorsay is activeway in everyway armway odemay ithway no entryway elayday: {{summary}}.",
+        "noneHelp": "Otnay ecommendedray: ethay ensorsay ountscay in everyway armway odemay, ithway atthay ode'smay ownway entryway elayday.",
+        "noneWarning": "Ithoutway a onezay isthay ensorsay is activeway in everyway armway odemay: {{summary}}.",
         "suggested": "Uggestedsay",
         "noTargets": "Obodynay is in {{group}} etyay, so otificationsnay ouldway go owherenay. Addway a onephay in Otificationsnay.",
         "noAlarmType": "Uttonsbay andway emotesray evernay oundsay ethay alarmway; useway emthay in Ecipesray."
@@ -12944,7 +13080,7 @@ export default {
           "broker": "Eckchay ethay okerbray is unningray andway ethay MQTT integrationway ancay oglay in.",
           "input": "Urnstay on ethay MQTT idgebray andway er-sensorpay indingsbay.",
           "sensors": "Ethay uidedgay etupsay istenslay ilewhay ouyay iggertray eachway ensorsay.",
-          "zones": "A ensorsay ithoutway a onezay ountscay in everyway armway odemay ithway no imetay to isarmday."
+          "zones": "A ensorsay ithoutway a onezay ountscay in everyway armway odemay."
         },
         "fix": {
           "haMqtt": "Etsay up MQTT",
@@ -13879,7 +14015,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Uressday incidentway activeway",
+      "title": "SOS emergencyway activeway",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -14023,11 +14159,11 @@ export default {
       "message": "Incidentway {{incident_id}} ashay eenbay activeway orfay {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Uressday incidentway illstay activeway",
+      "title": "SOS incidentway illstay activeway",
       "message": "Incidentway {{incident_id}} ashay eenbay activeway orfay {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Uressday incidentway illstay activeway",
+      "title": "SOS incidentway illstay activeway",
       "message": "Incidentway {{incident_id}} ashay eenbay activeway orfay {{duration_text}}."
     },
     "sos_escalation": {
@@ -14035,8 +14171,8 @@ export default {
       "message": "An SOS / Duress incidentway is illstay activeway afterway {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Uressday escalationway",
-      "message": "A uressday incidentway is illstay activeway afterway {{duration_text}}."
+      "title": "SOS escalationway",
+      "message": "An SOS / Duress incidentway is illstay activeway afterway {{duration_text}}."
     },
     "alarm_action_silence_accepted": {
       "title": "Irensay ilencedsay",

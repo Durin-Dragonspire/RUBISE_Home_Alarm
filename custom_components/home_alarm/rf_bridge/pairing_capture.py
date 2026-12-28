@@ -667,6 +667,12 @@ class PairingCaptureMixin:
             "reason": "decomposed_meaningful_anchor_transitions",
         }
 
+    @property
+    def pairing_signals_heard(self) -> int:
+        """Return how many RF bursts the current pairing window has captured."""
+
+        return self._pairing_source_burst_count
+
     def ingest_burst(
         self,
         *,

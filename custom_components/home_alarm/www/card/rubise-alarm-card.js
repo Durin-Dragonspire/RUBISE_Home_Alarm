@@ -15,10 +15,10 @@ import {
   sanitizeConfig,
   secondsRemaining,
   targetStateForCommand,
-} from "./rubise-alarm-card-helpers.js?v=18";
-import { CARD_CSS } from "./rubise-alarm-card-styles.js?v=26";
-import "./rubise-alarm-card-editor.js?v=51";
-import { formatTime } from "../home_alarm/utils.js?v=27";
+} from "./rubise-alarm-card-helpers.js?v=19";
+import { CARD_CSS } from "./rubise-alarm-card-styles.js?v=27";
+import "./rubise-alarm-card-editor.js?v=61";
+import { formatTime } from "../home_alarm/utils.js?v=33";
 import { heartguard } from "../home_alarm/components/rubise_brand.js?v=1";
 import {
   createCardTranslator,
@@ -29,7 +29,7 @@ import {
   resolveSensorStateLabel,
   resolveSensorTypeLabel,
   resolveStateDisplayLabel,
-} from "./rubise-alarm-card-i18n.js?v=53";
+} from "./rubise-alarm-card-i18n.js?v=62";
 
 const Lit = window.LitElement
   ? { LitElement: window.LitElement, html: window.html, css: window.css }
@@ -53,7 +53,7 @@ const LAYOUT_DEFAULTS = {
   wall: { active_sensor_limit: 3, recent_activity_limit: 3, keypad_mode: "always", keypad_density: "comfortable" },
 };
 const PIN_PROMPT_OPTIONS = new Set(["system", "always", "on_reject"]);
-const CARD_THEME_OPTIONS = new Set(["rubise", "blue", "noir", "red", "gold", "green", "pink"]);
+const CARD_THEME_OPTIONS = new Set(["rubise", "merlot", "blue", "noir", "red", "gold", "green", "pink"]);
 const KEYPAD_SIZE_OPTIONS = new Set(["auto", "small", "medium", "large", "xl", "custom"]);
 const KEYPAD_DENSITY_OPTIONS = new Set(["compact", "balanced", "comfortable"]);
 const KEYPAD_SIZE_PRESETS = { small: 48, medium: 56, large: 68, xl: 82 };
@@ -675,7 +675,9 @@ class RubiseAlarmCard extends LitElement {
     this._unsubEvents = null;
     clearInterval(this._pollTimer);
     const mode = this._config.update_mode;
-    if (mode !== "polling") {
+    // Home Assistant only lets administrators subscribe, and logs an error for anyone else.
+    const refused = mode === "auto" && this.hass.user?.is_admin === false;
+    if (mode !== "polling" && !refused) {
       try {
         const unsubscribe = await connection.subscribeEvents(
           event => this._handleCardUpdateEvent(event),
@@ -1152,7 +1154,8 @@ class RubiseAlarmCard extends LitElement {
       ? { ...status.lockout, kind: "lockout", total: status.lockout.remaining }
       : null;
     const timer = lock || status?.timers;
-    if (!timer?.kind) {
+    // Counting down to nothing: without auto-reset the alarm stays triggered.
+    if (!timer?.kind || (timer.kind === "trigger_timeout" && timer.resets === false)) {
       this._countdown = null;
       this._countdownSignature = "";
       return;

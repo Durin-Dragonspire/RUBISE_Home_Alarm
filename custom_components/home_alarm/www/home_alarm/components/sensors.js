@@ -1,10 +1,10 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import "./rubise_button.js?v=3";
-import "./form_controls.js?v=10";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import "./rubise_button.js?v=4";
+import "./form_controls.js?v=11";
 import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=13";
+import "./context_help_dialog.js?v=14";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
 
 import {
@@ -18,11 +18,11 @@ import {
   formatApiError,
   isHiddenZone,
   getLit,
-} from "../utils.js?v=31";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import "./rubise_dialog.js?v=3";
-import "./mqtt_sensor_wizard.js?v=6";
-import { modePolicySummary, sensorModePolicy, typeCanTriggerAlarm } from "./zone_policy.js?v=4";
+} from "../utils.js?v=33";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import "./rubise_dialog.js?v=5";
+import "./mqtt_sensor_wizard.js?v=9";
+import { modePolicySummary, sensorModePolicy, typeCanTriggerAlarm } from "./zone_policy.js?v=6";
 
 const { LitElement, html, css } = getLit();
 
@@ -95,6 +95,7 @@ class HomeAlarmSensors extends LitElement {
     _bindingDialog:  { state: true },
     _bindingForm:    { state: true },
     _bindingError:   { state: true },
+    _missingEntity:  { state: true },
     _extDialog:      { state: true },
     _extForm:        { state: true },
     _extSaving:      { state: true },
@@ -405,6 +406,7 @@ class HomeAlarmSensors extends LitElement {
     this._bindingDialog = null;
     this._bindingForm   = {};
     this._bindingError  = null;
+    this._missingEntity = null;
     this._extDialog     = null;
     this._extForm       = {};
     this._extSaving     = false;
@@ -510,9 +512,16 @@ class HomeAlarmSensors extends LitElement {
     this._helpOpen = true;
   }
 
+  /** Why a sensor wasn't saved. Someone else may have deleted it meanwhile. */
+  _saveErrorText(error) {
+    const t = this.t || ((key) => key);
+    const reason = formatApiError(error, t("errors.saveFailed"));
+    return reason === "sensor_not_found" ? t("devices.errors.sensorNotFound") : reason;
+  }
+
   async openGuidedTest(view = "setup") {
     try {
-      const module = await import("./guided_test_dialog.js?v=13");
+      const module = await import("./guided_test_dialog.js?v=15");
       await module.openGuidedTestDialog({ hass: this.hass, t: this.t, language: this.language, clockFormat: this.clockFormat, view });
     } catch (error) {
       this._error = formatApiError(error, (this.t || ((key) => key))("errors.actionFailed"));
@@ -758,6 +767,8 @@ class HomeAlarmSensors extends LitElement {
       this._error = t("sensors.validation.binarySensorRequired");
       return null;
     }
+    this._error = null;
+    if (this._askAboutMissingEntity(entityId)) return null;
     return {
       kind: "ha_entity_state",
       enabled: true,
@@ -768,10 +779,31 @@ class HomeAlarmSensors extends LitElement {
     };
   }
 
+  // An entity can be missing because of a typing mistake, or because its integration
+  // hasn't loaded yet. The first Save shows a warning, the second one saves it anyway.
+  _askAboutMissingEntity(entityId) {
+    const states = this.hass?.states;
+    if (!states || states[entityId] || this._missingEntity === entityId) return false;
+    this._missingEntity = entityId;
+    return true;
+  }
+
+  _missingEntityShown(typed) {
+    const entityId = String(typed || "").trim();
+    return Boolean(entityId) && this._missingEntity === entityId && !this.hass?.states?.[entityId];
+  }
+
+  _renderMissingEntity(typed) {
+    if (!this._missingEntityShown(typed)) return "";
+    const t = this.t || ((key) => key);
+    return html`<ha-alert alert-type="warning" role="alert">${t("sensors.bindings.entityMissing", { entity: String(typed).trim() })}</ha-alert>`;
+  }
+
   // ── Open dialogs ─────────────────────────────────────────────────
 
   _openAdd(source = "custom", preset = {}) {
     const sensorId = preset.sensor_id || "";
+    this._missingEntity = null;
     this._dialog = { mode: "add", source };
     this._form = {
       sensor_id: sensorId,
@@ -873,6 +905,7 @@ class HomeAlarmSensors extends LitElement {
     this._bindingDialog = { mode: "add" };
     this._bindingForm = this._defaultBindingForm("ha_entity_state");
     this._bindingError = null;
+    this._missingEntity = null;
   }
 
   _openEditBinding(index, binding) {
@@ -891,6 +924,7 @@ class HomeAlarmSensors extends LitElement {
       supervision_hours: config.supervision_hours ?? "",
     };
     this._bindingError = null;
+    this._missingEntity = null;
   }
 
   _closeBindingDialog() {
@@ -909,6 +943,8 @@ class HomeAlarmSensors extends LitElement {
         this._bindingError = t("sensors.bindings.validation.entityIdRequired");
         return;
       }
+      this._bindingError = null;
+      if (this._askAboutMissingEntity(entityId)) return;
       binding.config = {
         entity_id: entityId,
         active_states: this._csvToList(this._bindingForm.active_states || "on"),
@@ -1055,7 +1091,7 @@ class HomeAlarmSensors extends LitElement {
         this._dialog = remembered?.dialog ?? this._dialog;
         this._form = remembered?.form ? { ...remembered.form } : this._form;
         this._saving = false;
-        this._error = formatApiError(error, t("errors.saveFailed"));
+        this._error = this._saveErrorText(error);
       },
       dispatch: ({ onError, onDiscard }) => {
         this._dispatch("sensor_manager_add", payload, {
@@ -1102,7 +1138,7 @@ class HomeAlarmSensors extends LitElement {
         this._dialog = remembered?.dialog ?? this._dialog;
         this._form = remembered?.form ? { ...remembered.form } : this._form;
         this._saving = false;
-        this._error = formatApiError(error, t("errors.saveFailed"));
+        this._error = this._saveErrorText(error);
       },
       dispatch: ({ onError, onDiscard }) => {
         this._dispatch("sensor_manager_edit", {
@@ -1162,7 +1198,7 @@ class HomeAlarmSensors extends LitElement {
         this._dialog = remembered?.dialog ?? this._dialog;
         this._form = remembered?.form ? { ...remembered.form } : this._form;
         this._saving = false;
-        this._error = formatApiError(error, t("errors.saveFailed"));
+        this._error = this._saveErrorText(error);
       },
       dispatch: ({ onError, onDiscard }) => {
         this._dispatch("sensor_manager_reset_stats", { sensor_id: sensorId }, {
@@ -1199,7 +1235,7 @@ class HomeAlarmSensors extends LitElement {
         this._form = remembered?.form ? { ...remembered.form } : this._form;
         this._confirmText = remembered?.confirmText ?? this._confirmText;
         this._saving = false;
-        this._error = formatApiError(error, t("errors.saveFailed"));
+        this._error = this._saveErrorText(error);
       },
       dispatch: ({ onError, onDiscard }) => {
         this._dispatch("sensor_manager_clear_history", {
@@ -1572,6 +1608,7 @@ class HomeAlarmSensors extends LitElement {
               .value=${f.ha_entity_id ?? ""}
               @input=${e => this._patchForm({ ha_entity_id: e.target.value })}
             ></rubise-textfield>
+            ${this._renderMissingEntity(f.ha_entity_id)}
             <rubise-textfield
               label=${t("sensors.bindings.activeStates")}
               helper=${t("sensors.bindings.activeStatesHelp")}
@@ -1582,7 +1619,9 @@ class HomeAlarmSensors extends LitElement {
           <div class="dialog-actions">
             <rubise-button @click=${this._closeDialog}>${t("common.cancel")}</rubise-button>
             <rubise-button raised ?disabled=${this._saving} @click=${this._saveAdd}>
-              ${this._saving ? t("common.adding") : t("common.add")}
+              ${this._saving ? t("common.adding")
+                : source === "ha_entity" && this._missingEntityShown(f.ha_entity_id) ? t("notifications.messageEditor.warnings.saveAnyway")
+                  : t("common.add")}
             </rubise-button>
           </div>
         </div>
@@ -1704,6 +1743,7 @@ class HomeAlarmSensors extends LitElement {
               .value=${f.entity_id ?? ""}
               @input=${e => { this._bindingForm = { ...this._bindingForm, entity_id: e.target.value }; }}
             ></rubise-textfield>
+            ${this._renderMissingEntity(f.entity_id)}
             <rubise-textfield
               label=${t("sensors.bindings.activeStates")} helper=${t("sensors.bindings.activeStatesHelp")}
               .value=${f.active_states ?? "on"}
@@ -1815,7 +1855,8 @@ class HomeAlarmSensors extends LitElement {
           ` : ""}
           <div class="dialog-actions">
             <rubise-button @click=${this._closeBindingDialog}>${t("common.cancel")}</rubise-button>
-            <rubise-button raised @click=${this._saveBinding}>${this._bindingDialog.mode === "edit" ? t("common.save") : t("common.add")}</rubise-button>
+            <rubise-button raised @click=${this._saveBinding}>${f.kind === "ha_entity_state" && this._missingEntityShown(f.entity_id) ? t("notifications.messageEditor.warnings.saveAnyway")
+              : this._bindingDialog.mode === "edit" ? t("common.save") : t("common.add")}</rubise-button>
           </div>
         </div>
       </rubise-dialog>
@@ -2216,7 +2257,8 @@ class HomeAlarmSensors extends LitElement {
     this._loadMqttHealth(true);
   }
 
-  _mqttWizardAdvanced() {
+  /** The form for typing a topic yourself, also opened from MQTT Manager. */
+  openManualMqtt() {
     this._mqttWizard = null;
     this._openAdd("mqtt");
   }
@@ -2580,6 +2622,7 @@ class HomeAlarmSensors extends LitElement {
           <div class="sensor-title-row"><h3>${sensor.sensor_name || sensor.sensor_id}</h3>${this._typeBadge(sensor.sensor_type)}${this._sourceBadge(source)}${health.alertOnly ? html`<span class="status-badge">${t("sensors.modern.badges.alertOnly")}</span>` : health.unassigned ? html`<span class="status-badge warning">${t("sensors.modern.badges.unassigned")}</span>` : sensor.enabled === false ? html`<span class="status-badge">${t("common.disabled")}</span>` : ""}</div>
           <div class="sensor-line">${health.zone.label} · ${sensor.enabled === false ? t("common.disabled") : t("common.enabled")} · ${t(`sensors.modern.health.${healthKey}`)}</div>
           ${unassignedActive ? html`<div class="sensor-line warning-line">${t("zonePolicy.unassignedWarning")}</div>` : ""}
+          ${sensor.zone_source === "auto" && !health.unassigned ? html`<div class="sensor-line">${t("zonePolicy.autoZone", { sensor: sensor.sensor_name || sensor.sensor_id, zone: health.zone.label })}</div>` : ""}
           ${source === "mqtt" ? this._mqttHealthChips(sensor) : ""}
           <div class="sensor-line technical">${binding?.config?.topic || binding?.config?.entity_id || `${t("common.id")}: ${sensor.sensor_id}`} · ${t("sensors.modern.lastActivity", { value: lastSeen })}</div>
         </div>
@@ -2673,7 +2716,7 @@ class HomeAlarmSensors extends LitElement {
         .t=${this.t}
         @mqtt-wizard-closed=${this._closeMqttWizard}
         @mqtt-wizard-walk-test=${() => this.openGuidedTest("setup")}
-        @mqtt-wizard-advanced=${this._mqttWizardAdvanced}></rubise-mqtt-sensor-wizard>` : ""}
+        @mqtt-wizard-advanced=${this.openManualMqtt}></rubise-mqtt-sensor-wizard>` : ""}
       ${this._helpOpen ? html`
         <rubise-context-help-dialog
           section="sensors"

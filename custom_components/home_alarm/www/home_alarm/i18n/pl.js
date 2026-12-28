@@ -125,7 +125,9 @@ export default {
       "help": "Pomoc",
       "enabledLabel": "Włączone",
       "disabledLabel": "Wyłączone",
-      "typeToConfirm": "Wpisz frazę, aby potwierdzić"
+      "typeToConfirm": "Wpisz frazę, aby potwierdzić",
+      "ok": "OK",
+      "hide": "Ukryj"
     },
     "errors": {
       "unexpected": "Wystąpił nieoczekiwany błąd",
@@ -147,7 +149,16 @@ export default {
       "transitionRecovered": {
         "title": "Przejście alarmu odzyskane",
         "message": "Poprzednia operacja uzbrajania nie została ukończona, a alarm wrócił do stanu Rozbrojony."
-      }
+      },
+      "adminPinNotEntered": "Nie zapisano. Ta zmiana wymaga PIN-u administratora.",
+      "adminPinWrong": "Nie zapisano. Ten PIN administratora jest nieprawidłowy.",
+      "door_side_unknown": "RUBISE nie usłyszał wyraźnie drzwi. Otwórz je lub zamknij jeden raz i odpowiedz ponownie.",
+      "integrated_rf_bridge_disabled": "RF Bridge jest wyłączony. Włącz go w ustawieniach RF Bridge.",
+      "notifications_disabled": "Powiadomienia są wyłączone. Włącz je w sekcji Powiadomienia.",
+      "notification_device_disabled": "To urządzenie nie odbiera jeszcze alertów RUBISE. Najpierw je włącz.",
+      "no_enabled_notification_targets": "Żadne urządzenie nie jest jeszcze włączone do powiadomień.",
+      "pin_already_in_use": "Ten PIN jest już używany. Wybierz inny.",
+      "invalid_pin_format": "PIN ma od 4 do 10 cyfr."
     },
     "overview": {
       "currentState": "Bieżący stan",
@@ -690,6 +701,14 @@ export default {
             "title_many": "Niedostępne wejścia wykrywania z kamer: {{count}}",
             "impact": "Dotknięte kanały alarmu lub alertów z kamer nie mogą zgłaszać nowych wykryć.",
             "description": "Skonfigurowana encja wykrywania z kamery nie istnieje lub jest niedostępna w Home Assistant."
+          },
+          "noProtectingSensors": {
+            "title": "Żaden czujnik nie chroni Twojego domu",
+            "description": "Masz czujniki, ale żaden włączony tryb uzbrojenia ich nie używa.",
+            "impact": "Uzbrojenie niczego nie wykryje, dopóki jakiś tryb nie będzie pilnował strefy z czujnikami."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Reguły alertów bez nikogo do powiadomienia: {{count}}."
           }
         },
         "details": "Szczegóły ({{count}})",
@@ -776,7 +795,8 @@ export default {
         "credentialUpdateFailed": "Nie udało się zaktualizować poświadczenia",
         "credentialRemoveFailed": "Nie udało się usunąć poświadczenia",
         "credentialCancelFailed": "Nie udało się anulować rejestracji",
-        "fingerprint_slot_in_use": "Tego miejsca używa teraz inny odcisk palca. Usuń ten odcisk i zarejestruj palec ponownie."
+        "fingerprint_slot_in_use": "Tego miejsca używa teraz inny odcisk palca. Usuń ten odcisk i zarejestruj palec ponownie.",
+        "enrollment_active": "Inna rejestracja jeszcze trwa. Najpierw ją anuluj albo poczekaj, aż się skończy."
       },
       "lockout": {
         "enable": "Włącz blokadę",
@@ -964,7 +984,9 @@ export default {
           "sensor_error": "Czujnik odcisków palców odrzucił operację rejestracji. Sprawdź jego połączenie i spróbuj ponownie.",
           "image_too_messy": "Obraz odcisku palca był zbyt niewyraźny. Wyczyść czujnik, ułóż palec ponownie i spróbuj jeszcze raz.",
           "invalid_slot": "Moduł odrzucił wybrane miejsce na odcisk palca. Odśwież spis zapisanych miejsc i spróbuj ponownie.",
-          "scans_do_not_match": "Dwa skany odcisku palca nie zgadzają się. Nic nie zarejestrowano; spróbuj ponownie tym samym palcem i ułóż go inaczej między skanami."
+          "scans_do_not_match": "Dwa skany odcisku palca nie zgadzają się. Nic nie zarejestrowano; spróbuj ponownie tym samym palcem i ułóż go inaczej między skanami.",
+          "wrong_reader_named": "Ten skan pochodzi z czytnika {{reader}}. Zeskanuj na wybranym czytniku albo anuluj i wybierz {{reader}}.",
+          "wrong_reader_disabled": "Ten skan pochodzi z czytnika {{reader}}, który jest wyłączony. Anuluj, włącz {{reader}} w sekcji „Powiązania czytników”, a potem wybierz go przy ponownej rejestracji."
         },
         "tagVerified": "Tag zweryfikowany - zarejestrowano 2 z 2 zgodnych skanów.",
         "waitingForConfirmation": "Oczekiwanie na potwierdzenie administratora.",
@@ -1333,7 +1355,9 @@ export default {
         "safeguardTurnOn": "Włącz zabezpieczenie gospodarstwa",
         "safeguardTurnOff": "Wyłącz zabezpieczenie gospodarstwa",
         "safeguardOffWarning": "Przy wyłączonym zabezpieczeniu oznaczenie wszystkich jako Nieobecnych oznacza, że nikt nie zostanie powiadomiony o włączeniu się alarmu."
-      }
+      },
+      "pinRule": "PIN ma od 4 do 10 cyfr.",
+      "guestCannotDisarm": "Gość może uzbroić alarm, ale nie może go rozbroić. Wybierz rolę Użytkownik, jeśli ma wchodzić przy włączonym alarmie."
     },
     "modes": {
       "title": "Tryby",
@@ -1603,7 +1627,7 @@ export default {
       "membershipWarning_one": "Zmiana przynależności wpływa na włączone tryby korzystające z tej strefy: {{count}}. Po zapisaniu sprawdź ich ochronę.",
       "membershipWarning_few": "Zmiana przynależności wpływa na włączone tryby korzystające z tej strefy: {{count}}. Po zapisaniu sprawdź ich ochronę.",
       "membershipWarning_many": "Zmiana przynależności wpływa na włączone tryby korzystające z tej strefy: {{count}}. Po zapisaniu sprawdź ich ochronę.",
-      "unassignedWarning": "Te czujniki nie są chronione przez zwykłą strefę. Przypisz je, zanim zaczniesz polegać na trybie uzbrojenia.",
+      "unassignedWarning": "Te czujniki nie mają strefy, więc działają w każdym trybie uzbrojenia. Wybierz strefę dla każdego z nich.",
       "overlapReview": {
         "back": "Wstecz",
         "memberships": "Strefy: {{zones}}",
@@ -1615,7 +1639,15 @@ export default {
         "body": "Te czujniki należą już do innej zwykłej strefy. Przed zapisaniem sprawdź wspólną ochronę.",
         "warning": "Aktywacja dowolnej strefy zawierającej wspólny czujnik chroni ten fizyczny czujnik. Każde zdarzenie jest oceniane tylko raz."
       },
-      "alsoBelongsTo": "Należy także do: {{zones}}"
+      "alsoBelongsTo": "Należy także do: {{zones}}",
+      "chooseZone": "Wybierz strefę",
+      "elsewhere": {
+        "updated": "Ta strefa została właśnie zmieniona gdzie indziej. Te zmiany są teraz widoczne także tutaj.",
+        "conflict": "To także zmieniono gdzie indziej: {{changes}}. Zapisanie zachowa Twoją wersję.",
+        "deleted": "Ta strefa została usunięta gdzie indziej. Zamknij to okno, aby kontynuować."
+      },
+      "alertOnlyMember": "Teraz tylko alert: powiadamia, ale nie uruchamia alarmu. Zaznacz go, aby przenieść go do tej strefy.",
+      "zoneNameTaken": "Strefa o nazwie „{{name}}” już istnieje. Wybierz inną nazwę."
     },
     "sensorTypes": {
       "door": "Drzwi",
@@ -1780,7 +1812,8 @@ export default {
         "presetHealth": "Ustawiono również w konfiguracji prowadzonej: {{fields}}.",
         "supervisionHoursHelp": "Oznacz czujnik jako milczący i powiadom, gdy przez tyle czasu nic nie nadejdzie. Wartość 0 lub puste wyłącza tę funkcję.",
         "autoClearSecondsHelp": "Dla czujników, które zgłaszają się tylko po zadziałaniu: po tym czasie wracają do spoczynku. Ignorowane, gdy czujnik sam zgłasza stan spoczynku.",
-        "retriggerSecondsHelp": "Powtórzenia tej samej aktywnej wiadomości w tym oknie liczą się jako jedno zdarzenie. Przydatne dla czujników RF, które wysyłają swój kod kilka razy."
+        "retriggerSecondsHelp": "Powtórzenia tej samej aktywnej wiadomości w tym oknie liczą się jako jedno zdarzenie. Przydatne dla czujników RF, które wysyłają swój kod kilka razy.",
+        "entityMissing": "W Home Assistant nie ma encji o nazwie {{entity}}. Sprawdź pisownię. Dopóki nie istnieje, ten czujnik niczego nie chroni."
       },
       "dialogs": {
         "injectEvent": "Wstrzyknij zdarzenie",
@@ -2696,7 +2729,7 @@ export default {
           "enabled": "Włączone reguły",
           "user_disabled": "Wyłączone przez użytkownika",
           "needs_attention": "Wymaga uwagi / ręcznej naprawy",
-          "temporarily_suspended": "Tymczasowo wstrzymane z powodu usuniętych urządzeń"
+          "temporarily_suspended": "Tymczasowo wstrzymane"
         },
         "badges": {
           "needsAttention": "Wymaga uwagi",
@@ -2709,8 +2742,9 @@ export default {
           "enabled": "Te reguły mają działać i nie blokuje ich żadna zależność od usuniętego urządzenia.",
           "user_disabled": "Te reguły zostały wyłączone przez administratora i nigdy nie są włączane automatycznie.",
           "needs_attention": "Odzyskanie nie jest już bezpieczne ani możliwe. Przejrzyj i zapisz prawidłowe zastępcze miejsce docelowe, zanim włączysz regułę.",
-          "temporarily_suspended": "Te reguły, które mają być włączone, nie mogą obecnie ustalić aktywnego miejsca docelowego powiadomień. Przywróć i włącz usunięte urządzenie albo edytuj miejsca docelowe."
-        }
+          "temporarily_suspended": "Te reguły są włączone, ale teraz nie mogą niczego wysłać. Przy każdej podano, na co czeka."
+        },
+        "noPhone": "Nikt nie dostałby powiadomienia. Włącz telefon w zakładce Urządzenia albo edytuj regułę i wybierz, kogo powiadomić."
       },
       "alertSentCount": "Testowy alert przyjęło miejsc docelowych: {{count}}.",
       "alertSentCount_one": "Testowy alert przyjęło {{count}} miejsce docelowe.",
@@ -2837,7 +2871,8 @@ export default {
           "addManualAlarmSensor": "Dodaj ręczny czujnik alarmowy",
           "manageInMqttManager": "Zarządzaj w MQTT Manager",
           "manageInRfBridge": "Zarządzaj w RF Bridge"
-        }
+        },
+        "typesHelp": "Co oznaczają te typy?"
       },
       "eventSources": {
         "title": "Źródła zdarzeń",
@@ -5171,7 +5206,7 @@ export default {
       },
       "pushServices": {
         "title": "Usługi push",
-        "description": "Jak alerty z chmury docierają do telefonów, gdy RUBISE nie jest połączony z Home Assistant. Każdy telefon wybiera w Ustawienia > Wysyłanie. Alerty są szyfrowane od końca do końca, niezależnie od usługi, która je przenosi.",
+        "description": "Jak alerty z chmury docierają do telefonów, gdy RUBISE nie jest połączony z Home Assistant. Każdy telefon wybiera w Ustawienia > Zaawansowane > Gotowość wysyłania > Usługa push. Alerty są szyfrowane od końca do końca, niezależnie od usługi, która je przenosi.",
         "saved": "Zapisano. Telefony mogą teraz wybrać projekt Firebase tego domu.",
         "removed": "Usunięto. Telefony, które go używają, wracają do Tylko lokalnie, dopóki nie wybiorą innej usługi.",
         "updated": "Zaktualizowano.",
@@ -5204,6 +5239,8 @@ export default {
           "projectMismatch": "Oba pliki należą do różnych projektów Firebase.",
           "keyInvalid": "To nie jest plik klucza konta usługi Firebase.",
           "clientInvalid": "Ten google-services.json nie zawiera aplikacji Android dla eu.rubise.homealarm.",
+          "keyRefused": "Google odrzucił ten klucz. Sprawdź, czy jest nadal aktywny i może wysyłać przez Firebase Cloud Messaging.",
+          "googleUnreachable": "Google nie mógł sprawdzić tego klucza, więc nic nie zmieniono. Sprawdź połączenie Home Assistant z internetem i spróbuj ponownie.",
           "failed": "Nie udało się zmienić usług push. Spróbuj ponownie.",
           "filesRequired": "Wybierz oba pliki.",
           "fileTooLarge": "Te pliki nigdy nie są większe niż 64 KB.",
@@ -5354,7 +5391,7 @@ export default {
         },
         "noWarnings": "Brak ostrzeżeń czujników RF Bridge.",
         "warningGroups": {
-          "mappingPending": "Oczekujące mapowanie",
+          "mappingPending": "Otwarte/zamknięte jeszcze nieznane",
           "modeBlocked": "Zablokowane przez tryb",
           "suppressed": "Odfiltrowane",
           "needsReview": "Wymaga przeglądu",
@@ -5512,9 +5549,9 @@ export default {
         "mappingSource": "Źródło mapowania",
         "transitions": "Przejścia",
         "longIdleResolutions": "Rozstrzygnięcia po długiej bezczynności",
-        "bucketA": "Przedział A",
+        "bucketA": "Sygnał A",
         "bucketAHelp": "Bieżący przedział stanu A",
-        "bucketB": "Przedział B",
+        "bucketB": "Sygnał B",
         "bucketBHelp": "Bieżący przedział stanu B",
         "seedBucketA": "Zalążek przedziału A",
         "seedBucketAHelp": "Początkowe zalążki parowania strony A",
@@ -5605,7 +5642,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Oczekujące mapowanie",
+          "label": "Otwarte/zamknięte jeszcze nieznane",
           "description": "Ten czujnik nadal wymaga przeglądu, zanim RUBISE będzie mógł w pełni sklasyfikować jego aktywność RF.",
           "effect": "Czujnik może być rozpoznany, ale część jego zachowania może jeszcze nie być zaufana.",
           "recommendedAction": "Otwórz Czujniki i przejrzyj mapowanie czujnika."
@@ -5676,7 +5713,7 @@ export default {
       },
       "warningFilters": {
         "override": "Nadpisanie",
-        "mapping_pending": "Oczekujące mapowanie",
+        "mapping_pending": "Otwarte/zamknięte jeszcze nieznane",
         "suppressed": "Odfiltrowane",
         "mode_blocked": "Zablokowane przez tryb",
         "unresolved": "Nierozstrzygnięte",
@@ -5840,7 +5877,20 @@ export default {
           "saveAsRemoteAnyway": "Zapisz mimo to jako pilot/przycisk"
         },
         "lastPendingConfirmation": "Ostatnie parowanie jest gotowe do potwierdzenia: {{reason}}",
-        "sharedCodesWarning": "Używane też przez inny czujnik: {{codes}}. Te kody nigdy nie wyzwalają tego czujnika."
+        "sharedCodesWarning": "Używane też przez inny czujnik: {{codes}}. Te kody nigdy nie wyzwalają tego czujnika.",
+        "openSettings": "Otwórz ustawienia RF",
+        "signalsHeard": "Odebrane sygnały: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE nie odebrał żadnego sygnału. Sprawdź, czy moduł RF jest online, przysuń czujnik bliżej i spróbuj ponownie.",
+          "tooFew": "RUBISE nie odebrał wystarczającej liczby wyraźnych sygnałów. Wyzwól czujnik 3 lub 4 razy co kilka sekund i spróbuj ponownie."
+        },
+        "doorNow": {
+          "question": "Czy drzwi są teraz otwarte, czy zamknięte?",
+          "help": "Dzięki temu RUBISE wie, który sygnał oznacza otwarcie, więc zamknięcie drzwi nigdy nie będzie wyglądać jak otwarcie.",
+          "notSure": "Nie wiem",
+          "savedOpen": "Zapisano: drzwi są otwarte.",
+          "savedClosed": "Zapisano: drzwi są zamknięte."
+        }
       },
       "actions": {
         "startPairing": "Rozpocznij parowanie",
@@ -6052,7 +6102,7 @@ export default {
           "diagnostics": {
             "title": "Diagnostyka i ostrzeżenia",
             "points": {
-              "1": "Oczekujące mapowanie i brak kotwicy wyzwalacza wskazują niepełne uczenie.",
+              "1": "„Otwarte/zamknięte jeszcze nieznane” i brak kotwicy wyzwalacza wskazują niepełne uczenie.",
               "2": "Zablokowane przez tryb oznacza, że rozpoznanie się powiodło, ale zasady alarmu zapobiegły wyzwoleniu.",
               "3": "Odfiltrowane zwykle oznacza zduplikowaną wiązkę lub ruch towarzyszący, który nie wyzwala.",
               "4": "Wymaga przeglądu, anomalie i dowody kodów wymagają celowej interpretacji przez człowieka.",
@@ -6077,7 +6127,7 @@ export default {
             "summary": "Stan drzwi wymaga wiarygodnych dowodów kierunku.",
             "points": {
               "1": "Podczas parowania wykonuj celowe cykle otwierania i zamykania i unikaj poruszania innymi urządzeniami RF.",
-              "2": "Oczekujące mapowanie oznacza, że przynależność istnieje, ale znaczenie kierunku jest nadal niepewne.",
+              "2": "„Otwarte/zamknięte jeszcze nieznane” oznacza, że RUBISE rozpoznaje czujnik, ale nie wie, który sygnał oznacza otwarcie.",
               "3": "Nie wymuszaj ręcznie mapowania stanu na podstawie pojedynczej obserwacji.",
               "4": "Przetestuj oba przejścia w aktywności na żywo, zanim zaczniesz polegać na historii otwarte/zamknięte."
             },
@@ -7099,7 +7149,87 @@ export default {
         "visualGuideDisplayBusSensor": "Wizualny przewodnik po magistrali wyświetlacza i wyjściach diod LED czujników aktualnie przypisanych w generatorze.",
         "visualGuideEsp32RelayBoard": "Wizualny przewodnik po płytce przekaźnika ESP32 i okablowaniu odbiornika RF.",
         "wakeDisplayShowState": "Wybudź wyświetlacz / pokaż stan",
+        "wiringBoardPins": "Piny na płytce",
+        "wiringBoardPinsHelp": "Policz piny wzdłuż obu krawędzi płytki i wybierz tutaj tę samą liczbę.",
+        "wiringBuiltInScreen": "Wbudowane w płytkę, nic nie trzeba podłączać.",
+        "wiringChoiceCaution": "{{net}}, używany też przez sam ESP32",
+        "wiringChoiceSwap": "{{net}}, zamień z {{pin}}",
+        "wiringChoosePin": "Wybierz pin",
+        "wiringClear": "Wyczyść zaznaczenia",
+        "wiringFit": "Dopasuj do okna",
+        "wiringFixAll": "Napraw wszystko",
+        "wiringFixMove": "Przenieś na {{pins}}",
+        "wiringFixScreen": "Użyj tych pinów",
+        "wiringFixUse": "Użyj {{pins}}",
+        "wiringGenericBoard": "RUBISE nie zna rozmieszczenia pinów na tej płytce, dlatego pokazuje tylko te używane. Kieruj się nazwami nadrukowanymi na płytce.",
+        "wiringIntro": "Wskaż przewód, pin lub element, aby prześledzić połączenie. Odhaczaj każde połączenie po jego wykonaniu.",
+        "wiringIssueBoot": "ESP32 przy starcie sprawdza też te piny: {{pins}}. Jeśli płytka nie uruchamia się, gdy wszystko jest podłączone, przenieś jeden z nich na inny pin.",
+        "wiringIssueBuiltIn": "Ekran na tej płytce jest podłączony do stałych pinów, więc ustawienia muszą się zgadzać: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} jest używany więcej niż raz: {{parts}}.",
+        "wiringIssueConsole": "Połączenie USB także używa tych pinów: {{pins}}. Wgrywanie przez USB może się nie udać, gdy coś jest do nich podłączone.",
+        "wiringIssueFlash": "{{pin}} należy do własnej pamięci ESP32 i nie można go użyć.",
+        "wiringIssueInputOnly": "{{pin}} może tylko odczytywać sygnały, więc nie może sterować: {{parts}}.",
+        "wiringIssueMissing": "{{pin}} nie ma jeszcze pinu.",
+        "wiringIssueNoPull": "{{pin}} nie ma w ESP32 rezystora podciągającego, więc {{parts}} wymaga dodania go ręcznie.",
+        "wiringIssueNotOnBoard": "{{pin}} nie należy do pinów tej płytki.",
+        "wiringIssueOctal": "Płytki z dodatkową pamięcią (nazwa modułu kończy się na R8 lub R16) używają do niej tych pinów: {{pins}}. Sprawdź swoją, zanim coś tam podłączysz.",
+        "wiringMove": "{{pin}} jest na {{net}}. Wybierz podświetlony pin, aby go przenieść. Zielone piny są wolne. Pomarańczowe zajmuje inny przewód, który wtedy zamienia się miejscem, albo mają drugie zadanie w ESP32.",
+        "wiringMoveMissing": "{{pin}} nie ma jeszcze pinu. Wybierz jeden z podświetlonych pinów.",
+        "wiringMoveNone": "Żaden inny pin na tej płytce nie nadaje się dla {{pin}}.",
+        "wiringMoveTo": "Przenieś na",
+        "wiringNeedBaseResistor": "Rezystor 1 kΩ, do tranzystora",
+        "wiringNeedBreadboard": "Płytka stykowa albo płytka do lutowania",
+        "wiringNeedButton": "Przycisk",
+        "wiringNeedBuzzer3": "Aktywny brzęczyk, 3,3 V",
+        "wiringNeedBuzzer5": "Aktywny brzęczyk, 5 V",
+        "wiringNeedLed": "Dioda LED",
+        "wiringNeedLedResistor": "Rezystor 220–330 Ω, do diod LED",
+        "wiringNeedPullResistor": "Rezystor 10 kΩ, do pinów bez wewnętrznego rezystora",
+        "wiringNeedRgbAnode": "Dioda LED RGB, wspólna anoda",
+        "wiringNeedRgbCathode": "Dioda LED RGB, wspólna katoda",
+        "wiringNeedTransistor": "Tranzystor NPN, na przykład BC547 lub 2N2222",
+        "wiringNeedUsb": "Kabel USB, który przesyła też dane, a nie tylko zasilanie",
+        "wiringNeedWires": "Przewody połączeniowe, najlepiej kilka więcej",
+        "wiringNeeds": "Co będzie potrzebne",
+        "wiringNoFreePin": "Nie ma już na to wolnego pinu. Wyłącz któryś element albo użyj płytki z większą liczbą pinów.",
+        "wiringNotConnected": "Niepodłączone",
+        "wiringPinCount": "Liczba pinów: {{count}}",
+        "wiringPlaceLeft": "Lewa krawędź płytki, pin {{hole}} od strony anteny",
+        "wiringPlaceLeftInner": "Lewa strona, rząd wewnętrzny, pin {{hole}} od strony anteny",
+        "wiringPlaceRight": "Prawa krawędź płytki, pin {{hole}} od strony anteny",
+        "wiringPlaceRightInner": "Prawa strona, rząd wewnętrzny, pin {{hole}} od strony anteny",
         "wiringPreview": "Podgląd okablowania",
+        "wiringPrint": "Drukuj",
+        "wiringPrintCheck": "Sprawdź, zanim cokolwiek podłączysz",
+        "wiringPrintPart": "Element",
+        "wiringPrintPin": "Pin elementu",
+        "wiringPrintPlace": "Gdzie go znaleźć",
+        "wiringPrintProblems": "Rozwiąż te problemy, zanim cokolwiek podłączysz",
+        "wiringPrintTarget": "Połącz z",
+        "wiringPrintWires": "Połączenia",
+        "wiringProgress": "Połączono {{done}} z {{total}}",
+        "wiringRail": "Szyna {{net}}",
+        "wiringRailHint": "Szyna to jeden długi rząd płytki stykowej albo mała listwa zaciskowa. Zasila ją jeden przewód z płytki, a każdy element, który potrzebuje {{net}}, podłącza się do niej.",
+        "wiringRails": "Szyny zasilania",
+        "wiringResistor": "Rezystor 220–330 Ω szeregowo z każdym kolorem",
+        "wiringSave": "Zapisz obraz",
+        "wiringStepBack": "Wstecz",
+        "wiringStepCount": "Przewód {{step}} z {{total}}",
+        "wiringStepDone": "Gotowe, dalej",
+        "wiringStepPower": "Podczas podłączania przewodów płytka powinna być odłączona od zasilania.",
+        "wiringStepSkip": "Pomiń",
+        "wiringSteps": "Podłącz krok po kroku",
+        "wiringStepsFinished": "Wszystko jest podłączone",
+        "wiringStepsFinishedHelp": "Przed podłączeniem zasilania sprawdź jeszcze raz, czy żaden przewód 3V3 ani 5V nie dotyka GND.",
+        "wiringStepsLeave": "Pokaż wszystko",
+        "wiringTick": "{{part}}: {{pin}} do {{target}}",
+        "wiringTransistor": "Użyj tranzystora NPN, na przykład BC547 lub 2N2222. Kolejność nóżek (C, B, E) zależy od typu, więc sprawdź swój.",
+        "wiringUartCross": "TX i RX krzyżują się między modułem a płytką",
+        "wiringVoltageChoice": "Sprawdź swój moduł: niektóre wymagają 3,3 V, inne 5 V.",
+        "wiringWhichBoard": "Twoja płytka",
+        "wiringWhichBoardHelp": "Płytki z tym identyfikatorem występują w kilku wersjach. Wybierz tę, która wygląda jak twoja.",
+        "wiringZoomIn": "Powiększ",
+        "wiringZoomOut": "Pomniejsz",
         "writePlainValuesYaml": "Zapisz zwykłe wartości w YAML",
         "writtenDirectlyMainYaml": "Zapisywane bezpośrednio w głównym YAML.",
         "writtenDirectlyMainYamlMust": "Zapisywane bezpośrednio w głównym YAML. Musi mieć co najmniej 8 znaków.",
@@ -8009,7 +8139,8 @@ export default {
             "high": "Wysoki priorytet",
             "app_default": "Domyślne ustawienie aplikacji"
           }
-        }
+        },
+        "textFallback": "Bez własnego tekstu to zdarzenie używa Twojego tekstu dla „{{event}}”."
       },
       "messageEvents": {
         "alarmTriggered": "Alarm wyzwolony",
@@ -9254,7 +9385,7 @@ export default {
           "sensors": "Kreator konfiguracji nasłuchuje, gdy wyzwalasz każdy czujnik.",
           "haMqtt": "Dodaj integrację MQTT w Ustawienia → Urządzenia i usługi.",
           "broker": "Sprawdź, czy broker działa i czy integracja MQTT może się zalogować.",
-          "zones": "Czujnik bez strefy działa w każdym trybie uzbrojenia, bez czasu na rozbrojenie."
+          "zones": "Czujnik bez strefy działa w każdym trybie uzbrojenia."
         },
         "description": "Kilka kroków od braku MQTT do czujników chroniących Twój dom."
       }
@@ -9493,6 +9624,7 @@ export default {
           "label": "Motyw karty",
           "description": "Wybierz styl kolorystyczny karty alarmu w Przeglądzie.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Niebieski",
             "noir": "Noir",
@@ -9930,7 +10062,9 @@ export default {
           "acknowledgeThenClear": "Najpierw potwierdź, przy drugim wpisaniu zamknij"
         },
         "newIncidentControlPin": "Nowy kod PIN sterowania incydentami SOS",
-        "adminPinDialogHelp": "Wpisz istniejący kod PIN administratora, aby zatwierdzić zmianę tego awaryjnego kodu PIN."
+        "adminPinDialogHelp": "Wpisz istniejący kod PIN administratora, aby zatwierdzić zmianę tego awaryjnego kodu PIN.",
+        "defaultPinChanged": "Domyślny kod PIN został zmieniony.",
+        "offWarning": "SOS / Przymus jest wyłączone, więc te kody PIN jeszcze nic nie robią."
       },
       "notifications": {
         "title": "Powiadomienia i eskalacja",
@@ -10537,8 +10671,8 @@ export default {
           "camerasEmpty": "Brak jeszcze zarządzanych kamer."
         },
         "sensorsGuide": {
-          "title": "Czujniki to zarządzany rejestr",
-          "description": "Każde wejście alarmu ostatecznie staje się zarządzanym czujnikiem. Różne karty tworzą te czujniki na różne sposoby.",
+          "title": "Dodaj swoje czujniki",
+          "description": "Alarm reaguje tylko na dodane czujniki. Wybierz, skąd pochodzą Twoje.",
           "pathsTitle": "Skąd pochodzą czujniki",
           "assignReminder": "Gdy czujniki już istnieją, przypisz je do stref i potwierdź, że Uzbrój (w domu) / Uzbrój (poza domem) obejmuje te strefy.",
           "paths": {
@@ -11516,7 +11650,7 @@ export default {
             "bullet3": "Alerty czujników i źródła tylko do alertów są oddzielone od zwykłej oceny wyzwalania stref.",
             "body2": "Nazwy stref są dla ludzi; RUBISE zachowuje stabilny wewnętrzny klucz strefy po zmianie nazwy istniejącej strefy.",
             "bullet1": "Używaj stref odpowiadających zachowaniu ochrony, takich jak Wejście, Obwód, Wnętrze albo piętro lub obszar.",
-            "body": "Strefa grupuje zarządzane czujniki alarmowe, aby każdy tryb mógł włączyć grupę i zastosować jedną zasadę czasu. Czujnik może należeć tylko do jednej nazwanej strefy naraz."
+            "body": "Strefa grupuje zarządzane czujniki alarmowe, aby każdy tryb mógł włączyć grupę i zastosować jedną zasadę czasu. Czujnik może należeć do więcej niż jednej nazwanej strefy."
           },
           "troubleshooting": {
             "title": "Rozwiązywanie problemów",
@@ -11530,14 +11664,14 @@ export default {
           "unassigned": {
             "title": "Nieprzypisane czujniki",
             "bullet1": "Każdy tryb może niezależnie chronić lub ignorować Nieprzypisane.",
-            "bullet2": "Usunięcie nazwanej strefy automatycznie przenosi jej dawne czujniki do Nieprzypisanych.",
+            "bullet2": "Po usunięciu nazwanej strefy jej czujniki bez innej strefy automatycznie trafiają do Nieprzypisanych.",
             "bullet3": "Nowe czujniki pozostają Nieprzypisane, dopóki celowo nie umieścisz ich w nazwanej strefie.",
             "warning": "Nie zakładaj, że nieprzypisany czujnik jest ignorowany. Domyślna zasada trybu może chronić Nieprzypisane.",
             "body": "Nieprzypisane to obliczana grupa zarządzanych czujników, które nie należą do żadnej nazwanej strefy. To nie jest zapisana strefa, którą można zmienić lub usunąć."
           },
           "testing": {
             "title": "Bezpieczne testowanie zmian stref",
-            "bullet1": "Rozwiń każdą strefę i sprawdź, czy każdy czujnik występuje dokładnie raz.",
+            "bullet1": "Rozwiń każdą strefę i sprawdź, czy zawiera oczekiwane czujniki.",
             "bullet3": "Otwórz każdy włączony tryb i sprawdź aktywne strefy oraz opóźnienia dla stref.",
             "bullet2": "Sprawdź listę Nieprzypisanych pod kątem czujników przeniesionych przez usunięcie lub niepełną edycję.",
             "bullet4": "Uzbrój kontrolowany tryb testowy i aktywuj jeden reprezentatywny czujnik w każdej zmienionej strefie.",
@@ -11546,18 +11680,18 @@ export default {
           },
           "membership": {
             "title": "Dodawanie, zmiana nazwy, przenoszenie i usuwanie",
-            "bullet3": "Usunięcie usuwa nazwaną strefę i pozostawia jej czujniki jako Nieprzypisane.",
+            "bullet3": "Usunięcie usuwa nazwaną strefę. Czujniki bez innej strefy stają się Nieprzypisane.",
             "bullet1": "Zmiana nazwy zachowuje istniejący wewnętrzny klucz strefy i członkostwo czujników.",
             "bullet4": "Usunięcie strefy nie usuwa jej czujników ani historii ich aktywności.",
             "bullet2": "Przeniesienie czujnika zmienia, jaka zasada strefy i jakie opóźnienie dla strefy obowiązują przy przyszłych zdarzeniach.",
             "warning": "Obecne usuwanie nie przepisuje automatycznie każdego zapisanego odwołania do opóźnienia w trybie. Po usunięciu sprawdź i zapisz dotknięte tryby.",
-            "body": "Dodanie lub edycja strefy przejmuje wybrane czujniki. Jeśli wybrany czujnik należał do innej strefy, RUBISE usuwa go ze starej strefy, aby zachować zasadę jeden czujnik, jedna strefa."
+            "body": "Dodając lub edytując strefę, określasz, które czujniki zawiera. Wybrane czujniki pozostają też w innych nazwanych strefach, do których należą."
           },
           "modeImpact": {
             "title": "Jak zmiany stref wpływają na tryby",
             "bullet3": "Strefa ze zmienioną nazwą zachowuje swoją zasadę, bo wewnętrzny klucz się nie zmienił.",
             "bullet2": "Nowo utworzona strefa bez jawnego starszego ustawienia trybu jest traktowana jako aktywna.",
-            "bullet4": "Usunięta strefa znika z interfejsu Stref; jej czujniki podlegają zasadzie Nieprzypisanych.",
+            "bullet4": "Usunięta strefa znika z interfejsu Stref; jej czujniki bez innej strefy podlegają zasadzie Nieprzypisanych.",
             "bullet1": "Czujnik przeniesiony do innej strefy od razu podlega zasadzie trybu strefy docelowej.",
             "example": "Przykład: przeniesienie wewnętrznego czujnika ruchu do strefy Wejście może nadać mu opóźnienie wejścia w trybie Poza domem, jeśli Wejście ma opóźnione nadpisanie.",
             "body": "Tryby przechowują wybory aktywnych stref i opcjonalne opóźnienia według stabilnego klucza strefy. Zmiana członkostwa może więc zmienić ochronę bez zmiany samej karty trybu."
@@ -12924,8 +13058,8 @@ export default {
         "suggested": "Sugerowane",
         "notify": "Powiadamiaj mnie o każdej porze",
         "noAlarmType": "Przyciski i piloty nigdy nie uruchamiają alarmu; użyj ich w sekcji Przepisy.",
-        "noneHelp": "Niezalecane: czujnik działa w każdym trybie uzbrojenia, bez czasu na rozbrojenie.",
-        "noneWarning": "Bez strefy ten czujnik jest aktywny w każdym trybie uzbrojenia, bez opóźnienia wejścia: {{summary}}.",
+        "noneHelp": "Niezalecane: czujnik działa w każdym trybie uzbrojenia, z własnym opóźnieniem wejścia danego trybu.",
+        "noneWarning": "Bez strefy ten czujnik jest aktywny w każdym trybie uzbrojenia: {{summary}}.",
         "noTargets": "W grupie {{group}} nikogo jeszcze nie ma, więc powiadomienia nie trafiłyby do nikogo. Dodaj telefon w sekcji Powiadomienia.",
         "notifyHelp": "Nigdy nie uruchamia alarmu. Wysyła powiadomienie do: {{group}}, gdy tylko się wyzwoli, niezależnie od tego, czy alarm jest uzbrojony.",
         "introHazard": "Czujniki dymu, zalania i CO zwykle powiadamiają Cię o każdej porze, zamiast uruchamiać alarm antywłamaniowy.",
@@ -12936,7 +13070,9 @@ export default {
       "off": "Wyłączona",
       "instant": "Natychmiast",
       "delay": "{{seconds}} s na rozbrojenie",
-      "unassignedWarning": "Brak strefy: aktywny w każdym trybie uzbrojenia, bez czasu na rozbrojenie. Wybierz strefę w sekcji Strefy."
+      "unassignedWarning": "Brak strefy: aktywny w każdym trybie uzbrojenia, z własnym opóźnieniem danego trybu. Wybierz strefę w sekcji Strefy.",
+      "autoZone": "RUBISE przypisał czujnik {{sensor}} do strefy {{zone}}, gdy zgłosił się po raz pierwszy.",
+      "changeZone": "Zmień strefę"
     }
   },
   "history": {
@@ -13558,8 +13694,8 @@ export default {
       "message": "Incydent SOS / Przymus jest nadal aktywny po {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Eskalacja przymusu",
-      "message": "Incydent przymusu jest nadal aktywny po {{duration_text}}."
+      "title": "Eskalacja SOS",
+      "message": "Incydent SOS / Przymus jest nadal aktywny po {{duration_text}}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm wyzwolony",
@@ -13570,7 +13706,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Aktywny incydent przymusu",
+      "title": "Aktywny alarm SOS",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13626,11 +13762,11 @@ export default {
       "message": "Incydent {{incident_id}} jest aktywny od {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Incydent przymusu nadal aktywny",
+      "title": "Incydent SOS nadal aktywny",
       "message": "Incydent {{incident_id}} jest aktywny od {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incydent przymusu nadal aktywny",
+      "title": "Incydent SOS nadal aktywny",
       "message": "Incydent {{incident_id}} jest aktywny od {{duration_text}}."
     },
     "entry_delay_started": {

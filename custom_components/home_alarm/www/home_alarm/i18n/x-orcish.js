@@ -2094,7 +2094,7 @@ export default {
         "sections": {
           "overview": {
             "title": "What zones do",
-            "body": "A zone groups managed alarm sensors so each mode can enable the group and apply one timing policy. A sensor can belong to only one named zone at a time.",
+            "body": "A zone groups managed alarm sensors so each mode can enable the group and apply one timing policy. A sensor can belong to more than one named zone.",
             "body2": "Zone names are for people; RUBISE keeps a stable internal zone key when you rename an existing zone.",
             "bullet1": "Use zones that match protection behavior, such as Entrance, Perimeter, Interior, or a floor or area.",
             "bullet2": "A zone can be empty while devices are being planned or replaced.",
@@ -2104,16 +2104,16 @@ export default {
             "title": "Unassigned sensors",
             "body": "Unassigned is the calculated group of managed sensors that do not belong to any named zone. It is not a stored zone that can be renamed or deleted.",
             "bullet1": "Each mode can protect or ignore Unassigned independently.",
-            "bullet2": "Deleting a named zone moves its former sensors into Unassigned automatically.",
+            "bullet2": "When a named zone is deleted, its sensors with no other zone become Unassigned automatically.",
             "bullet3": "New sensors remain Unassigned until you deliberately place them in a named zone.",
             "warning": "Do not assume an unassigned sensor is ignored. The default mode policy may protect Unassigned."
           },
           "membership": {
             "title": "Add, rename, move, and delete",
-            "body": "Adding or editing a zone claims the selected sensors. If a selected sensor belonged to another zone, RUBISE removes it from the old zone so one-sensor-one-zone membership is preserved.",
+            "body": "Adding or editing a zone sets which sensors it contains. Selected sensors also stay in any other named zones they belong to.",
             "bullet1": "Renaming keeps the existing internal zone key and sensor membership.",
             "bullet2": "Moving a sensor changes which zone policy and per-zone delay apply to future events.",
-            "bullet3": "Deleting removes the named zone and leaves its sensors Unassigned.",
+            "bullet3": "Deleting removes the named zone. Sensors with no other zone become Unassigned.",
             "bullet4": "Deleting a zone does not delete its sensors or their activity history.",
             "warning": "Current deletion does not automatically rewrite every saved mode delay reference. Review and save affected modes after deletion."
           },
@@ -2123,7 +2123,7 @@ export default {
             "bullet1": "A sensor moved to another zone immediately follows the destination zone's mode policy.",
             "bullet2": "A newly created zone without an explicit older mode setting is treated as active.",
             "bullet3": "A renamed zone keeps its policy because the internal key is unchanged.",
-            "bullet4": "A deleted zone disappears from the Zones UI; its sensors follow Unassigned policy.",
+            "bullet4": "A deleted zone disappears from the Zones UI; its sensors with no other zone follow Unassigned policy.",
             "example": "Example: moving an interior motion sensor into Entrance can give it an entry delay in Away mode if Entrance has a delayed override."
           },
           "behavior": {
@@ -2147,7 +2147,7 @@ export default {
           "testing": {
             "title": "Test zone changes safely",
             "body": "After editing zones, verify the resulting policy from both the Zones and Modes pages before arming normally.",
-            "bullet1": "Expand each zone and confirm every sensor appears exactly once.",
+            "bullet1": "Expand each zone and confirm it contains the sensors you expect.",
             "bullet2": "Check the Unassigned list for sensors moved by a deletion or incomplete edit.",
             "bullet3": "Open every enabled mode and confirm active zones and per-zone delays.",
             "bullet4": "Arm a controlled test mode and activate one representative sensor per changed zone.",
@@ -2249,7 +2249,9 @@ export default {
       },
       "enabledLabel": "Switched on",
       "disabledLabel": "Shut off",
-      "typeToConfirm": "Type da magic words to confirm"
+      "typeToConfirm": "Type da magic words to confirm",
+      "ok": "Yeh",
+      "hide": "Hide"
     },
     "settingsSave": {
       "saved": "Nailed down",
@@ -2375,7 +2377,16 @@ export default {
       "transitionRecovered": {
         "title": "Alarm switch-over patched up",
         "message": "Last guard-settin' didn't finish, so da alarm went back to Disarmed."
-      }
+      },
+      "adminPinNotEntered": "Not saved. Dis change needs an admin PIN.",
+      "adminPinWrong": "Not saved. Dat admin PIN is wrong.",
+      "door_side_unknown": "RUBISE didn't hear da door clear. Open or shut it once, den answer again.",
+      "integrated_rf_bridge_disabled": "RF Bridge is off. Turn it on in RF Bridge settings.",
+      "notifications_disabled": "Da Shoutin' is off. Turn it on in Da Shoutin'.",
+      "notification_device_disabled": "Dis gubbin don't get RUBISE shouts yet. Turn it on first.",
+      "no_enabled_notification_targets": "No gubbin is turned on for shoutin' yet.",
+      "pin_already_in_use": "Dis PIN is already took. Pick anuvver.",
+      "invalid_pin_format": "A PIN got 4 to 10 numbers."
     },
     "overview": {
       "currentState": "How fings stand",
@@ -2801,6 +2812,14 @@ export default {
             "title": "A system health check failed",
             "description": "One bit couldn't work out its health.",
             "impact": "Uvver health results still count, but dis bit's state is a mystery."
+          },
+          "noProtectingSensors": {
+            "title": "No snitch guards yer home",
+            "description": "You got snitches, but no guard plan dat's on uses any of 'em.",
+            "impact": "Guardin' won't spot nuffin' till a plan watches a turf wiv snitches in it."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Yell rules wiv nobody to tell: {{count}}."
           }
         }
       },
@@ -3144,8 +3163,8 @@ export default {
           "camerasEmpty": "No looked-after cameras yet."
         },
         "sensorsGuide": {
-          "title": "Snitches are da looked-after list",
-          "description": "Every alarm input ends up a looked-after snitch. Diff'rent tabs make 'em diff'rent ways.",
+          "title": "Add yer snitches",
+          "description": "Da alarm only cares 'bout snitches you add. Pick where yers come from.",
           "pathsTitle": "Where snitches come from",
           "assignReminder": "Once snitches are dere, give 'em turf an' check Guard, Mob In / Guard, Mob Out watches dat turf.",
           "paths": {
@@ -3399,6 +3418,7 @@ export default {
           "label": "Card theme",
           "description": "Pick da colour style fer da Boss Lookout alarm card.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "auto": "Auto",
             "blue": "Blue",
@@ -3779,7 +3799,8 @@ export default {
         "credentialUpdateFailed": "Couldn't update key",
         "credentialRemoveFailed": "Couldn't chuck key",
         "credentialCancelFailed": "Couldn't call off sign-up",
-        "fingerprint_slot_in_use": "Anuvver print uses dis slot now. Krump dis one an' sign up da finger again."
+        "fingerprint_slot_in_use": "Anuvver print uses dis slot now. Krump dis one an' sign up da finger again.",
+        "enrollment_active": "Anuvver sign-up still goin'. Call it off first, or wait till it's done."
       },
       "lockout": {
         "enable": "Switch on lockout",
@@ -4141,7 +4162,9 @@ export default {
           "storage_write_failed": "Da module couldn't save da thumbprint. Check da module an' have anuvver go.",
           "sensor_error": "Da thumbprint sniffer refused da sign-up. Check its hook-up an' try again.",
           "device_failed": "Da thumbprint module couldn't finish sign-up.",
-          "fingerprint_slot_owned": "Dis thumbprint already belongs to a RUBISE mob member. Nuffin' changed."
+          "fingerprint_slot_owned": "Dis thumbprint already belongs to a RUBISE mob member. Nuffin' changed.",
+          "wrong_reader_named": "Dat sniff came from {{reader}}. Sniff on da picked sniffer, or call it off an' pick {{reader}}.",
+          "wrong_reader_disabled": "Dat sniff came from {{reader}}, an' dat one's shut off. Call it off, switch on {{reader}} under Sniffer hook-ups, den sign up again an' pick it."
         },
         "tagReaderChoiceHelp": "Pick da sniffer ya sniff da tag on. After startin' sign-up, sniff da tag twice.",
         "tagScanFirst": "Sniff da tag on da picked sniffer.",
@@ -4203,7 +4226,9 @@ export default {
         "safeguardTurnOn": "Switch on da house safeguard",
         "safeguardTurnOff": "Shut off da house safeguard",
         "safeguardOffWarning": "Wiv da safeguard off, markin' everyone Away means nobody gets told if da alarm goes off."
-      }
+      },
+      "pinRule": "A PIN got 4 to 10 numbers.",
+      "guestCannotDisarm": "A guest can turn it on but not off. Pick Mob member if dey gotta come in while da alarm is on."
     },
     "sos": {
       "title": "SOS / Duress, Oi!",
@@ -4305,7 +4330,9 @@ export default {
         "adminPinDialogHelp": "Punch in an old admin PIN to okay dis emergency PIN swap.",
         "newDuressPin": "New Duress PIN",
         "newSosPin": "New SOS PIN",
-        "newIncidentControlPin": "New SOS trouble control PIN"
+        "newIncidentControlPin": "New SOS trouble control PIN",
+        "defaultPinChanged": "Usual PIN been swapped.",
+        "offWarning": "SOS / Duress is shut off, so dese PINs do nuffin' yet."
       },
       "notifications": {
         "title": "Shouts an' gettin' louder",
@@ -4815,7 +4842,7 @@ export default {
       "manageSensors": "Look after snitches",
       "assignSensors": "Give out snitches",
       "reviewModes": "Eyeball plans",
-      "unassignedWarning": "Dese snitches ain't guarded by proper turf. Give 'em turf before ya trust a guard plan.",
+      "unassignedWarning": "Dese snitches got no turf, so dey count in every guard plan. Pick a turf for each one.",
       "unassignedEmpty": "All found snitches got turf",
       "unassignedHelp": "New snitches not yet given turf turn up here.",
       "sensorPickerHelp": "Pick snitches guarded by dis turf. A snitch can sit on more dan one normal turf.",
@@ -4863,7 +4890,15 @@ export default {
       },
       "sensorCount_one": "{{count}} snitch",
       "unassignedDescription_one": "{{count}} snitch not on any turf",
-      "modeCount_one": "{{count}} live plan"
+      "modeCount_one": "{{count}} live plan",
+      "chooseZone": "Pick a turf",
+      "elsewhere": {
+        "updated": "Dis turf just got changed somewhere else. Dem changes show 'ere too.",
+        "conflict": "Dis got changed somewhere else too: {{changes}}. Nailin' it down keeps yer version.",
+        "deleted": "Dis turf got smashed somewhere else. Shut dis window to go on."
+      },
+      "alertOnlyMember": "Yell-only now: it tells ya but don't start da alarm. Tick it to move it to dis turf.",
+      "zoneNameTaken": "Already got a turf called \"{{name}}\". Pick anuvver name."
     },
     "sensorTypes": {
       "door": "Door",
@@ -5370,7 +5405,8 @@ export default {
           "jsonStatePathRequired": "JSON state path needed",
           "payloadMappingOverlap": "Same tidied value can't mean both live an' snoozin': {{values}}",
           "invalidNumber": "Punch in a whole number from 0 to {{max}}."
-        }
+        },
+        "entityMissing": "Home Assistant got no entity called {{entity}}. Check yer spellin'. Till it's there, dis snitch guards nuffin'."
       },
       "mqttHealth": {
         "inputOff": "MQTT snitch input is off. MQTT snitches get ignored till it's on.",
@@ -5933,13 +5969,13 @@ export default {
       "lifecycle": {
         "sections": {
           "enabled": "Switched-on rules",
-          "temporarily_suspended": "On hold cuz gubbinz got chucked",
+          "temporarily_suspended": "On hold fer now",
           "user_disabled": "Shut off by a user",
           "needs_attention": "Needs a lookin' at / hand fix"
         },
         "descriptions": {
           "enabled": "Dese rules are meant to run an' got no chucked-gubbin blocker.",
-          "temporarily_suspended": "Dese meant-on rules can't find a live shout target. Bring back an' switch on a chucked gubbin, or tinker da targets.",
+          "temporarily_suspended": "Dese rules is on, but can't yell nuffin' right now. Each one says wot it's waitin' fer.",
           "user_disabled": "Dese rules got shut off by a boss an' never switch on by demselves.",
           "needs_attention": "Rescue ain't safe or possible now. Check an' save a proper new target before switchin' da rule on."
         },
@@ -5949,7 +5985,8 @@ export default {
         },
         "blockedBy": "Blocked by shout gubbin hook-up: {{devices}}",
         "unknownDevice": "chucked or shut-off target",
-        "openDevices": "Open Gubbinz"
+        "openDevices": "Open Gubbinz",
+        "noPhone": "Nobody'd hear it. Switch on a phone in Gubbinz, or fix da rule an' pick who gets told."
       },
       "deviceRules": {
         "help": "Rules made by looked-after gubbinz, like an ESPHome alarm panel. Tinker 'em here or on da gubbin.",
@@ -6095,7 +6132,8 @@ export default {
           "addManualAlarmSensor": "Bung in by-hand alarm snitch",
           "manageInMqttManager": "Run in MQTT War Drums",
           "manageInRfBridge": "Run in RF Bridge"
-        }
+        },
+        "typesHelp": "Wot do dese kinds mean?"
       },
       "eventSources": {
         "title": "Event Sources",
@@ -9007,7 +9045,7 @@ export default {
       },
       "pushServices": {
         "title": "Push services",
-        "description": "How cloud yells reach phones when RUBISE ain't hooked to Home Assistant. Each phone picks under Settings > Delivery. Yells are locked end-to-end whichever service carries 'em.",
+        "description": "How cloud yells reach phones when RUBISE ain't hooked to Home Assistant. Each phone picks under Settings > Advanced > Delivery readiness > Push service. Yells are locked end-to-end whichever service carries 'em.",
         "saved": "Saved. Phones can now pick dis home's Firebase project.",
         "removed": "Chucked. Phones usin' it fall back to Local only till dey pick anuvver service.",
         "updated": "Updated.",
@@ -9040,6 +9078,8 @@ export default {
           "projectMismatch": "Da two files belong to diff'rent Firebase projects.",
           "keyInvalid": "Dat ain't a Firebase service-account key file.",
           "clientInvalid": "Dat google-services.json got no Android app fer eu.rubise.homealarm.",
+          "keyRefused": "Google said no to dis key. Check it's still active an' may send wiv Firebase Cloud Messaging.",
+          "googleUnreachable": "Google couldn't check dis key, so nuffin' was changed. Check Home Assistant's internet an' have anuvver go.",
           "failed": "Push services couldn't be changed. Have anuvver go.",
           "filesRequired": "Pick both files.",
           "fileTooLarge": "Dese files are never bigger dan 64 KB.",
@@ -9224,7 +9264,7 @@ export default {
             "intro": "A paired contact can be recognized before RUBISE confidently knows which observation means open or closed.",
             "points": {
               "1": "Use deliberate open and close cycles during pairing and avoid moving other RF devices.",
-              "2": "Mapping pending means ownership exists but directional meaning is still uncertain.",
+              "2": "\"Open/closed not known yet\" means RUBISE recognizes the sensor but not which signal means open.",
               "3": "Do not manually force a state mapping from a single observation.",
               "4": "Test both transitions in live activity before relying on open/closed history."
             }
@@ -9255,7 +9295,7 @@ export default {
             "summary": "Read evidence, suppression, and policy blockers without exposing raw household signals.",
             "intro": "Diagnostics explain recognition quality and why an observation did or did not become an activation.",
             "points": {
-              "1": "Mapping pending and no trigger anchor indicate incomplete learning.",
+              "1": "\"Open/closed not known yet\" and no trigger anchor indicate incomplete learning.",
               "2": "Mode blocked means recognition succeeded but alarm policy prevented a trigger.",
               "3": "Suppressed usually indicates duplicate burst or non-triggering companion traffic.",
               "4": "Needs review, anomaly, and code evidence require deliberate human interpretation.",
@@ -9490,7 +9530,7 @@ export default {
         },
         "noWarnings": "No RF Bridge snitch warnin's.",
         "warningGroups": {
-          "mappingPending": "Mappin' waitin'",
+          "mappingPending": "Open/shut not known yet",
           "modeBlocked": "Plan blocked",
           "suppressed": "Hushed",
           "needsReview": "Needs a look",
@@ -9645,9 +9685,9 @@ export default {
         "mappingSource": "Map source",
         "transitions": "Switches",
         "longIdleResolutions": "Long-snooze sortin's",
-        "bucketA": "Bucket A",
+        "bucketA": "Signal A",
         "bucketAHelp": "State bucket A now",
-        "bucketB": "Bucket B",
+        "bucketB": "Signal B",
         "bucketBHelp": "State bucket B now",
         "seedBucketA": "Seed bucket A",
         "seedBucketAHelp": "First A-side pairin' seeds",
@@ -9744,7 +9784,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Mappin' waitin'",
+          "label": "Open/shut not known yet",
           "description": "Dis snitch still needs a look before RUBISE can fully sort its RF stirrin'.",
           "effect": "Da snitch might get spotted, but some ways might not be trusted yet.",
           "recommendedAction": "Open Da Snitches an' eyeball da snitch mappin'."
@@ -9815,7 +9855,7 @@ export default {
       },
       "warningFilters": {
         "override": "Override",
-        "mapping_pending": "Mappin' waitin'",
+        "mapping_pending": "Open/shut not known yet",
         "suppressed": "Hushed",
         "mode_blocked": "Plan blocked",
         "unresolved": "Unsorted",
@@ -9979,7 +10019,20 @@ export default {
           "failed": "Failed",
           "duplicate": "Make Twin"
         },
-        "sharedCodesWarning": "Also used by anuvver snitch: {{codes}}. Dese codes never trigger dis snitch."
+        "sharedCodesWarning": "Also used by anuvver snitch: {{codes}}. Dese codes never trigger dis snitch.",
+        "openSettings": "Open RF settings",
+        "signalsHeard": "Signals heard: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE heard no signal. Check da RF module is online, bring da snitch closer and try again.",
+          "tooFew": "RUBISE didn't hear enough clear signals. Set off da snitch 3 or 4 times, a few seconds apart, and try again."
+        },
+        "doorNow": {
+          "question": "Is da door open or shut right now?",
+          "help": "Dis tells RUBISE which signal means open, so shuttin' da door never looks like openin' it.",
+          "notSure": "Dunno",
+          "savedOpen": "Saved: da door is open.",
+          "savedClosed": "Saved: da door is shut."
+        }
       },
       "actions": {
         "startPairing": "Start pairin'",
@@ -10901,7 +10954,87 @@ export default {
         "visualGuideDisplayBusSensor": "Picture guide fer da display bus an' da snitch LED outputs set in da builder now.",
         "visualGuideEsp32RelayBoard": "Picture guide fer da ESP32 relay board an' da RF catcher wirin' path.",
         "wakeDisplayShowState": "Wake display / show state",
+        "wiringBoardPins": "Pins on yer board",
+        "wiringBoardPinsHelp": "Count da pins on both edges of yer board an' pick da same number here.",
+        "wiringBuiltInScreen": "Built inta da board, nuffin' ta join.",
+        "wiringChoiceCaution": "{{net}}, da ESP32 uses it too",
+        "wiringChoiceSwap": "{{net}}, swap wiv {{pin}}",
+        "wiringChoosePin": "Pick a pin",
+        "wiringClear": "Scrape off ticks",
+        "wiringFit": "Fit da window",
+        "wiringFixAll": "Fix all",
+        "wiringFixMove": "Move ta {{pins}}",
+        "wiringFixScreen": "Use dese pins",
+        "wiringFixUse": "Use {{pins}}",
+        "wiringGenericBoard": "RUBISE don't know where da pins are on dis board, so it only lists da used ones. Go by da names printed on it.",
+        "wiringIntro": "Point at a wire, a pin or a part ta follow it. Tick each one off when it's joined.",
+        "wiringIssueBoot": "Da ESP32 checks dese pins too when it starts: {{pins}}. If da board won't start wiv all joined, move one of 'em ta anuvver pin.",
+        "wiringIssueBuiltIn": "Da screen on dis board is wired ta fixed pins, so da settings gotta match: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} is used more dan once: {{parts}}.",
+        "wiringIssueConsole": "Da USB line uses dese pins too: {{pins}}. USB upload can fail while somefin' is joined ta dem.",
+        "wiringIssueFlash": "{{pin}} belongs ta da ESP32's own memory an' can't be used.",
+        "wiringIssueInputOnly": "{{pin}} can only read signals, so it can't drive {{parts}}.",
+        "wiringIssueMissing": "{{pin}} got no pin yet.",
+        "wiringIssueNoPull": "{{pin}} got no pull resistor inside da ESP32, so {{parts}} would need one added by hand.",
+        "wiringIssueNotOnBoard": "{{pin}} ain't one of da pins on dis board.",
+        "wiringIssueOctal": "Boards wiv extra memory (da module name ends in R8 or R16) use dese pins fer it: {{pins}}. Check yers before ya join anyfin' dere.",
+        "wiringMove": "{{pin}} is on {{net}}. Pick a lit pin ta move it. Green pins are free. Orange ones are grabbed by anuvver wire, which den swaps, or got a second job on da ESP32.",
+        "wiringMoveMissing": "{{pin}} got no pin yet. Pick one of da lit pins.",
+        "wiringMoveNone": "No uvver pin on dis board fits {{pin}}.",
+        "wiringMoveTo": "Move ta",
+        "wiringNeedBaseResistor": "1 kΩ resistor, fer da transistor",
+        "wiringNeedBreadboard": "Breadboard, or a circuit board ta solder on",
+        "wiringNeedButton": "Push button",
+        "wiringNeedBuzzer3": "Active buzzer, 3.3 V",
+        "wiringNeedBuzzer5": "Active buzzer, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "220–330 Ω resistor, fer da LEDs",
+        "wiringNeedPullResistor": "10 kΩ resistor, fer pins wivout one inside",
+        "wiringNeedRgbAnode": "RGB LED, common anode",
+        "wiringNeedRgbCathode": "RGB LED, common cathode",
+        "wiringNeedTransistor": "NPN transistor, like a BC547 or 2N2222",
+        "wiringNeedUsb": "USB cable dat carries data too, not just power",
+        "wiringNeedWires": "Jumper wires, or a few more",
+        "wiringNeeds": "Wot ya need",
+        "wiringNoFreePin": "No free pin left fer dis. Turn off a part, or use a board wiv more pins.",
+        "wiringNotConnected": "Not joined",
+        "wiringPinCount": "{{count}} pins",
+        "wiringPlaceLeft": "Left edge of da board, pin {{hole}} from da antenna end",
+        "wiringPlaceLeftInner": "Left side, inner row, pin {{hole}} from da antenna end",
+        "wiringPlaceRight": "Right edge of da board, pin {{hole}} from da antenna end",
+        "wiringPlaceRightInner": "Right side, inner row, pin {{hole}} from da antenna end",
         "wiringPreview": "Wirin' peek",
+        "wiringPrint": "Print",
+        "wiringPrintCheck": "Check before ya join anyfin'",
+        "wiringPrintPart": "Part",
+        "wiringPrintPin": "Pin on da part",
+        "wiringPrintPlace": "Where ta find it",
+        "wiringPrintProblems": "Fix dese troubles before ya join anyfin'",
+        "wiringPrintTarget": "Joins ta",
+        "wiringPrintWires": "Joins",
+        "wiringProgress": "{{done}} of {{total}} joined",
+        "wiringRail": "{{net}} rail",
+        "wiringRailHint": "A rail is one long line of a breadboard, or a small join block. One wire from da board feeds it, an' every part dat needs {{net}} joins it.",
+        "wiringRails": "Power rails",
+        "wiringResistor": "A 220–330 Ω resistor in line wiv each color",
+        "wiringSave": "Keep picture",
+        "wiringStepBack": "Back",
+        "wiringStepCount": "Wire {{step}} of {{total}}",
+        "wiringStepDone": "Done, next",
+        "wiringStepPower": "Keep da board unplugged while ya join da wires.",
+        "wiringStepSkip": "Skip",
+        "wiringSteps": "Wire it step by step",
+        "wiringStepsFinished": "All joined",
+        "wiringStepsFinishedHelp": "Before ya plug da board in, check again dat no 3V3 or 5V wire touches GND.",
+        "wiringStepsLeave": "Show all",
+        "wiringTick": "{{part}}: {{pin}} ta {{target}}",
+        "wiringTransistor": "Use an NPN transistor like a BC547 or 2N2222. Da order of its legs (C, B, E) ain't da same on all, so check yers.",
+        "wiringUartCross": "TX an' RX cross over between module an' board",
+        "wiringVoltageChoice": "Check yer module: some need 3.3 V, others 5 V.",
+        "wiringWhichBoard": "Yer board",
+        "wiringWhichBoardHelp": "Boards wiv dis id come in more dan one shape. Pick da one dat looks like yers.",
+        "wiringZoomIn": "Look closer",
+        "wiringZoomOut": "Look farther",
         "writePlainValuesYaml": "Write plain values into da YAML",
         "writtenDirectlyMainYaml": "Written straight into da main YAML.",
         "writtenDirectlyMainYamlMust": "Written straight into da main YAML. Gotta be at least 8 characters.",
@@ -11769,7 +11902,8 @@ export default {
             "high": "High priority",
             "app_default": "App usual"
           }
-        }
+        },
+        "textFallback": "If dis event got no words of its own, it nicks yer words for \"{{event}}\"."
       },
       "history": {
         "title": "Old Scraps",
@@ -12715,7 +12849,9 @@ export default {
       "off": "Off",
       "instant": "Right away",
       "delay": "{{seconds}} s to stand down",
-      "unassignedWarning": "No turf: awake in every guard plan wiv no time to stand down. Pick a turf in Our Turf."
+      "unassignedWarning": "No turf: awake in every guard plan, wiv each plan's own delay. Pick a turf in Our Turf.",
+      "autoZone": "RUBISE stuck {{sensor}} in da {{zone}} turf when it first shouted.",
+      "changeZone": "Change turf"
     },
     "mqttWizard": {
       "title": "Bung in MQTT snitch",
@@ -12868,8 +13004,8 @@ export default {
         "notify": "Shout me any time",
         "notifyHelp": "Never sounds da alarm. Shouts {{group}} whenever it triggers, on guard or not.",
         "none": "No turf",
-        "noneHelp": "Not a good idea: da snitch counts in every guard plan wiv no time to stand down.",
-        "noneWarning": "Wivout turf dis snitch is awake in every guard plan wiv no entry delay: {{summary}}.",
+        "noneHelp": "Not a good idea: da snitch counts in every guard plan, wiv dat plan's own entry delay.",
+        "noneWarning": "Wivout turf dis snitch is awake in every guard plan: {{summary}}.",
         "suggested": "Boss pick",
         "noTargets": "Nobody's in {{group}} yet, so shouts would go nowhere. Add a phone in Da Shoutin'.",
         "noAlarmType": "Buttons an' remotes never sound da alarm; use 'em in Cunnin' Plans."
@@ -12944,7 +13080,7 @@ export default {
           "broker": "Check da broker's runnin' an' da MQTT integration can log in.",
           "input": "Switches on da MQTT bridge an' per-snitch hook-ups.",
           "sensors": "Da guided setup listens while ya set off each snitch.",
-          "zones": "A snitch wivout turf counts in every guard plan wiv no time to stand down."
+          "zones": "A snitch wivout turf counts in every guard plan."
         },
         "fix": {
           "haMqtt": "Set up MQTT",
@@ -13879,7 +14015,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Duress trouble goin' on",
+      "title": "SOS emergency goin' on",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -14023,11 +14159,11 @@ export default {
       "message": "Trouble {{incident_id}} been goin' fer {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Duress trouble still goin'",
+      "title": "SOS trouble still goin'",
       "message": "Trouble {{incident_id}} been goin' fer {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Duress trouble still goin'",
+      "title": "SOS trouble still goin'",
       "message": "Trouble {{incident_id}} been goin' fer {{duration_text}}."
     },
     "sos_escalation": {
@@ -14035,8 +14171,8 @@ export default {
       "message": "An SOS / Duress trouble's still goin' after {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Duress gettin' louder",
-      "message": "A duress trouble's still goin' after {{duration_text}}."
+      "title": "SOS gettin' louder",
+      "message": "An SOS / Duress trouble's still goin' after {{duration_text}}."
     },
     "alarm_action_silence_accepted": {
       "title": "Siren shut up",

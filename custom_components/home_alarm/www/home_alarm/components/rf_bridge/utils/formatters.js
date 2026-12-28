@@ -1,4 +1,4 @@
-import { formatDateTime as formatSharedDateTime } from "../../../utils.js?v=31";
+import { formatDateTime as formatSharedDateTime } from "../../../utils.js?v=33";
 
 export function formatPercent(value) {
     if (value == null || Number.isNaN(value)) {

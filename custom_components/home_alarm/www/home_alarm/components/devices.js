@@ -1,16 +1,19 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import "./rubise_button.js?v=3";
-import "./form_controls.js?v=10";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import "./rubise_button.js?v=4";
+import "./form_controls.js?v=11";
 import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=13";
-import "./cameras.js?v=17";
+import "./context_help_dialog.js?v=14";
+import "./cameras.js?v=19";
 import { submitDialogMutation, stableOperation } from "./dialog_commit.js?v=4";
 
-import { formatAvailability, formatDateTime, formatLocalizedApiError, formatSensorType, getLit } from "../utils.js?v=31";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import "./rubise_dialog.js?v=3";
+import { formatAvailability, formatDateTime, formatLocalizedApiError, formatSensorType, getLit, matchesWords, SEARCH_FROM, searchWords } from "../utils.js?v=33";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import "./rubise_dialog.js?v=5";
+import {
+  needsProtectionChoice, protectionChoiceStyles, protectionPayload, renderProtectionChoice, suggestedPlacementKey,
+} from "./protection_choice.js?v=2";
 
 const { LitElement, html, css } = getLit();
 
@@ -20,7 +23,8 @@ const SENSOR_TYPES = [
 
 // Maps HA device_class → default sensor_type
 const DC_TO_TYPE = {
-  door: "door", opening: "door", motion: "pir", window: "window",
+  door: "door", opening: "door", garage_door: "door", window: "window",
+  motion: "pir", occupancy: "pir", presence: "pir",
   smoke: "smoke", moisture: "water", vibration: "vibration",
   gas: "co", carbon_monoxide: "co",
 };
@@ -91,7 +95,15 @@ function effectiveOverrideSeverities(settings = {}) {
 }
 
 function slugify(str) {
-  return str.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+}
+
+function freeSensorId(name, sensors) {
+  const base = `${slugify(name).replace(/_ext$/, "") || "sensor"}`;
+  let candidate = `${base}_ext`;
+  for (let count = 2; sensors?.[candidate]; count += 1) candidate = `${base}_${count}_ext`;
+  return candidate;
 }
 
 class HomeAlarmDevices extends LitElement {
@@ -102,6 +114,7 @@ class HomeAlarmDevices extends LitElement {
     language:          { attribute: false },
     supportedPanelLanguages: { attribute: false },
     _entities:         { state: true },
+    _entitySearch:     { state: true },
     _loading:          { state: true },
     _error:            { state: true },
     _bindDialog:       { state: true },
@@ -185,6 +198,7 @@ class HomeAlarmDevices extends LitElement {
   };
 
   static styles = rubiseStyles(css`
+    ${protectionChoiceStyles}
     :host { display: block; min-width: 0; }
     ha-card { margin-bottom: var(--rubise-space-4); }
 
@@ -232,6 +246,7 @@ class HomeAlarmDevices extends LitElement {
     .help-item { border: 1px solid var(--rubise-border); border-radius: var(--rubise-radius-md); padding: var(--rubise-space-3); background: var(--rubise-surface-2); }
     .help-label { font: var(--rubise-font-label); color: var(--rubise-text); }
     .help-copy { margin-top: 4px; font: var(--rubise-font-meta); color: var(--rubise-text-2); }
+    .bind-field { display: grid; gap: 4px; font: var(--rubise-font-meta); color: var(--rubise-text-2); }
     details.group-box { border-top: 1px solid var(--rubise-border); background: var(--rubise-surface-2); }
     details.group-box summary {
       list-style: none; cursor: pointer; padding: var(--rubise-space-3) var(--rubise-space-4);
@@ -244,7 +259,7 @@ class HomeAlarmDevices extends LitElement {
     .add-row { display: flex; gap: var(--rubise-space-2); justify-content: flex-end; padding: var(--rubise-space-2) var(--rubise-space-4) var(--rubise-space-4); flex-wrap: wrap; }
 
     /* ── Dialogs ──────────────────────────────────────────────── */
-    .dialog-form { display: flex; flex-direction: column; gap: var(--rubise-space-3); padding: 0; min-width: 320px; max-width: 560px; }
+    .dialog-form { display: flex; flex-direction: column; gap: var(--rubise-space-3); padding: 0; min-width: min(320px, 100%); max-width: 560px; }
     ha-alert { margin: 4px 0; display: block; }
     .dialog-actions { display: flex; justify-content: flex-end; gap: var(--rubise-space-2); padding: var(--rubise-space-4) 0 0; border-top: 1px solid var(--rubise-border); margin-top: 4px; }
     .field-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; gap: var(--rubise-space-3); }
@@ -372,6 +387,7 @@ class HomeAlarmDevices extends LitElement {
   constructor() {
     super();
     this._entities        = null;
+    this._entitySearch    = "";
     this._loading         = false;
     this._error           = null;
     this._bindDialog      = null;
@@ -1486,13 +1502,22 @@ class HomeAlarmDevices extends LitElement {
         result,
       };
     } catch (error) {
+      const body = this._apiErrorBody(error);
       this._notificationTestResult = {
         ok: false,
+        turnedOff: String(body?.error || body?.code || "") === "notifications_disabled",
         message: this._notificationTestFailureMessage(error),
       };
     } finally {
       this._notificationTestBusy = false;
     }
+  }
+
+  _turnOnNotifications() {
+    this._dispatch("notifications", { enabled: true }, {
+      flushNow: true,
+      onSuccess: () => { this._notificationTestResult = null; },
+    });
   }
 
   _notificationTestFailureMessage(error) {
@@ -2005,21 +2030,21 @@ class HomeAlarmDevices extends LitElement {
 
   _openBind(entity) {
     const managed     = Object.values(this.config?.sensor_manager?.sensors ?? {});
-    const guessedType = DC_TO_TYPE[entity?.device_class] ?? "pir";
-    const guessedName = entity?.friendly_name ?? "";
-    const rawId       = slugify(guessedName || "sensor");
-    const guessedId   = rawId.endsWith("_ext") ? rawId : rawId + "_ext";
-
     this._bindDialog = { entity };
     this._bindForm = {
       mode:             "new",
       manual_entity_id: "",
-      sensor_id:        guessedId,
-      sensor_name:      guessedName,
-      sensor_type:      guessedType,
+      sensor_id:        "",
+      sensor_name:      entity?.friendly_name ?? "",
+      sensor_type:      DC_TO_TYPE[entity?.device_class] ?? "unknown",
+      device_class:     entity?.device_class ?? "",
       existing_id:      managed[0]?.sensor_id ?? "",
       active_states:    "on",
+      placement:        "none",
+      // Fields the user changed; the others keep following the name and type.
+      chosen:           {},
     };
+    this._patchBind({});
     this._bindError = null;
     this._saving    = false;
   }
@@ -2036,7 +2061,28 @@ class HomeAlarmDevices extends LitElement {
     this._saving = false;
   }
 
-  _patchBind(patch) { this._bindForm = { ...this._bindForm, ...patch }; }
+  _patchBind(patch, chosenField = null) {
+    const form = { ...this._bindForm, ...patch };
+    form.chosen = chosenField ? { ...form.chosen, [chosenField]: true } : form.chosen ?? {};
+    if (!form.chosen.sensor_id) {
+      form.sensor_id = freeSensorId(form.sensor_name, this.config?.sensor_manager?.sensors);
+    }
+    if (!form.chosen.placement) {
+      form.placement = suggestedPlacementKey(this.config, form.sensor_type, form.sensor_name, form.device_class);
+    }
+    this._bindForm = form;
+  }
+
+  _patchBindEntity(entityId) {
+    const attributes = this.hass?.states?.[entityId.trim()]?.attributes;
+    const { chosen = {} } = this._bindForm;
+    this._patchBind({
+      manual_entity_id: entityId,
+      device_class: attributes?.device_class ?? "",
+      ...(attributes?.friendly_name && !chosen.sensor_name ? { sensor_name: attributes.friendly_name } : {}),
+      ...(attributes && !chosen.sensor_type ? { sensor_type: DC_TO_TYPE[attributes.device_class] ?? "unknown" } : {}),
+    });
+  }
 
   _saveBind() {
     if (this._saving) return;
@@ -2100,6 +2146,7 @@ class HomeAlarmDevices extends LitElement {
         enabled:     true,
         bindings:    [binding],
         origin:      "ha_entity",
+        ...(needsProtectionChoice(f.sensor_type) ? { protection: protectionPayload(f.placement) } : {}),
       };
       submitDialogMutation({
         draft,
@@ -2223,7 +2270,9 @@ class HomeAlarmDevices extends LitElement {
             t("devices.entityLifecycle.homeAssistantUnchanged"),
           ].join("\n\n")
         : [
-            t("devices.entityLifecycle.excludeWarning"),
+            // Hiding an entity that was never added has nothing to detach.
+            ...(category === "alarm_sensor" && !this._boundEntityIds().has(entityId)
+              ? [] : [t("devices.entityLifecycle.excludeWarning")]),
             t("devices.notificationDevices.lifecycle.dialog.discovery"),
             t("devices.entityLifecycle.homeAssistantUnchanged"),
           ].join("\n\n");
@@ -2524,8 +2573,7 @@ class HomeAlarmDevices extends LitElement {
   _openEvtSrc(entity) {
     const managed     = Object.values(this.config?.sensor_manager?.sensors ?? {});
     const guessedName = entity?.friendly_name ?? "";
-    const rawId       = slugify(guessedName || "event_sensor");
-    const guessedId   = rawId.endsWith("_ext") ? rawId : rawId + "_ext";
+    const guessedId   = freeSensorId(guessedName || "event_sensor", this.config?.sensor_manager?.sensors);
     // Derive available event_types from live HA state if entity is known
     const liveAttrs   = entity?.entity_id ? this.hass?.states?.[entity.entity_id]?.attributes ?? {} : {};
     const knownTypes  = liveAttrs.event_types ?? [];
@@ -2821,9 +2869,9 @@ class HomeAlarmDevices extends LitElement {
           : ""}
         ${options.staticAction ? options.staticAction : ""}
         ${showBind ? html`
-          <rubise-button outlined class="danger-btn" ?disabled=${this._entityCleanupBusy.has(cleanupKey)}
+          <rubise-button outlined class=${isBound ? "danger-btn" : ""} ?disabled=${this._entityCleanupBusy.has(cleanupKey)}
             @click=${() => this._cleanupDiscoveredEntity("alarm_sensor", entity)}>
-            ${t("devices.notificationDevices.actions.removeFromRubise")}
+            ${isBound ? t("devices.notificationDevices.actions.removeFromRubise") : t("common.hide")}
           </rubise-button>
         ` : ""}
       </div>
@@ -3300,7 +3348,10 @@ class HomeAlarmDevices extends LitElement {
         <label class="setup-field"><span>${t("devices.notificationDevices.setup.testSeverity")}</span><select .value=${dialog.severity} @change=${e => { this._notificationTestDialog = { ...dialog, severity: e.target.value }; }}>
           ${NOTIFICATION_SEVERITIES.map(value => html`<option value=${value} ?selected=${String(value) === String(dialog.severity)}>${t(`notifications.devices.severity.${value}`)}</option>`)}
         </select></label>
-        ${this._notificationTestResult ? html`<ha-alert class="test-result" alert-type=${this._notificationTestResult.warning ? "warning" : this._notificationTestResult.ok ? "success" : "error"}>${this._notificationTestResult.message}</ha-alert>` : ""}
+        ${this._notificationTestResult ? html`<ha-alert class="test-result" alert-type=${this._notificationTestResult.warning ? "warning" : this._notificationTestResult.ok ? "success" : "error"}>
+          ${this._notificationTestResult.message}
+          ${this._notificationTestResult.turnedOff ? html`<rubise-button slot="action" @click=${this._turnOnNotifications}>${t("common.enable")}</rubise-button>` : ""}
+        </ha-alert>` : ""}
         ${this._notificationTestResult?.result ? html`<div class="setup-section" style="margin-top:12px"><div class="setup-grid">
           <div><strong>${t("devices.notificationDevices.setup.transport")}</strong><div class="field-desc">${this._notificationTestResult.result.transport || "-"}</div></div>
           <div><strong>${t("devices.notificationDevices.setup.receipt")}</strong><div class="field-desc">${this._notificationTestResult.result.receipt_state || "-"}</div></div>
@@ -4043,9 +4094,31 @@ class HomeAlarmDevices extends LitElement {
       </details></ha-card>
     `;
   }
+  /** Search box above a long list of entities. Short lists don't need one. */
+  _renderEntitySearch(items, label) {
+    if (items.length <= SEARCH_FROM) return "";
+    return html`<ha-card><div class="add-row">
+      <rubise-textfield
+        type="search"
+        style="flex:1 1 260px"
+        label=${label}
+        .value=${this._entitySearch}
+        @input=${event => { this._entitySearch = event.target.value; }}></rubise-textfield>
+    </div></ha-card>`;
+  }
+
+  _searchedEntities(items) {
+    const words = items.length > SEARCH_FROM ? searchWords(this._entitySearch) : [];
+    return words.length
+      ? items.filter(item => matchesWords(words, [item.name, item.friendly_name, item.entity_id, item.device_class]))
+      : items;
+  }
+
   _renderInputs() {
     const t = this.t || ((key) => key);
-    const items = this._entities?.inputs ?? [];
+    const allItems = this._entities?.inputs ?? [];
+    const items = this._searchedEntities(allItems);
+    const searching = items !== allItems;
     const groups = this._splitAlarmSensorEntities(items);
     const sourceManaged = groups.source_managed;
     const noVisible = groups.connected.length === 0
@@ -4059,11 +4132,16 @@ class HomeAlarmDevices extends LitElement {
       <ha-card>
         <div class="section-title">${t("devices.alarmSensors.title")}</div>
         <div class="note">${t("devices.alarmSensors.description")}</div>
-        ${this._renderHelpGrid(DEVICE_CLASS_HELP)}
+        <details class="group-box">
+          <summary><span>${t("devices.alarmSensors.typesHelp")}</span></summary>
+          ${this._renderHelpGrid(DEVICE_CLASS_HELP)}
+        </details>
       </ha-card>
 
+      ${this._renderEntitySearch(allItems, t("sensors.modern.search"))}
+
       ${noVisible ? html`
-        <ha-card><div class="empty-row">${t("devices.empty.noBinarySensors")}</div></ha-card>
+        <ha-card><div class="empty-row">${t(searching ? "sensors.modern.empty.noMatchesTitle" : "devices.empty.noBinarySensors")}</div></ha-card>
       ` : ""}
 
       <ha-card>
@@ -4083,7 +4161,7 @@ class HomeAlarmDevices extends LitElement {
 
       ${groups.rubise_entity.length > 0 ? html`
         <ha-card>
-          <details class="group-box">
+          <details class="group-box" ?open=${searching}>
             <summary>
               <span>${t("devices.alarmSensors.sections.rubiseEntities")}</span>
               <span class="summary-meta">${groups.rubise_entity.length}</span>
@@ -4099,7 +4177,7 @@ class HomeAlarmDevices extends LitElement {
 
       ${groups.rubise_rf_bridge.length > 0 ? html`
         <ha-card>
-          <details class="group-box">
+          <details class="group-box" ?open=${searching}>
             <summary>
               <span>${t("devices.sections.rubiseRfBridgeBinarySensors")}</span>
               <span class="summary-meta">${groups.rubise_rf_bridge.length}</span>
@@ -4115,7 +4193,7 @@ class HomeAlarmDevices extends LitElement {
 
       ${sourceManaged.length > 0 ? html`
         <ha-card>
-          <details class="group-box">
+          <details class="group-box" ?open=${searching}>
             <summary>
               <span>${t("devices.sourceManaged.title")}</span>
               <span class="summary-meta">${sourceManaged.length}</span>
@@ -4255,11 +4333,12 @@ class HomeAlarmDevices extends LitElement {
       </ha-card>
 
       <!-- Discovered entities — register with one click -->
+      ${this._renderEntitySearch(discoveredItems, t("common.search"))}
       <ha-card>
         <div class="section-title">${t("deviceCapabilities.sections.available")}</div>
         <div class="note">${t("deviceCapabilities.sections.availableDescription")}</div>
         ${discoveredItems.length === 0 ? html`<div class="empty-row">${t("devices.empty.noOutputEntities")}</div>` : ""}
-        ${discoveredItems.map(e => {
+        ${this._searchedEntities(discoveredItems).map(e => {
           const isReg = registeredIds.has(e.entity_id);
           const actions = this._capabilityActions(e);
           const warnings = e.warnings || [];
@@ -4518,7 +4597,7 @@ class HomeAlarmDevices extends LitElement {
     const liveManual = manualEid ? this.hass?.states?.[manualEid] : null;
 
     return html`
-      <rubise-dialog open icon="mdi:devices" heading=${entity ? t("devices.dialogs.bindHeading", { name: entity.friendly_name }) : t("devices.dialogs.addAlarmInput")} @closed=${this._closeBind}>
+      <rubise-dialog open icon="mdi:devices" heading=${entity ? `${t("devices.alarmSensors.actions.addAsAlarmSensor")}: ${entity.friendly_name}` : t("devices.dialogs.addAlarmInput")} @closed=${this._closeBind}>
         <div class="dialog-form">
           ${this._bindError ? html`<ha-alert alert-type="error">${this._bindError}</ha-alert>` : ""}
           <div>
@@ -4531,7 +4610,7 @@ class HomeAlarmDevices extends LitElement {
                 label=${t("devices.dialogs.entityId")} autofocus placeholder="binary_sensor.front_door"
                 helper=${t("devices.dialogs.entityIdHelp")}
                 .value=${f.manual_entity_id ?? ""}
-                @input=${e => this._patchBind({ manual_entity_id: e.target.value })}
+                @input=${e => this._patchBindEntity(e.target.value)}
               ></rubise-textfield>
               ${liveManual ? html`
                 <div style="font-size:12px;color:var(--rubise-text-2);margin-top:-8px">
@@ -4559,19 +4638,22 @@ class HomeAlarmDevices extends LitElement {
 
           ${f.mode === "new" ? html`
             <rubise-textfield
-              label=${t("sensors.fields.sensorId")}
-              helper=${t("devices.dialogs.sensorIdExtHelp")}
-              .value=${f.sensor_id ?? ""}
-              @input=${e => this._patchBind({ sensor_id: e.target.value })}
-            ></rubise-textfield>
-            <rubise-textfield
               label=${t("sensors.fields.displayName")}
               .value=${f.sensor_name ?? ""}
-              @input=${e => this._patchBind({ sensor_name: e.target.value })}
+              @input=${e => this._patchBind({ sensor_name: e.target.value }, "sensor_name")}
             ></rubise-textfield>
-            <select class="ha-select" @change=${e => this._patchBind({ sensor_type: e.target.value })}>
-              ${SENSOR_TYPES.map(type => html`<option value=${type} ?selected=${f.sensor_type === type}>${formatSensorType(type, this.t || (key => key))}</option>`)}
-            </select>
+            <label class="bind-field">
+              <span>${t("sensors.fields.sensorType")}</span>
+              <select class="ha-select" .value=${f.sensor_type}
+                @change=${e => this._patchBind({ sensor_type: e.target.value }, "sensor_type")}>
+                ${SENSOR_TYPES.map(type => html`<option value=${type} ?selected=${f.sensor_type === type}>${formatSensorType(type, this.t || (key => key))}</option>`)}
+              </select>
+            </label>
+            ${needsProtectionChoice(f.sensor_type) ? renderProtectionChoice({
+              config: this.config, t, sensorType: f.sensor_type, sensorName: f.sensor_name, deviceClass: f.device_class,
+              value: f.placement, label: t("mqttWizard.steps.protect"),
+              onChange: key => this._patchBind({ placement: key }, "placement"),
+            }) : ""}
           ` : html`
             <select class="ha-select" @change=${e => this._patchBind({ existing_id: e.target.value })}>
               <option value="">${t("devices.dialogs.selectSensor")}</option>
@@ -4579,16 +4661,29 @@ class HomeAlarmDevices extends LitElement {
             </select>
           `}
 
-          <rubise-textfield
-            label=${t("devices.dialogs.activeStates")} helper=${t("devices.dialogs.activeStatesHelp")}
-            .value=${f.active_states ?? "on"}
-            @input=${e => this._patchBind({ active_states: e.target.value })}
-          ></rubise-textfield>
+          <details class="group-box">
+            <summary><span>${t("mqttWizard.fields.advanced")}</span></summary>
+            <div class="dialog-form">
+              ${f.mode === "new" ? html`
+                <rubise-textfield
+                  label=${t("sensors.fields.sensorId")}
+                  helper=${t("mqttWizard.fields.sensorIdHelp")}
+                  .value=${f.sensor_id ?? ""}
+                  @input=${e => this._patchBind({ sensor_id: e.target.value }, "sensor_id")}
+                ></rubise-textfield>
+              ` : ""}
+              <rubise-textfield
+                label=${t("devices.dialogs.activeStates")} helper=${t("devices.dialogs.activeStatesHelp")}
+                .value=${f.active_states ?? "on"}
+                @input=${e => this._patchBind({ active_states: e.target.value })}
+              ></rubise-textfield>
+            </div>
+          </details>
 
           <div class="dialog-actions">
             <rubise-button @click=${this._closeBind}>${t("common.cancel")}</rubise-button>
             <rubise-button raised ?disabled=${this._saving} @click=${this._saveBind}>
-              ${this._saving ? t("common.saving") : t("devices.dialogs.bind")}
+              ${this._saving ? t("common.saving") : f.mode === "new" ? t("sensors.addSensor") : t("devices.dialogs.bind")}
             </rubise-button>
           </div>
         </div>
@@ -4747,7 +4842,7 @@ class HomeAlarmDevices extends LitElement {
             </div>
             ${f.mode === "new" ? html`
               <div style="display:flex;flex-direction:column;gap:10px">
-                <rubise-textfield label=${t("sensors.fields.sensorId")} helper=${t("devices.dialogs.sensorIdPatternHelp")}
+                <rubise-textfield label=${t("sensors.fields.sensorId")} helper=${t("mqttWizard.fields.sensorIdHelp")}
                   .value=${f.sensor_id ?? ""}
                   @input=${e => this._patchEvtSrc({ sensor_id: e.target.value })}></rubise-textfield>
                 <rubise-textfield label=${t("sensors.fields.displayName")}

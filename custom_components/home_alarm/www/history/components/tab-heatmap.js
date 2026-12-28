@@ -2,7 +2,7 @@ export {};
 
 import {
   getLit, formatDate, formatTime, formatAvgDays, formatLocalizedDatePart,
-} from "../utils.js?v=11";
+} from "../utils.js?v=12";
 
 const { LitElement, html, css } = getLit();
 

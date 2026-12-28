@@ -6,17 +6,21 @@ is proven with, in order of what the server allows:
 
 * Config Lock on: exactly what the panel would accept (an admin PIN and/or the
   Config Lock password), through the lock's own lockout;
-* Config Lock off: an administrator's alarm PIN, or the signed-in
-  administrator's own app password.
+* Config Lock off: an administrator's alarm PIN.
+
+Wherever ``admin_pin`` is accepted, any administrator's app password is too
+(``admin_password_accepted``). The method keeps its name because released apps
+don't know another one. ``own_credential``, the signed-in administrator's own
+password, remains for them.
 
 The grant lives only on the server, bound to the socket and the signed-in
 RUBISE user, and is re-checked on every use. It never creates, renews or
 replaces a session and never touches the device registration.
 
-An Alarm Panel may also get a grant, only with an admin PIN (or Config Lock),
+An Alarm Panel may also get a grant, only with an admin credential or Config Lock,
 for registering credentials at the panel. Such a grant is marked
 ``shared_terminal`` and is invisible to every other tool unless it asks for it
-with ``include_shared``, so a PIN typed on a panel never opens household
+with ``include_shared``, so one typed on a panel never opens household
 history, absences, recipes or Phone Departure there.
 """
 
@@ -26,7 +30,7 @@ import json
 import time
 from datetime import datetime, timezone
 
-from .const import DOMAIN
+from .const import DOMAIN, is_password_shaped
 from .pin_checks import async_prime_pin
 
 ELEVATION_TTL_SECONDS = 10 * 60
@@ -36,6 +40,11 @@ class AdminAccessError(ValueError):
     def __init__(self, code: str):
         super().__init__(code)
         self.code = code
+
+
+def is_pin_shaped(credential: str) -> bool:
+    """A new app password is never only digits, so 12 or fewer digits are a PIN."""
+    return credential.isascii() and credential.isdigit() and len(credential) <= 12
 
 
 def _utc_now() -> str:
@@ -65,11 +74,11 @@ class MobileAdminAccess:
         except Exception:  # noqa: BLE001 - an unbound socket simply has no principal
             return None
 
-    @staticmethod
-    def _admin_version(user: dict) -> str:
-        return json.dumps({key: user.get(key) for key in (
-            "id", "enabled", "role", "pin_hash", "temporary_access",
-        )}, sort_keys=True, default=str)
+    def _admin_version(self, user: dict) -> str:
+        return json.dumps({
+            **{key: user.get(key) for key in ("id", "enabled", "role", "pin_hash", "temporary_access")},
+            "app_password": self._authority().admin_credential_version(user["id"]),
+        }, sort_keys=True, default=str)
 
     def _lock_methods(self) -> list[str]:
         from .config_lock import config_lock_methods
@@ -90,6 +99,10 @@ class MobileAdminAccess:
         if isinstance(user, dict) and user.get("role") == "admin" and user.get("enabled", True):
             methods.append("own_credential")
         return methods
+
+    def admin_password_accepted(self) -> bool:
+        """An administrator's app password works in place of ``admin_pin``."""
+        return "admin_pin" in self.methods()
 
     def methods_for(self, connection, profile_id: str) -> list[str]:
         return self.methods(self._principal(connection, profile_id) if connection is not None else None)
@@ -112,10 +125,14 @@ class MobileAdminAccess:
             return False
         if grant["admin_user_id"]:
             admin = self.storage.find_user_by_id(grant["admin_user_id"])
+            try:
+                version = self._admin_version(admin) if isinstance(admin, dict) else None
+            except Exception:  # noqa: BLE001 - an unreadable account proves nothing
+                return False
             if (
                 not isinstance(admin, dict)
                 or admin.get("role") != "admin"
-                or self._admin_version(admin) != grant["admin_version"]
+                or version != grant["admin_version"]
                 or not self.storage.evaluate_user_access_window(admin).get("allowed")
             ):
                 return False
@@ -152,7 +169,7 @@ class MobileAdminAccess:
         """Grant admin access for an already validated active device.
 
         Personal phones get an ordinary grant. An Alarm Panel has no person
-        signed in, so it may only use the admin PIN or Config Lock, and its
+        signed in, so it may only use an admin credential or Config Lock, and its
         grant is marked for the tools that accept panels.
         """
         if not isinstance(credential, str) or not credential or len(credential) > 256:
@@ -166,6 +183,9 @@ class MobileAdminAccess:
         self._grants[key] = {
             "expires_at": self._clock() + ELEVATION_TTL_SECONDS,
             "method": method,
+            # For the audit: what was typed, without a new method on the wire.
+            "proof": ("admin_password" if method == "admin_pin" and not is_pin_shaped(credential)
+                      else method),
             "admin_user_id": str(admin.get("id") or "") if isinstance(admin, dict) else "",
             "admin_version": self._admin_version(admin) if isinstance(admin, dict) else "",
             "principal_user_id": principal.user_id,
@@ -209,8 +229,8 @@ class MobileAdminAccess:
                 user_id=principal.user_id, ha_user_id=ha_user_id, credential=credential
             )
             return self.storage.find_user_by_id(principal.user_id)
-        return await self.verify_admin_pin(authority, principal, ha_user_id, credential,
-                                           attempted_action=attempted_action)
+        return await self.verify_admin_secret(authority, principal, ha_user_id, credential,
+                                              attempted_action=attempted_action)
 
     @staticmethod
     def _throttle_id(principal) -> str:
@@ -228,20 +248,76 @@ class MobileAdminAccess:
         from .config_lock import async_authorize_config_lock_secret
 
         await authority.async_charge_step_up(user_id=self._throttle_id(principal), ha_user_id=ha_user_id)
+        by_password = method == "admin_pin" and not is_pin_shaped(credential)
+        found: dict = {}
+
+        async def find_admin(secret: str) -> dict | None:
+            admin = await authority.async_find_admin_by_password(secret, prefer_user_id=principal.user_id)
+            if admin:
+                found["version"] = self._admin_version(admin)
+            return admin
+
         outcome = await async_authorize_config_lock_secret(
             self.storage, credential,
             "admin_pin" if method == "admin_pin" else "password",
             f"mobile_{attempted_action}_access",
+            **({"find_admin_by_password": find_admin} if by_password else {}),
         )
         if not outcome.get("ok"):
             if outcome.get("error") == "config_lock_locked_out":
                 raise self._error("config_lock_locked_out")
             raise self._error("invalid_credential")
         await authority.async_step_up_succeeded(self._throttle_id(principal))
+        if by_password:
+            # The password may have been changed while the lock was being saved.
+            admin = self.storage.find_user_by_id((outcome.get("admin_user") or {}).get("id"))
+            if not isinstance(admin, dict) or self._admin_version(admin) != found.get("version"):
+                raise self._error("invalid_credential")
+            return admin
         return outcome.get("admin_user")
 
-    async def verify_admin_pin(self, authority, principal, ha_user_id: str, pin: str, *,
-                               attempted_action: str) -> dict:
+    async def verify_admin_secret(self, authority, principal, ha_user_id: str, credential: str, *,
+                                  attempted_action: str) -> dict:
+        """An administrator's alarm PIN or app password, told apart by shape."""
+        if not isinstance(credential, str) or not credential:
+            raise self._error("invalid_credential")
+        if is_pin_shaped(credential):
+            return await self._verify_admin_pin(authority, principal, ha_user_id, credential,
+                                                attempted_action=attempted_action)
+        return await self._verify_admin_password(authority, principal, ha_user_id, credential,
+                                                 attempted_action=attempted_action)
+
+    async def _verify_admin_password(self, authority, principal, ha_user_id: str, password: str, *,
+                                     attempted_action: str) -> dict:
+        """Any administrator's app password, limited by the app sign-in throttle.
+
+        It never touches the keypad lockout: a password isn't a PIN, so a
+        mistyped one must not keep the household from disarming. The guesses
+        have a bucket of their own: the person signed in here can clear theirs
+        with their own PIN, which must not buy more guesses at someone else's
+        password.
+        """
+        if not is_password_shaped(password):
+            raise self._error("invalid_credential")
+        throttle_id = "admin_password:" + self._throttle_id(principal)
+        await authority.async_charge_step_up(user_id=throttle_id, ha_user_id=ha_user_id)
+        admin = await authority.async_find_admin_by_password(password, prefer_user_id=principal.user_id)
+        if not admin:
+            self.hass.bus.async_fire(
+                "home_alarm_security_alert",
+                {"event_type": "failed_pin", "reason": "admin_password",
+                 "attempted_action": attempted_action, "ts": _utc_now()},
+            )
+            raise self._error("invalid_credential")
+        version = self._admin_version(admin)
+        await authority.async_step_up_succeeded(throttle_id)
+        current = self.storage.find_user_by_id(admin.get("id"))
+        if not isinstance(current, dict) or self._admin_version(current) != version:
+            raise self._error("invalid_credential")
+        return current
+
+    async def _verify_admin_pin(self, authority, principal, ha_user_id: str, pin: str, *,
+                                attempted_action: str) -> dict:
         """An administrator's alarm PIN typed on someone's phone.
 
         Unlike the keypad, a locked keypad is never bypassed remotely, and
@@ -250,8 +326,6 @@ class MobileAdminAccess:
         is simply wrong, so the answer never reveals whose PIN it was.
         """
         storage = self.storage
-        if not isinstance(pin, str) or not (pin.isascii() and pin.isdigit()):
-            raise self._error("invalid_credential")
         if storage.get_lockout_state().get("locked"):
             raise self._error("pin_locked")
         await authority.async_charge_step_up(user_id=self._throttle_id(principal), ha_user_id=ha_user_id)

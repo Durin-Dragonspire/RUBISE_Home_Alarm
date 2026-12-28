@@ -124,7 +124,9 @@ export default {
       "help": "Ajutor",
       "enabledLabel": "Activat",
       "disabledLabel": "Dezactivat",
-      "typeToConfirm": "Introdu fraza pentru confirmare"
+      "typeToConfirm": "Introdu fraza pentru confirmare",
+      "ok": "OK",
+      "hide": "Ascunde"
     },
     "errors": {
       "unexpected": "A apărut o eroare neașteptată",
@@ -146,7 +148,16 @@ export default {
       "transitionRecovered": {
         "title": "Tranziția alarmei a fost recuperată",
         "message": "Operațiunea anterioară de armare nu s-a finalizat, iar alarma a fost readusă la Dezarmat."
-      }
+      },
+      "adminPinNotEntered": "Nesalvat. Această modificare necesită un PIN de administrator.",
+      "adminPinWrong": "Nesalvat. Acel PIN de administrator este greșit.",
+      "door_side_unknown": "RUBISE nu a auzit clar ușa. Deschide-o sau închide-o o dată, apoi răspunde din nou.",
+      "integrated_rf_bridge_disabled": "RF Bridge este oprit. Pornește-l din setările RF Bridge.",
+      "notifications_disabled": "Notificările sunt oprite. Pornește-le în Notificări.",
+      "notification_device_disabled": "Acest dispozitiv nu primește încă alerte RUBISE. Activează-l mai întâi.",
+      "no_enabled_notification_targets": "Niciun dispozitiv nu este activat încă pentru notificări.",
+      "pin_already_in_use": "Acest PIN este deja folosit. Alege altul.",
+      "invalid_pin_format": "Un PIN are între 4 și 10 cifre."
     },
     "overview": {
       "currentState": "Stare curentă",
@@ -656,6 +667,14 @@ export default {
             "title_few": "{{count}} intrări de detecție ale camerelor sunt indisponibile",
             "impact": "Canalele de alarmă sau de alertă ale camerelor afectate nu pot raporta detecții noi.",
             "description": "O entitate de detecție a camerei configurată lipsește sau este indisponibilă în Home Assistant."
+          },
+          "noProtectingSensors": {
+            "title": "Niciun senzor nu îți protejează casa",
+            "description": "Ai senzori, dar niciun mod de armare activat nu îi folosește.",
+            "impact": "Armarea nu va detecta nimic până când un mod nu supraveghează o zonă cu senzori."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Reguli de alertă fără nimeni de anunțat: {{count}}."
           }
         },
         "details": "Detalii ({{count}})",
@@ -739,7 +758,8 @@ export default {
         "credentialUpdateFailed": "Actualizarea credențialei a eșuat",
         "credentialRemoveFailed": "Eliminarea credențialei a eșuat",
         "credentialCancelFailed": "Anularea înrolării a eșuat",
-        "fingerprint_slot_in_use": "O altă amprentă folosește acum acest slot. Șterge această amprentă și înrolează din nou degetul."
+        "fingerprint_slot_in_use": "O altă amprentă folosește acum acest slot. Șterge această amprentă și înrolează din nou degetul.",
+        "enrollment_active": "O altă înrolare este încă în curs. Anuleaz-o mai întâi sau așteaptă să se termine."
       },
       "lockout": {
         "enable": "Activează blocarea",
@@ -926,7 +946,9 @@ export default {
           "sensor_error": "Senzorul de amprentă a respins operațiunea de înrolare. Verifică conexiunea lui și încearcă din nou.",
           "image_too_messy": "Imaginea amprentei a fost prea neclară. Curăță senzorul, repoziționează degetul și încearcă din nou.",
           "invalid_slot": "Modulul a respins slotul de amprentă selectat. Reîmprospătează inventarul sloturilor salvate și încearcă din nou.",
-          "scans_do_not_match": "Cele două scanări de amprentă nu s-au potrivit. Nu a fost înrolat nimic; încearcă din nou cu același deget și repoziționează-l între scanări."
+          "scans_do_not_match": "Cele două scanări de amprentă nu s-au potrivit. Nu a fost înrolat nimic; încearcă din nou cu același deget și repoziționează-l între scanări.",
+          "wrong_reader_named": "Scanarea a venit de la {{reader}}. Scanează la cititorul selectat sau anulează și alege {{reader}}.",
+          "wrong_reader_disabled": "Scanarea a venit de la {{reader}}, care este dezactivat. Anulează, activează {{reader}} în „Asocieri cu cititoare”, apoi alege-l când reiei înrolarea."
         },
         "tagVerified": "Tag verificat - 2 din 2 scanări care se potrivesc au fost capturate.",
         "waitingForConfirmation": "Se așteaptă confirmarea administratorului.",
@@ -1291,7 +1313,9 @@ export default {
         "safeguardTurnOn": "Activează protecția gospodăriei",
         "safeguardTurnOff": "Dezactivează protecția gospodăriei",
         "safeguardOffWarning": "Cu protecția dezactivată, dacă marchezi pe toți ca Absent, nimeni nu este anunțat dacă alarma se declanșează."
-      }
+      },
+      "pinRule": "Un PIN are între 4 și 10 cifre.",
+      "guestCannotDisarm": "Un invitat poate arma, dar nu poate dezarma. Alege Utilizator dacă trebuie să intre când alarma este pornită."
     },
     "modes": {
       "title": "Moduri",
@@ -1552,7 +1576,7 @@ export default {
       "membershipWarning": "Modificarea componenței afectează {{count}} de moduri activate care folosesc această zonă. Verifică protecția lor după salvare.",
       "membershipWarning_one": "Modificarea componenței afectează {{count}} mod activat care folosește această zonă. Verifică protecția lui după salvare.",
       "membershipWarning_few": "Modificarea componenței afectează {{count}} moduri activate care folosesc această zonă. Verifică protecția lor după salvare.",
-      "unassignedWarning": "Acești senzori nu sunt protejați printr-o zonă normală. Atribuie-i înainte de a te baza pe un mod armat.",
+      "unassignedWarning": "Acești senzori nu au zonă, așa că contează în fiecare mod de armare. Alege o zonă pentru fiecare.",
       "overlapReview": {
         "back": "Înapoi",
         "memberships": "Zone: {{zones}}",
@@ -1564,7 +1588,15 @@ export default {
         "body": "Acești senzori aparțin deja altei zone normale. Verifică protecția comună înainte de salvare.",
         "warning": "Activarea oricărei zone care conține un senzor comun protejează acel senzor fizic. Un eveniment este evaluat o singură dată."
       },
-      "alsoBelongsTo": "Aparține și zonei {{zones}}"
+      "alsoBelongsTo": "Aparține și zonei {{zones}}",
+      "chooseZone": "Alege o zonă",
+      "elsewhere": {
+        "updated": "Această zonă tocmai a fost modificată în altă parte. Modificările apar acum și aici.",
+        "conflict": "Și acest lucru a fost modificat în altă parte: {{changes}}. La salvare se păstrează versiunea ta.",
+        "deleted": "Această zonă a fost ștearsă în altă parte. Închide această fereastră pentru a continua."
+      },
+      "alertOnlyMember": "Acum este doar alertă: te anunță, dar nu declanșează alarma. Bifează-l ca să îl muți în această zonă.",
+      "zoneNameTaken": "Există deja o zonă numită „{{name}}”. Alegeți alt nume."
     },
     "sensorTypes": {
       "door": "Ușă",
@@ -1728,7 +1760,8 @@ export default {
         "presetHealth": "Configurate și de configurarea ghidată: {{fields}}.",
         "supervisionHoursHelp": "Marchează senzorul ca tăcut și notifică atunci când nu sosește nimic atât timp. 0 sau gol îl dezactivează.",
         "autoClearSecondsHelp": "Pentru senzorii care raportează doar când sunt declanșați: revin la repaus după acest timp. Ignorat când senzorul raportează singur valoarea de repaus.",
-        "retriggerSecondsHelp": "Repetările aceluiași mesaj activ în această fereastră se numără ca un singur eveniment. Util pentru senzorii RF care își trimit codul de mai multe ori."
+        "retriggerSecondsHelp": "Repetările aceluiași mesaj activ în această fereastră se numără ca un singur eveniment. Util pentru senzorii RF care își trimit codul de mai multe ori.",
+        "entityMissing": "Home Assistant nu are nicio entitate numită {{entity}}. Verifică dacă este scrisă corect. Până când există, acest senzor nu protejează nimic."
       },
       "dialogs": {
         "injectEvent": "Injectează eveniment",
@@ -2633,7 +2666,7 @@ export default {
         "sections": {
           "enabled": "Reguli activate",
           "needs_attention": "Necesită atenție / reparare manuală",
-          "temporarily_suspended": "Suspendate temporar din cauza dispozitivelor eliminate",
+          "temporarily_suspended": "Suspendate temporar",
           "user_disabled": "Dezactivate de utilizator"
         },
         "badges": {
@@ -2647,8 +2680,9 @@ export default {
           "enabled": "Aceste reguli sunt destinate să ruleze și nu au nicio dependență blocantă de dispozitive eliminate.",
           "user_disabled": "Aceste reguli au fost dezactivate de un administrator și nu sunt activate niciodată automat.",
           "needs_attention": "Recuperarea nu mai este sigură sau posibilă. Verifică și salvează o destinație de înlocuire validă înainte de a activa regula.",
-          "temporarily_suspended": "Aceste reguli activate intenționat nu pot rezolva în prezent o destinație de notificare activă. Restabilește și activează un dispozitiv eliminat sau editează destinațiile."
-        }
+          "temporarily_suspended": "Aceste reguli sunt activate, dar acum nu pot trimite nimic. Fiecare arată ce așteaptă."
+        },
+        "noPhone": "Nimeni nu ar fi anunțat. Activează un telefon în Dispozitive sau editează regula și alege pe cine să anunțe."
       },
       "alertSentCount": "Alerta de test a fost acceptată de {{count}} de destinații.",
       "alertSentCount_one": "Alerta de test a fost acceptată de {{count}} destinație.",
@@ -2774,7 +2808,8 @@ export default {
           "addManualAlarmSensor": "Adaugă senzor de alarmă manual",
           "manageInMqttManager": "Gestionează în MQTT Manager",
           "manageInRfBridge": "Gestionează în RF Bridge"
-        }
+        },
+        "typesHelp": "Ce înseamnă aceste tipuri?"
       },
       "eventSources": {
         "title": "Surse de evenimente",
@@ -5093,7 +5128,7 @@ export default {
       },
       "pushServices": {
         "title": "Servicii push",
-        "description": "Cum ajung alertele din cloud pe telefoane când RUBISE nu este conectat la Home Assistant. Fiecare telefon alege din Setări > Livrare. Alertele sunt criptate integral (end-to-end), indiferent de serviciul care le transportă.",
+        "description": "Cum ajung alertele din cloud pe telefoane când RUBISE nu este conectat la Home Assistant. Fiecare telefon alege din Setări > Avansate > Pregătirea livrării > Serviciu push. Alertele sunt criptate integral (end-to-end), indiferent de serviciul care le transportă.",
         "saved": "Salvat. Telefoanele pot alege acum proiectul Firebase al acestei locuințe.",
         "removed": "Eliminat. Telefoanele care îl foloseau revin la Doar local până aleg un alt serviciu.",
         "updated": "Actualizat.",
@@ -5126,6 +5161,8 @@ export default {
           "projectMismatch": "Cele două fișiere aparțin unor proiecte Firebase diferite.",
           "keyInvalid": "Acesta nu este un fișier cu cheia unui cont de serviciu Firebase.",
           "clientInvalid": "Acel google-services.json nu are nicio aplicație Android pentru eu.rubise.homealarm.",
+          "keyRefused": "Google a refuzat această cheie. Verifică dacă este încă activă și poate trimite prin Firebase Cloud Messaging.",
+          "googleUnreachable": "Google nu a putut verifica această cheie, așa că nu s-a modificat nimic. Verifică conexiunea la internet a Home Assistant și încearcă din nou.",
           "failed": "Serviciile push nu au putut fi modificate. Încearcă din nou.",
           "filesRequired": "Alege ambele fișiere.",
           "fileTooLarge": "Aceste fișiere nu depășesc niciodată 64 KB.",
@@ -5274,7 +5311,7 @@ export default {
         },
         "noWarnings": "Niciun avertisment pentru senzorii RF Bridge.",
         "warningGroups": {
-          "mappingPending": "Mapare în așteptare",
+          "mappingPending": "Deschis/închis încă necunoscut",
           "modeBlocked": "Blocat de mod",
           "suppressed": "Suprimat",
           "needsReview": "Necesită verificare",
@@ -5431,9 +5468,9 @@ export default {
         "mappingSource": "Sursa mapării",
         "transitions": "Tranziții",
         "longIdleResolutions": "Rezolvări după inactivitate lungă",
-        "bucketA": "Compartiment A",
+        "bucketA": "Semnal A",
         "bucketAHelp": "Compartimentul curent al stării A",
-        "bucketB": "Compartiment B",
+        "bucketB": "Semnal B",
         "bucketBHelp": "Compartimentul curent al stării B",
         "seedBucketA": "Valori inițiale compartiment A",
         "seedBucketAHelp": "Valori inițiale de împerechere pentru partea A",
@@ -5521,7 +5558,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Mapare în așteptare",
+          "label": "Deschis/închis încă necunoscut",
           "description": "Acest senzor mai necesită verificare înainte ca RUBISE să-i poată clasifica complet activitatea RF.",
           "effect": "Senzorul poate fi recunoscut, dar unele comportamente pot să nu fie încă de încredere.",
           "recommendedAction": "Deschide Senzorii și verifică maparea senzorului."
@@ -5592,7 +5629,7 @@ export default {
       },
       "warningFilters": {
         "override": "Suprascriere",
-        "mapping_pending": "Mapare în așteptare",
+        "mapping_pending": "Deschis/închis încă necunoscut",
         "suppressed": "Suprimat",
         "mode_blocked": "Blocat de mod",
         "unresolved": "Nerezolvat",
@@ -5756,7 +5793,20 @@ export default {
           "saveAsRemoteAnyway": "Salvează oricum ca telecomandă/buton"
         },
         "lastPendingConfirmation": "Ultima împerechere este pregătită pentru confirmare: {{reason}}",
-        "sharedCodesWarning": "Folosite și de un alt senzor: {{codes}}. Aceste coduri nu declanșează niciodată acest senzor."
+        "sharedCodesWarning": "Folosite și de un alt senzor: {{codes}}. Aceste coduri nu declanșează niciodată acest senzor.",
+        "openSettings": "Deschide setările RF",
+        "signalsHeard": "Semnale auzite: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE nu a auzit niciun semnal. Verifică dacă modulul RF este online, apropie senzorul și încearcă din nou.",
+          "tooFew": "RUBISE nu a auzit destule semnale clare. Declanșează senzorul de 3 sau 4 ori, la câteva secunde distanță, și încearcă din nou."
+        },
+        "doorNow": {
+          "question": "Ușa este deschisă sau închisă chiar acum?",
+          "help": "Astfel RUBISE știe ce semnal înseamnă deschis, iar închiderea ușii nu va părea niciodată o deschidere.",
+          "notSure": "Nu știu sigur",
+          "savedOpen": "Salvat: ușa este deschisă.",
+          "savedClosed": "Salvat: ușa este închisă."
+        }
       },
       "actions": {
         "startPairing": "Începe împerecherea",
@@ -5979,7 +6029,7 @@ export default {
           "diagnostics": {
             "title": "Diagnosticare și avertismente",
             "points": {
-              "1": "Mapare în așteptare și lipsa ancorei de declanșare indică o învățare incompletă.",
+              "1": "„Deschis/închis încă necunoscut” și lipsa ancorei de declanșare indică o învățare incompletă.",
               "2": "Blocat de mod înseamnă că recunoașterea a reușit, dar politica alarmei a împiedicat o declanșare.",
               "3": "Suprimat indică de obicei o rafală duplicat sau trafic însoțitor care nu declanșează.",
               "4": "Necesită verificare, anomalie și dovezile codurilor cer o interpretare umană deliberată.",
@@ -6004,7 +6054,7 @@ export default {
             "summary": "Starea ușii are nevoie de dovezi direcționale de încredere.",
             "points": {
               "1": "Folosește cicluri deliberate de deschidere și închidere în timpul împerecherii și evită mutarea altor dispozitive RF.",
-              "2": "Mapare în așteptare înseamnă că proprietatea există, dar sensul direcțional este încă incert.",
+              "2": "„Deschis/închis încă necunoscut” înseamnă că RUBISE recunoaște senzorul, dar nu știe ce semnal înseamnă deschis.",
               "3": "Nu forța manual o mapare de stare dintr-o singură observație.",
               "4": "Testează ambele tranziții în activitatea live înainte de a te baza pe istoricul deschis/închis."
             },
@@ -7009,7 +7059,87 @@ export default {
         "visualGuideDisplayBusSensor": "Ghid vizual al magistralei ecranului și al ieșirilor LED ale senzorilor atribuite acum în generator.",
         "visualGuideEsp32RelayBoard": "Ghid vizual al releului ESP32 și al cablării receptorului RF.",
         "wakeDisplayShowState": "Trezește ecranul / arată starea",
+        "wiringBoardPins": "Pinii plăcii tale",
+        "wiringBoardPinsHelp": "Numără pinii de pe ambele margini ale plăcii și alege aici același număr.",
+        "wiringBuiltInScreen": "Integrat în placă, nimic de conectat.",
+        "wiringChoiceCaution": "{{net}}, folosit și de ESP32 însuși",
+        "wiringChoiceSwap": "{{net}}, schimbă cu {{pin}}",
+        "wiringChoosePin": "Alege un pin",
+        "wiringClear": "Șterge bifele",
+        "wiringFit": "Potrivește în fereastră",
+        "wiringFixAll": "Repară tot",
+        "wiringFixMove": "Mută pe {{pins}}",
+        "wiringFixScreen": "Folosește acești pini",
+        "wiringFixUse": "Folosește {{pins}}",
+        "wiringGenericBoard": "RUBISE nu știe unde se află pinii pe această placă, așa că îi afișează doar pe cei folosiți. Ghidează-te după numele imprimate pe placă.",
+        "wiringIntro": "Indică un fir, un pin sau o piesă pentru a urmări conexiunea. Bifează fiecare conexiune pe măsură ce o faci.",
+        "wiringIssueBoot": "ESP32 verifică la pornire și acești pini: {{pins}}. Dacă placa nu pornește cu totul conectat, mută unul dintre ei pe alt pin.",
+        "wiringIssueBuiltIn": "Ecranul acestei plăci este legat la pini ficși, deci setările trebuie să corespundă: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} este folosit de mai multe ori: {{parts}}.",
+        "wiringIssueConsole": "Conexiunea USB folosește și ea acești pini: {{pins}}. Încărcarea prin USB poate eșua cât timp este ceva conectat la ei.",
+        "wiringIssueFlash": "{{pin}} aparține memoriei proprii a ESP32 și nu poate fi folosit.",
+        "wiringIssueInputOnly": "{{pin}} poate doar să citească semnale, deci nu poate comanda {{parts}}.",
+        "wiringIssueMissing": "{{pin}} nu are încă un pin.",
+        "wiringIssueNoPull": "{{pin}} nu are rezistor de pull în interiorul ESP32, deci pentru {{parts}} ar trebui adăugat unul manual.",
+        "wiringIssueNotOnBoard": "{{pin}} nu se află printre pinii acestei plăci.",
+        "wiringIssueOctal": "Plăcile cu memorie suplimentară (numele modulului se termină în R8 sau R16) folosesc acești pini pentru ea: {{pins}}. Verific-o pe a ta înainte de a conecta ceva acolo.",
+        "wiringMove": "{{pin}} este pe {{net}}. Alege un pin luminat pentru a-l muta. Pinii verzi sunt liberi. Cei portocalii sunt ocupați de alt fir, care atunci își schimbă locul, sau au un al doilea rol pe ESP32.",
+        "wiringMoveMissing": "{{pin}} nu are încă un pin. Alege unul dintre pinii luminați.",
+        "wiringMoveNone": "Niciun alt pin de pe această placă nu se potrivește pentru {{pin}}.",
+        "wiringMoveTo": "Mută pe",
+        "wiringNeedBaseResistor": "Rezistor de 1 kΩ, pentru tranzistor",
+        "wiringNeedBreadboard": "Placă de test sau un cablaj pe care se poate lipi",
+        "wiringNeedButton": "Buton",
+        "wiringNeedBuzzer3": "Buzzer activ, 3,3 V",
+        "wiringNeedBuzzer5": "Buzzer activ, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "Rezistor de 220–330 Ω, pentru LED-uri",
+        "wiringNeedPullResistor": "Rezistor de 10 kΩ, pentru pinii fără unul intern",
+        "wiringNeedRgbAnode": "LED RGB, anod comun",
+        "wiringNeedRgbCathode": "LED RGB, catod comun",
+        "wiringNeedTransistor": "Tranzistor NPN, de exemplu BC547 sau 2N2222",
+        "wiringNeedUsb": "Cablu USB care transmite și date, nu doar alimentare",
+        "wiringNeedWires": "Fire de conexiune, de preferat câteva în plus",
+        "wiringNeeds": "De ce ai nevoie",
+        "wiringNoFreePin": "Nu mai există niciun pin liber pentru asta. Dezactivează o piesă sau folosește o placă cu mai mulți pini.",
+        "wiringNotConnected": "Neconectat",
+        "wiringPinCount": "Număr de pini: {{count}}",
+        "wiringPlaceLeft": "Marginea stângă a plăcii, pinul {{hole}} dinspre antenă",
+        "wiringPlaceLeftInner": "Partea stângă, rândul interior, pinul {{hole}} dinspre antenă",
+        "wiringPlaceRight": "Marginea dreaptă a plăcii, pinul {{hole}} dinspre antenă",
+        "wiringPlaceRightInner": "Partea dreaptă, rândul interior, pinul {{hole}} dinspre antenă",
         "wiringPreview": "Previzualizare cablare",
+        "wiringPrint": "Tipărește",
+        "wiringPrintCheck": "Verifică înainte de a conecta ceva",
+        "wiringPrintPart": "Piesă",
+        "wiringPrintPin": "Pinul piesei",
+        "wiringPrintPlace": "Unde se află",
+        "wiringPrintProblems": "Rezolvă aceste probleme înainte de a conecta ceva",
+        "wiringPrintTarget": "Se conectează la",
+        "wiringPrintWires": "Conexiuni",
+        "wiringProgress": "{{done}} din {{total}} conectate",
+        "wiringRail": "Linia {{net}}",
+        "wiringRailHint": "O linie de alimentare este un rând lung al unei plăci de test sau un mic bloc de conexiuni. Un singur fir de la placă o alimentează, iar fiecare piesă care are nevoie de {{net}} se conectează la ea.",
+        "wiringRails": "Linii de alimentare",
+        "wiringResistor": "Rezistor 220–330 Ω în serie cu fiecare culoare",
+        "wiringSave": "Salvează imaginea",
+        "wiringStepBack": "Înapoi",
+        "wiringStepCount": "Firul {{step}} din {{total}}",
+        "wiringStepDone": "Gata, următorul",
+        "wiringStepPower": "Ține placa deconectată de la alimentare cât timp conectezi firele.",
+        "wiringStepSkip": "Sari peste",
+        "wiringSteps": "Conectează pas cu pas",
+        "wiringStepsFinished": "Totul este conectat",
+        "wiringStepsFinishedHelp": "Înainte de a alimenta placa, verifică încă o dată că niciun fir de 3V3 sau 5V nu atinge GND.",
+        "wiringStepsLeave": "Arată tot",
+        "wiringTick": "{{part}}: {{pin}} la {{target}}",
+        "wiringTransistor": "Folosește un tranzistor NPN, de exemplu BC547 sau 2N2222. Ordinea terminalelor (C, B, E) diferă de la un tip la altul, deci verific-o pe a ta.",
+        "wiringUartCross": "TX și RX se încrucișează între modul și placă",
+        "wiringVoltageChoice": "Verifică modulul: unele au nevoie de 3,3 V, altele de 5 V.",
+        "wiringWhichBoard": "Placa ta",
+        "wiringWhichBoardHelp": "Plăcile cu acest ID există în mai multe forme. Alege-o pe cea care seamănă cu a ta.",
+        "wiringZoomIn": "Mărește",
+        "wiringZoomOut": "Micșorează",
         "writePlainValuesYaml": "Scrie valorile simple în YAML",
         "writtenDirectlyMainYaml": "Se scrie direct în YAML-ul principal.",
         "writtenDirectlyMainYamlMust": "Se scrie direct în YAML-ul principal. Trebuie să aibă cel puțin 8 caractere.",
@@ -7916,7 +8046,8 @@ export default {
             "high": "Prioritate ridicată",
             "app_default": "Implicit al aplicației"
           }
-        }
+        },
+        "textFallback": "Fără un text propriu, acest eveniment folosește textul dvs. pentru „{{event}}”."
       },
       "messageEvents": {
         "alarmTriggered": "Alarmă declanșată",
@@ -9153,7 +9284,7 @@ export default {
           "sensors": "Configurarea ghidată ascultă cât timp declanșezi fiecare senzor.",
           "haMqtt": "Adaugă integrarea MQTT în Setări → Dispozitive și servicii.",
           "broker": "Verifică dacă brokerul rulează și dacă integrarea MQTT se poate autentifica.",
-          "zones": "Un senzor fără zonă contează în fiecare mod de armare, fără timp pentru dezarmare."
+          "zones": "Un senzor fără zonă contează în fiecare mod de armare."
         },
         "description": "Câțiva pași de la lipsa MQTT la senzori care îți protejează locuința."
       }
@@ -9388,6 +9519,7 @@ export default {
           "label": "Tema cardului",
           "description": "Alege stilul de culoare folosit de cardul de alarmă din Prezentare generală.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Albastru",
             "noir": "Noir",
@@ -9823,7 +9955,9 @@ export default {
           "acknowledgeThenClear": "Confirmă mai întâi, rezolvă la a doua introducere"
         },
         "newIncidentControlPin": "PIN nou de control al incidentelor SOS",
-        "adminPinDialogHelp": "Introdu un PIN de administrator existent pentru a autoriza această schimbare a PIN-ului de urgență."
+        "adminPinDialogHelp": "Introdu un PIN de administrator existent pentru a autoriza această schimbare a PIN-ului de urgență.",
+        "defaultPinChanged": "PIN-ul implicit a fost schimbat.",
+        "offWarning": "SOS / Constrângere este dezactivat, așa că aceste PIN-uri nu fac încă nimic."
       },
       "notifications": {
         "title": "Notificări și escaladare",
@@ -10425,8 +10559,8 @@ export default {
           "camerasEmpty": "Încă nu există camere gestionate."
         },
         "sensorsGuide": {
-          "title": "Senzorii sunt registrul gestionat",
-          "description": "Fiecare intrare de alarmă devine în cele din urmă un senzor gestionat. Filele diferite creează acești senzori în moduri diferite.",
+          "title": "Adaugă-ți senzorii",
+          "description": "Alarma reacționează doar la senzorii pe care îi adaugi. Alege de unde provin ai tăi.",
           "pathsTitle": "De unde vin senzorii",
           "assignReminder": "După ce senzorii există, atribuie-i zonelor și confirmă că Armare Acasă / Armare Plecat acoperă acele zone.",
           "paths": {
@@ -11395,7 +11529,7 @@ export default {
             "bullet3": "Alertele senzorilor și sursele doar pentru alertă sunt separate de evaluarea normală a declanșării zonelor.",
             "body2": "Numele zonelor sunt pentru oameni; RUBISE păstrează o cheie internă stabilă a zonei când redenumești o zonă existentă.",
             "bullet1": "Folosește zone care corespund comportamentului de protecție, precum Intrare, Perimetru, Interior sau un etaj ori o zonă a casei.",
-            "body": "O zonă grupează senzori de alarmă gestionați, astfel încât fiecare mod să poată activa grupul și să aplice o singură politică de temporizare. Un senzor poate aparține unei singure zone cu nume la un moment dat."
+            "body": "O zonă grupează senzori de alarmă gestionați, astfel încât fiecare mod să poată activa grupul și să aplice o singură politică de temporizare. Un senzor poate aparține mai multor zone cu nume."
           },
           "troubleshooting": {
             "title": "Depanare",
@@ -11409,14 +11543,14 @@ export default {
           "unassigned": {
             "title": "Senzori neatribuiți",
             "bullet1": "Fiecare mod poate proteja sau ignora independent Neatribuit.",
-            "bullet2": "Ștergerea unei zone cu nume mută automat în Neatribuit senzorii ei de până atunci.",
+            "bullet2": "Când o zonă cu nume este ștearsă, senzorii ei fără altă zonă trec automat în Neatribuit.",
             "bullet3": "Senzorii noi rămân Neatribuiți până când îi plasezi deliberat într-o zonă cu nume.",
             "warning": "Nu presupune că un senzor neatribuit este ignorat. Politica implicită a modului poate proteja Neatribuit.",
             "body": "Neatribuit este grupul calculat al senzorilor gestionați care nu aparțin niciunei zone cu nume. Nu este o zonă stocată care poate fi redenumită sau ștearsă."
           },
           "testing": {
             "title": "Testează modificările zonelor în siguranță",
-            "bullet1": "Extinde fiecare zonă și confirmă că fiecare senzor apare exact o dată.",
+            "bullet1": "Extinde fiecare zonă și confirmă că are senzorii la care te aștepți.",
             "bullet3": "Deschide fiecare mod activat și confirmă zonele active și întârzierile pe zonă.",
             "bullet2": "Verifică lista Neatribuit pentru senzorii mutați de o ștergere sau de o editare incompletă.",
             "bullet4": "Armează un mod de test controlat și activează câte un senzor reprezentativ din fiecare zonă modificată.",
@@ -11425,18 +11559,18 @@ export default {
           },
           "membership": {
             "title": "Adaugă, redenumește, mută și șterge",
-            "bullet3": "Ștergerea elimină zona cu nume și lasă senzorii ei Neatribuiți.",
+            "bullet3": "Ștergerea elimină zona cu nume. Senzorii fără altă zonă devin Neatribuiți.",
             "bullet1": "Redenumirea păstrează cheia internă existentă a zonei și apartenența senzorilor.",
             "bullet4": "Ștergerea unei zone nu șterge senzorii ei și nici istoricul lor de activitate.",
             "bullet2": "Mutarea unui senzor schimbă politica de zonă și întârzierea pe zonă care se aplică evenimentelor viitoare.",
             "warning": "Ștergerea actuală nu rescrie automat fiecare referință salvată la întârzierile modurilor. Verifică și salvează modurile afectate după ștergere.",
-            "body": "Adăugarea sau editarea unei zone preia senzorii selectați. Dacă un senzor selectat aparținea altei zone, RUBISE îl elimină din zona veche, astfel încât apartenența un-senzor-o-zonă să fie păstrată."
+            "body": "Când adaugi sau editezi o zonă, stabilești ce senzori conține. Senzorii selectați rămân și în celelalte zone cu nume din care fac parte."
           },
           "modeImpact": {
             "title": "Cum afectează modificările zonelor modurile",
             "bullet3": "O zonă redenumită își păstrează politica, deoarece cheia internă nu s-a schimbat.",
             "bullet2": "O zonă nou creată, fără o setare explicită mai veche în mod, este tratată ca activă.",
-            "bullet4": "O zonă ștearsă dispare din interfața Zone; senzorii ei urmează politica Neatribuit.",
+            "bullet4": "O zonă ștearsă dispare din interfața Zone; senzorii ei fără altă zonă urmează politica Neatribuit.",
             "bullet1": "Un senzor mutat în altă zonă urmează imediat politica de mod a zonei de destinație.",
             "example": "Exemplu: mutarea unui senzor de mișcare din interior în Intrare îi poate aplica o întârziere la intrare în modul Plecat, dacă Intrare are o suprascriere cu întârziere.",
             "body": "Modurile stochează alegerile de zone active și întârzierile opționale după cheia stabilă a zonei. Schimbarea apartenenței poate deci schimba protecția fără a modifica însuși cardul modului."
@@ -12797,8 +12931,8 @@ export default {
         "suggested": "Sugerat",
         "notify": "Notifică-mă oricând",
         "noAlarmType": "Butoanele și telecomenzile nu declanșează niciodată alarma; folosește-le în Rețete.",
-        "noneHelp": "Nerecomandat: senzorul contează în fiecare mod de armare, fără timp pentru dezarmare.",
-        "noneWarning": "Fără o zonă, acest senzor este activ în fiecare mod de armare, fără întârziere la intrare: {{summary}}.",
+        "noneHelp": "Nerecomandat: senzorul contează în fiecare mod de armare, cu întârzierea la intrare proprie fiecărui mod.",
+        "noneWarning": "Fără o zonă, acest senzor este activ în fiecare mod de armare: {{summary}}.",
         "noTargets": "Încă nu este nimeni în {{group}}, deci notificările nu ar ajunge nicăieri. Adaugă un telefon în Notificări.",
         "notifyHelp": "Nu declanșează niciodată alarma. Trimite o notificare către {{group}} ori de câte ori se declanșează, armat sau nu.",
         "introHazard": "Senzorii de fum, scurgeri și CO te notifică de obicei oricând, în loc să declanșeze alarma de efracție.",
@@ -12809,7 +12943,9 @@ export default {
       "off": "Oprit",
       "instant": "Instant",
       "delay": "{{seconds}} s pentru dezarmare",
-      "unassignedWarning": "Fără zonă: activ în fiecare mod de armare, fără timp pentru dezarmare. Alege o zonă în Zone."
+      "unassignedWarning": "Fără zonă: activ în fiecare mod de armare, cu întârzierea proprie fiecărui mod. Alege o zonă în Zone.",
+      "autoZone": "RUBISE a pus {{sensor}} în zona {{zone}} când a transmis prima dată.",
+      "changeZone": "Schimbă zona"
     }
   },
   "history": {
@@ -13410,8 +13546,8 @@ export default {
       "message": "Un incident SOS / Constrângere este încă activ după {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Escaladarea constrângerii",
-      "message": "Un incident de constrângere este încă activ după {{duration_text}}."
+      "title": "Escaladare SOS",
+      "message": "Un incident SOS / Constrângere este încă activ după {{duration_text}}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarmă declanșată",
@@ -13422,7 +13558,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Incident de constrângere activ",
+      "title": "Urgență SOS activă",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13478,11 +13614,11 @@ export default {
       "message": "Incidentul {{incident_id}} este activ de {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Incidentul de constrângere este încă activ",
+      "title": "Incidentul SOS este încă activ",
       "message": "Incidentul {{incident_id}} este activ de {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incidentul de constrângere este încă activ",
+      "title": "Incidentul SOS este încă activ",
       "message": "Incidentul {{incident_id}} este activ de {{duration_text}}."
     },
     "entry_delay_started": {

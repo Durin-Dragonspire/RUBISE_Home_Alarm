@@ -1,4 +1,4 @@
-import { cloneValue, sameValue, flattenPatch, getPathValue, setPathValue } from "./config_mutation_helpers.js?v=2";
+import { cloneValue, sameValue, flattenPatch, getPathValue, setPathValue } from "./config_mutation_helpers.js?v=3";
 
 function sectionValue(config, section) {
   if (section === "rf_bridge_settings") return config.rf_bridge || {};
@@ -7,6 +7,13 @@ function sectionValue(config, section) {
   if (section === "audit_log_settings") return config.audit_log_settings || {};
   if (section.startsWith("recipes_")) return config.sensor_manager?.recipes?.[section.slice(8)] || {};
   return config[section] || {};
+}
+
+// Most commands replace a whole record and are never repeated by themselves.
+// A device patch names the fields it changes, so those can be compared.
+function patchedRecord(config, item) {
+  if (item.section !== "notification_devices" || item.data?.action !== "patch") return undefined;
+  return config?.notifications?.devices?.[item.data.device_id];
 }
 
 function overlaps(left, right) {
@@ -142,6 +149,7 @@ export class ConfigMutationCoordinator {
         crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join(""),
       section, data: cloneValue(data), baseline, entries: cloneValue(entries), pin,
       options: { ...options }, state: "queued", resolve };
+    if (options.command) item.record = cloneValue(patchedRecord(this._getConfig(), item));
     if (!options.atomicSection && !options.command) {
       item.data = {};
       for (const entry of entries) setPathValue(item.data, entry.path, cloneValue(entry.value));
@@ -244,8 +252,16 @@ export class ConfigMutationCoordinator {
     void this._pump();
     return this._queue.length;
   }
-  _rebaseDisjoint(item, snapshot) {
-    const remote = sectionValue(snapshot, item.section);
+  _rebaseDisjoint(item, snapshot, remote = sectionValue(snapshot, item.section)) {
+    if (item.options.command) {
+      const record = patchedRecord(snapshot, item), fields = flattenPatch(item.data?.patch);
+      return Boolean(item.record && record && fields.length) && fields.every(({ path }) =>
+        getPathValue(record, path) !== undefined && sameValue(getPathValue(record, path), getPathValue(item.record, path)));
+    }
+    // What the panel cannot look up, before or now, cannot be called unchanged.
+    const missing = path => getPathValue(remote, path) === undefined && getPathValue(item.baseline, path) === undefined;
+    if (item.entries.some(entry => entry.path ? missing(entry.path)
+      : !Object.keys(remote).length && !Object.keys(item.baseline).length)) return false;
     if (item.options.atomicSection) {
       try {
         item.data = mergeDisjoint(item.baseline, item.data, remote);
@@ -263,6 +279,36 @@ export class ConfigMutationCoordinator {
       for (const entry of item.entries) setPathValue(item.data, entry.path, cloneValue(entry.value));
     }
     return true;
+  }
+  /**
+   * Fetches the current settings after a stale refusal and moves the edit onto
+   * them, unless somebody else changed the same thing. The refresh also adopts
+   * the new revision, so the server would no longer refuse the other waiting
+   * edits: each is compared here, on top of the edits queued before it.
+   */
+  async _mergeStale(item, error) {
+    if (error.body.snapshot && !this._rebaseDisjoint(item, error.body.snapshot)) return false;
+    if (this._queue.some(other => other.options.command && !other.record)) return false;
+    const latest = await this._refreshConfig({ allowDirty: true, reason: "disjoint_rebase" });
+    if (!latest) return false;
+    const merged = this._rebaseDisjoint(item, latest);
+    const projected = new Map();
+    for (const other of this._queue) {
+      const base = projected.get(other.section) ?? cloneValue(sectionValue(latest, other.section));
+      if (other !== item && other.state !== "conflict" &&
+          !this._rebaseDisjoint(other, latest, base)) {
+        other.state = "conflict";
+        other.hadFailure = true;
+        other.error = error;
+        other.resolve({ ok: false, error, operationId: other.operationId });
+      }
+      if (other.options.command) continue;
+      for (const entry of other.entries) {
+        if (entry.path) setPathValue(base, entry.path, cloneValue(entry.value));
+      }
+      projected.set(other.section, other.options.atomicSection ? cloneValue(other.data) : base);
+    }
+    return merged;
   }
   _nextEligibleItem() {
     return this._queue.find((candidate, index) => candidate.state === "queued" &&
@@ -294,10 +340,8 @@ export class ConfigMutationCoordinator {
               if (result?.ok === false) throw result.error || new Error("config_save_failed");
               break;
             } catch (error) {
-              if (item.options.command || error?.body?.code !== "stale_config_revision" || attempt >= 2 ||
-                  !error.body.snapshot || !this._rebaseDisjoint(item, error.body.snapshot)) throw error;
-              const latest = await this._refreshConfig({ allowDirty: true, reason: "disjoint_rebase" });
-              if (!latest || !this._rebaseDisjoint(item, latest)) throw error;
+              if (error?.body?.code !== "stale_config_revision" || attempt >= 2 ||
+                  !await this._mergeStale(item, error).catch(() => false)) throw error;
             }
           }
           this._queue.splice(this._queue.indexOf(item), 1);
@@ -330,7 +374,7 @@ export class ConfigMutationCoordinator {
           item.resolve({ ok: false, error, operationId: item.operationId });
           // The caller settled on the first failure and cannot withdraw a retry
           // that is refused; drop it here so it does not block later saves.
-          if (retried && item.rejected && isWholesale(item)) {
+          if (retried && item.rejected && (isWholesale(item) || error?.pinRefused)) {
             this._queue.splice(this._queue.indexOf(item), 1);
             this._notifyDiscard(item);
             try { item.options.onRetryError?.(error); }

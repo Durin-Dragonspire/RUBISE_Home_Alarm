@@ -154,7 +154,8 @@ const SUGGESTED_ZONE = {
   pir: "interior", motion: "interior", vibration: "perimeter",
 };
 const HAZARD_TYPES = new Set(["smoke", "water", "co"]);
-const NO_ALARM_TYPES = new Set(["remote", "rf"]);
+// Same as NON_ALARM_SENSOR_TYPES in zone_membership.py.
+const NO_ALARM_TYPES = new Set(["remote"]);
 
 /** Whether a sensor type triggers the burglar alarm at all. */
 export function typeCanTriggerAlarm(sensorType) {
@@ -165,13 +166,34 @@ export function isHazardType(sensorType) {
   return HAZARD_TYPES.has(String(sensorType || ""));
 }
 
-/** Suggested placement for a new sensor of this type. */
-export function suggestedPlacement(config, sensorType) {
+// Zigbee2MQTT reports every door and window contact as "contact", so the name
+// is the only hint. Beginnings of words, without accents.
+const PERIMETER_NAME = /(^|[^a-z])(window|back ?door|rear|garden|patio|balcon|terra[cs]|garage|cellar|basement|janela|traseir|jardim|varanda|garagem|ventana|puerta trasera|jardin|garaje|fenetre|arriere|fenster|hintertur|garten|keller|finestra|retro|giardin|raam|achterdeur|tuin|okno|vindue|fonster|vindu)/;
+
+function normalizedName(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[_-]+/g, " ").trim();
+}
+
+// Home Assistant classes that warn about the house or a device, not a burglar.
+const WARNING_CLASSES = new Set([
+  "problem", "safety", "heat", "cold", "battery", "connectivity", "power", "plug", "running", "update",
+]);
+
+/** Suggested placement for a new sensor of this type; its name and class can refine it. */
+export function suggestedPlacement(config, sensorType, sensorName = "", deviceClass = "") {
   const type = String(sensorType || "unknown");
   if (HAZARD_TYPES.has(type)) return { notify: true };
+  if (type === "unknown" && WARNING_CLASSES.has(String(deviceClass || ""))) return { notify: true };
   if (NO_ALARM_TYPES.has(type)) return {};
   const zones = selectableZones(config?.zones);
-  const wanted = SUGGESTED_ZONE[type];
+  const name = normalizedName(sensorName);
+  const named = name && zones.find(zone => {
+    const label = normalizedName(zone.name);
+    return label.length > 2 && ` ${name} `.includes(` ${label} `);
+  });
+  if (named) return { zoneId: named.id };
+  const wanted = ["door", "contact"].includes(type) && PERIMETER_NAME.test(name)
+    ? "perimeter" : SUGGESTED_ZONE[type];
   if (wanted && zones.some(zone => zone.id === wanted)) return { zoneId: wanted };
   // A door is most often the way in: the entry-delay zone, if any.
   return zones.length ? { zoneId: zones[0].id } : {};

@@ -3,12 +3,14 @@ import {
   loadCatalog,
   normalizePanelLanguage,
   SUPPORTED_PANEL_LANGUAGES,
-} from "./i18n/index.js?v=251";
-import { ConfigMutationCoordinator } from "./components/config_mutation_coordinator.js?v=13";
+} from "./i18n/index.js?v=260";
+import { ConfigMutationCoordinator } from "./components/config_mutation_coordinator.js?v=16";
 import { PanelStateCoordinator } from "./components/panel_state_coordinator.js?v=11";
-import { findAlarmEntityId, formatLocalizedApiError, normalizeClockFormat } from "./utils.js?v=32";
+import {
+  findAlarmEntityId, formatLocalizedApiError, formatModeLabel, formatZoneLabel, normalizeClockFormat,
+} from "./utils.js?v=33";
 import { isOwnedPanelRuntimeError } from "./components/panel_error_boundary.js?v=1";
-import { rubiseStyles } from "./components/ui_theme.js?v=5";
+import { rubiseStyles } from "./components/ui_theme.js?v=6";
 import { heartguard, splitBrandTitle, wordmark } from "./components/rubise_brand.js?v=1";
 import {
   completeQueuedMutation,
@@ -191,38 +193,38 @@ window.customPanelElement = "home-alarm-panel";
   window.css        = css;
 
   // Panel-owned button used by every tab (HA no longer ships mwc-button).
-  void import("./components/rubise_button.js?v=3").catch(err => {
+  void import("./components/rubise_button.js?v=4").catch(err => {
     console.error("[HomeAlarm] Failed to load RUBISE button:", err);
   });
 
   // Form controls are not needed for the shell or Overview. Start fetching
   // them now, but never hold first paint behind an optional editor dependency.
-  void import("./components/form_controls.js?v=10").catch(err => {
+  void import("./components/form_controls.js?v=11").catch(err => {
     console.error("[HomeAlarm] Failed to load RUBISE form controls:", err);
   });
 
   // ── Tab component imports (side-effect: register custom elements) ──
   // Import independently so one bad optional tab cannot blank the whole panel.
   const COMPONENT_IMPORTS = [
-    { id: "overview", url: "./components/overview.js?v=54" },
-    { id: "users", url: "./components/users.js?v=118" },
-    { id: "credential_manager", url: "./components/users.js?v=118" },
-    { id: "modes", url: "./components/modes.js?v=52" },
-    { id: "zones", url: "./components/zones.js?v=44" },
-    { id: "notifications", url: "./components/notifications.js?v=97" },
-    { id: "sensor_alerts", url: "./components/sensor_alerts.js?v=59" },
-    { id: "sos", url: "./components/sos.js?v=104" },
-    { id: "mqtt_manager", url: "./components/mqtt_manager.js?v=33" },
-    { id: "alarm_card", url: "./components/alarm_card.js?v=15" },
-    { id: "history", url: "../history/view.js?v=16" },
-    { id: "system", url: "./components/system.js?v=82" },
-    { id: "sensors", url: "./components/sensors.js?v=104" },
-    { id: "rf_bridge", url: "./components/rf_bridge.js?v=47" },
-    { id: "devices", url: "./components/devices.js?v=109" },
-    { id: "recipes", url: "./components/recipes.js?v=56" },
-    { id: "esphome_builder", url: "./components/esphome_builder.js?v=72" },
-    { id: "esphome_manager", url: "./components/esphome_manager.js?v=45" },
-    { id: "setup_wizard", url: "./components/setup_wizard.js?v=20" },
+    { id: "overview", url: "./components/overview.js?v=56" },
+    { id: "users", url: "./components/users.js?v=128" },
+    { id: "credential_manager", url: "./components/users.js?v=128" },
+    { id: "modes", url: "./components/modes.js?v=53" },
+    { id: "zones", url: "./components/zones.js?v=47" },
+    { id: "notifications", url: "./components/notifications.js?v=99" },
+    { id: "sensor_alerts", url: "./components/sensor_alerts.js?v=61" },
+    { id: "sos", url: "./components/sos.js?v=106" },
+    { id: "mqtt_manager", url: "./components/mqtt_manager.js?v=38" },
+    { id: "alarm_card", url: "./components/alarm_card.js?v=16" },
+    { id: "history", url: "../history/view.js?v=26" },
+    { id: "system", url: "./components/system.js?v=85" },
+    { id: "sensors", url: "./components/sensors.js?v=109" },
+    { id: "rf_bridge", url: "./components/rf_bridge.js?v=51" },
+    { id: "devices", url: "./components/devices.js?v=112" },
+    { id: "recipes", url: "./components/recipes.js?v=59" },
+    { id: "esphome_builder", url: "./components/esphome_builder.js?v=80" },
+    { id: "esphome_manager", url: "./components/esphome_manager.js?v=47" },
+    { id: "setup_wizard", url: "./components/setup_wizard.js?v=22" },
   ];
   const COMPONENT_IMPORT_ERRORS = {};
   const COMPONENT_IMPORT_PROMISES = new Map();
@@ -730,6 +732,12 @@ window.customPanelElement = "home-alarm-panel";
         display: block;
         max-width: calc(960px - 2 * var(--rubise-space-5));
       }
+      .auto-zone-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rubise-space-1) var(--rubise-space-3); }
+      .auto-zone-row select {
+        font: inherit; color: var(--primary-text-color); background: var(--card-background-color);
+        border: 1px solid var(--divider-color); border-radius: 8px; padding: 6px 8px; max-width: 100%;
+      }
+      .alert-actions { display: flex; align-items: center; gap: var(--rubise-space-2); white-space: nowrap; }
       .recovery-card__body { padding: var(--rubise-space-4); display: grid; gap: var(--rubise-space-3); }
       .recovery-card__body ha-alert { margin: 0; max-width: none; }
       .recovery-card__message { margin-top: 6px; }
@@ -823,17 +831,27 @@ window.customPanelElement = "home-alarm-panel";
         }
         .panel-wordmark { width: 96px; }
         .tab-bar {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+          align-items: stretch;
           padding: 0 var(--rubise-space-2) var(--rubise-space-2);
           gap: 2px;
         }
         .tab-btn {
-          flex: 0 0 44px;
-          justify-content: center;
-          max-width: 44px;
-          padding: 9px 0;
+          flex-direction: column;
+          gap: 3px;
+          max-width: none;
+          min-height: 44px;
+          padding: 6px 2px;
         }
         .tab-label {
-          display: none;
+          max-width: 100%;
+          font-size: 11px;
+          line-height: 1.15;
+          text-align: center;
+          white-space: normal;
+          hyphens: auto;
+          overflow-wrap: anywhere;
         }
         .tab-content {
           padding: var(--rubise-space-3);
@@ -1901,11 +1919,11 @@ window.customPanelElement = "home-alarm-panel";
           completeQueuedMutation(result, {
             onSuccess,
             onError,
-            wholesale: Boolean(saveOptions.command || saveOptions.atomicSection),
+            wholesale: Boolean(saveOptions.command || saveOptions.atomicSection || result?.error?.pinRefused),
             withdraw: (operationId) => {
               // Without a caller to show it, the reason would vanish with the
               // withdrawn save.
-              if (!onError) this._error = formatLocalizedApiError(result.error, this._t(), "errors.saveFailed");
+              if (!onError) this._error = this._saveErrorMessage(result.error);
               // Drop synchronously before reopen so chip Retry cannot race.
               this._saveCoordinator.dropFailed(operationId);
               void this._saveCoordinator.withdrawFailed(operationId);
@@ -2170,12 +2188,46 @@ window.customPanelElement = "home-alarm-panel";
             domains: this._syncDomainsForSection(section),
           });
         }
+        const adminPin = await this._adminPinForRetry(error, pin, options);
+        if (adminPin) {
+          return await this._saveConfigSectionNow({
+            section, data, pin: adminPin, options, operationId, reason,
+          });
+        }
+        // Without an accepted PIN this edit can never be saved. Mark it so the
+        // queue drops it and the page returns to the stored value.
+        if (!options.dialogOwned && this._isPinRefusal(error)) error.pinRefused = true;
         throw error;
       } finally {
         this._isSaving = false;
       }
     }
 
+
+    _isAdminPinRequired(error) {
+      const code = String(error?.body?.code || error?.body?.error || error?.code || "");
+      return code === "admin_pin_required" || code === "pin_required" || code.includes("PIN required");
+    }
+
+    _isPinRefusal(error) {
+      return this._isAdminPinRequired(error)
+        || ["Invalid PIN", "locked"].includes(String(error?.body?.error || ""));
+    }
+
+    /** Ask for the admin PIN when the server wants one and none was sent. */
+    async _adminPinForRetry(error, pin, options = {}) {
+      // A closed dialog reopens with its PIN field on this rejection; a prompt
+      // on top of it would appear with no context.
+      if (pin || options.dialogOwned || !this._isAdminPinRequired(error)) return null;
+      return this._promptAdminPin();
+    }
+
+    _saveErrorMessage(error) {
+      const t = this._t();
+      if (this._isAdminPinRequired(error)) return t("errors.adminPinNotEntered");
+      if (String(error?.body?.error || "") === "Invalid PIN") return t("errors.adminPinWrong");
+      return formatLocalizedApiError(error, t, "errors.saveFailed");
+    }
 
     async _updateConfig(section, data, pin = undefined, options = {}) {
       return this._runConfigWrite(() => this._updateConfigNow(section, data, pin, options));
@@ -2233,19 +2285,11 @@ window.customPanelElement = "home-alarm-panel";
             domains: this._syncDomainsForSection(section),
           });
         }
-        const t = this._t();
-        const errorCode = String(e?.body?.code || e?.body?.error || e?.code || "");
-        const pinRequired = errorCode === "admin_pin_required" || errorCode === "pin_required" || errorCode.includes("PIN required");
-        const message = formatLocalizedApiError(e, t, "errors.saveFailed");
-        // A closed dialog reopens with its PIN field on this rejection; a bare
-        // browser prompt would appear with no context.
-        if (!pin && pinRequired && !options.dialogOwned) {
-          const adminPin = await this._promptAdminPin();
-          if (adminPin) {
-            return await this._updateConfigNow(section, data, adminPin, options);
-          }
+        const adminPin = await this._adminPinForRetry(e, pin, options);
+        if (adminPin) {
+          return await this._updateConfigNow(section, data, adminPin, options);
         }
-        this._error = message;
+        this._error = this._saveErrorMessage(e);
         return { ok: false, error: e };
       } finally {
         this._isSaving = false;
@@ -2337,7 +2381,7 @@ window.customPanelElement = "home-alarm-panel";
     async _confirm(key, vars = {}) {
       const t = this._t();
       // Loaded here, not at the top: it needs the Lit globals set up in this file.
-      const { rubiseConfirm } = await import("./components/confirm_dialog.js?v=3");
+      const { rubiseConfirm } = await import("./components/confirm_dialog.js?v=5");
       return rubiseConfirm(this, t(key, vars), {
         title: t("common.confirm"),
         confirmLabel: t("common.confirm"),
@@ -2375,9 +2419,21 @@ window.customPanelElement = "home-alarm-panel";
           });
           return;
         }
+        if (tabId === "sensors" && e?.detail?.action === "add_mqtt") {
+          openAfterTab(() => {
+            this.renderRoot.querySelector("ha-alarm-sensors")?.openManualMqtt?.();
+          });
+          return;
+        }
         if (tabId === "notifications" && requestedSection) {
           openAfterTab(() => {
             this.renderRoot.querySelector("ha-alarm-notifications")?._openSection?.(requestedSection);
+          });
+          return;
+        }
+        if (tabId === "zones" && requestedSection === "unassigned") {
+          openAfterTab(() => {
+            this.renderRoot.querySelector("ha-alarm-zones")?.openUnassigned?.();
           });
           return;
         }
@@ -2641,6 +2697,72 @@ window.customPanelElement = "home-alarm-panel";
       return text.charAt(0).toUpperCase() + text.slice(1);
     }
 
+    /** What a save changed, by the names the user gave rather than by ID. */
+    _operationSubject(operation, t) {
+      const config = this._config || {};
+      const nameOf = id => {
+        if (config.zones?.[id]) return formatZoneLabel(id, config.zones[id], t);
+        if (config.modes?.[id]) return formatModeLabel(id, config, t);
+        const user = Array.isArray(config.users) ? config.users.find(item => String(item?.id) === id) : null;
+        return config.sensor_manager?.sensors?.[id]?.sensor_name
+          || config.notifications?.devices?.[id]?.name
+          || user?.name || "";
+      };
+      const labels = (operation.fields || []).map(field => {
+        const parts = String(field).split(".");
+        const names = parts.map(nameOf).filter(Boolean);
+        return names.length ? names.join(", ") : this._sectionLabel(parts[parts.length - 1]);
+      });
+      return [this._sectionLabel(operation.section), [...new Set(labels.filter(Boolean))].join(", ")]
+        .filter(Boolean).join(": ");
+    }
+
+    _autoZonedSensors() {
+      const zones = this._config?.zones ?? {};
+      return Object.entries(this._config?.sensor_manager?.sensors ?? {})
+        .filter(([, sensor]) => sensor?.zone_source === "auto")
+        .map(([id, sensor]) => ({
+          id, name: sensor.sensor_name || id,
+          zoneKey: Object.keys(zones).find(key => !key.startsWith("_") && zones[key]?.sensors?.includes(id)),
+        }))
+        .filter(item => item.zoneKey);
+    }
+
+    /** RUBISE put these sensors in a zone by itself, so say where they went. */
+    _renderAutoZoneNotice(t) {
+      const sensors = this._autoZonedSensors();
+      if (!sensors.length) return "";
+      return html`
+        <ha-alert class="auto-zone-notice" alert-type="info">
+          ${sensors.map(item => html`<div class="auto-zone-row">
+            <span>${t("zonePolicy.autoZone", {
+              sensor: item.name, zone: formatZoneLabel(item.zoneKey, this._config.zones[item.zoneKey], t),
+            })}</span>
+            <select aria-label=${`${t("zonePolicy.changeZone")}: ${item.name}`}
+              @change=${event => this._moveAutoZonedSensor(item, event.target.value)}>
+              <option value="" selected>${t("zonePolicy.changeZone")}</option>
+              ${Object.entries(this._config.zones).filter(([key]) => !key.startsWith("_") && key !== item.zoneKey)
+                .map(([key, zone]) => html`<option value=${key}>${formatZoneLabel(key, zone, t)}</option>`)}
+            </select>
+          </div>`)}
+          <rubise-button slot="action" @click=${() => {
+            for (const item of sensors) {
+              this._enqueueConfigMutation("sensor_manager_edit", { sensor_id: item.id, patch: { zone_source: "user" } });
+            }
+          }}>${t("common.ok")}</rubise-button>
+        </ha-alert>`;
+    }
+
+    _moveAutoZonedSensor(item, target) {
+      const zones = this._config?.zones ?? {};
+      if (!target || !zones[target]) return;
+      const members = key => zones[key]?.sensors ?? [];
+      this._enqueueConfigMutation("zones", {
+        [item.zoneKey]: { sensors: members(item.zoneKey).filter(id => id !== item.id) },
+        [target]: { sensors: [...new Set([...members(target), item.id])] },
+      });
+    }
+
     _renderSaveStatus(t) {
       const status = this._saveStatus || { state: "saved", dirtyCount: 0 };
       const settledState = status.state || "saved";
@@ -2714,7 +2836,7 @@ window.customPanelElement = "home-alarm-panel";
             <div class="save-status__history-list">
           ${(status.operations || []).map(operation => html`
             <div class="save-status__text">
-              <span>${this._sectionLabel(operation.section)}${operation.fields?.length ? ": " + operation.fields.join(", ") : ""}</span>
+              <span>${this._operationSubject(operation, t)}</span>
               <span> - ${operation.state === "saved" ? t("settingsSave.saved") :
                 operation.state === "auditPending" ? t("configLock.auditPending") :
                 operation.state === "runtimeDegraded" ? t("configLock.runtimeDegraded") :
@@ -2726,7 +2848,7 @@ window.customPanelElement = "home-alarm-panel";
           </details>
           ${(status.operations || []).filter(operation => operation.state === "conflict").map(operation => html`
             <div class="save-status__actions">
-              <span>${this._sectionLabel(operation.section)}</span>
+              <span>${this._operationSubject(operation, t)}</span>
               <rubise-button @click=${() => this._saveCoordinator.resolveOperation(operation.operationId, false)}>
                 ${t("configLock.useCurrent")}
               </rubise-button>
@@ -3017,8 +3139,10 @@ window.customPanelElement = "home-alarm-panel";
             return html`
               <ha-alert alert-type="warning" .title=${title}>
                 ${message}
-                <rubise-button slot="action" @click=${() => this._setTab("system")}>${t("tabs.system")}</rubise-button>
-                <rubise-button slot="action" @click=${() => { this._transitionRecovery = null; }}>${t("common.close")}</rubise-button>
+                <span slot="action" class="alert-actions">
+                  <rubise-button @click=${() => this._setTab("system")}>${t("tabs.system")}</rubise-button>
+                  <rubise-button @click=${() => { this._transitionRecovery = null; }}>${t("common.close")}</rubise-button>
+                </span>
               </ha-alert>
             `;
           })()
@@ -3047,7 +3171,7 @@ window.customPanelElement = "home-alarm-panel";
 
           ${transitionRecoveryBanner}
 
-          <div class="tab-bar">
+          <div class="tab-bar" lang=${language.startsWith("x-") ? "en" : language}>
             ${visibleTabs.map(tab => {
               const label = t(tab.labelKey);
               return html`
@@ -3068,6 +3192,8 @@ window.customPanelElement = "home-alarm-panel";
           </div>
 
           ${this._renderSaveStatus(t)}
+
+          ${this._renderAutoZoneNotice(t)}
 
           ${bodyContent}
           ${this._config && customElements.get("ha-alarm-setup-wizard") ? html`

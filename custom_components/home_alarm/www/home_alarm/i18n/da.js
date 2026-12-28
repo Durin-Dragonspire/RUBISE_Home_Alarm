@@ -123,7 +123,9 @@ export default {
       "help": "Hjælp",
       "enabledLabel": "Aktiveret",
       "disabledLabel": "Deaktiveret",
-      "typeToConfirm": "Skriv frasen for at bekræfte"
+      "typeToConfirm": "Skriv frasen for at bekræfte",
+      "ok": "OK",
+      "hide": "Skjul"
     },
     "errors": {
       "unexpected": "Der opstod en uventet fejl",
@@ -145,7 +147,16 @@ export default {
       "transitionRecovered": {
         "title": "Alarmovergang gendannet",
         "message": "Den forrige tilkoblingshandling blev ikke gennemført, og alarmen blev sat tilbage til Frakoblet."
-      }
+      },
+      "adminPinNotEntered": "Ikke gemt. Denne ændring kræver en administrator-PIN.",
+      "adminPinWrong": "Ikke gemt. Administrator-PIN-koden er forkert.",
+      "door_side_unknown": "RUBISE hørte ikke døren tydeligt. Åbn eller luk den én gang, og svar igen.",
+      "integrated_rf_bridge_disabled": "RF Bridge er slået fra. Slå den til i RF Bridge-indstillingerne.",
+      "notifications_disabled": "Underretninger er slået fra. Slå dem til under Underretninger.",
+      "notification_device_disabled": "Denne enhed modtager endnu ikke RUBISE-alarmer. Aktivér den først.",
+      "no_enabled_notification_targets": "Ingen enhed er aktiveret til underretninger endnu.",
+      "pin_already_in_use": "Denne PIN-kode er allerede i brug. Vælg en anden.",
+      "invalid_pin_format": "En PIN-kode har 4 til 10 cifre."
     },
     "overview": {
       "currentState": "Aktuel tilstand",
@@ -622,6 +633,14 @@ export default {
             "title_one": "{{count}} kameradetekteringsinput er utilgængeligt",
             "impact": "Berørte kamera-alarm- eller advarselskanaler kan ikke rapportere nye detekteringer.",
             "description": "En konfigureret kameradetekteringsentitet mangler eller er utilgængelig i Home Assistant."
+          },
+          "noProtectingSensors": {
+            "title": "Ingen sensor beskytter dit hjem",
+            "description": "Du har sensorer, men ingen aktiveret tilkoblingstilstand bruger dem.",
+            "impact": "Tilkobling opdager ingenting, før en tilstand overvåger en zone med sensorer i."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Advarselsregler uden nogen at give besked: {{count}}."
           }
         },
         "details": "Detaljer ({{count}})",
@@ -702,7 +721,8 @@ export default {
         "credentialUpdateFailed": "Legitimationsoplysningen kunne ikke opdateres",
         "credentialRemoveFailed": "Legitimationsoplysningen kunne ikke fjernes",
         "credentialCancelFailed": "Registreringen kunne ikke annulleres",
-        "fingerprint_slot_in_use": "Et andet fingeraftryk bruger nu denne plads. Slet dette, og registrér fingeren igen."
+        "fingerprint_slot_in_use": "Et andet fingeraftryk bruger nu denne plads. Slet dette, og registrér fingeren igen.",
+        "enrollment_active": "En anden registrering er stadig i gang. Annuller den først, eller vent, til den slutter."
       },
       "lockout": {
         "enable": "Aktivér udelukkelse",
@@ -888,7 +908,9 @@ export default {
           "sensor_error": "Fingeraftrykssensoren afviste registreringen. Kontrollér dens forbindelse, og prøv igen.",
           "image_too_messy": "Fingeraftryksbilledet var for utydeligt. Rengør sensoren, placér fingeren igen, og prøv igen.",
           "invalid_slot": "Modulet afviste den valgte fingeraftryksplads. Opdater oversigten over gemte pladser, og prøv igen.",
-          "scans_do_not_match": "De to fingeraftryksscanninger matchede ikke. Intet blev registreret; prøv igen med den samme finger, og placér den igen mellem scanningerne."
+          "scans_do_not_match": "De to fingeraftryksscanninger matchede ikke. Intet blev registreret; prøv igen med den samme finger, og placér den igen mellem scanningerne.",
+          "wrong_reader_named": "Scanningen kom fra {{reader}}. Scan på den valgte læser, eller annuller og vælg {{reader}} i stedet.",
+          "wrong_reader_disabled": "Scanningen kom fra {{reader}}, som er slået fra. Annuller, aktivér {{reader}} under Læserbindinger, og vælg den, når du registrerer igen."
         },
         "tagVerified": "Brik verificeret - 2 af 2 matchende scanninger registreret.",
         "waitingForConfirmation": "Venter på bekræftelse fra administrator.",
@@ -1249,7 +1271,9 @@ export default {
         "safeguardTurnOn": "Slå husstandssikringen til",
         "safeguardTurnOff": "Slå husstandssikringen fra",
         "safeguardOffWarning": "Når sikringen er slået fra, betyder det, at ingen får besked, hvis alarmen går, når alle markeres som Fraværende."
-      }
+      },
+      "pinRule": "En PIN-kode har 4 til 10 cifre.",
+      "guestCannotDisarm": "En gæst kan tilkoble, men ikke frakoble. Vælg Bruger, hvis personen skal kunne komme ind, mens alarmen er slået til."
     },
     "modes": {
       "title": "Tilstande",
@@ -1501,7 +1525,7 @@ export default {
       "subtitle": "Organiser alarmsensorer i tydelige beskyttelsesområder, og gennemgå, hvordan hver zone indgår i de tilkoblede tilstande.",
       "membershipWarning": "En ændring af medlemskab påvirker {{count}} aktiverede tilstande, der bruger denne zone. Gennemgå deres beskyttelse efter lagring.",
       "membershipWarning_one": "En ændring af medlemskab påvirker {{count}} aktiveret tilstand, der bruger denne zone. Gennemgå dens beskyttelse efter lagring.",
-      "unassignedWarning": "Disse sensorer er ikke beskyttet gennem en almindelig zone. Tildel dem, før du stoler på en tilkoblet tilstand.",
+      "unassignedWarning": "Disse sensorer har ingen zone, så de tæller i alle tilkoblingstilstande. Vælg en zone til hver af dem.",
       "overlapReview": {
         "back": "Tilbage",
         "memberships": "Zoner: {{zones}}",
@@ -1513,7 +1537,15 @@ export default {
         "body": "Disse sensorer tilhører allerede en anden almindelig zone. Gennemgå den delte beskyttelse, før du gemmer.",
         "warning": "Aktivering af en zone, der indeholder en delt sensor, beskytter den fysiske sensor. En hændelse vurderes kun én gang."
       },
-      "alsoBelongsTo": "Tilhører også {{zones}}"
+      "alsoBelongsTo": "Tilhører også {{zones}}",
+      "chooseZone": "Vælg en zone",
+      "elsewhere": {
+        "updated": "Denne zone er lige blevet ændret et andet sted. Ændringerne vises nu også her.",
+        "conflict": "Dette blev også ændret et andet sted: {{changes}}. Når du gemmer, beholdes din version.",
+        "deleted": "Denne zone blev slettet et andet sted. Luk dette vindue for at fortsætte."
+      },
+      "alertOnlyMember": "Kun advarsel lige nu: den giver besked, men udløser ikke alarmen. Sæt flueben for at flytte den til denne zone.",
+      "zoneNameTaken": "Der findes allerede en zone, der hedder \"{{name}}\". Vælg et andet navn."
     },
     "sensorTypes": {
       "door": "Dør",
@@ -1676,7 +1708,8 @@ export default {
         "presetHealth": "Indstilles også af den guidede opsætning: {{fields}}.",
         "supervisionHoursHelp": "Markér sensoren som stille, og giv besked, når der ikke kommer noget i så lang tid. 0 eller tomt slår det fra.",
         "autoClearSecondsHelp": "Til sensorer, der kun rapporterer, når de udløses: vend tilbage til i ro efter dette tidsrum. Ignoreres, når sensoren selv rapporterer en værdi for i ro.",
-        "retriggerSecondsHelp": "Gentagelser af den samme aktive besked inden for dette vindue tæller som én hændelse. Nyttigt til RF-sensorer, der sender deres kode flere gange."
+        "retriggerSecondsHelp": "Gentagelser af den samme aktive besked inden for dette vindue tæller som én hændelse. Nyttigt til RF-sensorer, der sender deres kode flere gange.",
+        "entityMissing": "Home Assistant har ingen entitet med navnet {{entity}}. Kontrollér stavemåden. Indtil den findes, beskytter denne sensor ikke noget."
       },
       "dialogs": {
         "injectEvent": "Indsæt hændelse",
@@ -2571,7 +2604,7 @@ export default {
         "sections": {
           "enabled": "Aktiverede regler",
           "needs_attention": "Kræver opmærksomhed / manuel reparation",
-          "temporarily_suspended": "Midlertidigt suspenderet på grund af fjernede enheder",
+          "temporarily_suspended": "Midlertidigt suspenderet",
           "user_disabled": "Deaktiveret af brugeren"
         },
         "badges": {
@@ -2585,8 +2618,9 @@ export default {
           "enabled": "Disse regler er beregnet til at køre og har ingen afhængighed af en fjernet enhed, der blokerer.",
           "user_disabled": "Disse regler blev deaktiveret af en administrator og aktiveres aldrig automatisk.",
           "needs_attention": "Gendannelse er ikke længere sikker eller mulig. Gennemgå og gem et gyldigt erstatningsmål, før du aktiverer reglen.",
-          "temporarily_suspended": "Disse regler, der er beregnet til at være aktiveret, kan i øjeblikket ikke finde et aktivt underretningsmål. Gendan og aktivér en fjernet enhed, eller rediger målene."
-        }
+          "temporarily_suspended": "Disse regler er slået til, men kan ikke sende noget lige nu. Hver regel viser, hvad den venter på."
+        },
+        "noPhone": "Ingen ville få besked. Slå en telefon til under Enheder, eller rediger reglen, og vælg, hvem der skal have besked."
       },
       "alertSentCount": "Testadvarslen blev accepteret af {{count}} mål.",
       "alertSentCount_one": "Testadvarslen blev accepteret af {{count}} mål.",
@@ -2711,7 +2745,8 @@ export default {
           "addManualAlarmSensor": "Tilføj manuel alarmsensor",
           "manageInMqttManager": "Administrer i MQTT-styring",
           "manageInRfBridge": "Administrer i RF Bridge"
-        }
+        },
+        "typesHelp": "Hvad betyder disse typer?"
       },
       "eventSources": {
         "title": "Hændelseskilder",
@@ -5015,7 +5050,7 @@ export default {
       },
       "pushServices": {
         "title": "Push-tjenester",
-        "description": "Hvordan skyadvarsler når telefonerne, når RUBISE ikke er forbundet til Home Assistant. Hver telefon vælger under Indstillinger > Levering. Advarsler er end-to-end-krypterede, uanset hvilken tjeneste der bærer dem.",
+        "description": "Hvordan skyadvarsler når telefonerne, når RUBISE ikke er forbundet til Home Assistant. Hver telefon vælger under Indstillinger > Avanceret > Leveringsberedskab > Pushtjeneste. Advarsler er end-to-end-krypterede, uanset hvilken tjeneste der bærer dem.",
         "saved": "Gemt. Telefoner kan nu vælge dette hjems Firebase-projekt.",
         "removed": "Fjernet. Telefoner, der bruger det, falder tilbage til Kun lokalt, indtil de vælger en anden tjeneste.",
         "updated": "Opdateret.",
@@ -5048,6 +5083,8 @@ export default {
           "projectMismatch": "De to filer hører til forskellige Firebase-projekter.",
           "keyInvalid": "Det er ikke en nøglefil til en Firebase-tjenestekonto.",
           "clientInvalid": "Den google-services.json har ingen Android-app til eu.rubise.homealarm.",
+          "keyRefused": "Google afviste denne nøgle. Kontrollér, at den stadig er aktiv og må sende med Firebase Cloud Messaging.",
+          "googleUnreachable": "Google kunne ikke kontrollere denne nøgle, så intet blev ændret. Kontrollér Home Assistants internetforbindelse, og prøv igen.",
           "failed": "Push-tjenester kunne ikke ændres. Prøv igen.",
           "filesRequired": "Vælg begge filer.",
           "fileTooLarge": "Disse filer er aldrig større end 64 KB.",
@@ -5194,7 +5231,7 @@ export default {
         },
         "noWarnings": "Ingen sensoradvarsler for RF Bridge.",
         "warningGroups": {
-          "mappingPending": "Kortlægning afventer",
+          "mappingPending": "Åben/lukket kendes ikke endnu",
           "modeBlocked": "Tilstand blokeret",
           "suppressed": "Undertrykt",
           "needsReview": "Kræver gennemgang",
@@ -5350,9 +5387,9 @@ export default {
         "mappingSource": "Kilde til kortlægning",
         "transitions": "Overgange",
         "longIdleResolutions": "Afklaringer ved lang inaktivitet",
-        "bucketA": "Bucket A",
+        "bucketA": "Signal A",
         "bucketAHelp": "Nuværende tilstandsbucket A",
-        "bucketB": "Bucket B",
+        "bucketB": "Signal B",
         "bucketBHelp": "Nuværende tilstandsbucket B",
         "seedBucketA": "Seed-bucket A",
         "seedBucketAHelp": "Indledende seeds fra A-siden ved parring",
@@ -5437,7 +5474,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Kortlægning afventer",
+          "label": "Åben/lukket kendes ikke endnu",
           "description": "Denne sensor skal stadig gennemgås, før RUBISE fuldt ud kan klassificere dens RF-aktivitet.",
           "effect": "Sensoren kan være genkendt, men noget adfærd kan endnu ikke stoles på.",
           "recommendedAction": "Åbn Sensorer, og gennemgå sensorkortlægningen."
@@ -5508,7 +5545,7 @@ export default {
       },
       "warningFilters": {
         "override": "Tilsidesættelse",
-        "mapping_pending": "Kortlægning afventer",
+        "mapping_pending": "Åben/lukket kendes ikke endnu",
         "suppressed": "Undertrykt",
         "mode_blocked": "Tilstand blokeret",
         "unresolved": "Uløst",
@@ -5672,7 +5709,20 @@ export default {
           "saveAsRemoteAnyway": "Gem alligevel som fjernbetjening/knap"
         },
         "lastPendingConfirmation": "Seneste parring er klar til bekræftelse: {{reason}}",
-        "sharedCodesWarning": "Bruges også af en anden sensor: {{codes}}. Disse koder udløser aldrig denne sensor."
+        "sharedCodesWarning": "Bruges også af en anden sensor: {{codes}}. Disse koder udløser aldrig denne sensor.",
+        "openSettings": "Åbn RF-indstillinger",
+        "signalsHeard": "Hørte signaler: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE hørte intet signal. Kontrollér, at RF-modulet er online, flyt sensoren tættere på, og prøv igen.",
+          "tooFew": "RUBISE hørte ikke nok tydelige signaler. Udløs sensoren 3 eller 4 gange med et par sekunders mellemrum, og prøv igen."
+        },
+        "doorNow": {
+          "question": "Er døren åben eller lukket lige nu?",
+          "help": "Det fortæller RUBISE, hvilket signal der betyder åben, så det aldrig ligner en åbning, når døren lukkes.",
+          "notSure": "Ikke sikker",
+          "savedOpen": "Gemt: døren er åben.",
+          "savedClosed": "Gemt: døren er lukket."
+        }
       },
       "actions": {
         "startPairing": "Start parring",
@@ -5863,7 +5913,7 @@ export default {
           "diagnostics": {
             "title": "Diagnostik og advarsler",
             "points": {
-              "1": "Kortlægning afventer og intet udløserankerpunkt tyder på ufuldstændig indlæring.",
+              "1": "\"Åben/lukket kendes ikke endnu\" og intet udløserankerpunkt tyder på ufuldstændig indlæring.",
               "2": "Tilstand blokeret betyder, at genkendelsen lykkedes, men alarmpolitikken forhindrede en udløsning.",
               "3": "Undertrykt tyder normalt på et dubletudbrud eller ledsagetrafik, der ikke udløser.",
               "4": "Kræver gennemgang, anomali og kodebeviser kræver bevidst menneskelig fortolkning.",
@@ -5888,7 +5938,7 @@ export default {
             "summary": "Dørtilstand kræver pålidelige retningsbeviser.",
             "points": {
               "1": "Brug bevidste åbne- og lukkecyklusser under parring, og undgå at flytte andre RF-enheder.",
-              "2": "Kortlægning afventer betyder, at ejerskab findes, men den retningsbestemte betydning stadig er usikker.",
+              "2": "\"Åben/lukket kendes ikke endnu\" betyder, at RUBISE genkender sensoren, men ikke ved, hvilket signal der betyder åben.",
               "3": "Gennemtving ikke manuelt en tilstandskortlægning ud fra en enkelt observation.",
               "4": "Test begge overgange i live-aktivitet, før du stoler på åben/lukket-historik."
             },
@@ -6919,7 +6969,87 @@ export default {
         "visualGuideDisplayBusSensor": "Visuel guide til skærmbussen og de sensor-LED-udgange, der aktuelt er tildelt i generatoren.",
         "visualGuideEsp32RelayBoard": "Visuel guide til ESP32-relækortet og ledningsføringen til RF-modtageren.",
         "wakeDisplayShowState": "Væk skærmen / vis status",
+        "wiringBoardPins": "Ben på dit kort",
+        "wiringBoardPinsHelp": "Tæl benene langs begge kanter af kortet, og vælg samme antal her.",
+        "wiringBuiltInScreen": "Indbygget i kortet, intet at tilslutte.",
+        "wiringChoiceCaution": "{{net}}, bruges også af ESP32 selv",
+        "wiringChoiceSwap": "{{net}}, byt med {{pin}}",
+        "wiringChoosePin": "Vælg et ben",
+        "wiringClear": "Fjern flueben",
+        "wiringFit": "Tilpas til vinduet",
+        "wiringFixAll": "Ret alle",
+        "wiringFixMove": "Flyt til {{pins}}",
+        "wiringFixScreen": "Brug disse ben",
+        "wiringFixUse": "Brug {{pins}}",
+        "wiringGenericBoard": "RUBISE ved ikke, hvor benene sidder på dette kort, og viser derfor kun dem, der er i brug. Gå efter navnene, der er trykt på kortet.",
+        "wiringIntro": "Peg på en ledning, et ben eller en del for at følge forbindelsen. Sæt flueben ved hver forbindelse, når den er lavet.",
+        "wiringIssueBoot": "ESP32 tjekker også disse ben ved opstart: {{pins}}. Hvis kortet ikke starter, når alt er tilsluttet, så flyt en af dem til et andet ben.",
+        "wiringIssueBuiltIn": "Skærmen på dette kort er forbundet til faste ben, så indstillingerne skal passe: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} bruges mere end én gang: {{parts}}.",
+        "wiringIssueConsole": "USB-forbindelsen bruger også disse ben: {{pins}}. Overførsel via USB kan mislykkes, mens noget er tilsluttet dem.",
+        "wiringIssueFlash": "{{pin}} hører til ESP32's egen hukommelse og kan ikke bruges.",
+        "wiringIssueInputOnly": "{{pin}} kan kun læse signaler og kan derfor ikke styre {{parts}}.",
+        "wiringIssueMissing": "{{pin}} har endnu ikke noget ben.",
+        "wiringIssueNoPull": "{{pin}} har ingen pull-modstand inde i ESP32, så {{parts}} ville kræve, at du selv tilføjer en.",
+        "wiringIssueNotOnBoard": "{{pin}} er ikke blandt benene på dette kort.",
+        "wiringIssueOctal": "Kort med ekstra hukommelse (modulnavnet ender på R8 eller R16) bruger disse ben til den: {{pins}}. Tjek dit kort, før du tilslutter noget dér.",
+        "wiringMove": "{{pin}} sidder på {{net}}. Vælg et oplyst ben for at flytte den. Grønne ben er ledige. Orange ben er optaget af en anden ledning, som så bytter plads, eller har en ekstra opgave på ESP32.",
+        "wiringMoveMissing": "{{pin}} har endnu ikke noget ben. Vælg et af de oplyste ben.",
+        "wiringMoveNone": "Intet andet ben på dette kort passer til {{pin}}.",
+        "wiringMoveTo": "Flyt til",
+        "wiringNeedBaseResistor": "Modstand på 1 kΩ, til transistoren",
+        "wiringNeedBreadboard": "Breadboard eller et printkort at lodde på",
+        "wiringNeedButton": "Trykknap",
+        "wiringNeedBuzzer3": "Aktiv summer, 3,3 V",
+        "wiringNeedBuzzer5": "Aktiv summer, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "Modstand på 220–330 Ω, til LED'erne",
+        "wiringNeedPullResistor": "Modstand på 10 kΩ, til ben uden indbygget modstand",
+        "wiringNeedRgbAnode": "RGB-LED, fælles anode",
+        "wiringNeedRgbCathode": "RGB-LED, fælles katode",
+        "wiringNeedTransistor": "NPN-transistor, for eksempel BC547 eller 2N2222",
+        "wiringNeedUsb": "USB-kabel, der også overfører data, ikke kun strøm",
+        "wiringNeedWires": "Jumperledninger, gerne et par ekstra",
+        "wiringNeeds": "Det skal du bruge",
+        "wiringNoFreePin": "Der er ikke flere ledige ben til dette. Slå en del fra, eller brug et kort med flere ben.",
+        "wiringNotConnected": "Ikke tilsluttet",
+        "wiringPinCount": "{{count}} ben",
+        "wiringPlaceLeft": "Kortets venstre kant, ben {{hole}} fra antenneenden",
+        "wiringPlaceLeftInner": "Venstre side, inderste række, ben {{hole}} fra antenneenden",
+        "wiringPlaceRight": "Kortets højre kant, ben {{hole}} fra antenneenden",
+        "wiringPlaceRightInner": "Højre side, inderste række, ben {{hole}} fra antenneenden",
         "wiringPreview": "Forhåndsvisning af ledningsføring",
+        "wiringPrint": "Udskriv",
+        "wiringPrintCheck": "Tjek dette, før du tilslutter noget",
+        "wiringPrintPart": "Del",
+        "wiringPrintPin": "Ben på delen",
+        "wiringPrintPlace": "Hvor det sidder",
+        "wiringPrintProblems": "Løs disse problemer, før du tilslutter noget",
+        "wiringPrintTarget": "Forbindes til",
+        "wiringPrintWires": "Forbindelser",
+        "wiringProgress": "{{done}} af {{total}} forbundet",
+        "wiringRail": "{{net}}-skinne",
+        "wiringRailHint": "En skinne er en lang række på et breadboard eller en lille klemrække. Én ledning fra kortet forsyner den, og alle dele, der skal have {{net}}, tilsluttes der.",
+        "wiringRails": "Forsyningsskinner",
+        "wiringResistor": "En modstand på 220–330 Ω i serie med hver farve",
+        "wiringSave": "Gem billede",
+        "wiringStepBack": "Tilbage",
+        "wiringStepCount": "Ledning {{step}} af {{total}}",
+        "wiringStepDone": "Færdig, næste",
+        "wiringStepPower": "Hold kortet uden strøm, mens du tilslutter ledningerne.",
+        "wiringStepSkip": "Spring over",
+        "wiringSteps": "Forbind trin for trin",
+        "wiringStepsFinished": "Alt er forbundet",
+        "wiringStepsFinishedHelp": "Tjek en ekstra gang, at ingen 3V3- eller 5V-ledning rører GND, før du sætter strøm til kortet.",
+        "wiringStepsLeave": "Vis alt",
+        "wiringTick": "{{part}}: {{pin}} til {{target}}",
+        "wiringTransistor": "Brug en NPN-transistor som BC547 eller 2N2222. Rækkefølgen af benene (C, B, E) varierer fra type til type, så tjek din.",
+        "wiringUartCross": "TX og RX krydses mellem modul og kort",
+        "wiringVoltageChoice": "Tjek dit modul: Nogle skal have 3,3 V, andre 5 V.",
+        "wiringWhichBoard": "Dit kort",
+        "wiringWhichBoardHelp": "Kort med dette id findes i flere udformninger. Vælg det, der ligner dit.",
+        "wiringZoomIn": "Zoom ind",
+        "wiringZoomOut": "Zoom ud",
         "writePlainValuesYaml": "Skriv almindelige værdier ind i YAML",
         "writtenDirectlyMainYaml": "Skrives direkte ind i hoved-YAML.",
         "writtenDirectlyMainYamlMust": "Skrives direkte ind i hoved-YAML. Skal være mindst 8 tegn.",
@@ -7823,7 +7953,8 @@ export default {
             "high": "Høj prioritet",
             "app_default": "Appens standard"
           }
-        }
+        },
+        "textFallback": "Uden sin egen tekst bruger denne hændelse din tekst til \"{{event}}\"."
       },
       "messageEvents": {
         "alarmTriggered": "Alarm udløst",
@@ -9052,7 +9183,7 @@ export default {
           "sensors": "Den guidede opsætning lytter, mens du udløser hver sensor.",
           "haMqtt": "Tilføj MQTT-integrationen under Indstillinger → Enheder og tjenester.",
           "broker": "Kontrollér, at brokeren kører, og at MQTT-integrationen kan logge ind.",
-          "zones": "En sensor uden zone tæller i alle tilkoblingstilstande uden tid til at frakoble."
+          "zones": "En sensor uden zone tæller i alle tilkoblingstilstande."
         },
         "description": "Nogle få trin fra ingen MQTT til sensorer, der beskytter dit hjem."
       }
@@ -9283,6 +9414,7 @@ export default {
           "label": "Korttema",
           "description": "Vælg den farvestil, som alarmkortet i Oversigt bruger.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Blå",
             "noir": "Noir",
@@ -9716,7 +9848,9 @@ export default {
           "acknowledgeThenClear": "Kvittér først, afslut ved anden indtastning"
         },
         "newIncidentControlPin": "Ny kontrol-PIN for SOS-hændelser",
-        "adminPinDialogHelp": "Indtast en eksisterende administrator-PIN for at godkende denne ændring af nød-PIN."
+        "adminPinDialogHelp": "Indtast en eksisterende administrator-PIN for at godkende denne ændring af nød-PIN.",
+        "defaultPinChanged": "Standard-PIN-koden er skiftet.",
+        "offWarning": "SOS / Tvang er slået fra, så disse PIN-koder gør ikke noget endnu."
       },
       "notifications": {
         "title": "Underretninger og eskalering",
@@ -10313,8 +10447,8 @@ export default {
           "camerasEmpty": "Ingen administrerede kameraer endnu."
         },
         "sensorsGuide": {
-          "title": "Sensorer er det administrerede register",
-          "description": "Hvert alarminput bliver til sidst en administreret sensor. Forskellige faner opretter disse sensorer på forskellige måder.",
+          "title": "Tilføj dine sensorer",
+          "description": "Alarmen reagerer kun på sensorer, du tilføjer. Vælg, hvor dine kommer fra.",
           "pathsTitle": "Hvor sensorer kommer fra",
           "assignReminder": "Når sensorerne findes, skal du tildele dem til zoner og bekræfte, at Tilkobl hjemme / Tilkobl ude dækker disse zoner.",
           "paths": {
@@ -11274,7 +11408,7 @@ export default {
             "bullet3": "Sensoradvarsler og kilder kun til advarsler er adskilt fra normal vurdering af zoneudløsning.",
             "body2": "Zonenavne er til mennesker; RUBISE beholder en stabil intern zonenøgle, når du omdøber en eksisterende zone.",
             "bullet1": "Brug zoner, der svarer til beskyttelsesadfærd, såsom Indgang, Perimeter, Indendørs eller en etage eller et område.",
-            "body": "En zone grupperer administrerede alarmsensorer, så hver tilstand kan aktivere gruppen og anvende én timingpolitik. En sensor kan kun tilhøre én navngivet zone ad gangen."
+            "body": "En zone grupperer administrerede alarmsensorer, så hver tilstand kan aktivere gruppen og anvende én timingpolitik. En sensor kan tilhøre mere end én navngivet zone."
           },
           "troubleshooting": {
             "title": "Fejlfinding",
@@ -11288,14 +11422,14 @@ export default {
           "unassigned": {
             "title": "Ikke-tildelte sensorer",
             "bullet1": "Hver tilstand kan beskytte eller ignorere Ikke tildelt uafhængigt.",
-            "bullet2": "At slette en navngivet zone flytter automatisk dens tidligere sensorer til Ikke tildelt.",
+            "bullet2": "Når en navngivet zone slettes, flyttes dens sensorer uden anden zone automatisk til Ikke tildelt.",
             "bullet3": "Nye sensorer forbliver Ikke tildelt, indtil du bevidst placerer dem i en navngivet zone.",
             "warning": "Antag ikke, at en ikke-tildelt sensor ignoreres. Standardpolitikken for tilstande kan beskytte Ikke tildelt.",
             "body": "Ikke tildelt er den beregnede gruppe af administrerede sensorer, der ikke hører til nogen navngivet zone. Det er ikke en gemt zone, der kan omdøbes eller slettes."
           },
           "testing": {
             "title": "Test zoneændringer sikkert",
-            "bullet1": "Udvid hver zone, og bekræft, at hver sensor vises præcis én gang.",
+            "bullet1": "Udvid hver zone, og bekræft, at den indeholder de sensorer, du forventer.",
             "bullet3": "Åbn hver aktiveret tilstand, og bekræft aktive zoner og forsinkelser pr. zone.",
             "bullet2": "Kontrollér listen Ikke tildelt for sensorer, der er flyttet ved en sletning eller en ufuldstændig redigering.",
             "bullet4": "Tilkobl en kontrolleret testtilstand, og aktivér én repræsentativ sensor pr. ændret zone.",
@@ -11304,18 +11438,18 @@ export default {
           },
           "membership": {
             "title": "Tilføj, omdøb, flyt og slet",
-            "bullet3": "Sletning fjerner den navngivne zone og lader dens sensorer være Ikke tildelt.",
+            "bullet3": "Sletning fjerner den navngivne zone. Sensorer uden anden zone bliver Ikke tildelt.",
             "bullet1": "Omdøbning bevarer den eksisterende interne zonenøgle og sensormedlemskab.",
             "bullet4": "At slette en zone sletter ikke dens sensorer eller deres aktivitetshistorik.",
             "bullet2": "At flytte en sensor ændrer, hvilken zonepolitik og zoneforsinkelse der gælder for fremtidige hændelser.",
             "warning": "Nuværende sletning omskriver ikke automatisk alle gemte referencer til tilstandsforsinkelser. Gennemgå og gem de berørte tilstande efter sletning.",
-            "body": "At tilføje eller redigere en zone tager de valgte sensorer. Hvis en valgt sensor hørte til en anden zone, fjerner RUBISE den fra den gamle zone, så medlemskab med én sensor i én zone bevares."
+            "body": "Når du tilføjer eller redigerer en zone, bestemmer du, hvilke sensorer den indeholder. Valgte sensorer bliver også i de andre navngivne zoner, de hører til."
           },
           "modeImpact": {
             "title": "Hvordan zoneændringer påvirker tilstande",
             "bullet3": "En omdøbt zone beholder sin politik, fordi den interne nøgle er uændret.",
             "bullet2": "En nyoprettet zone uden en udtrykkelig ældre tilstandsindstilling behandles som aktiv.",
-            "bullet4": "En slettet zone forsvinder fra brugerfladen Zoner; dens sensorer følger politikken for Ikke tildelt.",
+            "bullet4": "En slettet zone forsvinder fra brugerfladen Zoner; dens sensorer uden anden zone følger politikken for Ikke tildelt.",
             "bullet1": "En sensor, der flyttes til en anden zone, følger straks destinationszonens tilstandspolitik.",
             "example": "Eksempel: at flytte en indendørs bevægelsessensor til Indgang kan give den en indgangsforsinkelse i tilstanden Ude, hvis Indgang har en forsinket tilsidesættelse.",
             "body": "Tilstande gemmer valg af aktive zoner og valgfrie forsinkelser efter stabil zonenøgle. Ændring af medlemskab kan derfor ændre beskyttelsen uden at ændre selve tilstandskortet."
@@ -12670,8 +12804,8 @@ export default {
         "suggested": "Foreslået",
         "notify": "Giv mig besked når som helst",
         "noAlarmType": "Knapper og fjernbetjeninger lader aldrig alarmen lyde; brug dem i Opskrifter.",
-        "noneHelp": "Anbefales ikke: sensoren tæller i alle tilkoblingstilstande uden tid til at frakoble.",
-        "noneWarning": "Uden en zone er denne sensor aktiv i alle tilkoblingstilstande uden indgangsforsinkelse: {{summary}}.",
+        "noneHelp": "Anbefales ikke: sensoren tæller i alle tilkoblingstilstande med den enkelte tilstands egen indgangsforsinkelse.",
+        "noneWarning": "Uden en zone er denne sensor aktiv i alle tilkoblingstilstande: {{summary}}.",
         "noTargets": "Ingen er i {{group}} endnu, så underretninger ville ikke gå nogen steder. Tilføj en telefon under Underretninger.",
         "notifyHelp": "Lader aldrig alarmen lyde. Sender en underretning til {{group}}, hver gang den udløses, tilkoblet eller ej.",
         "introHazard": "Røg-, lækage- og CO-sensorer giver normalt besked når som helst i stedet for at lade indbrudsalarmen lyde.",
@@ -12682,7 +12816,9 @@ export default {
       "off": "Fra",
       "instant": "Øjeblikkelig",
       "delay": "{{seconds}} s til at frakoble",
-      "unassignedWarning": "Ingen zone: aktiv i alle tilkoblingstilstande uden tid til at frakoble. Vælg en zone under Zoner."
+      "unassignedWarning": "Ingen zone: aktiv i alle tilkoblingstilstande med hver tilstands egen forsinkelse. Vælg en zone under Zoner.",
+      "autoZone": "RUBISE placerede {{sensor}} i zonen {{zone}}, da den meldte sig første gang.",
+      "changeZone": "Skift zone"
     }
   },
   "history": {
@@ -13262,8 +13398,8 @@ export default {
       "message": "En SOS- / Tvangshændelse er stadig aktiv efter {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Tvangseskalering",
-      "message": "En tvangshændelse er stadig aktiv efter {{duration_text}}."
+      "title": "SOS-eskalering",
+      "message": "En SOS- / Tvangshændelse er stadig aktiv efter {{duration_text}}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm udløst",
@@ -13274,7 +13410,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Tvangshændelse aktiv",
+      "title": "SOS-nødsituation aktiv",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13330,11 +13466,11 @@ export default {
       "message": "Hændelse {{incident_id}} har været aktiv i {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Tvangshændelse stadig aktiv",
+      "title": "SOS-hændelse stadig aktiv",
       "message": "Hændelse {{incident_id}} har været aktiv i {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Tvangshændelse stadig aktiv",
+      "title": "SOS-hændelse stadig aktiv",
       "message": "Hændelse {{incident_id}} har været aktiv i {{duration_text}}."
     },
     "entry_delay_started": {

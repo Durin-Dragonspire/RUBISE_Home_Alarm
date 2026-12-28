@@ -1,16 +1,16 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import "./rubise_button.js?v=3";
-import "./form_controls.js?v=10";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import "./rubise_button.js?v=4";
+import "./form_controls.js?v=11";
 import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=13";
+import "./context_help_dialog.js?v=14";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
 
-import { formatDateTime, formatNotificationGroupLabel, getLit } from "../utils.js?v=31";
+import { formatDateTime, formatNotificationGroupLabel, getLit } from "../utils.js?v=33";
 import { notificationPeople, notificationTargetAppKey, notificationTargetCatalog, notificationTargetDisplayName } from "../notification_targets_ui.js?v=4";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import "./rubise_dialog.js?v=3";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import "./rubise_dialog.js?v=5";
 
 const { LitElement, html, css } = getLit();
 
@@ -34,6 +34,7 @@ class HomeAlarmSos extends LitElement {
     _sourceForm: { state: true },
     _saving: { state: true },
     _pinError: { state: true },
+    _pinErrorCard: { state: true },
     _helpOpen: { state: true },
     _recipientCheck: { state: true },
     _guideOpen: { state: true },
@@ -171,10 +172,10 @@ class HomeAlarmSos extends LitElement {
     .check-grid { display:flex; flex-wrap:wrap; gap:var(--rubise-space-2) var(--rubise-space-4); justify-content:flex-end; }
     .check-row { display:inline-flex; align-items:center; gap:6px; font-size:13px; }
     .people-picker { padding:var(--rubise-space-3) 0; border-bottom:1px solid var(--rubise-border); }
-    .person-row { display:flex; align-items:flex-start; gap:var(--rubise-space-2); padding:6px 0; cursor:pointer; }
-    .person-main { display:flex; flex-direction:column; gap:4px; min-width:0; padding-top:10px; }
+    .person-row { display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; gap:4px var(--rubise-space-2); padding:6px 0; cursor:pointer; }
+    .person-main { display:contents; }
     .person-main .name { font-weight:600; color:var(--rubise-text); }
-    .person-devices { display:flex; flex-wrap:wrap; gap:6px; }
+    .person-devices { grid-column:2; display:flex; flex-wrap:wrap; gap:6px; }
     .device-chip { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--secondary-text-color); }
     .device-chip ha-icon { --mdc-icon-size:16px; }
     .recipient-app { font-size:12px; color:var(--secondary-text-color); }
@@ -278,8 +279,10 @@ class HomeAlarmSos extends LitElement {
   }
 
   updated(changedProps) {
-    if (changedProps.has("config") && this.config && !this._dirty) {
-      this._form = this._copySos(this.config.security?.sos ?? {});
+    if (changedProps.has("config") && this.config) {
+      const saved = this.config.security?.sos ?? {};
+      if (!this._dirty) this._form = this._copySos(saved);
+      else this._refreshPinFacts(saved);
     }
     this._syncRecipientCheck(changedProps);
   }
@@ -611,6 +614,24 @@ class HomeAlarmSos extends LitElement {
     `;
   }
 
+  /** A PIN is changed in its own window, also while other edits are unsaved.
+   * Without this, Save would still ask to change a PIN that was just changed. */
+  _refreshPinFacts(saved) {
+    const form = this._form;
+    if (!form) return;
+    const facts = {};
+    for (const key of ["duress_pin_is_default", "sos_pin_is_default", "ack_clear_pin_is_default"]) {
+      if (key in saved && form[key] !== saved[key]) facts[key] = saved[key];
+    }
+    const control = saved.incident_control_pin?.pin_is_default;
+    if (control !== undefined && form.incident_control_pin && form.incident_control_pin.pin_is_default !== control) {
+      facts.incident_control_pin = { ...form.incident_control_pin, pin_is_default: control };
+    }
+    if (!Object.keys(facts).length) return;
+    this._form = this._copySos({ ...form, ...facts });
+    if (this._pinError) this._pinError = this._defaultPinEnableError();
+  }
+
   _copySos(sos) {
     return {
       ...sos,
@@ -715,7 +736,7 @@ class HomeAlarmSos extends LitElement {
     return this._requiresAdminPinToClear(persisted ?? this._form ?? {}, true);
   }
 
-  _save() {
+  _save(card = "") {
     if (this._saving) return;
     const f = this._form ?? {};
     const settings = f.notification_settings ?? {};
@@ -723,6 +744,7 @@ class HomeAlarmSos extends LitElement {
     const defaultPinError = this._defaultPinEnableError(f);
     if (defaultPinError) {
       this._pinError = defaultPinError;
+      this._pinErrorCard = card;
       this._error = null;
       return;
     }
@@ -1538,7 +1560,7 @@ class HomeAlarmSos extends LitElement {
             });
           })}
           <div class="field-desc">${this._tr("sos.fields.clearAtPanelHelp")}</div>
-          ${this._renderSaveRow()}
+          ${this._renderSaveRow("behavior")}
         </div>
       </ha-card>
     `;
@@ -1575,16 +1597,20 @@ class HomeAlarmSos extends LitElement {
     const sosDefault = f.default_sos_pin_label || meta.default_sos_pin_label || "••••••";
     const controlPin = this._incidentControlPin(f);
     const ackClearDefault = controlPin.default_pin_label || f.default_ack_clear_pin_label || meta.default_ack_clear_pin_label || "••••••";
+    // Only a PIN that is still the default is described as the default.
+    const defaultPinNote = (isDefault, ...lines) => (isDefault ? lines : [this._tr("sos.pins.defaultPinChanged")])
+      .map((line) => html`<div class="field-desc">${line}</div>`);
     return html`
       <ha-card>
         <div class="card-pad">
           <div class="section-title">${this._tr("sos.pins.title")}</div>
+          ${!f.enabled && (f.duress_pin_is_default === false || f.sos_pin_is_default === false)
+            ? html`<ha-alert alert-type="warning">${this._tr("sos.pins.offWarning")}</ha-alert>` : ""}
           <div class="field">
             <div class="field-main">
               <div class="field-label">${this._tr("sos.pins.duressTitle")}</div>
               <div class="field-desc">${this._tr("sos.pins.duressDescription")}</div>
-              <div class="field-desc">${this._tr("sos.pins.duressDefaultPin", { pin: duressDefault })}</div>
-              <div class="field-desc">${this._tr("sos.pins.defaultPinHelp")}</div>
+              ${defaultPinNote(f.duress_pin_is_default, this._tr("sos.pins.duressDefaultPin", { pin: duressDefault }), this._tr("sos.pins.defaultPinHelp"))}
             </div>
             <div class="actions">
               <ha-switch .checked=${f.duress_pin_enabled !== false} @change=${(e) => this._patch({ duress_pin_enabled: e.target.checked, pin_enabled: e.target.checked })}></ha-switch>
@@ -1595,8 +1621,7 @@ class HomeAlarmSos extends LitElement {
             <div class="field-main">
               <div class="field-label">${this._tr("sos.pins.sosTitle")}</div>
               <div class="field-desc">${this._tr("sos.pins.sosDescription")}</div>
-              <div class="field-desc">${this._tr("sos.pins.sosDefaultPin", { pin: sosDefault })}</div>
-              <div class="field-desc">${this._tr("sos.pins.defaultPinHelp")}</div>
+              ${defaultPinNote(f.sos_pin_is_default, this._tr("sos.pins.sosDefaultPin", { pin: sosDefault }), this._tr("sos.pins.defaultPinHelp"))}
             </div>
             <div class="actions">
               <ha-switch .checked=${!!f.sos_pin_enabled} @change=${(e) => this._patch({ sos_pin_enabled: e.target.checked })}></ha-switch>
@@ -1609,7 +1634,7 @@ class HomeAlarmSos extends LitElement {
               <div class="field-main">
                 <div class="field-label">${this._tr("sos.pins.incidentControlTitle")}</div>
                 <div class="field-desc">${this._tr("sos.pins.incidentControlDescription")}</div>
-                <div class="field-desc">${this._tr("sos.pins.incidentControlDefaultPin", { pin: ackClearDefault })}</div>
+                ${defaultPinNote(controlPin.pin_is_default, this._tr("sos.pins.incidentControlDefaultPin", { pin: ackClearDefault }))}
               </div>
               <div class="actions">
                 <ha-switch
@@ -1648,7 +1673,7 @@ class HomeAlarmSos extends LitElement {
           </div>
           ${this._renderDefaultPinWarning()}
           ${this._pinError ? html`<ha-alert alert-type="error">${this._pinError}</ha-alert>` : ""}
-          ${this._renderSaveRow()}
+          ${this._renderSaveRow("pins")}
         </div>
       </ha-card>
     `;
@@ -1700,7 +1725,7 @@ class HomeAlarmSos extends LitElement {
             ${this._renderSwitch("sos.acknowledgement.sendConfirmation", "sos.acknowledgement.sendConfirmationHelp", policy.send_acknowledgement_confirmation !== false, (checked) => this._patchPolicy({ send_acknowledgement_confirmation: checked }))}
             ${this._renderSwitch("sos.acknowledgement.requirePin", "sos.acknowledgement.requirePinHelp", policy.acknowledge_requires_pin === true, (checked) => this._patchPolicy({ acknowledge_requires_pin: checked }))}
           </details>
-          ${this._renderSaveRow()}
+          ${this._renderSaveRow("notifications")}
         </div>
       </ha-card>
     `;
@@ -1815,7 +1840,7 @@ class HomeAlarmSos extends LitElement {
                 <div class="meta">${this._incidentMeta(entry)}</div>
                 <div class="meta">${this._incidentSource(entry)}</div>
               </div>
-              <span class="badge">${this._incidentStatus(entry)}</span>
+              ${this._incidentStatus(entry, audit) ? html`<span class="badge">${this._incidentStatus(entry, audit)}</span>` : ""}
             </div>
           `) : html`
             <div class="muted" style="padding-top:12px">
@@ -1823,10 +1848,11 @@ class HomeAlarmSos extends LitElement {
               <div>${this._tr("sos.recent.emptyAfterClear")}</div>
             </div>
           `}
+          ${this._pinError && this._pinErrorCard === "recent" ? html`<ha-alert alert-type="error">${this._pinError}</ha-alert>` : ""}
           <div class="save-row">
             ${this._dirty ? html`<span class="dirty">${this._tr("common.unsaved")}</span>` : ""}
             <rubise-button outlined @click=${this._clearRecentIncidents}>${this._tr("sos.recent.clear")}</rubise-button>
-            <rubise-button raised ?disabled=${!this._dirty || this._saving} @click=${this._save}>${this._tr("common.save")}</rubise-button>
+            <rubise-button raised ?disabled=${!this._dirty || this._saving} @click=${() => this._save("recent")}>${this._tr("common.save")}</rubise-button>
           </div>
         </div>
       </ha-card>
@@ -1847,7 +1873,7 @@ class HomeAlarmSos extends LitElement {
 
   _incidentMeta(entry) {
     const bits = [
-      entry?.action === "sos_audible_action_blocked" ? "" : this._behaviorLabel(entry?.behavior),
+      entry?.behavior && entry.action !== "sos_audible_action_blocked" ? this._behaviorLabel(entry.behavior) : "",
       entry?.initiated_by === "config_panel" ? this._tr("sos.incidents.testIncident") : "",
       this._formatTime(entry?.ts),
     ].filter(Boolean);
@@ -1877,11 +1903,15 @@ class HomeAlarmSos extends LitElement {
       : this._tr("sos.incidents.sourceLine", { source: sourceLabel });
   }
 
-  _incidentStatus(entry) {
-    if (entry?.action === "sos_cleared") return this._tr("sos.incidents.statusCleared");
-    if (entry?.action === "sos_acknowledged") return this._tr("sos.incidents.statusAcknowledged");
-    if (entry?.action === "sos_audible_action_blocked") return this._tr("sos.incidents.statusHeldBack");
-    return this._tr("sos.incidents.statusCreated");
+  // Newest entry first. Changing a PIN or a policy is not an incident, so it has no status.
+  _incidentStatus(entry, newestFirst = []) {
+    const action = entry?.action;
+    if (action === "sos_cleared" || action === "sos_cleared_by_incident_control_pin") return this._tr("sos.incidents.statusCleared");
+    if (action === "sos_acknowledged" || action === "sos_acknowledged_by_incident_control_pin") return this._tr("sos.incidents.statusAcknowledged");
+    if (action === "sos_audible_action_blocked") return this._tr("sos.incidents.statusHeldBack");
+    if (action !== "sos_triggered") return "";
+    const current = newestFirst.find((row) => row?.action === "sos_triggered") === entry && !!this.config?.security_runtime?.sos_active;
+    return this._tr(current ? "sos.incidents.statusCreated" : "sos.incidents.statusCleared");
   }
 
   async _clearRecentIncidents() {
@@ -1989,11 +2019,14 @@ class HomeAlarmSos extends LitElement {
     `;
   }
 
-  _renderSaveRow() {
+  _renderSaveRow(card) {
+    // The cards fill several screens and the PIN card may be out of view, so
+    // the reason also shows beside the button that was pressed.
     return html`
+      ${this._pinError && this._pinErrorCard === card && card !== "pins" ? html`<ha-alert alert-type="error">${this._pinError}</ha-alert>` : ""}
       <div class="save-row">
         ${this._dirty ? html`<span class="dirty">${this._tr("common.unsaved")}</span>` : ""}
-        <rubise-button raised ?disabled=${!this._dirty || this._saving} @click=${() => this._save()}>${this._tr("common.save")}</rubise-button>
+        <rubise-button raised ?disabled=${!this._dirty || this._saving} @click=${() => this._save(card)}>${this._tr("common.save")}</rubise-button>
       </div>
     `;
   }
@@ -2055,7 +2088,7 @@ class HomeAlarmSos extends LitElement {
             onEnter: () => this._savePin(),
           })}
           ${this._renderDialogInput({
-            label: this._tr("users.sos.confirmPin"),
+            label: this._tr("users.dialogs.confirmNewPin"),
             type: "password",
             autocomplete: "new-password",
             value: f.confirm_pin,
@@ -2164,7 +2197,7 @@ class HomeAlarmSos extends LitElement {
             type: "password",
             autocomplete: "current-password",
             value: f.admin_pin,
-            helper: this._tr("sos.pins.adminPinDialogHelp"),
+            helper: this._tr("setupWizard.sos.adminPinHelp"),
             onInput: (value) => { this._sourceForm = { ...this._sourceForm, admin_pin: value }; },
             onEnter: () => this._saveSource(),
           })}

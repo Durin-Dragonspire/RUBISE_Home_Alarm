@@ -4,7 +4,7 @@ import {
   getLit,
   countLabel,
   formatDateTime,
-} from "../utils.js?v=10";
+} from "../utils.js?v=12";
 
 const { LitElement, html, css } = getLit();
 
@@ -344,6 +344,10 @@ class HistoryMaintenance extends LitElement {
     if (changedProps.has("hass") && this.hass && !this._loading && !this._loaded) {
       this._load();
     }
+    // The buttons are far below the top, where the result is shown.
+    if ((changedProps.has("_error") && this._error) || (changedProps.has("_message") && this._message)) {
+      this.renderRoot?.querySelector(".note.result")?.scrollIntoView?.({ block: "center" });
+    }
   }
 
   _tt(key, vars = {}) {
@@ -358,6 +362,14 @@ class HistoryMaintenance extends LitElement {
   async _call(method, path, body = undefined) {
     if (!this.hass) throw new Error(this._tt("history.maintenance.errors.noHass"));
     return await this.hass.callApi(method, path, body);
+  }
+
+  // Home Assistant's API errors have the reason in the body, not in a message.
+  _problem(err, key) {
+    const reason = String(err?.body?.error || "");
+    if (reason === "locked") return this._tt("overviewCard.takeover.lockedOut");
+    if (/\bpin\b/i.test(reason) && Number(err?.status_code) === 403) return this._tt("overviewCard.takeover.invalidPin");
+    return err?.message || this._tt(key);
   }
 
   async _load() {
@@ -376,7 +388,7 @@ class HistoryMaintenance extends LitElement {
       this._purgeQuota = data.purge_quota || null;
       this._loaded = true;
     } catch (err) {
-      if (this.isConnected) this._error = err?.message || this._tt("history.maintenance.errors.loadFailed");
+      if (this.isConnected) this._error = this._problem(err, "history.maintenance.errors.loadFailed");
     } finally {
       this._loading = false;
     }
@@ -438,7 +450,7 @@ class HistoryMaintenance extends LitElement {
       this._purgeQuota = data.purge_quota || this._purgeQuota;
       this._message = this._tt("history.maintenance.messages.settingsSaved");
     } catch (err) {
-      this._error = err?.message || this._tt("history.maintenance.errors.saveFailed");
+      this._error = this._problem(err, "history.maintenance.errors.saveFailed");
     } finally {
       this._busy = false;
     }
@@ -456,7 +468,7 @@ class HistoryMaintenance extends LitElement {
       this._message = this._tt("history.maintenance.messages.heatmapSensorUnhidden");
       this.dispatchEvent(new CustomEvent("history-refresh", { bubbles: true, composed: true }));
     } catch (err) {
-      this._error = err?.message || this._tt("history.maintenance.errors.heatmapDisplayFailed");
+      this._error = this._problem(err, "history.maintenance.errors.heatmapDisplayFailed");
     } finally {
       this._busy = false;
     }
@@ -469,7 +481,7 @@ class HistoryMaintenance extends LitElement {
       this._purgePreview = await this._call("GET", "home_alarm/history/purge/preview");
       this._purgeQuota = this._purgePreview.purge_quota || this._purgeQuota;
     } catch (err) {
-      this._error = err?.message || this._tt("history.maintenance.errors.previewFailed");
+      this._error = this._problem(err, "history.maintenance.errors.previewFailed");
     } finally {
       this._busy = false;
     }
@@ -490,7 +502,7 @@ class HistoryMaintenance extends LitElement {
       await this._load();
       this.dispatchEvent(new CustomEvent("history-refresh", { bubbles: true, composed: true }));
     } catch (err) {
-      this._error = err?.message || this._tt("history.maintenance.errors.purgeFailed");
+      this._error = this._problem(err, "history.maintenance.errors.purgeFailed");
     } finally {
       this._busy = false;
     }
@@ -506,7 +518,7 @@ class HistoryMaintenance extends LitElement {
       });
       this._cleanupConfirmFull = false;
     } catch (err) {
-      this._error = err?.message || this._tt("history.maintenance.errors.previewFailed");
+      this._error = this._problem(err, "history.maintenance.errors.previewFailed");
     } finally {
       this._busy = false;
     }
@@ -530,7 +542,7 @@ class HistoryMaintenance extends LitElement {
       await this._load();
       this.dispatchEvent(new CustomEvent("history-refresh", { bubbles: true, composed: true }));
     } catch (err) {
-      this._error = err?.message || this._tt("history.maintenance.errors.cleanupFailed");
+      this._error = this._problem(err, "history.maintenance.errors.cleanupFailed");
     } finally {
       this._busy = false;
     }
@@ -546,7 +558,7 @@ class HistoryMaintenance extends LitElement {
       await this._load();
       this.dispatchEvent(new CustomEvent("history-refresh", { bubbles: true, composed: true }));
     } catch (err) {
-      this._error = err?.message || this._tt("history.maintenance.errors.restoreFailed");
+      this._error = this._problem(err, "history.maintenance.errors.restoreFailed");
     } finally {
       this._busy = false;
     }
@@ -903,8 +915,8 @@ class HistoryMaintenance extends LitElement {
       return html`<div class="card"><div class="muted">${this._tt("history.loading")}</div></div>`;
     }
     return html`
-      ${this._error ? html`<div class="note error">${this._error}</div>` : ""}
-      ${this._message ? html`<div class="note success">${this._message}</div>` : ""}
+      ${this._error ? html`<div class="note error result" role="alert">${this._error}</div>` : ""}
+      ${this._message ? html`<div class="note success result" role="status">${this._message}</div>` : ""}
       <div class="grid">
         <div class="card full">
           <div class="card-head">

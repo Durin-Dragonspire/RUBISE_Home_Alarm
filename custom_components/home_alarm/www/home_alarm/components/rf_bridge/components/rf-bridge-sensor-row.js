@@ -1,7 +1,7 @@
-import { LitElement, css, html } from "../lit-shim.js?v=5";
-import { translatedLabel } from "../utils/formatters.js?v=9";
-import "./rf-bridge-status-chip.js?v=6";
-import "./rf-bridge-warning-chip.js?v=6";
+import { LitElement, css, html } from "../lit-shim.js?v=6";
+import { translatedLabel } from "../utils/formatters.js?v=10";
+import "./rf-bridge-status-chip.js?v=7";
+import "./rf-bridge-warning-chip.js?v=7";
 class RfBridgeSensorRow extends LitElement {
     constructor() {
         super();

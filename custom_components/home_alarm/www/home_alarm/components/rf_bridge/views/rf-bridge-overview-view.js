@@ -1,7 +1,7 @@
-import { LitElement, css, html } from "../lit-shim.js?v=5";
-import { formatRelativeActivity, translatedLabel } from "../utils/formatters.js?v=9";
+import { LitElement, css, html } from "../lit-shim.js?v=6";
+import { formatRelativeActivity, translatedLabel } from "../utils/formatters.js?v=10";
 import { summarizeWarnings } from "../utils/warnings.js?v=7";
-import "../components/rf-bridge-empty-state.js?v=7";
+import "../components/rf-bridge-empty-state.js?v=8";
 class RfBridgeOverviewView extends LitElement {
     constructor() {
         super();

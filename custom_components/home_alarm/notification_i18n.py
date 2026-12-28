@@ -900,7 +900,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Duress incident active",
+      "title": "SOS emergency active",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -1044,11 +1044,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incident {incident_id} has been active for {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Duress incident still active",
+      "title": "SOS incident still active",
       "message": "Incident {incident_id} has been active for {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Duress incident still active",
+      "title": "SOS incident still active",
       "message": "Incident {incident_id} has been active for {duration_text}."
     },
     "sos_escalation": {
@@ -1056,8 +1056,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "An SOS / Duress incident is still active after {duration_text}."
     },
     "duress_escalation": {
-      "title": "Duress escalation",
-      "message": "A duress incident is still active after {duration_text}."
+      "title": "SOS escalation",
+      "message": "An SOS / Duress incident is still active after {duration_text}."
     },
     "alarm_action_silence_accepted": {
       "title": "Siren silenced",
@@ -1150,8 +1150,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Un incident SOS / Contrainte est toujours en cours au bout de {duration_text}."
     },
     "duress_escalation": {
-      "title": "Escalade de la contrainte",
-      "message": "Un incident de contrainte est toujours en cours au bout de {duration_text}."
+      "title": "Escalade du SOS",
+      "message": "Un incident SOS / Contrainte est toujours en cours au bout de {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarme déclenchée",
@@ -1162,7 +1162,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Incident de contrainte en cours",
+      "title": "Urgence SOS en cours",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -1218,11 +1218,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "L'incident {incident_id} est en cours depuis {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Incident de contrainte toujours en cours",
+      "title": "Incident SOS toujours en cours",
       "message": "L'incident {incident_id} est en cours depuis {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incident de contrainte toujours en cours",
+      "title": "Incident SOS toujours en cours",
       "message": "L'incident {incident_id} est en cours depuis {duration_text}."
     },
     "entry_delay_started": {
@@ -1372,8 +1372,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Un incidente de SOS / Coacción sigue activo tras {duration_text}."
     },
     "duress_escalation": {
-      "title": "Escalado de coacción",
-      "message": "Un incidente de coacción sigue activo tras {duration_text}."
+      "title": "Escalado de SOS",
+      "message": "Un incidente de SOS / Coacción sigue activo tras {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarma disparada",
@@ -1384,7 +1384,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Incidente de coacción activo",
+      "title": "Emergencia SOS activa",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -1440,11 +1440,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "El incidente {incident_id} lleva activo {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Incidente de coacción aún activo",
+      "title": "Incidente de SOS aún activo",
       "message": "El incidente {incident_id} lleva activo {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incidente de coacción aún activo",
+      "title": "Incidente de SOS aún activo",
       "message": "El incidente {incident_id} lleva activo {duration_text}."
     },
     "entry_delay_started": {
@@ -1594,8 +1594,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Um incidente de SOS / Coação continua ativo após {duration_text}."
     },
     "duress_escalation": {
-      "title": "Escalonamento de coação",
-      "message": "Um incidente de coação continua ativo após {duration_text}."
+      "title": "Escalonamento de SOS",
+      "message": "Um incidente de SOS / Coação continua ativo após {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarme disparado",
@@ -1606,7 +1606,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Incidente de coação ativo",
+      "title": "Emergência SOS ativa",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -1662,11 +1662,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "O incidente {incident_id} está ativo há {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Incidente de coação ainda ativo",
+      "title": "Incidente SOS ainda ativo",
       "message": "O incidente {incident_id} está ativo há {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incidente de coação ainda ativo",
+      "title": "Incidente SOS ainda ativo",
       "message": "O incidente {incident_id} está ativo há {duration_text}."
     },
     "entry_delay_started": {
@@ -1816,8 +1816,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Um incidente de SOS / Coação continua ativo após {duration_text}."
     },
     "duress_escalation": {
-      "title": "Escalonamento de coação",
-      "message": "Um incidente de coação continua ativo após {duration_text}."
+      "title": "Escalonamento de SOS",
+      "message": "Um incidente de SOS / Coação continua ativo após {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarme disparado",
@@ -1828,7 +1828,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Incidente de coação ativo",
+      "title": "Emergência SOS ativa",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -1884,11 +1884,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "O incidente {incident_id} está ativo há {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Incidente de coação ainda ativo",
+      "title": "Incidente de SOS ainda ativo",
       "message": "O incidente {incident_id} está ativo há {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incidente de coação ainda ativo",
+      "title": "Incidente de SOS ainda ativo",
       "message": "O incidente {incident_id} está ativo há {duration_text}."
     },
     "entry_delay_started": {
@@ -2038,8 +2038,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Un incidente SOS / Coercizione è ancora attivo dopo {duration_text}."
     },
     "duress_escalation": {
-      "title": "Escalation di coercizione",
-      "message": "Un incidente di coercizione è ancora attivo dopo {duration_text}."
+      "title": "Escalation SOS",
+      "message": "Un incidente SOS / Coercizione è ancora attivo dopo {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Allarme scattato",
@@ -2050,7 +2050,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Incidente di coercizione in corso",
+      "title": "Emergenza SOS in corso",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -2106,11 +2106,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "L'incidente {incident_id} è attivo da {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Incidente di coercizione ancora attivo",
+      "title": "Incidente SOS ancora attivo",
       "message": "L'incidente {incident_id} è attivo da {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incidente di coercizione ancora attivo",
+      "title": "Incidente SOS ancora attivo",
       "message": "L'incidente {incident_id} è attivo da {duration_text}."
     },
     "entry_delay_started": {
@@ -2260,8 +2260,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Ein SOS- / Nötigungsvorfall ist nach {duration_text} weiterhin aktiv."
     },
     "duress_escalation": {
-      "title": "Nötigungs-Eskalation",
-      "message": "Ein Nötigungsvorfall ist nach {duration_text} weiterhin aktiv."
+      "title": "SOS-Eskalation",
+      "message": "Ein SOS- / Nötigungsvorfall ist nach {duration_text} weiterhin aktiv."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm ausgelöst",
@@ -2272,7 +2272,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Nötigungsvorfall aktiv",
+      "title": "SOS-Notfall aktiv",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -2328,11 +2328,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Vorfall {incident_id} ist seit {duration_text} aktiv."
     },
     "duress_still_active_reminder": {
-      "title": "Nötigungsvorfall weiterhin aktiv",
+      "title": "SOS-Vorfall weiterhin aktiv",
       "message": "Vorfall {incident_id} ist seit {duration_text} aktiv."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Nötigungsvorfall weiterhin aktiv",
+      "title": "SOS-Vorfall weiterhin aktiv",
       "message": "Vorfall {incident_id} ist seit {duration_text} aktiv."
     },
     "entry_delay_started": {
@@ -2482,8 +2482,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Een SOS- / dwangincident is na {duration_text} nog steeds actief."
     },
     "duress_escalation": {
-      "title": "Dwangescalatie",
-      "message": "Een dwangincident is na {duration_text} nog steeds actief."
+      "title": "SOS-escalatie",
+      "message": "Een SOS- / dwangincident is na {duration_text} nog steeds actief."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm geactiveerd",
@@ -2494,7 +2494,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Dwangincident actief",
+      "title": "SOS-noodgeval actief",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -2550,11 +2550,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incident {incident_id} is al {duration_text} actief."
     },
     "duress_still_active_reminder": {
-      "title": "Dwangincident nog steeds actief",
+      "title": "SOS-incident nog steeds actief",
       "message": "Incident {incident_id} is al {duration_text} actief."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Dwangincident nog steeds actief",
+      "title": "SOS-incident nog steeds actief",
       "message": "Incident {incident_id} is al {duration_text} actief."
     },
     "entry_delay_started": {
@@ -2704,8 +2704,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Инцидент SOS / принуждения всё ещё активен через {duration_text}."
     },
     "duress_escalation": {
-      "title": "Эскалация принуждения",
-      "message": "Инцидент принуждения всё ещё активен через {duration_text}."
+      "title": "Эскалация SOS",
+      "message": "Инцидент SOS / принуждения всё ещё активен через {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Тревога",
@@ -2716,7 +2716,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Активен инцидент принуждения",
+      "title": "Активна экстренная ситуация SOS",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -2772,11 +2772,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Инцидент {incident_id} активен уже {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Инцидент принуждения всё ещё активен",
+      "title": "Инцидент SOS всё ещё активен",
       "message": "Инцидент {incident_id} активен уже {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Инцидент принуждения всё ещё активен",
+      "title": "Инцидент SOS всё ещё активен",
       "message": "Инцидент {incident_id} активен уже {duration_text}."
     },
     "entry_delay_started": {
@@ -2926,8 +2926,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{duration_text}経っても、SOS / 強迫のインシデントは継続しています。"
     },
     "duress_escalation": {
-      "title": "強迫のエスカレーション",
-      "message": "{duration_text}経っても、強迫インシデントは継続しています。"
+      "title": "SOS のエスカレーション",
+      "message": "{duration_text}経っても、SOS / 強迫のインシデントは継続しています。"
     },
     "alarm_triggered_actionable": {
       "title": "🚨 アラームが作動",
@@ -2938,7 +2938,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "強迫インシデントが発生中",
+      "title": "SOS の緊急事態が発生中",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -2994,11 +2994,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "インシデント {incident_id} は、{duration_text}間、継続しています。"
     },
     "duress_still_active_reminder": {
-      "title": "強迫インシデントが継続中",
+      "title": "SOS インシデントが継続中",
       "message": "インシデント {incident_id} は、{duration_text}間、継続しています。"
     },
     "duress_still_active_reminder_actionable": {
-      "title": "強迫インシデントが継続中",
+      "title": "SOS インシデントが継続中",
       "message": "インシデント {incident_id} は、{duration_text}間、継続しています。"
     },
     "entry_delay_started": {
@@ -3148,8 +3148,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incydent SOS / Przymus jest nadal aktywny po {duration_text}."
     },
     "duress_escalation": {
-      "title": "Eskalacja przymusu",
-      "message": "Incydent przymusu jest nadal aktywny po {duration_text}."
+      "title": "Eskalacja SOS",
+      "message": "Incydent SOS / Przymus jest nadal aktywny po {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm wyzwolony",
@@ -3160,7 +3160,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Aktywny incydent przymusu",
+      "title": "Aktywny alarm SOS",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -3216,11 +3216,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incydent {incident_id} jest aktywny od {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Incydent przymusu nadal aktywny",
+      "title": "Incydent SOS nadal aktywny",
       "message": "Incydent {incident_id} jest aktywny od {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incydent przymusu nadal aktywny",
+      "title": "Incydent SOS nadal aktywny",
       "message": "Incydent {incident_id} jest aktywny od {duration_text}."
     },
     "entry_delay_started": {
@@ -3370,8 +3370,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incident SOS / Nátlak je stále aktivní po {duration_text}."
     },
     "duress_escalation": {
-      "title": "Eskalace nátlaku",
-      "message": "Incident nátlaku je stále aktivní po {duration_text}."
+      "title": "Eskalace SOS",
+      "message": "Incident SOS / Nátlak je stále aktivní po {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm spuštěn",
@@ -3382,7 +3382,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Aktivní incident nátlaku",
+      "title": "Aktivní nouze SOS",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -3438,11 +3438,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incident {incident_id} je aktivní již {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Incident nátlaku stále aktivní",
+      "title": "Incident SOS stále aktivní",
       "message": "Incident {incident_id} je aktivní již {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incident nátlaku stále aktivní",
+      "title": "Incident SOS stále aktivní",
       "message": "Incident {incident_id} je aktivní již {duration_text}."
     },
     "entry_delay_started": {
@@ -3592,8 +3592,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Un incident SOS / Constrângere este încă activ după {duration_text}."
     },
     "duress_escalation": {
-      "title": "Escaladarea constrângerii",
-      "message": "Un incident de constrângere este încă activ după {duration_text}."
+      "title": "Escaladare SOS",
+      "message": "Un incident SOS / Constrângere este încă activ după {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarmă declanșată",
@@ -3604,7 +3604,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Incident de constrângere activ",
+      "title": "Urgență SOS activă",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -3660,11 +3660,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incidentul {incident_id} este activ de {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Incidentul de constrângere este încă activ",
+      "title": "Incidentul SOS este încă activ",
       "message": "Incidentul {incident_id} este activ de {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incidentul de constrângere este încă activ",
+      "title": "Incidentul SOS este încă activ",
       "message": "Incidentul {incident_id} este activ de {duration_text}."
     },
     "entry_delay_started": {
@@ -3814,8 +3814,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Інцидент SOS / Примусу триває й після {duration_text}."
     },
     "duress_escalation": {
-      "title": "Ескалація примусу",
-      "message": "Інцидент примусу триває й після {duration_text}."
+      "title": "Ескалація SOS",
+      "message": "Інцидент SOS / Примусу триває й після {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Тривога спрацювала",
@@ -3826,7 +3826,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Активний інцидент примусу",
+      "title": "Активна екстрена ситуація SOS",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -3882,11 +3882,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Інцидент {incident_id} триває {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Інцидент примусу триває",
+      "title": "Інцидент SOS триває",
       "message": "Інцидент {incident_id} триває {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Інцидент примусу триває",
+      "title": "Інцидент SOS триває",
       "message": "Інцидент {incident_id} триває {duration_text}."
     },
     "entry_delay_started": {
@@ -4036,8 +4036,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Bir SOS / Zorlama olayı {duration_text} sonra hâlâ etkin."
     },
     "duress_escalation": {
-      "title": "Zorlama yükseltmesi",
-      "message": "Bir zorlama olayı {duration_text} sonra hâlâ etkin."
+      "title": "SOS yükseltmesi",
+      "message": "Bir SOS / Zorlama olayı {duration_text} sonra hâlâ etkin."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm Tetiklendi",
@@ -4048,7 +4048,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Zorlama olayı etkin",
+      "title": "SOS acil durumu etkin",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -4104,11 +4104,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{incident_id} olayı {duration_text} süredir etkin."
     },
     "duress_still_active_reminder": {
-      "title": "Zorlama olayı hâlâ etkin",
+      "title": "SOS olayı hâlâ etkin",
       "message": "{incident_id} olayı {duration_text} süredir etkin."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Zorlama olayı hâlâ etkin",
+      "title": "SOS olayı hâlâ etkin",
       "message": "{incident_id} olayı {duration_text} süredir etkin."
     },
     "entry_delay_started": {
@@ -4258,8 +4258,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Ένα περιστατικό SOS / καταναγκασμού είναι ακόμη ενεργό μετά από {duration_text}."
     },
     "duress_escalation": {
-      "title": "Κλιμάκωση καταναγκασμού",
-      "message": "Ένα περιστατικό καταναγκασμού είναι ακόμη ενεργό μετά από {duration_text}."
+      "title": "Κλιμάκωση SOS",
+      "message": "Ένα περιστατικό SOS / καταναγκασμού είναι ακόμη ενεργό μετά από {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Ο συναγερμός ενεργοποιήθηκε",
@@ -4270,7 +4270,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Ενεργό περιστατικό καταναγκασμού",
+      "title": "Ενεργή έκτακτη ανάγκη SOS",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -4326,11 +4326,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Το περιστατικό {incident_id} είναι ενεργό εδώ και {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Το περιστατικό καταναγκασμού είναι ακόμη ενεργό",
+      "title": "Το περιστατικό SOS είναι ακόμη ενεργό",
       "message": "Το περιστατικό {incident_id} είναι ενεργό εδώ και {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Το περιστατικό καταναγκασμού είναι ακόμη ενεργό",
+      "title": "Το περιστατικό SOS είναι ακόμη ενεργό",
       "message": "Το περιστατικό {incident_id} είναι ενεργό εδώ και {duration_text}."
     },
     "entry_delay_started": {
@@ -4480,8 +4480,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "En SOS- / Tvångsincident är fortfarande aktiv efter {duration_text}."
     },
     "duress_escalation": {
-      "title": "Tvångseskalering",
-      "message": "En tvångsincident är fortfarande aktiv efter {duration_text}."
+      "title": "SOS-eskalering",
+      "message": "En SOS- / Tvångsincident är fortfarande aktiv efter {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Larm utlöst",
@@ -4492,7 +4492,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Tvångsincident aktiv",
+      "title": "SOS-nödläge aktivt",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -4548,11 +4548,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incident {incident_id} har varit aktiv i {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Tvångsincident fortfarande aktiv",
+      "title": "SOS-incident fortfarande aktiv",
       "message": "Incident {incident_id} har varit aktiv i {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Tvångsincident fortfarande aktiv",
+      "title": "SOS-incident fortfarande aktiv",
       "message": "Incident {incident_id} har varit aktiv i {duration_text}."
     },
     "entry_delay_started": {
@@ -4702,8 +4702,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "En SOS- / tvangshendelse er fortsatt aktiv etter {duration_text}."
     },
     "duress_escalation": {
-      "title": "Tvangseskalering",
-      "message": "En tvangshendelse er fortsatt aktiv etter {duration_text}."
+      "title": "SOS-eskalering",
+      "message": "En SOS- / tvangshendelse er fortsatt aktiv etter {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm utløst",
@@ -4714,7 +4714,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Tvangshendelse aktiv",
+      "title": "SOS-nød aktiv",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -4770,11 +4770,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Hendelse {incident_id} har vært aktiv i {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Tvangshendelsen er fortsatt aktiv",
+      "title": "SOS-hendelsen er fortsatt aktiv",
       "message": "Hendelse {incident_id} har vært aktiv i {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Tvangshendelsen er fortsatt aktiv",
+      "title": "SOS-hendelsen er fortsatt aktiv",
       "message": "Hendelse {incident_id} har vært aktiv i {duration_text}."
     },
     "entry_delay_started": {
@@ -4924,8 +4924,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "En SOS- / Tvangshændelse er stadig aktiv efter {duration_text}."
     },
     "duress_escalation": {
-      "title": "Tvangseskalering",
-      "message": "En tvangshændelse er stadig aktiv efter {duration_text}."
+      "title": "SOS-eskalering",
+      "message": "En SOS- / Tvangshændelse er stadig aktiv efter {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm udløst",
@@ -4936,7 +4936,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Tvangshændelse aktiv",
+      "title": "SOS-nødsituation aktiv",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -4992,11 +4992,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Hændelse {incident_id} har været aktiv i {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Tvangshændelse stadig aktiv",
+      "title": "SOS-hændelse stadig aktiv",
       "message": "Hændelse {incident_id} har været aktiv i {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Tvangshændelse stadig aktiv",
+      "title": "SOS-hændelse stadig aktiv",
       "message": "Hændelse {incident_id} har været aktiv i {duration_text}."
     },
     "entry_delay_started": {
@@ -5146,8 +5146,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "SOS- / Pakko-tapahtuma on yhä aktiivinen {duration_text} jälkeen."
     },
     "duress_escalation": {
-      "title": "Pakkoeskalointi",
-      "message": "Pakkotapahtuma on yhä aktiivinen {duration_text} jälkeen."
+      "title": "SOS-eskalointi",
+      "message": "SOS- / Pakko-tapahtuma on yhä aktiivinen {duration_text} jälkeen."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Hälytys lauennut",
@@ -5158,7 +5158,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Pakkotapahtuma aktiivinen",
+      "title": "SOS-hätätilanne aktiivinen",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -5214,11 +5214,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Tapahtuma {incident_id} on ollut aktiivinen {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Pakkotapahtuma yhä aktiivinen",
+      "title": "SOS-tapahtuma yhä aktiivinen",
       "message": "Tapahtuma {incident_id} on ollut aktiivinen {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Pakkotapahtuma yhä aktiivinen",
+      "title": "SOS-tapahtuma yhä aktiivinen",
       "message": "Tapahtuma {incident_id} on ollut aktiivinen {duration_text}."
     },
     "entry_delay_started": {
@@ -5368,8 +5368,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Egy SOS / Kényszer incidens {duration_text} után is aktív."
     },
     "duress_escalation": {
-      "title": "Kényszereszkaláció",
-      "message": "Egy kényszerincidens {duration_text} után is aktív."
+      "title": "SOS-eszkaláció",
+      "message": "Egy SOS / Kényszer incidens {duration_text} után is aktív."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Riasztás kiváltva",
@@ -5380,7 +5380,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Kényszerincidens aktív",
+      "title": "SOS vészhelyzet aktív",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -5436,11 +5436,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "A(z) {incident_id} incidens aktív ennyi ideje: {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "A kényszerincidens még aktív",
+      "title": "Az SOS-incidens még aktív",
       "message": "A(z) {incident_id} incidens aktív ennyi ideje: {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "A kényszerincidens még aktív",
+      "title": "Az SOS-incidens még aktív",
       "message": "A(z) {incident_id} incidens aktív ennyi ideje: {duration_text}."
     },
     "entry_delay_started": {
@@ -5590,8 +5590,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incident SOS / Nátlak je stále aktívny po {duration_text}."
     },
     "duress_escalation": {
-      "title": "Eskalácia nátlaku",
-      "message": "Incident nátlaku je stále aktívny po {duration_text}."
+      "title": "Eskalácia SOS",
+      "message": "Incident SOS / Nátlak je stále aktívny po {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm spustený",
@@ -5602,7 +5602,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Incident nátlaku je aktívny",
+      "title": "Núdza SOS je aktívna",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -5658,11 +5658,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incident {incident_id} je aktívny už {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Incident nátlaku je stále aktívny",
+      "title": "Incident SOS je stále aktívny",
       "message": "Incident {incident_id} je aktívny už {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incident nátlaku je stále aktívny",
+      "title": "Incident SOS je stále aktívny",
       "message": "Incident {incident_id} je aktívny už {duration_text}."
     },
     "entry_delay_started": {
@@ -5812,8 +5812,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Dogodek SOS / Prisila je še vedno aktiven po {duration_text}."
     },
     "duress_escalation": {
-      "title": "Stopnjevanje prisile",
-      "message": "Dogodek prisile je še vedno aktiven po {duration_text}."
+      "title": "Stopnjevanje SOS",
+      "message": "Dogodek SOS / Prisila je še vedno aktiven po {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm sprožen",
@@ -5824,7 +5824,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Dogodek prisile aktiven",
+      "title": "Nujni primer SOS aktiven",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -5880,11 +5880,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Dogodek {incident_id} je aktiven že {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Dogodek prisile je še vedno aktiven",
+      "title": "Dogodek SOS je še vedno aktiven",
       "message": "Dogodek {incident_id} je aktiven že {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Dogodek prisile je še vedno aktiven",
+      "title": "Dogodek SOS je še vedno aktiven",
       "message": "Dogodek {incident_id} je aktiven že {duration_text}."
     },
     "entry_delay_started": {
@@ -6034,8 +6034,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "SOS / događaj prisile je još aktivan nakon {duration_text}."
     },
     "duress_escalation": {
-      "title": "Eskalacija prisile",
-      "message": "Događaj prisile je još aktivan nakon {duration_text}."
+      "title": "Eskalacija SOS-a",
+      "message": "SOS / događaj prisile je još aktivan nakon {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm se oglasio",
@@ -6046,7 +6046,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Događaj prisile aktivan",
+      "title": "SOS hitni slučaj aktivan",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -6102,11 +6102,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Događaj {incident_id} aktivan je već {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Događaj prisile je još aktivan",
+      "title": "SOS događaj je još aktivan",
       "message": "Događaj {incident_id} aktivan je već {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Događaj prisile je još aktivan",
+      "title": "SOS događaj je još aktivan",
       "message": "Događaj {incident_id} aktivan je već {duration_text}."
     },
     "entry_delay_started": {
@@ -6256,8 +6256,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "SOS / Принуда догађај је и даље активан након {duration_text}."
     },
     "duress_escalation": {
-      "title": "Ескалација принуде",
-      "message": "Догађај принуде је и даље активан након {duration_text}."
+      "title": "SOS ескалација",
+      "message": "SOS / Принуда догађај је и даље активан након {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Аларм окинут",
@@ -6268,7 +6268,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Догађај принуде активан",
+      "title": "SOS хитан случај активан",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -6324,11 +6324,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Догађај {incident_id} је активан већ {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Догађај принуде је и даље активан",
+      "title": "SOS догађај је и даље активан",
       "message": "Догађај {incident_id} је активан већ {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Догађај принуде је и даље активан",
+      "title": "SOS догађај је и даље активан",
       "message": "Догађај {incident_id} је активан већ {duration_text}."
     },
     "entry_delay_started": {
@@ -6478,8 +6478,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "经过{duration_text}后，SOS／胁迫事件仍在进行。"
     },
     "duress_escalation": {
-      "title": "胁迫升级",
-      "message": "经过{duration_text}后，胁迫事件仍在进行。"
+      "title": "SOS 升级",
+      "message": "经过{duration_text}后，SOS／胁迫事件仍在进行。"
     },
     "alarm_triggered_actionable": {
       "title": "🚨 警报已触发",
@@ -6490,7 +6490,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "胁迫事件进行中",
+      "title": "SOS 紧急情况进行中",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -6546,11 +6546,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "事件 {incident_id} 已持续{duration_text}。"
     },
     "duress_still_active_reminder": {
-      "title": "胁迫事件仍在进行",
+      "title": "SOS 事件仍在进行",
       "message": "事件 {incident_id} 已持续{duration_text}。"
     },
     "duress_still_active_reminder_actionable": {
-      "title": "胁迫事件仍在进行",
+      "title": "SOS 事件仍在进行",
       "message": "事件 {incident_id} 已持续{duration_text}。"
     },
     "entry_delay_started": {
@@ -6700,8 +6700,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{duration_text}之後，SOS／脅迫事件仍在進行中。"
     },
     "duress_escalation": {
-      "title": "脅迫升級",
-      "message": "{duration_text}之後，脅迫事件仍在進行中。"
+      "title": "SOS 升級",
+      "message": "{duration_text}之後，SOS／脅迫事件仍在進行中。"
     },
     "alarm_triggered_actionable": {
       "title": "🚨 警報已觸發",
@@ -6712,7 +6712,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "脅迫事件進行中",
+      "title": "SOS 緊急狀況進行中",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -6768,11 +6768,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "事件{incident_id}已持續{duration_text}。"
     },
     "duress_still_active_reminder": {
-      "title": "脅迫事件仍在進行中",
+      "title": "SOS 事件仍在進行中",
       "message": "事件{incident_id}已持續{duration_text}。"
     },
     "duress_still_active_reminder_actionable": {
-      "title": "脅迫事件仍在進行中",
+      "title": "SOS 事件仍在進行中",
       "message": "事件{incident_id}已持續{duration_text}。"
     },
     "entry_delay_started": {
@@ -6922,8 +6922,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "SOS / 강요 사건이 {duration_text} 경과 후에도 계속 활성 상태입니다."
     },
     "duress_escalation": {
-      "title": "강요 에스컬레이션",
-      "message": "강요 사건이 {duration_text} 경과 후에도 계속 활성 상태입니다."
+      "title": "SOS 에스컬레이션",
+      "message": "SOS / 강요 사건이 {duration_text} 경과 후에도 계속 활성 상태입니다."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 경보 발령",
@@ -6934,7 +6934,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "강요 사건 진행 중",
+      "title": "SOS 긴급 상황 진행 중",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -6990,11 +6990,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "사건 {incident_id}: {duration_text} 동안 활성 상태입니다."
     },
     "duress_still_active_reminder": {
-      "title": "강요 사건이 계속 활성 중",
+      "title": "SOS 사건이 계속 활성 중",
       "message": "사건 {incident_id}: {duration_text} 동안 활성 상태입니다."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "강요 사건이 계속 활성 중",
+      "title": "SOS 사건이 계속 활성 중",
       "message": "사건 {incident_id}: {duration_text} 동안 활성 상태입니다."
     },
     "entry_delay_started": {
@@ -7144,8 +7144,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Insiden SOS / Paksaan masih aktif setelah {duration_text}."
     },
     "duress_escalation": {
-      "title": "Eskalasi paksaan",
-      "message": "Insiden paksaan masih aktif setelah {duration_text}."
+      "title": "Eskalasi SOS",
+      "message": "Insiden SOS / Paksaan masih aktif setelah {duration_text}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm Terpicu",
@@ -7156,7 +7156,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Insiden paksaan aktif",
+      "title": "Darurat SOS aktif",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -7212,11 +7212,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Insiden {incident_id} telah aktif selama {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Insiden paksaan masih aktif",
+      "title": "Insiden SOS masih aktif",
       "message": "Insiden {incident_id} telah aktif selama {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Insiden paksaan masih aktif",
+      "title": "Insiden SOS masih aktif",
       "message": "Insiden {incident_id} telah aktif selama {duration_text}."
     },
     "entry_delay_started": {
@@ -7338,7 +7338,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Duress trouble goin' on",
+      "title": "SOS emergency goin' on",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -7482,11 +7482,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Trouble {incident_id} been goin' fer {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Duress trouble still goin'",
+      "title": "SOS trouble still goin'",
       "message": "Trouble {incident_id} been goin' fer {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Duress trouble still goin'",
+      "title": "SOS trouble still goin'",
       "message": "Trouble {incident_id} been goin' fer {duration_text}."
     },
     "sos_escalation": {
@@ -7494,8 +7494,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "An SOS / Duress trouble's still goin' after {duration_text}."
     },
     "duress_escalation": {
-      "title": "Duress gettin' louder",
-      "message": "A duress trouble's still goin' after {duration_text}."
+      "title": "SOS gettin' louder",
+      "message": "An SOS / Duress trouble's still goin' after {duration_text}."
     },
     "alarm_action_silence_accepted": {
       "title": "Siren shut up",
@@ -7560,7 +7560,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "duress incident active!! help pls",
+      "title": "SOS emergency active!! help pls!!",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -7704,11 +7704,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "incident {incident_id} has been active for {duration_text}!! pls check on them"
     },
     "duress_still_active_reminder": {
-      "title": "duress incident still active!!",
+      "title": "SOS incident still active!!",
       "message": "incident {incident_id} has been active for {duration_text}!! pls check on them"
     },
     "duress_still_active_reminder_actionable": {
-      "title": "duress incident still active!!",
+      "title": "SOS incident still active!!",
       "message": "incident {incident_id} has been active for {duration_text}!! pls check on them"
     },
     "sos_escalation": {
@@ -7716,8 +7716,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "an SOS / Duress incident is still active after {duration_text}!! pls help"
     },
     "duress_escalation": {
-      "title": "duress escalation!! help pls",
-      "message": "a duress incident is still active after {duration_text}!! pls help"
+      "title": "SOS escalation!! help pls",
+      "message": "an SOS / Duress incident is still active after {duration_text}!! pls help"
     },
     "alarm_action_silence_accepted": {
       "title": "shhh siren is quiet now",
@@ -7782,7 +7782,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Duress trouble afoot",
+      "title": "SOS emergency afoot",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -7926,11 +7926,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Trouble {incident_id} has been afoot for {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Duress trouble still afoot",
+      "title": "SOS trouble still afoot",
       "message": "Trouble {incident_id} has been afoot for {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Duress trouble still afoot",
+      "title": "SOS trouble still afoot",
       "message": "Trouble {incident_id} has been afoot for {duration_text}."
     },
     "sos_escalation": {
@@ -7938,8 +7938,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "An SOS / Duress trouble is still afoot after {duration_text}."
     },
     "duress_escalation": {
-      "title": "Duress cries louder",
-      "message": "A duress trouble is still afoot after {duration_text}."
+      "title": "SOS cries louder",
+      "message": "An SOS / Duress trouble is still afoot after {duration_text}."
     },
     "alarm_action_silence_accepted": {
       "title": "Siren hushed",
@@ -8004,7 +8004,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Active, a duress incident is",
+      "title": "Active, an SOS emergency is",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -8148,11 +8148,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Active for {duration_text}, incident {incident_id} has been."
     },
     "duress_still_active_reminder": {
-      "title": "Active still, the duress incident is",
+      "title": "Active still, the SOS incident is",
       "message": "Active for {duration_text}, incident {incident_id} has been."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Active still, the duress incident is",
+      "title": "Active still, the SOS incident is",
       "message": "Active for {duration_text}, incident {incident_id} has been."
     },
     "sos_escalation": {
@@ -8160,8 +8160,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "After {duration_text}, still active an SOS / Duress incident is."
     },
     "duress_escalation": {
-      "title": "Escalating, the duress is",
-      "message": "After {duration_text}, still active a duress incident is."
+      "title": "Escalating, the SOS is",
+      "message": "After {duration_text}, still active an SOS / Duress incident is."
     },
     "alarm_action_silence_accepted": {
       "title": "Silenced, the siren is",
@@ -8226,7 +8226,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "A duress incident is afoot",
+      "title": "An SOS emergency is afoot",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -8370,11 +8370,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incident {incident_id} hath been afoot for {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "The duress incident is not yet ended; the peril remaineth",
+      "title": "The SOS incident is not yet ended; the peril remaineth",
       "message": "Incident {incident_id} hath been afoot for {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "The duress incident is not yet ended; the peril remaineth",
+      "title": "The SOS incident is not yet ended; the peril remaineth",
       "message": "Incident {incident_id} hath been afoot for {duration_text}."
     },
     "sos_escalation": {
@@ -8382,8 +8382,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "An SOS / Duress incident is yet afoot after {duration_text}."
     },
     "duress_escalation": {
-      "title": "The duress cry groweth louder",
-      "message": "A duress incident is yet afoot after {duration_text}."
+      "title": "The SOS cry groweth louder",
+      "message": "An SOS / Duress incident is yet afoot after {duration_text}."
     },
     "alarm_action_silence_accepted": {
       "title": "The siren is hushed",
@@ -8448,7 +8448,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Duress incident afoot",
+      "title": "SOS mayday! Emergency active",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -8592,11 +8592,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incident {incident_id} be active fer {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Duress incident still afoot",
+      "title": "SOS incident still afoot",
       "message": "Incident {incident_id} be active fer {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Duress incident still afoot",
+      "title": "SOS incident still afoot",
       "message": "Incident {incident_id} be active fer {duration_text}."
     },
     "sos_escalation": {
@@ -8604,8 +8604,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "An SOS / Duress incident be still active after {duration_text}."
     },
     "duress_escalation": {
-      "title": "Duress escalation",
-      "message": "A duress incident be still active after {duration_text}."
+      "title": "SOS escalation",
+      "message": "An SOS / Duress incident be still active after {duration_text}."
     },
     "alarm_action_silence_accepted": {
       "title": "Siren hushed",
@@ -8670,7 +8670,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Duress trouble on",
+      "title": "SOS help yell on",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -8814,11 +8814,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Trouble {incident_id} on for {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Duress trouble still on",
+      "title": "SOS trouble still on",
       "message": "Trouble {incident_id} on for {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Duress trouble still on",
+      "title": "SOS trouble still on",
       "message": "Trouble {incident_id} on for {duration_text}."
     },
     "sos_escalation": {
@@ -8826,8 +8826,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "SOS / Duress trouble still on after {duration_text}."
     },
     "duress_escalation": {
-      "title": "Duress yell louder",
-      "message": "Duress trouble still on after {duration_text}."
+      "title": "SOS yell louder",
+      "message": "SOS / Duress trouble still on after {duration_text}."
     },
     "alarm_action_silence_accepted": {
       "title": "Siren hushed",
@@ -8892,7 +8892,7 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "{trigger} • {source_label}"
     },
     "duress_incident_created_actionable": {
-      "title": "Uressday incidentway activeway",
+      "title": "SOS emergencyway activeway",
       "message": "{trigger} • {source_label}"
     },
     "notification_action_result": {
@@ -9036,11 +9036,11 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "Incidentway {incident_id} ashay eenbay activeway orfay {duration_text}."
     },
     "duress_still_active_reminder": {
-      "title": "Uressday incidentway illstay activeway",
+      "title": "SOS incidentway illstay activeway",
       "message": "Incidentway {incident_id} ashay eenbay activeway orfay {duration_text}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Uressday incidentway illstay activeway",
+      "title": "SOS incidentway illstay activeway",
       "message": "Incidentway {incident_id} ashay eenbay activeway orfay {duration_text}."
     },
     "sos_escalation": {
@@ -9048,8 +9048,8 @@ _NOTIFICATION_MESSAGE_OVERRIDES = {
       "message": "An SOS / Duress incidentway is illstay activeway afterway {duration_text}."
     },
     "duress_escalation": {
-      "title": "Uressday escalationway",
-      "message": "A uressday incidentway is illstay activeway afterway {duration_text}."
+      "title": "SOS escalationway",
+      "message": "An SOS / Duress incidentway is illstay activeway afterway {duration_text}."
     },
     "alarm_action_silence_accepted": {
       "title": "Irensay ilencedsay",

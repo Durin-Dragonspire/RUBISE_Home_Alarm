@@ -123,7 +123,9 @@ export default {
       "help": "Yardım",
       "enabledLabel": "Etkin",
       "disabledLabel": "Devre dışı",
-      "typeToConfirm": "Onaylamak için ifadeyi yazın"
+      "typeToConfirm": "Onaylamak için ifadeyi yazın",
+      "ok": "Tamam",
+      "hide": "Gizle"
     },
     "errors": {
       "unexpected": "Beklenmeyen bir hata oluştu",
@@ -145,7 +147,16 @@ export default {
       "transitionRecovered": {
         "title": "Alarm geçişi kurtarıldı",
         "message": "Önceki kurma işlemi tamamlanmadı ve alarm Devre dışı durumuna döndürüldü."
-      }
+      },
+      "adminPinNotEntered": "Kaydedilmedi. Bu değişiklik için yönetici PIN'i gerekir.",
+      "adminPinWrong": "Kaydedilmedi. Bu yönetici PIN'i yanlış.",
+      "door_side_unknown": "RUBISE kapıyı net duyamadı. Kapıyı bir kez açın veya kapatın, sonra yeniden yanıtlayın.",
+      "integrated_rf_bridge_disabled": "RF Bridge kapalı. RF Bridge ayarlarından açın.",
+      "notifications_disabled": "Bildirimler kapalı. Bildirimler bölümünden açın.",
+      "notification_device_disabled": "Bu cihaz henüz RUBISE uyarılarını almıyor. Önce etkinleştirin.",
+      "no_enabled_notification_targets": "Henüz hiçbir cihaz bildirimler için etkinleştirilmedi.",
+      "pin_already_in_use": "Bu PIN zaten kullanılıyor. Başka bir PIN seçin.",
+      "invalid_pin_format": "PIN 4 ila 10 rakamdan oluşur."
     },
     "overview": {
       "currentState": "Geçerli durum",
@@ -622,6 +633,14 @@ export default {
             "title_one": "Kullanılamayan kamera algılama girişi: {{count}}",
             "impact": "Etkilenen kamera alarm veya uyarı kanalları yeni algılamaları bildiremez.",
             "description": "Yapılandırılmış bir kamera algılama varlığı Home Assistant'ta eksik veya kullanılamıyor."
+          },
+          "noProtectingSensors": {
+            "title": "Hiçbir sensör evinizi korumuyor",
+            "description": "Sensörleriniz var, ancak etkin hiçbir kurma modu onları kullanmıyor.",
+            "impact": "Bir mod, içinde sensör olan bir bölgeyi izleyene kadar alarmı kurmak hiçbir şey algılamaz."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Haber verecek kimsesi olmayan uyarı kuralı sayısı: {{count}}."
           }
         },
         "details": "Ayrıntılar ({{count}})",
@@ -702,7 +721,8 @@ export default {
         "credentialUpdateFailed": "Kimlik bilgisi güncellenemedi",
         "credentialRemoveFailed": "Kimlik bilgisi kaldırılamadı",
         "credentialCancelFailed": "Kayıt iptal edilemedi",
-        "fingerprint_slot_in_use": "Bu yuvayı artık başka bir parmak izi kullanıyor. Bunu silin ve parmağı yeniden kaydedin."
+        "fingerprint_slot_in_use": "Bu yuvayı artık başka bir parmak izi kullanıyor. Bunu silin ve parmağı yeniden kaydedin.",
+        "enrollment_active": "Başka bir kayıt hâlâ sürüyor. Önce onu iptal edin ya da bitmesini bekleyin."
       },
       "lockout": {
         "enable": "Kilitlemeyi etkinleştir",
@@ -888,7 +908,9 @@ export default {
           "sensor_error": "Parmak izi sensörü kayıt işlemini reddetti. Bağlantısını denetleyip tekrar deneyin.",
           "image_too_messy": "Parmak izi görüntüsü çok belirsizdi. Sensörü temizleyin, parmağı yeniden konumlandırın ve tekrar deneyin.",
           "invalid_slot": "Modül seçilen parmak izi yuvasını reddetti. Kayıtlı yuva envanterini yenileyin ve tekrar deneyin.",
-          "scans_do_not_match": "İki parmak izi taraması eşleşmedi. Hiçbir şey kaydedilmedi; aynı parmakla tekrar deneyin ve taramalar arasında yeniden konumlandırın."
+          "scans_do_not_match": "İki parmak izi taraması eşleşmedi. Hiçbir şey kaydedilmedi; aynı parmakla tekrar deneyin ve taramalar arasında yeniden konumlandırın.",
+          "wrong_reader_named": "Bu tarama {{reader}} okuyucusundan geldi. Seçilen okuyucuda tarayın ya da iptal edip {{reader}} okuyucusunu seçin.",
+          "wrong_reader_disabled": "Bu tarama, kapalı olan {{reader}} okuyucusundan geldi. İptal edin, Okuyucu bağlamaları bölümünde {{reader}} okuyucusunu etkinleştirin ve yeniden kaydederken onu seçin."
         },
         "tagVerified": "Etiket doğrulandı - eşleşen 2 taramanın 2'si yakalandı.",
         "waitingForConfirmation": "Yönetici onayı bekleniyor.",
@@ -1249,7 +1271,9 @@ export default {
         "safeguardTurnOn": "Hane güvenlik önlemini aç",
         "safeguardTurnOff": "Hane güvenlik önlemini kapat",
         "safeguardOffWarning": "Güvenlik önlemi kapalıyken herkesi Yok olarak işaretlemek, alarm çalarsa kimseye haber verilmemesi demektir."
-      }
+      },
+      "pinRule": "PIN 4 ila 10 rakamdan oluşur.",
+      "guestCannotDisarm": "Misafir alarmı kurabilir ama devre dışı bırakamaz. Alarm kuruluyken içeri girmesi gerekiyorsa Kullanıcı rolünü seçin."
     },
     "modes": {
       "title": "Modlar",
@@ -1501,7 +1525,7 @@ export default {
       "subtitle": "Alarm sensörlerini net koruma alanlarında düzenleyin ve her bölgenin kurulu modlara nasıl katıldığını gözden geçirin.",
       "membershipWarning": "Üyeliği değiştirmek, bu bölgeyi kullanan {{count}} etkin modu etkiler. Kaydettikten sonra korumalarını gözden geçirin.",
       "membershipWarning_one": "Üyeliği değiştirmek, bu bölgeyi kullanan {{count}} etkin modu etkiler. Kaydettikten sonra korumalarını gözden geçirin.",
-      "unassignedWarning": "Bu sensörler normal bir bölge üzerinden korunmuyor. Kurulu bir moda güvenmeden önce bunları atayın.",
+      "unassignedWarning": "Bu sensörlerin bölgesi yok, bu yüzden her kurma modunda sayılırlar. Her biri için bir bölge seçin.",
       "overlapReview": {
         "back": "Geri",
         "memberships": "Bölgeler: {{zones}}",
@@ -1513,7 +1537,15 @@ export default {
         "body": "Bu sensörler zaten başka bir normal bölgeye ait. Kaydetmeden önce paylaşılan korumayı gözden geçirin.",
         "warning": "Paylaşılan bir sensör içeren herhangi bir bölgeyi etkinleştirmek o fiziksel sensörü korur. Bir olay yalnızca bir kez değerlendirilir."
       },
-      "alsoBelongsTo": "Şuralara da ait: {{zones}}"
+      "alsoBelongsTo": "Şuralara da ait: {{zones}}",
+      "chooseZone": "Bölge seçin",
+      "elsewhere": {
+        "updated": "Bu bölge az önce başka bir yerde değiştirildi. Bu değişiklikler artık burada da gösteriliyor.",
+        "conflict": "Bu da başka bir yerde değiştirildi: {{changes}}. Kaydederseniz sizin sürümünüz kalır.",
+        "deleted": "Bu bölge başka bir yerde silindi. Devam etmek için bu pencereyi kapatın."
+      },
+      "alertOnlyMember": "Şu anda yalnızca uyarı: bildirim gönderir ama alarmı çaldırmaz. Bu bölgeye taşımak için işaretleyin.",
+      "zoneNameTaken": "\"{{name}}\" adlı bir bölge zaten var. Başka bir ad seçin."
     },
     "sensorTypes": {
       "door": "Kapı",
@@ -1676,7 +1708,8 @@ export default {
         "presetHealth": "Rehberli kurulum tarafından da ayarlanır: {{fields}}.",
         "supervisionHoursHelp": "Bu süre boyunca hiçbir şey gelmezse sensörü sessiz olarak işaretleyip bildirim gönderir. 0 veya boş bırakmak kapatır.",
         "autoClearSecondsHelp": "Yalnızca tetiklendiğinde bildirim yapan sensörler için: bu süre sonunda normale döner. Sensör kendi normale dönme değerini bildiriyorsa yok sayılır.",
-        "retriggerSecondsHelp": "Bu aralık içinde aynı etkin mesajın tekrarları tek olay sayılır. Kodunu birkaç kez gönderen RF sensörleri için yararlıdır."
+        "retriggerSecondsHelp": "Bu aralık içinde aynı etkin mesajın tekrarları tek olay sayılır. Kodunu birkaç kez gönderen RF sensörleri için yararlıdır.",
+        "entityMissing": "Home Assistant'ta {{entity}} adlı bir varlık yok. Yazımı kontrol edin. Bu varlık var olana kadar bu sensör hiçbir şeyi korumaz."
       },
       "dialogs": {
         "injectEvent": "Olay enjekte et",
@@ -2572,7 +2605,7 @@ export default {
           "enabled": "Etkin kurallar",
           "user_disabled": "Kullanıcı tarafından devre dışı bırakıldı",
           "needs_attention": "Dikkat gerekiyor / elle onarım",
-          "temporarily_suspended": "Kaldırılan cihazlar nedeniyle geçici olarak askıya alındı"
+          "temporarily_suspended": "Geçici olarak askıya alındı"
         },
         "badges": {
           "needsAttention": "Dikkat gerekiyor",
@@ -2585,8 +2618,9 @@ export default {
           "enabled": "Bu kuralların çalışması amaçlanıyor ve kaldırılmış cihaz bağımlılığı engeli yok.",
           "user_disabled": "Bu kurallar bir yönetici tarafından devre dışı bırakıldı ve asla otomatik olarak etkinleştirilmez.",
           "needs_attention": "Kurtarma artık güvenli veya mümkün değil. Kuralı etkinleştirmeden önce geçerli bir yedek hedefi gözden geçirip kaydedin.",
-          "temporarily_suspended": "Etkin olması amaçlanan bu kurallar şu anda etkin bir bildirim hedefini çözümleyemiyor. Kaldırılmış bir cihazı geri yükleyip etkinleştirin veya hedefleri düzenleyin."
-        }
+          "temporarily_suspended": "Bu kurallar açık ancak şu anda hiçbir şey gönderemiyor. Her birinde neyi beklediği yazar."
+        },
+        "noPhone": "Kimseye haber verilmez. Cihazlar bölümünde bir telefonu açın veya kuralı düzenleyip kime haber verileceğini seçin."
       },
       "alertSentCount": "Test uyarısını kabul eden hedef sayısı: {{count}}.",
       "alertSentCount_one": "Test uyarısını kabul eden hedef sayısı: {{count}}.",
@@ -2711,7 +2745,8 @@ export default {
           "addManualAlarmSensor": "Elle alarm sensörü ekle",
           "manageInMqttManager": "MQTT Yöneticisi'nde yönet",
           "manageInRfBridge": "RF Bridge'de yönet"
-        }
+        },
+        "typesHelp": "Bu türler ne anlama geliyor?"
       },
       "eventSources": {
         "title": "Olay Kaynakları",
@@ -5015,7 +5050,7 @@ export default {
       },
       "pushServices": {
         "title": "Push hizmetleri",
-        "description": "RUBISE Home Assistant'a bağlı olmadığında bulut uyarılarının telefonlara nasıl ulaştığı. Her telefon Ayarlar > Teslimat altında seçim yapar. Uyarılar, hangi hizmet taşırsa taşısın uçtan uca şifrelidir.",
+        "description": "RUBISE Home Assistant'a bağlı olmadığında bulut uyarılarının telefonlara nasıl ulaştığı. Her telefon Ayarlar > Gelişmiş > Teslimat hazırlığı > Push hizmeti altında seçim yapar. Uyarılar, hangi hizmet taşırsa taşısın uçtan uca şifrelidir.",
         "saved": "Kaydedildi. Telefonlar artık bu evin Firebase projesini seçebilir.",
         "removed": "Kaldırıldı. Bunu kullanan telefonlar, başka bir hizmet seçene kadar Yalnızca yerel'e geri döner.",
         "updated": "Güncellendi.",
@@ -5048,6 +5083,8 @@ export default {
           "projectMismatch": "İki dosya farklı Firebase projelerine ait.",
           "keyInvalid": "Bu bir Firebase hizmet hesabı anahtar dosyası değil.",
           "clientInvalid": "Bu google-services.json dosyasında eu.rubise.homealarm için Android uygulaması yok.",
+          "keyRefused": "Google bu anahtarı reddetti. Hâlâ etkin olduğunu ve Firebase Cloud Messaging ile gönderebildiğini kontrol edin.",
+          "googleUnreachable": "Google bu anahtarı denetleyemedi, bu yüzden hiçbir şey değiştirilmedi. Home Assistant'ın internet bağlantısını kontrol edip yeniden deneyin.",
           "failed": "Push hizmetleri değiştirilemedi. Yeniden deneyin.",
           "filesRequired": "Her iki dosyayı da seçin.",
           "fileTooLarge": "Bu dosyalar asla 64 KB'tan büyük değildir.",
@@ -5194,7 +5231,7 @@ export default {
         },
         "noWarnings": "RF Bridge sensör uyarısı yok.",
         "warningGroups": {
-          "mappingPending": "Eşleme beklemede",
+          "mappingPending": "Açık/kapalı henüz bilinmiyor",
           "modeBlocked": "Mod engelledi",
           "suppressed": "Bastırıldı",
           "needsReview": "İnceleme gerekli",
@@ -5350,9 +5387,9 @@ export default {
         "mappingSource": "Eşleme kaynağı",
         "transitions": "Geçişler",
         "longIdleResolutions": "Uzun boşta çözümleri",
-        "bucketA": "A kovası",
+        "bucketA": "Sinyal A",
         "bucketAHelp": "Geçerli durum kovası A",
-        "bucketB": "B kovası",
+        "bucketB": "Sinyal B",
         "bucketBHelp": "Geçerli durum kovası B",
         "seedBucketA": "A kovası tohumları",
         "seedBucketAHelp": "İlk A tarafı eşleştirme tohumları",
@@ -5437,7 +5474,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Eşleme beklemede",
+          "label": "Açık/kapalı henüz bilinmiyor",
           "description": "Bu sensörün RF etkinliğini RUBISE tam olarak sınıflandırmadan önce hâlâ incelenmesi gerekiyor.",
           "effect": "Sensör tanınıyor olabilir, ancak bazı davranışlara henüz güvenilmeyebilir.",
           "recommendedAction": "Sensörleri açın ve sensör eşlemesini inceleyin."
@@ -5508,7 +5545,7 @@ export default {
       },
       "warningFilters": {
         "override": "Geçersiz kılma",
-        "mapping_pending": "Eşleme beklemede",
+        "mapping_pending": "Açık/kapalı henüz bilinmiyor",
         "suppressed": "Bastırıldı",
         "mode_blocked": "Mod engelledi",
         "unresolved": "Çözülmemiş",
@@ -5672,7 +5709,20 @@ export default {
           "saveAsRemoteAnyway": "Yine de kumanda/düğme olarak kaydet"
         },
         "lastPendingConfirmation": "Son eşleştirme onaylanmaya hazır: {{reason}}",
-        "sharedCodesWarning": "Başka bir sensör tarafından da kullanılıyor: {{codes}}. Bu kodlar bu sensörü asla tetiklemez."
+        "sharedCodesWarning": "Başka bir sensör tarafından da kullanılıyor: {{codes}}. Bu kodlar bu sensörü asla tetiklemez.",
+        "openSettings": "RF ayarlarını aç",
+        "signalsHeard": "Duyulan sinyal: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE hiç sinyal duymadı. RF modülünün çevrimiçi olduğunu kontrol edin, sensörü yaklaştırın ve yeniden deneyin.",
+          "tooFew": "RUBISE yeterince net sinyal duymadı. Sensörü birkaç saniye arayla 3 veya 4 kez tetikleyin ve yeniden deneyin."
+        },
+        "doorNow": {
+          "question": "Kapı şu anda açık mı, kapalı mı?",
+          "help": "Böylece RUBISE hangi sinyalin açık anlamına geldiğini bilir ve kapının kapanması asla açılma gibi görünmez.",
+          "notSure": "Emin değilim",
+          "savedOpen": "Kaydedildi: kapı açık.",
+          "savedClosed": "Kaydedildi: kapı kapalı."
+        }
       },
       "actions": {
         "startPairing": "Eşleştirmeyi başlat",
@@ -5884,7 +5934,7 @@ export default {
           "diagnostics": {
             "title": "Tanılama ve uyarılar",
             "points": {
-              "1": "Eşleme beklemede ve tetikleme çapası yok, eksik öğrenmeyi gösterir.",
+              "1": "\"Açık/kapalı henüz bilinmiyor\" ve tetikleme çapası yok, eksik öğrenmeyi gösterir.",
               "2": "Mod engelledi, tanımanın başarılı olduğu ama alarm ilkesinin tetiklemeyi engellediği anlamına gelir.",
               "3": "Bastırıldı genellikle yinelenen patlamayı veya tetiklemeyen eşlik eden trafiği gösterir.",
               "4": "İnceleme gerekli, anomali ve kod kanıtı bilinçli insan yorumu gerektirir.",
@@ -5909,7 +5959,7 @@ export default {
             "summary": "Kapı durumu güvenilir yön kanıtı gerektirir.",
             "points": {
               "1": "Eşleştirme sırasında bilinçli açma ve kapama döngüleri kullanın ve diğer RF cihazlarını hareket ettirmekten kaçının.",
-              "2": "Eşleme beklemede, sahipliğin var olduğu ama yön anlamının hâlâ belirsiz olduğu anlamına gelir.",
+              "2": "\"Açık/kapalı henüz bilinmiyor\", RUBISE'ın sensörü tanıdığı ama hangi sinyalin açık anlamına geldiğini bilmediği anlamına gelir.",
               "3": "Tek bir gözlemden durum eşlemesini elle zorlamayın.",
               "4": "Açık/kapalı geçmişine güvenmeden önce her iki geçişi canlı etkinlikte test edin."
             },
@@ -6919,7 +6969,87 @@ export default {
         "visualGuideDisplayBusSensor": "Ekran bus'ı ve oluşturucuda şu anda atanmış sensör LED çıkışları için görsel kılavuz.",
         "visualGuideEsp32RelayBoard": "ESP32 röle kartı ve RF alıcı kablolaması için görsel kılavuz.",
         "wakeDisplayShowState": "Ekranı uyandır / durumu göster",
+        "wiringBoardPins": "Kartınızdaki pinler",
+        "wiringBoardPinsHelp": "Kartınızın iki kenarındaki pinleri sayın ve burada aynı sayıyı seçin.",
+        "wiringBuiltInScreen": "Karta yerleşik, bağlanacak bir şey yok.",
+        "wiringChoiceCaution": "{{net}}, ESP32'nin kendisi de kullanıyor",
+        "wiringChoiceSwap": "{{net}}, {{pin}} ile yer değiştir",
+        "wiringChoosePin": "Pin seçin",
+        "wiringClear": "İşaretleri temizle",
+        "wiringFit": "Pencereye sığdır",
+        "wiringFixAll": "Tümünü düzelt",
+        "wiringFixMove": "Şuraya taşı: {{pins}}",
+        "wiringFixScreen": "Bu pinleri kullan",
+        "wiringFixUse": "Kullan: {{pins}}",
+        "wiringGenericBoard": "RUBISE bu kartta pinlerin yerini bilmiyor, bu yüzden yalnızca kullanılanları listeliyor. Kartın üzerinde yazan adlara göre ilerleyin.",
+        "wiringIntro": "Bağlantıyı izlemek için bir telin, pinin veya parçanın üzerine gelin. Yaptığınız her bağlantıyı işaretleyin.",
+        "wiringIssueBoot": "ESP32 başlarken şu pinleri de kontrol eder: {{pins}}. Her şey bağlıyken kart başlamazsa bunlardan birini başka bir pine taşıyın.",
+        "wiringIssueBuiltIn": "Bu karttaki ekran sabit pinlere bağlıdır, bu yüzden ayarlar eşleşmelidir: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} birden fazla kez kullanılıyor: {{parts}}.",
+        "wiringIssueConsole": "USB bağlantısı da şu pinleri kullanır: {{pins}}. Bunlara bir şey bağlıyken USB ile yükleme başarısız olabilir.",
+        "wiringIssueFlash": "{{pin}} ESP32'nin kendi belleğine aittir ve kullanılamaz.",
+        "wiringIssueInputOnly": "{{pin}} yalnızca sinyal okuyabilir, bu yüzden şunu süremez: {{parts}}.",
+        "wiringIssueMissing": "{{pin}} için henüz pin seçilmedi.",
+        "wiringIssueNoPull": "{{pin}} için ESP32 içinde pull direnci yok, bu yüzden {{parts}} için elle bir tane eklemek gerekir.",
+        "wiringIssueNotOnBoard": "{{pin}} bu kartın pinleri arasında değil.",
+        "wiringIssueOctal": "Ek belleği olan kartlar (modül adı R8 veya R16 ile biter) bunun için şu pinleri kullanır: {{pins}}. Oraya bir şey bağlamadan önce kartınızı kontrol edin.",
+        "wiringMove": "{{pin}} şu anda {{net}} üzerinde. Taşımak için ışıklı bir pin seçin. Yeşil pinler boştur. Turuncu olanlar başka bir tel tarafından kullanılıyordur ve yer değiştirir ya da ESP32 üzerinde ikinci bir görevi vardır.",
+        "wiringMoveMissing": "{{pin}} için henüz pin seçilmedi. Işıklı pinlerden birini seçin.",
+        "wiringMoveNone": "Bu kartta {{pin}} için uygun başka pin yok.",
+        "wiringMoveTo": "Şuraya taşı",
+        "wiringNeedBaseResistor": "1 kΩ direnç, transistör için",
+        "wiringNeedBreadboard": "Breadboard veya lehimlenecek bir devre kartı",
+        "wiringNeedButton": "Basmalı düğme",
+        "wiringNeedBuzzer3": "Aktif buzzer, 3,3 V",
+        "wiringNeedBuzzer5": "Aktif buzzer, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "220–330 Ω direnç, LED'ler için",
+        "wiringNeedPullResistor": "10 kΩ direnç, dahili direnci olmayan pinler için",
+        "wiringNeedRgbAnode": "RGB LED, ortak anot",
+        "wiringNeedRgbCathode": "RGB LED, ortak katot",
+        "wiringNeedTransistor": "NPN transistör, örneğin BC547 veya 2N2222",
+        "wiringNeedUsb": "Yalnızca güç değil, veri de taşıyan USB kablosu",
+        "wiringNeedWires": "Jumper kablolar, birkaç tane fazla olsun",
+        "wiringNeeds": "Gerekenler",
+        "wiringNoFreePin": "Bunun için boş pin kalmadı. Bir parçayı kapatın veya daha çok pinli bir kart kullanın.",
+        "wiringNotConnected": "Bağlı değil",
+        "wiringPinCount": "{{count}} pin",
+        "wiringPlaceLeft": "Kartın sol kenarı, anten ucundan {{hole}}. pin",
+        "wiringPlaceLeftInner": "Sol taraf, iç sıra, anten ucundan {{hole}}. pin",
+        "wiringPlaceRight": "Kartın sağ kenarı, anten ucundan {{hole}}. pin",
+        "wiringPlaceRightInner": "Sağ taraf, iç sıra, anten ucundan {{hole}}. pin",
         "wiringPreview": "Kablolama önizlemesi",
+        "wiringPrint": "Yazdır",
+        "wiringPrintCheck": "Herhangi bir şey bağlamadan önce kontrol edin",
+        "wiringPrintPart": "Parça",
+        "wiringPrintPin": "Parçadaki pin",
+        "wiringPrintPlace": "Nerede bulunur",
+        "wiringPrintProblems": "Herhangi bir şey bağlamadan önce bu sorunları çözün",
+        "wiringPrintTarget": "Bağlanacağı yer",
+        "wiringPrintWires": "Bağlantılar",
+        "wiringProgress": "{{done}} / {{total}} bağlandı",
+        "wiringRail": "{{net}} hattı",
+        "wiringRailHint": "Besleme hattı, breadboard üzerindeki uzun bir sıra veya küçük bir klemenstir. Karttan gelen tek bir tel onu besler ve {{net}} gereken her parça ona bağlanır.",
+        "wiringRails": "Besleme hatları",
+        "wiringResistor": "Her renge seri 220–330 Ω direnç",
+        "wiringSave": "Resmi kaydet",
+        "wiringStepBack": "Geri",
+        "wiringStepCount": "Tel {{step}} / {{total}}",
+        "wiringStepDone": "Tamam, sonraki",
+        "wiringStepPower": "Telleri bağlarken kartın fişini takmayın.",
+        "wiringStepSkip": "Atla",
+        "wiringSteps": "Adım adım bağla",
+        "wiringStepsFinished": "Her şey bağlandı",
+        "wiringStepsFinishedHelp": "Kartı güce bağlamadan önce hiçbir 3V3 veya 5V telinin GND'ye değmediğini bir kez daha kontrol edin.",
+        "wiringStepsLeave": "Tümünü göster",
+        "wiringTick": "{{part}}: {{pin}}, {{target}} ucuna",
+        "wiringTransistor": "BC547 veya 2N2222 gibi bir NPN transistör kullanın. Bacak sırası (C, B, E) türe göre değişir, kendi transistörünüzü kontrol edin.",
+        "wiringUartCross": "TX ve RX, modül ile kart arasında çaprazlanır",
+        "wiringVoltageChoice": "Modülünüzü kontrol edin: bazıları 3,3 V, bazıları 5 V ister.",
+        "wiringWhichBoard": "Kartınız",
+        "wiringWhichBoardHelp": "Bu kimliğe sahip kartların birden fazla biçimi vardır. Sizinkine benzeyeni seçin.",
+        "wiringZoomIn": "Yakınlaştır",
+        "wiringZoomOut": "Uzaklaştır",
         "writePlainValuesYaml": "Düz değerleri YAML'a yaz",
         "writtenDirectlyMainYaml": "Doğrudan ana YAML'a yazılır.",
         "writtenDirectlyMainYamlMust": "Doğrudan ana YAML'a yazılır. En az 8 karakter olmalıdır.",
@@ -7823,7 +7953,8 @@ export default {
             "high": "Yüksek öncelik",
             "app_default": "Uygulama varsayılanı"
           }
-        }
+        },
+        "textFallback": "Kendi metni yoksa bu olay, \"{{event}}\" için yazdığınız metni kullanır."
       },
       "messageEvents": {
         "alarmTriggered": "Alarm tetiklendi",
@@ -9052,7 +9183,7 @@ export default {
           "sensors": "Her sensörü tetiklerken yönlendirmeli kurulum dinler.",
           "haMqtt": "Ayarlar → Cihazlar ve hizmetler'den MQTT entegrasyonunu ekleyin.",
           "broker": "Aracın çalıştığını ve MQTT entegrasyonunun oturum açabildiğini kontrol edin.",
-          "zones": "Bölgesi olmayan bir sensör, devre dışı bırakma süresi olmadan her kurma modunda sayılır."
+          "zones": "Bölgesi olmayan bir sensör her kurma modunda sayılır."
         },
         "description": "MQTT'siz bir durumdan evinizi koruyan sensörlere birkaç adım."
       }
@@ -9283,6 +9414,7 @@ export default {
           "label": "Kart teması",
           "description": "Genel Bakış alarm kartında kullanılan renk stilini seçin.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Mavi",
             "noir": "Noir",
@@ -9716,7 +9848,9 @@ export default {
           "acknowledgeThenClear": "Önce kabul et, ikinci girişte çöz"
         },
         "newIncidentControlPin": "Yeni SOS olay denetimi PIN'i",
-        "adminPinDialogHelp": "Bu acil durum PIN değişikliğini yetkilendirmek için mevcut bir yönetici PIN'i girin."
+        "adminPinDialogHelp": "Bu acil durum PIN değişikliğini yetkilendirmek için mevcut bir yönetici PIN'i girin.",
+        "defaultPinChanged": "Varsayılan PIN değiştirildi.",
+        "offWarning": "SOS / Zorlama kapalı, bu yüzden bu PIN'ler henüz bir işe yaramaz."
       },
       "notifications": {
         "title": "Bildirimler ve yükseltme",
@@ -10313,8 +10447,8 @@ export default {
           "camerasEmpty": "Henüz yönetilen kamera yok."
         },
         "sensorsGuide": {
-          "title": "Sensörler yönetilen kayıt defteridir",
-          "description": "Her alarm girişi sonunda yönetilen bir sensör olur. Farklı sekmeler bu sensörleri farklı yollarla oluşturur.",
+          "title": "Sensörlerinizi ekleyin",
+          "description": "Alarm yalnızca eklediğiniz sensörlere tepki verir. Sensörlerinizin nereden geldiğini seçin.",
           "pathsTitle": "Sensörler nereden gelir",
           "assignReminder": "Sensörler oluştuktan sonra bunları bölgelere atayın ve Evde Kur / Dışarıda Kur'un bu bölgeleri kapsadığını doğrulayın.",
           "paths": {
@@ -11274,7 +11408,7 @@ export default {
             "bullet3": "Sensör Uyarıları ve yalnızca uyarı kaynakları normal bölge tetikleme değerlendirmesinden ayrıdır.",
             "body2": "Bölge adları insanlar içindir; mevcut bir bölgeyi yeniden adlandırdığınızda RUBISE kararlı bir iç bölge anahtarını korur.",
             "bullet1": "Giriş, Çevre, İç Mekan veya bir kat ya da alan gibi koruma davranışıyla eşleşen bölgeler kullanın.",
-            "body": "Bir bölge, her modun grubu etkinleştirebilmesi ve tek bir zamanlama ilkesi uygulayabilmesi için yönetilen alarm sensörlerini gruplar. Bir sensör aynı anda yalnızca tek bir adlandırılmış bölgeye ait olabilir."
+            "body": "Bir bölge, her modun grubu etkinleştirebilmesi ve tek bir zamanlama ilkesi uygulayabilmesi için yönetilen alarm sensörlerini gruplar. Bir sensör birden fazla adlandırılmış bölgeye ait olabilir."
           },
           "troubleshooting": {
             "title": "Sorun giderme",
@@ -11288,14 +11422,14 @@ export default {
           "unassigned": {
             "title": "Atanmamış sensörler",
             "bullet1": "Her mod Atanmamış'ı bağımsız olarak koruyabilir veya yok sayabilir.",
-            "bullet2": "Adlandırılmış bir bölgeyi silmek, eski sensörlerini otomatik olarak Atanmamış'a taşır.",
+            "bullet2": "Adlandırılmış bir bölge silindiğinde, başka bölgesi olmayan sensörleri otomatik olarak Atanmamış'a taşınır.",
             "bullet3": "Yeni sensörler, onları bilinçli olarak adlandırılmış bir bölgeye yerleştirene kadar Atanmamış kalır.",
             "warning": "Atanmamış bir sensörün yok sayıldığını varsaymayın. Varsayılan mod ilkesi Atanmamış'ı koruyabilir.",
             "body": "Atanmamış, hiçbir adlandırılmış bölgeye ait olmayan yönetilen sensörlerin hesaplanan grubudur. Yeniden adlandırılabilen veya silinebilen kayıtlı bir bölge değildir."
           },
           "testing": {
             "title": "Bölge değişikliklerini güvenle test edin",
-            "bullet1": "Her bölgeyi genişletin ve her sensörün tam olarak bir kez göründüğünü doğrulayın.",
+            "bullet1": "Her bölgeyi genişletin ve beklediğiniz sensörleri içerdiğini doğrulayın.",
             "bullet3": "Etkin her modu açın ve etkin bölgeleri ile bölge başına gecikmeleri doğrulayın.",
             "bullet2": "Bir silme veya eksik düzenleme nedeniyle taşınan sensörler için Atanmamış listesini kontrol edin.",
             "bullet4": "Denetimli bir test modunu kurun ve değişen her bölge için temsili bir sensörü etkinleştirin.",
@@ -11304,18 +11438,18 @@ export default {
           },
           "membership": {
             "title": "Ekleme, yeniden adlandırma, taşıma ve silme",
-            "bullet3": "Silme, adlandırılmış bölgeyi kaldırır ve sensörlerini Atanmamış bırakır.",
+            "bullet3": "Silme, adlandırılmış bölgeyi kaldırır. Başka bölgesi olmayan sensörler Atanmamış olur.",
             "bullet1": "Yeniden adlandırma, mevcut iç bölge anahtarını ve sensör üyeliğini korur.",
             "bullet4": "Bir bölgeyi silmek sensörlerini veya etkinlik geçmişlerini silmez.",
             "bullet2": "Bir sensörü taşımak, gelecekteki olaylara hangi bölge ilkesinin ve bölge başına gecikmenin uygulanacağını değiştirir.",
             "warning": "Mevcut silme işlemi, kayıtlı her mod gecikmesi başvurusunu otomatik olarak yeniden yazmaz. Silmeden sonra etkilenen modları gözden geçirin ve kaydedin.",
-            "body": "Bir bölge eklemek veya düzenlemek seçili sensörleri üstlenir. Seçili bir sensör başka bir bölgeye aitse RUBISE onu eski bölgeden çıkarır; böylece bir sensör-bir bölge üyeliği korunur."
+            "body": "Bir bölge eklerken veya düzenlerken hangi sensörleri içereceğini belirlersiniz. Seçili sensörler, ait oldukları diğer adlandırılmış bölgelerde de kalır."
           },
           "modeImpact": {
             "title": "Bölge değişiklikleri modları nasıl etkiler",
             "bullet3": "Yeniden adlandırılan bir bölge, iç anahtarı değişmediği için ilkesini korur.",
             "bullet2": "Daha eski bir mod ayarı olmayan, yeni oluşturulmuş bir bölge etkin sayılır.",
-            "bullet4": "Silinen bir bölge Bölgeler arayüzünden kaybolur; sensörleri Atanmamış ilkesini izler.",
+            "bullet4": "Silinen bir bölge Bölgeler arayüzünden kaybolur; başka bölgesi olmayan sensörleri Atanmamış ilkesini izler.",
             "bullet1": "Başka bir bölgeye taşınan sensör, hemen hedef bölgenin mod ilkesini izler.",
             "example": "Örnek: bir iç mekan hareket sensörünü Giriş'e taşımak, Giriş'in gecikmeli bir geçersiz kılması varsa ona Dışarıda modunda bir giriş gecikmesi verebilir.",
             "body": "Modlar etkin bölge seçimlerini ve isteğe bağlı gecikmeleri kararlı bölge anahtarına göre saklar. Bu nedenle üyeliği değiştirmek, mod kartının kendisi değişmeden korumayı değiştirebilir."
@@ -12670,8 +12804,8 @@ export default {
         "suggested": "Önerilen",
         "notify": "Beni her zaman bilgilendir",
         "noAlarmType": "Düğmeler ve kumandalar asla alarmı çaldırmaz; bunları Tariflerde kullanın.",
-        "noneHelp": "Önerilmez: sensör, devre dışı bırakma süresi olmadan her kurma modunda sayılır.",
-        "noneWarning": "Bölge olmadan bu sensör, giriş gecikmesi olmadan her kurma modunda etkindir: {{summary}}.",
+        "noneHelp": "Önerilmez: sensör, her kurma modunda o modun kendi giriş gecikmesiyle sayılır.",
+        "noneWarning": "Bölge olmadan bu sensör her kurma modunda etkindir: {{summary}}.",
         "noTargets": "{{group}} grubunda henüz kimse yok, bu yüzden bildirimler hiçbir yere gitmez. Bildirimler'de bir telefon ekleyin.",
         "notifyHelp": "Asla alarmı çaldırmaz. Kurulu olsun veya olmasın tetiklendiğinde {{group}} grubuna bildirim gönderir.",
         "introHazard": "Duman, sızıntı ve CO sensörleri genellikle hırsız alarmını çalmak yerine sizi her zaman bilgilendirir.",
@@ -12682,7 +12816,9 @@ export default {
       "off": "Kapalı",
       "instant": "Anında",
       "delay": "Devre dışı bırakmak için {{seconds}} sn",
-      "unassignedWarning": "Bölge yok: devre dışı bırakma süresi olmadan her kurma modunda etkin. Bölgeler'de bir bölge seçin."
+      "unassignedWarning": "Bölge yok: her kurma modunda, o modun kendi gecikmesiyle etkin. Bölgeler'de bir bölge seçin.",
+      "autoZone": "RUBISE, ilk kez bildirim yaptığında {{sensor}} sensörünü {{zone}} bölgesine ekledi.",
+      "changeZone": "Bölgeyi değiştir"
     }
   },
   "history": {
@@ -13262,8 +13398,8 @@ export default {
       "message": "Bir SOS / Zorlama olayı {{duration_text}} sonra hâlâ etkin."
     },
     "duress_escalation": {
-      "title": "Zorlama yükseltmesi",
-      "message": "Bir zorlama olayı {{duration_text}} sonra hâlâ etkin."
+      "title": "SOS yükseltmesi",
+      "message": "Bir SOS / Zorlama olayı {{duration_text}} sonra hâlâ etkin."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm Tetiklendi",
@@ -13274,7 +13410,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Zorlama olayı etkin",
+      "title": "SOS acil durumu etkin",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13330,11 +13466,11 @@ export default {
       "message": "{{incident_id}} olayı {{duration_text}} süredir etkin."
     },
     "duress_still_active_reminder": {
-      "title": "Zorlama olayı hâlâ etkin",
+      "title": "SOS olayı hâlâ etkin",
       "message": "{{incident_id}} olayı {{duration_text}} süredir etkin."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Zorlama olayı hâlâ etkin",
+      "title": "SOS olayı hâlâ etkin",
       "message": "{{incident_id}} olayı {{duration_text}} süredir etkin."
     },
     "entry_delay_started": {

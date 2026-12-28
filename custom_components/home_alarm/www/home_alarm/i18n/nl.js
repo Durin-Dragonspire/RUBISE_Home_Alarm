@@ -123,7 +123,9 @@ export default {
       "help": "Help",
       "enabledLabel": "Ingeschakeld",
       "disabledLabel": "Uitgeschakeld",
-      "typeToConfirm": "Typ de zin om te bevestigen"
+      "typeToConfirm": "Typ de zin om te bevestigen",
+      "ok": "OK",
+      "hide": "Verbergen"
     },
     "errors": {
       "unexpected": "Er is een onverwachte fout opgetreden",
@@ -145,7 +147,16 @@ export default {
       "transitionRecovered": {
         "title": "Alarmovergang hersteld",
         "message": "De vorige inschakelbewerking is niet voltooid en het alarm is teruggezet naar Uitgeschakeld."
-      }
+      },
+      "adminPinNotEntered": "Niet opgeslagen. Voor deze wijziging is een beheerderspincode nodig.",
+      "adminPinWrong": "Niet opgeslagen. Die beheerderspincode is onjuist.",
+      "door_side_unknown": "RUBISE heeft de deur niet duidelijk gehoord. Open of sluit de deur één keer en antwoord opnieuw.",
+      "integrated_rf_bridge_disabled": "RF Bridge staat uit. Zet hem aan in de RF Bridge-instellingen.",
+      "notifications_disabled": "Meldingen staan uit. Zet ze aan bij Meldingen.",
+      "notification_device_disabled": "Dit apparaat ontvangt nog geen RUBISE-meldingen. Schakel het eerst in.",
+      "no_enabled_notification_targets": "Er is nog geen apparaat ingeschakeld voor meldingen.",
+      "pin_already_in_use": "Deze pincode is al in gebruik. Kies een andere.",
+      "invalid_pin_format": "Een pincode heeft 4 tot 10 cijfers."
     },
     "overview": {
       "currentState": "Huidige status",
@@ -622,6 +633,14 @@ export default {
             "title_one": "{{count}} camera-detectie-invoer is niet beschikbaar",
             "impact": "Getroffen camera-alarm- of meldingskanalen kunnen geen nieuwe detecties melden.",
             "description": "Een geconfigureerde camera-detectie-entiteit ontbreekt of is niet beschikbaar in Home Assistant."
+          },
+          "noProtectingSensors": {
+            "title": "Geen enkele sensor beschermt je huis",
+            "description": "Je hebt sensoren, maar geen enkele ingeschakelde inschakelmodus gebruikt ze.",
+            "impact": "Inschakelen detecteert niets zolang geen modus een zone met sensoren bewaakt."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Meldingsregels zonder ontvanger: {{count}}."
           }
         },
         "noConfigured": "Geen geconfigureerde systemen",
@@ -702,7 +721,8 @@ export default {
         "credentialUpdateFailed": "Toegangsmiddel bijwerken mislukt",
         "credentialRemoveFailed": "Toegangsmiddel verwijderen mislukt",
         "credentialCancelFailed": "Registratie annuleren mislukt",
-        "fingerprint_slot_in_use": "Een andere vingerafdruk gebruikt nu dit slot. Verwijder deze en registreer de vinger opnieuw."
+        "fingerprint_slot_in_use": "Een andere vingerafdruk gebruikt nu dit slot. Verwijder deze en registreer de vinger opnieuw.",
+        "enrollment_active": "Er loopt nog een andere registratie. Annuleer die eerst of wacht tot die klaar is."
       },
       "lockout": {
         "enable": "Blokkering inschakelen",
@@ -888,7 +908,9 @@ export default {
           "sensor_error": "De vingerafdruksensor heeft de registratie geweigerd. Controleer de verbinding en probeer het opnieuw.",
           "image_too_messy": "Het vingerafdrukbeeld was te onduidelijk. Maak de sensor schoon, leg de vinger anders neer en probeer het opnieuw.",
           "invalid_slot": "De module heeft het gekozen vingerafdrukslot geweigerd. Vernieuw de inventaris van opgeslagen sloten en probeer het opnieuw.",
-          "scans_do_not_match": "De twee vingerafdrukscans kwamen niet overeen. Er is niets geregistreerd; probeer het opnieuw met dezelfde vinger en leg hem tussen de scans anders neer."
+          "scans_do_not_match": "De twee vingerafdrukscans kwamen niet overeen. Er is niets geregistreerd; probeer het opnieuw met dezelfde vinger en leg hem tussen de scans anders neer.",
+          "wrong_reader_named": "Die scan kwam van {{reader}}. Scan op de gekozen lezer, of annuleer en kies {{reader}}.",
+          "wrong_reader_disabled": "Die scan kwam van {{reader}}, die uitgeschakeld is. Annuleer, schakel {{reader}} in onder Lezerkoppelingen en kies die lezer als je opnieuw registreert."
         },
         "tagVerified": "Tag geverifieerd - 2 van 2 overeenkomende scans vastgelegd.",
         "waitingForConfirmation": "Wachten op bevestiging door een beheerder.",
@@ -1249,7 +1271,9 @@ export default {
         "safeguardTurnOn": "Huishoudbeveiliging inschakelen",
         "safeguardTurnOff": "Huishoudbeveiliging uitschakelen",
         "safeguardOffWarning": "Als de huishoudbeveiliging uit staat, hoort niemand het als het alarm afgaat wanneer je iedereen als Afwezig markeert."
-      }
+      },
+      "pinRule": "Een pincode heeft 4 tot 10 cijfers.",
+      "guestCannotDisarm": "Een gast kan inschakelen, maar niet uitschakelen. Kies Gebruiker als die persoon binnen moet kunnen komen terwijl het alarm aanstaat."
     },
     "modes": {
       "title": "Modi",
@@ -1501,7 +1525,7 @@ export default {
       "subtitle": "Orden alarmsensoren in duidelijke beschermingsgebieden en bekijk hoe elke zone aan de ingeschakelde modi deelneemt.",
       "membershipWarning": "Het wijzigen van het lidmaatschap heeft gevolgen voor {{count}} ingeschakelde modi die deze zone gebruiken. Controleer hun bescherming na het opslaan.",
       "membershipWarning_one": "Het wijzigen van het lidmaatschap heeft gevolgen voor {{count}} ingeschakelde modus die deze zone gebruikt. Controleer de bescherming ervan na het opslaan.",
-      "unassignedWarning": "Deze sensoren worden niet via een gewone zone beschermd. Wijs ze toe voordat je op een ingeschakelde modus vertrouwt.",
+      "unassignedWarning": "Deze sensoren hebben geen zone en tellen daarom in elke inschakelmodus mee. Kies voor elke sensor een zone.",
       "overlapReview": {
         "back": "Terug",
         "delayConflictTitle": "Stem de zonevertragingen op elkaar af voordat je opslaat",
@@ -1513,7 +1537,15 @@ export default {
         "confirm": "Gedeeld lidmaatschap bevestigen",
         "title": "Gedeeld sensorlidmaatschap bevestigen"
       },
-      "alsoBelongsTo": "Hoort ook bij {{zones}}"
+      "alsoBelongsTo": "Hoort ook bij {{zones}}",
+      "chooseZone": "Kies een zone",
+      "elsewhere": {
+        "updated": "Deze zone is zojuist elders gewijzigd. Die wijzigingen zijn nu ook hier te zien.",
+        "conflict": "Dit is ook elders gewijzigd: {{changes}}. Bij opslaan blijft jouw versie behouden.",
+        "deleted": "Deze zone is elders verwijderd. Sluit dit venster om verder te gaan."
+      },
+      "alertOnlyMember": "Nu alleen melden: hij stuurt een melding, maar laat het alarm niet afgaan. Vink hem aan om hem naar deze zone te verplaatsen.",
+      "zoneNameTaken": "Er bestaat al een zone met de naam \"{{name}}\". Kies een andere naam."
     },
     "sensorTypes": {
       "door": "Deur",
@@ -1676,7 +1708,8 @@ export default {
         "presetHealth": "Ook ingesteld door de begeleide installatie: {{fields}}.",
         "supervisionHoursHelp": "Markeer de sensor als stil en geef een melding wanneer er zo lang niets binnenkomt. 0 of leeg schakelt dit uit.",
         "autoClearSecondsHelp": "Voor sensoren die alleen melden wanneer ze worden geactiveerd: ga na deze tijd terug naar in rust. Wordt genegeerd als de sensor zelf een waarde voor in rust meldt.",
-        "retriggerSecondsHelp": "Herhalingen van hetzelfde actieve bericht binnen dit venster tellen als één gebeurtenis. Handig voor RF-sensoren die hun code meerdere keren verzenden."
+        "retriggerSecondsHelp": "Herhalingen van hetzelfde actieve bericht binnen dit venster tellen als één gebeurtenis. Handig voor RF-sensoren die hun code meerdere keren verzenden.",
+        "entityMissing": "Home Assistant heeft geen entiteit met de naam {{entity}}. Controleer de spelling. Zolang die niet bestaat, beveiligt deze sensor niets."
       },
       "dialogs": {
         "injectEvent": "Gebeurtenis injecteren",
@@ -2572,7 +2605,7 @@ export default {
           "enabled": "Ingeschakelde regels",
           "user_disabled": "Uitgeschakeld door gebruiker",
           "needs_attention": "Aandacht nodig / handmatig herstel",
-          "temporarily_suspended": "Tijdelijk opgeschort door verwijderde apparaten"
+          "temporarily_suspended": "Tijdelijk opgeschort"
         },
         "badges": {
           "needsAttention": "Aandacht nodig",
@@ -2585,8 +2618,9 @@ export default {
           "enabled": "Deze regels zijn bedoeld om te draaien en hebben geen blokkade door een verwijderd apparaat.",
           "user_disabled": "Deze regels zijn door een beheerder uitgeschakeld en worden nooit automatisch ingeschakeld.",
           "needs_attention": "Herstel is niet meer veilig of mogelijk. Controleer en sla een geldige vervangende bestemming op voordat je de regel inschakelt.",
-          "temporarily_suspended": "Deze regels, die bedoeld zijn om ingeschakeld te zijn, kunnen op dit moment geen actieve meldingsbestemming vinden. Herstel en schakel een verwijderd apparaat in, of bewerk de bestemmingen."
-        }
+          "temporarily_suspended": "Deze regels staan aan, maar kunnen nu niets versturen. Bij elke regel staat waarop die wacht."
+        },
+        "noPhone": "Niemand zou bericht krijgen. Zet een telefoon aan bij Apparaten, of bewerk de regel en kies wie bericht krijgt."
       },
       "alertSentCount": "Testmelding geaccepteerd door {{count}} bestemming(en).",
       "alertSentCount_one": "Testmelding geaccepteerd door {{count}} bestemming.",
@@ -2711,7 +2745,8 @@ export default {
           "addManualAlarmSensor": "Handmatige alarmsensor toevoegen",
           "manageInMqttManager": "Beheren in MQTT Manager",
           "manageInRfBridge": "Beheren in RF Bridge"
-        }
+        },
+        "typesHelp": "Wat betekenen deze typen?"
       },
       "eventSources": {
         "title": "Gebeurtenisbronnen",
@@ -5015,7 +5050,7 @@ export default {
       },
       "pushServices": {
         "title": "Pushservices",
-        "description": "Hoe cloudmeldingen telefoons bereiken wanneer RUBISE niet met Home Assistant is verbonden. Elke telefoon kiest onder Instellingen > Verzending. Meldingen zijn end-to-end versleuteld, welke service ze ook vervoert.",
+        "description": "Hoe cloudmeldingen telefoons bereiken wanneer RUBISE niet met Home Assistant is verbonden. Elke telefoon kiest onder Instellingen > Geavanceerd > Gereedheid voor verzending > Pushdienst. Meldingen zijn end-to-end versleuteld, welke service ze ook vervoert.",
         "saved": "Opgeslagen. Telefoons kunnen nu het Firebase-project van dit huis kiezen.",
         "removed": "Verwijderd. Telefoons die het gebruiken, vallen terug op Alleen lokaal totdat ze een andere service kiezen.",
         "updated": "Bijgewerkt.",
@@ -5048,6 +5083,8 @@ export default {
           "projectMismatch": "De twee bestanden horen bij verschillende Firebase-projecten.",
           "keyInvalid": "Dat is geen sleutelbestand van een Firebase-serviceaccount.",
           "clientInvalid": "Die google-services.json heeft geen Android-app voor eu.rubise.homealarm.",
+          "keyRefused": "Google heeft deze sleutel geweigerd. Controleer of hij nog actief is en met Firebase Cloud Messaging mag verzenden.",
+          "googleUnreachable": "Google kon deze sleutel niet controleren, dus er is niets gewijzigd. Controleer de internetverbinding van Home Assistant en probeer het opnieuw.",
           "failed": "De pushservices konden niet worden gewijzigd. Probeer het opnieuw.",
           "filesRequired": "Kies beide bestanden.",
           "fileTooLarge": "Deze bestanden zijn nooit groter dan 64 KB.",
@@ -5194,7 +5231,7 @@ export default {
         },
         "noWarnings": "Geen waarschuwingen voor RF Bridge-sensoren.",
         "warningGroups": {
-          "mappingPending": "Toewijzing in afwachting",
+          "mappingPending": "Open/dicht nog niet bekend",
           "modeBlocked": "Modus geblokkeerd",
           "suppressed": "Onderdrukt",
           "needsReview": "Beoordeling nodig",
@@ -5350,9 +5387,9 @@ export default {
         "mappingSource": "Bron van de toewijzing",
         "transitions": "Overgangen",
         "longIdleResolutions": "Oplossingen na lange inactiviteit",
-        "bucketA": "Bucket A",
+        "bucketA": "Signaal A",
         "bucketAHelp": "Huidige statusbucket A",
-        "bucketB": "Bucket B",
+        "bucketB": "Signaal B",
         "bucketBHelp": "Huidige statusbucket B",
         "seedBucketA": "Startbucket A",
         "seedBucketAHelp": "Eerste koppelstartwaarden van kant A",
@@ -5437,7 +5474,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Toewijzing in afwachting",
+          "label": "Open/dicht nog niet bekend",
           "description": "Deze sensor moet nog worden bekeken voordat RUBISE de RF-activiteit volledig kan classificeren.",
           "effect": "De sensor wordt mogelijk herkend, maar sommig gedrag wordt mogelijk nog niet vertrouwd.",
           "recommendedAction": "Open Sensoren en bekijk de toewijzing van de sensor."
@@ -5508,7 +5545,7 @@ export default {
       },
       "warningFilters": {
         "override": "Overschrijving",
-        "mapping_pending": "Toewijzing in afwachting",
+        "mapping_pending": "Open/dicht nog niet bekend",
         "suppressed": "Onderdrukt",
         "mode_blocked": "Modus geblokkeerd",
         "unresolved": "Onopgelost",
@@ -5672,7 +5709,20 @@ export default {
           "saveAsRemoteAnyway": "Toch als afstandsbediening/knop opslaan"
         },
         "lastPendingConfirmation": "Het laatste koppelen is klaar om te bevestigen: {{reason}}",
-        "sharedCodesWarning": "Ook gebruikt door een andere sensor: {{codes}}. Deze codes activeren deze sensor nooit."
+        "sharedCodesWarning": "Ook gebruikt door een andere sensor: {{codes}}. Deze codes activeren deze sensor nooit.",
+        "openSettings": "RF-instellingen openen",
+        "signalsHeard": "Signalen gehoord: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE heeft geen signaal gehoord. Controleer of de RF-module online is, breng de sensor dichterbij en probeer het opnieuw.",
+          "tooFew": "RUBISE heeft niet genoeg duidelijke signalen gehoord. Activeer de sensor 3 of 4 keer met een paar seconden ertussen en probeer het opnieuw."
+        },
+        "doorNow": {
+          "question": "Is de deur nu open of dicht?",
+          "help": "Zo weet RUBISE welk signaal open betekent en lijkt het sluiten van de deur nooit op openen.",
+          "notSure": "Weet ik niet",
+          "savedOpen": "Opgeslagen: de deur is open.",
+          "savedClosed": "Opgeslagen: de deur is dicht."
+        }
       },
       "actions": {
         "startPairing": "Koppelen starten",
@@ -5884,7 +5934,7 @@ export default {
           "diagnostics": {
             "title": "Diagnostiek en waarschuwingen",
             "points": {
-              "1": "Toewijzing in afwachting en geen triggeranker wijzen op onvolledig leren.",
+              "1": "\"Open/dicht nog niet bekend\" en geen triggeranker wijzen op onvolledig leren.",
               "2": "Modus geblokkeerd betekent dat de herkenning slaagde maar het alarmbeleid een trigger verhinderde.",
               "3": "Onderdrukt wijst meestal op een dubbele burst of begeleidend verkeer dat niet activeert.",
               "4": "Beoordeling nodig, anomalie en codebewijs vereisen bewuste menselijke interpretatie.",
@@ -5909,7 +5959,7 @@ export default {
             "summary": "De deurstatus vereist betrouwbaar richtingsbewijs.",
             "points": {
               "1": "Gebruik bewuste cycli van openen en sluiten tijdens het koppelen en vermijd het bewegen van andere RF-apparaten.",
-              "2": "Toewijzing in afwachting betekent dat het eigendom bestaat maar de richtingsbetekenis nog onzeker is.",
+              "2": "\"Open/dicht nog niet bekend\" betekent dat RUBISE de sensor herkent, maar niet weet welk signaal open betekent.",
               "3": "Forceer een statustoewijzing niet handmatig op basis van één waarneming.",
               "4": "Test beide overgangen in de live activiteit voordat je op de open/dicht-geschiedenis vertrouwt."
             },
@@ -6919,7 +6969,87 @@ export default {
         "visualGuideDisplayBusSensor": "Visuele gids voor de displaybus en de led-uitgangen van sensoren die nu in de generator zijn toegewezen.",
         "visualGuideEsp32RelayBoard": "Visuele gids voor het ESP32-relaisboard en de bedrading van de RF-ontvanger.",
         "wakeDisplayShowState": "Display wekken / status tonen",
+        "wiringBoardPins": "Pinnen op je board",
+        "wiringBoardPinsHelp": "Tel de pinnen langs beide randen van je board en kies hier hetzelfde aantal.",
+        "wiringBuiltInScreen": "Ingebouwd in het board, niets aan te sluiten.",
+        "wiringChoiceCaution": "{{net}}, ook gebruikt door de ESP32 zelf",
+        "wiringChoiceSwap": "{{net}}, wisselen met {{pin}}",
+        "wiringChoosePin": "Kies een pin",
+        "wiringClear": "Vinkjes wissen",
+        "wiringFit": "Passend in venster",
+        "wiringFixAll": "Alles oplossen",
+        "wiringFixMove": "Verplaatsen naar {{pins}}",
+        "wiringFixScreen": "Deze pinnen gebruiken",
+        "wiringFixUse": "{{pins}} gebruiken",
+        "wiringGenericBoard": "RUBISE weet niet waar de pinnen op dit board zitten en toont daarom alleen de gebruikte. Ga uit van de namen die op het board staan.",
+        "wiringIntro": "Wijs een draad, pin of onderdeel aan om de verbinding te volgen. Vink elke verbinding af zodra je die hebt gemaakt.",
+        "wiringIssueBoot": "De ESP32 controleert bij het opstarten ook deze pinnen: {{pins}}. Start het board niet op als alles is aangesloten, verplaats dan een ervan naar een andere pin.",
+        "wiringIssueBuiltIn": "Het scherm van dit board zit vast op bepaalde pinnen, dus de instellingen moeten daarmee overeenkomen: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} wordt meer dan één keer gebruikt: {{parts}}.",
+        "wiringIssueConsole": "De USB-verbinding gebruikt ook deze pinnen: {{pins}}. Uploaden via USB kan mislukken zolang er iets op is aangesloten.",
+        "wiringIssueFlash": "{{pin}} hoort bij het eigen geheugen van de ESP32 en kan niet worden gebruikt.",
+        "wiringIssueInputOnly": "{{pin}} kan alleen signalen lezen en kan {{parts}} dus niet aansturen.",
+        "wiringIssueMissing": "{{pin}} heeft nog geen pin.",
+        "wiringIssueNoPull": "{{pin}} heeft geen pull-weerstand in de ESP32, dus voor {{parts}} zou je er zelf een moeten toevoegen.",
+        "wiringIssueNotOnBoard": "{{pin}} hoort niet bij de pinnen van dit board.",
+        "wiringIssueOctal": "Boards met extra geheugen (de modulenaam eindigt op R8 of R16) gebruiken daarvoor deze pinnen: {{pins}}. Controleer je board voordat je daar iets op aansluit.",
+        "wiringMove": "{{pin}} zit op {{net}}. Kies een verlichte pin om de draad te verplaatsen. Groene pinnen zijn vrij. Oranje pinnen zijn bezet door een andere draad, die dan van plaats wisselt, of hebben een tweede taak op de ESP32.",
+        "wiringMoveMissing": "{{pin}} heeft nog geen pin. Kies een van de verlichte pinnen.",
+        "wiringMoveNone": "Geen enkele andere pin op dit board is geschikt voor {{pin}}.",
+        "wiringMoveTo": "Verplaatsen naar",
+        "wiringNeedBaseResistor": "Weerstand van 1 kΩ, voor de transistor",
+        "wiringNeedBreadboard": "Breadboard, of een printplaat om op te solderen",
+        "wiringNeedButton": "Drukknop",
+        "wiringNeedBuzzer3": "Actieve zoemer, 3,3 V",
+        "wiringNeedBuzzer5": "Actieve zoemer, 5 V",
+        "wiringNeedLed": "Led",
+        "wiringNeedLedResistor": "Weerstand van 220–330 Ω, voor de leds",
+        "wiringNeedPullResistor": "Weerstand van 10 kΩ, voor pinnen zonder ingebouwde weerstand",
+        "wiringNeedRgbAnode": "RGB-led, gemeenschappelijke anode",
+        "wiringNeedRgbCathode": "RGB-led, gemeenschappelijke kathode",
+        "wiringNeedTransistor": "NPN-transistor, zoals een BC547 of 2N2222",
+        "wiringNeedUsb": "USB-kabel die ook data doorgeeft, niet alleen stroom",
+        "wiringNeedWires": "Jumperdraden, liefst een paar extra",
+        "wiringNeeds": "Wat je nodig hebt",
+        "wiringNoFreePin": "Hiervoor is geen vrije pin meer over. Schakel een onderdeel uit of gebruik een board met meer pinnen.",
+        "wiringNotConnected": "Niet aangesloten",
+        "wiringPinCount": "{{count}} pinnen",
+        "wiringPlaceLeft": "Linkerrand van het board, pin {{hole}} vanaf de antennekant",
+        "wiringPlaceLeftInner": "Linkerkant, binnenste rij, pin {{hole}} vanaf de antennekant",
+        "wiringPlaceRight": "Rechterrand van het board, pin {{hole}} vanaf de antennekant",
+        "wiringPlaceRightInner": "Rechterkant, binnenste rij, pin {{hole}} vanaf de antennekant",
         "wiringPreview": "Bedradingsvoorbeeld",
+        "wiringPrint": "Afdrukken",
+        "wiringPrintCheck": "Controleer dit voordat je iets aansluit",
+        "wiringPrintPart": "Onderdeel",
+        "wiringPrintPin": "Pin op het onderdeel",
+        "wiringPrintPlace": "Waar je die vindt",
+        "wiringPrintProblems": "Los deze problemen op voordat je iets aansluit",
+        "wiringPrintTarget": "Aansluiten op",
+        "wiringPrintWires": "Verbindingen",
+        "wiringProgress": "{{done}} van {{total}} verbonden",
+        "wiringRail": "{{net}}-rail",
+        "wiringRailHint": "Een rail is een lange rij van een breadboard, of een klein aansluitblok. Eén draad vanaf het board voedt de rail, en elk onderdeel dat {{net}} nodig heeft, sluit je daarop aan.",
+        "wiringRails": "Voedingsrails",
+        "wiringResistor": "Per kleur een weerstand van 220–330 Ω in serie",
+        "wiringSave": "Afbeelding opslaan",
+        "wiringStepBack": "Terug",
+        "wiringStepCount": "Draad {{step}} van {{total}}",
+        "wiringStepDone": "Klaar, volgende",
+        "wiringStepPower": "Laat het board van de stroom af terwijl je de draden aansluit.",
+        "wiringStepSkip": "Overslaan",
+        "wiringSteps": "Stap voor stap aansluiten",
+        "wiringStepsFinished": "Alles is aangesloten",
+        "wiringStepsFinishedHelp": "Controleer nog één keer dat geen enkele 3V3- of 5V-draad GND raakt voordat je het board op de stroom aansluit.",
+        "wiringStepsLeave": "Alles tonen",
+        "wiringTick": "{{part}}: {{pin}} naar {{target}}",
+        "wiringTransistor": "Gebruik een NPN-transistor zoals een BC547 of 2N2222. De volgorde van de pootjes (C, B, E) verschilt per type, dus controleer die van jou.",
+        "wiringUartCross": "TX en RX worden tussen module en board gekruist",
+        "wiringVoltageChoice": "Controleer je module: sommige hebben 3,3 V nodig, andere 5 V.",
+        "wiringWhichBoard": "Je board",
+        "wiringWhichBoardHelp": "Boards met deze id bestaan in meer dan één vorm. Kies het board dat op dat van jou lijkt.",
+        "wiringZoomIn": "Inzoomen",
+        "wiringZoomOut": "Uitzoomen",
         "writePlainValuesYaml": "Platte waarden in de YAML schrijven",
         "writtenDirectlyMainYaml": "Rechtstreeks in de hoofd-YAML geschreven.",
         "writtenDirectlyMainYamlMust": "Rechtstreeks in de hoofd-YAML geschreven. Moet minstens 8 tekens lang zijn.",
@@ -7823,7 +7953,8 @@ export default {
             "high": "Hoge prioriteit",
             "app_default": "App-standaard"
           }
-        }
+        },
+        "textFallback": "Zonder eigen tekst gebruikt deze gebeurtenis jouw tekst voor \"{{event}}\"."
       },
       "messageEvents": {
         "alarmTriggered": "Alarm geactiveerd",
@@ -9052,7 +9183,7 @@ export default {
           "sensors": "De begeleide instelling luistert terwijl je elke sensor activeert.",
           "haMqtt": "Voeg de MQTT-integratie toe bij Instellingen → Apparaten en services.",
           "broker": "Controleer of de broker draait en of de MQTT-integratie kan inloggen.",
-          "zones": "Een sensor zonder zone telt in elke inschakelmodus mee, zonder tijd om uit te schakelen."
+          "zones": "Een sensor zonder zone telt in elke inschakelmodus mee."
         },
         "description": "Een paar stappen van nog geen MQTT naar sensoren die je huis beschermen."
       }
@@ -9283,6 +9414,7 @@ export default {
           "label": "Kaartthema",
           "description": "Kies de kleurstijl van de alarmkaart van Overzicht.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Blauw",
             "noir": "Noir",
@@ -9716,7 +9848,9 @@ export default {
           "acknowledgeThenClear": "Eerst bevestigen, bij de tweede invoer afsluiten"
         },
         "newIncidentControlPin": "Nieuwe PIN-code voor SOS-incidentbeheer",
-        "adminPinDialogHelp": "Voer een bestaande PIN-code van een beheerder in om deze wijziging van een nood-PIN-code te autoriseren."
+        "adminPinDialogHelp": "Voer een bestaande PIN-code van een beheerder in om deze wijziging van een nood-PIN-code te autoriseren.",
+        "defaultPinChanged": "De standaard-PIN-code is gewijzigd.",
+        "offWarning": "SOS / dwang staat uit, dus deze PIN-codes doen nog niets."
       },
       "notifications": {
         "title": "Meldingen en escalatie",
@@ -10313,8 +10447,8 @@ export default {
           "camerasEmpty": "Nog geen beheerde camera's."
         },
         "sensorsGuide": {
-          "title": "Sensoren zijn het beheerde register",
-          "description": "Elke alarmingang wordt uiteindelijk een beheerde sensor. Verschillende tabbladen maken die sensoren op verschillende manieren aan.",
+          "title": "Voeg je sensoren toe",
+          "description": "Het alarm reageert alleen op sensoren die je toevoegt. Kies waar die van jou vandaan komen.",
           "pathsTitle": "Waar sensoren vandaan komen",
           "assignReminder": "Wijs sensoren nadat ze bestaan toe aan zones en controleer of Thuis inschakelen / Afwezig inschakelen die zones dekt.",
           "paths": {
@@ -11273,7 +11407,7 @@ export default {
             "bullet3": "Sensormeldingen en bronnen met Alleen melden staan los van de normale beoordeling van zoneactiveringen.",
             "body2": "Zonenamen zijn voor mensen; RUBISE houdt een stabiele interne zonesleutel wanneer je een bestaande zone hernoemt.",
             "bullet1": "Gebruik zones die passen bij het beveiligingsgedrag, zoals Ingang, Omtrek, Binnen of een verdieping of gebied.",
-            "body": "Een zone groepeert beheerde alarmsensoren, zodat elke modus de groep kan inschakelen en één timingbeleid kan toepassen. Een sensor kan maar tot één benoemde zone tegelijk behoren."
+            "body": "Een zone groepeert beheerde alarmsensoren, zodat elke modus de groep kan inschakelen en één timingbeleid kan toepassen. Een sensor kan bij meer dan één benoemde zone horen."
           },
           "troubleshooting": {
             "title": "Probleemoplossing",
@@ -11287,14 +11421,14 @@ export default {
           "unassigned": {
             "title": "Niet-toegewezen sensoren",
             "bullet1": "Elke modus kan Niet toegewezen onafhankelijk beveiligen of negeren.",
-            "bullet2": "Als je een benoemde zone verwijdert, gaan de voormalige sensoren automatisch naar Niet toegewezen.",
+            "bullet2": "Als je een benoemde zone verwijdert, gaan de sensoren zonder andere zone automatisch naar Niet toegewezen.",
             "bullet3": "Nieuwe sensoren blijven Niet toegewezen totdat je ze bewust in een benoemde zone plaatst.",
             "warning": "Ga er niet van uit dat een niet-toegewezen sensor wordt genegeerd. Het standaard modusbeleid kan Niet toegewezen beveiligen.",
             "body": "Niet toegewezen is de berekende groep beheerde sensoren die niet tot een benoemde zone behoren. Het is geen opgeslagen zone die kan worden hernoemd of verwijderd."
           },
           "testing": {
             "title": "Zonewijzigingen veilig testen",
-            "bullet1": "Vouw elke zone uit en controleer dat elke sensor precies één keer voorkomt.",
+            "bullet1": "Vouw elke zone uit en controleer dat de verwachte sensoren erin zitten.",
             "bullet3": "Open elke ingeschakelde modus en controleer de actieve zones en de vertragingen per zone.",
             "bullet2": "Controleer de lijst Niet toegewezen op sensoren die door een verwijdering of onvolledige bewerking zijn verplaatst.",
             "bullet4": "Schakel een gecontroleerde testmodus in en activeer één representatieve sensor per gewijzigde zone.",
@@ -11303,18 +11437,18 @@ export default {
           },
           "membership": {
             "title": "Toevoegen, hernoemen, verplaatsen en verwijderen",
-            "bullet3": "Verwijderen haalt de benoemde zone weg en laat haar sensoren Niet toegewezen.",
+            "bullet3": "Verwijderen haalt de benoemde zone weg. Sensoren zonder andere zone worden Niet toegewezen.",
             "bullet1": "Bij hernoemen blijven de bestaande interne zonesleutel en het sensorlidmaatschap behouden.",
             "bullet4": "Het verwijderen van een zone verwijdert haar sensoren of hun activiteitsgeschiedenis niet.",
             "bullet2": "Het verplaatsen van een sensor wijzigt welk zonebeleid en welke vertraging per zone gelden voor toekomstige gebeurtenissen.",
             "warning": "Het huidige verwijderen herschrijft niet automatisch elke opgeslagen verwijzing naar modusvertragingen. Controleer en sla de betrokken modi op na het verwijderen.",
-            "body": "Het toevoegen of bewerken van een zone claimt de geselecteerde sensoren. Als een geselecteerde sensor tot een andere zone behoorde, verwijdert RUBISE hem uit de oude zone, zodat het lidmaatschap van één sensor in één zone behouden blijft."
+            "body": "Als je een zone toevoegt of bewerkt, bepaal je welke sensoren erin zitten. Geselecteerde sensoren blijven ook in de andere benoemde zones waar ze bij horen."
           },
           "modeImpact": {
             "title": "Hoe zonewijzigingen modi beïnvloeden",
             "bullet3": "Een hernoemde zone behoudt haar beleid, omdat de interne sleutel niet verandert.",
             "bullet2": "Een nieuw aangemaakte zone zonder expliciete oudere modusinstelling wordt als actief behandeld.",
-            "bullet4": "Een verwijderde zone verdwijnt uit de Zones-UI; haar sensoren volgen het beleid voor Niet toegewezen.",
+            "bullet4": "Een verwijderde zone verdwijnt uit de Zones-UI; haar sensoren zonder andere zone volgen het beleid voor Niet toegewezen.",
             "bullet1": "Een sensor die naar een andere zone is verplaatst, volgt onmiddellijk het modusbeleid van de doelzone.",
             "example": "Voorbeeld: een bewegingssensor binnen naar Ingang verplaatsen kan hem in de modus Afwezig een ingangsvertraging geven als Ingang een vertraagde overschrijving heeft.",
             "body": "Modi slaan keuzes voor actieve zones en optionele vertragingen op via de stabiele zonesleutel. Een wijziging van het lidmaatschap kan dus de beveiliging veranderen zonder dat de modus-kaart zelf verandert."
@@ -12670,8 +12804,8 @@ export default {
         "suggested": "Voorgesteld",
         "notify": "Altijd waarschuwen",
         "noAlarmType": "Knoppen en afstandsbedieningen laten het alarm nooit afgaan; gebruik ze in Recepten.",
-        "noneHelp": "Niet aanbevolen: de sensor telt in elke inschakelmodus mee zonder tijd om uit te schakelen.",
-        "noneWarning": "Zonder zone is deze sensor in elke inschakelmodus actief, zonder ingangsvertraging: {{summary}}.",
+        "noneHelp": "Niet aanbevolen: de sensor telt in elke inschakelmodus mee, met de eigen ingangsvertraging van die modus.",
+        "noneWarning": "Zonder zone is deze sensor in elke inschakelmodus actief: {{summary}}.",
         "noTargets": "Er zit nog niemand in {{group}}, dus meldingen zouden nergens aankomen. Voeg een telefoon toe bij Meldingen.",
         "notifyHelp": "Laat het alarm nooit afgaan. Stuurt een melding naar {{group}} zodra de sensor activeert, ingeschakeld of niet.",
         "introHazard": "Rook-, lek- en CO-sensoren waarschuwen je meestal op elk moment, in plaats van het inbraakalarm te laten klinken.",
@@ -12682,7 +12816,9 @@ export default {
       "off": "Uit",
       "instant": "Direct",
       "delay": "{{seconds}} s om uit te schakelen",
-      "unassignedWarning": "Geen zone: actief in elke inschakelmodus zonder tijd om uit te schakelen. Kies een zone bij Zones."
+      "unassignedWarning": "Geen zone: actief in elke inschakelmodus, met de eigen vertraging van die modus. Kies een zone bij Zones.",
+      "autoZone": "RUBISE heeft {{sensor}} in de zone {{zone}} gezet toen die zich voor het eerst meldde.",
+      "changeZone": "Zone wijzigen"
     }
   },
   "history": {
@@ -13262,8 +13398,8 @@ export default {
       "message": "Een SOS- / dwangincident is na {{duration_text}} nog steeds actief."
     },
     "duress_escalation": {
-      "title": "Dwangescalatie",
-      "message": "Een dwangincident is na {{duration_text}} nog steeds actief."
+      "title": "SOS-escalatie",
+      "message": "Een SOS- / dwangincident is na {{duration_text}} nog steeds actief."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarm geactiveerd",
@@ -13274,7 +13410,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Dwangincident actief",
+      "title": "SOS-noodgeval actief",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13330,11 +13466,11 @@ export default {
       "message": "Incident {{incident_id}} is al {{duration_text}} actief."
     },
     "duress_still_active_reminder": {
-      "title": "Dwangincident nog steeds actief",
+      "title": "SOS-incident nog steeds actief",
       "message": "Incident {{incident_id}} is al {{duration_text}} actief."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Dwangincident nog steeds actief",
+      "title": "SOS-incident nog steeds actief",
       "message": "Incident {{incident_id}} is al {{duration_text}} actief."
     },
     "entry_delay_started": {

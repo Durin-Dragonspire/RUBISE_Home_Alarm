@@ -1,12 +1,12 @@
 export {};
 
-import "./rubise_button.js?v=3";
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import "./form_controls.js?v=10";
+import "./rubise_button.js?v=4";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import "./form_controls.js?v=11";
 
-import { formatApiError, formatDateTime, getLit } from "../utils.js?v=31";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import "./mqtt_sensor_wizard.js?v=6";
+import { formatApiError, formatDateTime, getLit } from "../utils.js?v=33";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import "./mqtt_sensor_wizard.js?v=9";
 
 const { LitElement, html, css } = getLit();
 
@@ -379,6 +379,8 @@ class HomeAlarmMqttManager extends LitElement {
       width: 100%;
       min-width: 0;
     }
+    /* Directly in a section it has side margins, so a full width would run past the card. */
+    .modern-section-body > .mqtt-choice-group { width: auto; margin-top: var(--rubise-space-4); margin-bottom: var(--rubise-space-2); }
     .mqtt-choice-group.columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .mqtt-choice-option {
       appearance: none;
@@ -1480,7 +1482,7 @@ class HomeAlarmMqttManager extends LitElement {
 
   async _openWalkTest() {
     try {
-      const module = await import("./guided_test_dialog.js?v=13");
+      const module = await import("./guided_test_dialog.js?v=15");
       await module.openGuidedTestDialog({ hass: this.hass, t: this.t, language: this.language, clockFormat: this.clockFormat, view: "setup" });
     } catch (error) {
       this._error = formatApiError(error, this.t?.("mqtt.errors.reloadFailed") || "Walk test could not open");
@@ -1714,7 +1716,8 @@ class HomeAlarmMqttManager extends LitElement {
         normalization: "raw",
       },
       trust_level: "trusted",
-      operation_mode: "authenticate_pending_action",
+      // A new reader only records who scanned until somebody chooses more.
+      operation_mode: "identity_only",
       direct_action: null,
       authentication_policy: "tag_only",
       allowed_user_roles: ["admin", "user"],
@@ -2257,7 +2260,11 @@ class HomeAlarmMqttManager extends LitElement {
 
   _mqttWizardAdvanced() {
     this._mqttWizard = null;
-    this._openSensors();
+    this.dispatchEvent(new CustomEvent("navigate-tab", {
+      detail: { tab: "sensors", action: "add_mqtt" },
+      bubbles: true,
+      composed: true,
+    }));
   }
 
   _turnOnMqttInput() {

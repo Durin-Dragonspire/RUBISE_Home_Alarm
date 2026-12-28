@@ -1,17 +1,18 @@
 export {};
 
-import "./rubise_button.js?v=3";
-import "./form_controls.js?v=10";
+import "./rubise_button.js?v=4";
+import "./form_controls.js?v=11";
 
 import {
   ARM_MODES,
   formatDateTime,
+  formatLocalizedApiError,
   formatModeLabel,
   formatZone,
   getLit,
   visibleZoneEntries,
-} from "../utils.js?v=31";
-import { rubiseStyles } from "./ui_theme.js?v=5";
+} from "../utils.js?v=33";
+import { rubiseStyles } from "./ui_theme.js?v=6";
 import { heartguard, stackedLockup } from "./rubise_brand.js?v=1";
 
 const { LitElement, html, css } = getLit();
@@ -19,22 +20,24 @@ const { LitElement, html, css } = getLit();
 const STEPS = [
   { id: "welcome", tab: "overview", icon: "mdi:map-check-outline", actionKey: "openOverview" },
   { id: "users", tab: "users", icon: "mdi:account-key", actionKey: "openUsers" },
+  { id: "sensors_guide", tab: "sensors", icon: "mdi:motion-sensor", actionKey: "openSensors" },
   { id: "zones", tab: "zones", icon: "mdi:map-marker-multiple", actionKey: "openZones" },
   { id: "modes", tab: "modes", icon: "mdi:shield-lock", actionKey: "openModes" },
   { id: "notifications", tab: "notifications", icon: "mdi:bell", actionKey: "openNotifications" },
   { id: "mobile", tab: "devices", icon: "mdi:cellphone-link", actionKey: "openMobileDevices" },
-  { id: "notification_test", tab: "notifications", icon: "mdi:bell-check", actionKey: "sendTestNotification" },
+  { id: "notification_test", tab: "notifications", icon: "mdi:bell-check", actionKey: "openNotifications" },
   { id: "sos", tab: "sos", icon: "mdi:shield-alert", actionKey: "openSos" },
   { id: "history_card", tab: "alarm_card", icon: "mdi:credit-card-outline", actionKey: "openAlarmCard" },
   { id: "devices", tab: "devices", icon: "mdi:devices", actionKey: "openDevices" },
-  { id: "sensors_guide", tab: "sensors", icon: "mdi:motion-sensor", actionKey: "openSensors" },
   { id: "review", tab: "overview", icon: "mdi:clipboard-check-outline", actionKey: "openOverview" },
 ];
 
 const SEVERITIES = ["warning", "critical", "emergency"];
 const ROLES = ["admin", "user", "guest"];
 const SOS_BEHAVIORS = ["silent_duress", "loud_panic", "incident_only", "trigger_alarm"];
-const CORE_REVIEW_STEPS = ["users", "zones", "modes", "notifications", "mobile", "notification_test", "sos", "history_card", "devices", "sensors_guide"];
+// The sensors step keeps its stored ID but reads like the others.
+const stepTextId = id => (id === "sensors_guide" ? "sensors" : id);
+const CORE_REVIEW_STEPS = ["users", "sensors_guide", "zones", "modes", "notifications", "mobile", "notification_test", "sos", "history_card", "devices"];
 const OPTIONAL_REVIEW_TABS = [
   "sensors",
   "sensor_alerts",
@@ -615,7 +618,7 @@ class HomeAlarmSetupWizard extends LitElement {
       this._ensureForms(true);
       this._ensureTestTarget();
     } catch (err) {
-      this._error = err?.message || this._t("setupWizard.errors.loadFailed");
+      this._error = this._errorText(err, "setupWizard.errors.loadFailed");
     } finally {
       this._loading = false;
     }
@@ -679,11 +682,7 @@ class HomeAlarmSetupWizard extends LitElement {
         resolve(true);
       };
       const handleError = (err) => {
-        let body = err?.body;
-        if (typeof body === "string") {
-          try { body = JSON.parse(body); } catch (_e) { body = null; }
-        }
-        this._error = body?.message || body?.error || err?.message || this._t("setupWizard.errors.saveFailed");
+        this._error = this._errorText(err, "setupWizard.errors.saveFailed");
         this._loading = false;
         resolve(false);
       };
@@ -718,24 +717,32 @@ class HomeAlarmSetupWizard extends LitElement {
       await this._rememberStep(stepId);
       return true;
     } catch (err) {
-      let body = err?.body;
-      if (typeof body === "string") {
-        try { body = JSON.parse(body); } catch (_parseError) { body = null; }
-      }
-      this._error = body?.message || body?.error || err?.message || this._t("setupWizard.errors.saveFailed");
+      this._error = this._errorText(err, "setupWizard.errors.saveFailed");
       return false;
     }
   }
 
-  async _back() {
-    this._stepIndex = Math.max(0, this._stepIndex - 1);
+  _errorText(error, fallbackKey) {
+    return formatLocalizedApiError(error, (key) => this._t(key), fallbackKey);
+  }
+
+  async _openStep(index) {
+    // Messages belong to the step that caused them.
+    this._error = "";
+    this._savedMessage = "";
+    this._stepIndex = Math.max(0, Math.min(STEPS.length - 1, index));
     await this._rememberStepWithFeedback(this._currentStep().id);
+  }
+
+  async _back() {
+    await this._openStep(this._stepIndex - 1);
   }
 
   async _next() {
     const step = this._currentStep();
     this._loading = true;
     this._error = "";
+    this._savedMessage = "";
     try {
       if (step.id !== "review") {
         await this._markStep(step.id, false);
@@ -743,7 +750,7 @@ class HomeAlarmSetupWizard extends LitElement {
       this._stepIndex = Math.min(STEPS.length - 1, this._stepIndex + 1);
       await this._rememberStep(this._currentStep().id);
     } catch (err) {
-      this._error = err?.message || this._t("setupWizard.errors.saveFailed");
+      this._error = this._errorText(err, "setupWizard.errors.saveFailed");
     } finally {
       this._loading = false;
     }
@@ -753,12 +760,13 @@ class HomeAlarmSetupWizard extends LitElement {
     const step = this._currentStep();
     this._loading = true;
     this._error = "";
+    this._savedMessage = "";
     try {
       await this._markStep(step.id, true);
       this._stepIndex = Math.min(STEPS.length - 1, this._stepIndex + 1);
       await this._rememberStep(this._currentStep().id);
     } catch (err) {
-      this._error = err?.message || this._t("setupWizard.errors.saveFailed");
+      this._error = this._errorText(err, "setupWizard.errors.saveFailed");
     } finally {
       this._loading = false;
     }
@@ -775,7 +783,7 @@ class HomeAlarmSetupWizard extends LitElement {
         composed: true,
       }));
     } catch (err) {
-      this._error = err?.message || this._t("setupWizard.errors.saveFailed");
+      this._error = this._errorText(err, "setupWizard.errors.saveFailed");
     } finally {
       this._loading = false;
     }
@@ -1034,7 +1042,7 @@ class HomeAlarmSetupWizard extends LitElement {
       await this._reloadPanelConfig();
       if (navigate) this._navigate(tab);
     } catch (err) {
-      this._error = err?.message || this._t("setupWizard.errors.saveFailed");
+      this._error = this._errorText(err, "setupWizard.errors.saveFailed");
     } finally {
       this._loading = false;
     }
@@ -1116,7 +1124,7 @@ class HomeAlarmSetupWizard extends LitElement {
     return html`
       <div class="readiness-card">
         <div>
-          <div class="step-title">${this._t(`setupWizard.steps.${stepId}.title`)}</div>
+          <div class="step-title">${this._t(`setupWizard.steps.${stepTextId(stepId)}.title`)}</div>
           <div class="muted">${this._readinessSummary(item)}</div>
           ${compact ? "" : html`
             <div class="details">
@@ -1140,6 +1148,7 @@ class HomeAlarmSetupWizard extends LitElement {
               <div class="muted">${row.meta}</div>
             </div>
             ${row.badge ? html`<span class="badge ${row.badgeClass || ""}">${row.badge}</span>` : ""}
+            ${row.action || ""}
           </div>
         `) : html`<div class="muted">${this._t("setupWizard.empty.noneYet")}</div>`}
       </div>
@@ -1249,6 +1258,15 @@ class HomeAlarmSetupWizard extends LitElement {
     await this._saveConfig("notifications", { enabled: this._forms?.notification?.enabled !== false });
   }
 
+  async _enableNotifyDevice(deviceId) {
+    const ok = await this._saveConfig("notification_devices", {
+      action: "patch",
+      device_id: deviceId,
+      patch: { enabled: true },
+    });
+    if (ok) this._ensureTestTarget();
+  }
+
   async _saveNotifyDevice() {
     const f = this._forms?.notification || {};
     const service = String(f.notify_service || "").trim().replace(/^notify\./, "");
@@ -1295,7 +1313,7 @@ class HomeAlarmSetupWizard extends LitElement {
       });
       await this._reloadPanelConfig();
     } catch (err) {
-      this._error = err?.message || this._t("setupWizard.errors.testFailed");
+      this._error = this._errorText(err, "setupWizard.errors.testFailed");
     } finally {
       this._loading = false;
     }
@@ -1353,7 +1371,7 @@ class HomeAlarmSetupWizard extends LitElement {
       users: (cfg.users || []).length,
       normal_zones: this._zoneEntries().length,
       enabled_modes: MODE_KEYS.filter((key) => cfg.modes?.[key]?.enabled !== false).length,
-      enabled_devices: this._deviceOptions().length,
+      enabled_devices: this._deviceOptions().filter((item) => !item.disabled).length,
       companion_devices: this._companionNotifyDevices().length,
       managed_cameras: this._managedCameras().length,
       sos_enabled: !!cfg.security?.sos?.enabled,
@@ -1504,6 +1522,17 @@ class HomeAlarmSetupWizard extends LitElement {
             `) : html`<span class="muted">${this._t("setupWizard.empty.noSensors")}</span>`}
           </div>
         </details>
+        ${sensors.length ? "" : html`
+          <div class="warning-strip" style="margin-top:12px">
+            <ha-icon icon="mdi:motion-sensor-off"></ha-icon>
+            <div>
+              ${this._t("setupWizard.empty.noSensors")}
+              <div class="actions">
+                <rubise-button outlined @click=${() => this._navigate("sensors")}>${this._t("sensors.addSensor")}</rubise-button>
+              </div>
+            </div>
+          </div>
+        `}
         <div class="actions">
           <rubise-button raised ?disabled=${this._loading} @click=${() => this._saveZone()}>${this._t("setupWizard.actions.saveZone")}</rubise-button>
           <rubise-button outlined @click=${() => this._navigate("zones")}>${this._t("setupWizard.actions.openZones")}</rubise-button>
@@ -1603,6 +1632,11 @@ class HomeAlarmSetupWizard extends LitElement {
         meta: `${id} - ${dev.available === false ? this._t("common.unavailable") : this._t("common.available")}`,
         badge: dev.enabled === false ? this._t("common.disabled") : this._t("common.enabled"),
         badgeClass: dev.enabled === false ? "warning" : "ready",
+        action: dev.enabled === false ? html`
+          <rubise-button outlined ?disabled=${this._loading}
+            aria-label=${`${this._t("common.enable")} ${dev.name || id}`}
+            @click=${() => this._enableNotifyDevice(id)}
+          >${this._t("common.enable")}</rubise-button>` : "",
       })))}
       <div class="setup-card">
         <div class="section-title">${this._t("setupWizard.direct.notifications.targetTitle")}</div>
@@ -1706,6 +1740,9 @@ class HomeAlarmSetupWizard extends LitElement {
           <div class="actions">
             <rubise-button raised ?disabled=${!options.length || this._loading} @click=${() => this._sendNotificationTest()}>
               ${this._t("setupWizard.actions.sendTestNotification")}
+            </rubise-button>
+            <rubise-button outlined @click=${() => this._navigate("notifications")}>
+              ${this._t("setupWizard.actions.openNotifications")}
             </rubise-button>
           </div>
         </div>
@@ -2095,7 +2132,7 @@ class HomeAlarmSetupWizard extends LitElement {
     };
     return html`
       ${renderers[step.id]?.() || ""}
-      ${!["welcome", "review", "mobile", "devices", "sensors_guide"].includes(step.id) ? html`
+      ${!["welcome", "review", "mobile", "devices", "sensors_guide", "notification_test"].includes(step.id) ? html`
         <div class="actions">
           <rubise-button outlined @click=${() => this._navigate(step.tab)}>
             ${this._t(`setupWizard.actions.${step.actionKey}`)}
@@ -2129,12 +2166,9 @@ class HomeAlarmSetupWizard extends LitElement {
               class=${`step-dot ${index === this._stepIndex ? "active" : ""} ${index < this._stepIndex ? "done" : ""}`}
               data-step=${index + 1}
               aria-selected=${index === this._stepIndex ? "true" : "false"}
-              @click=${() => {
-                this._stepIndex = index;
-                void this._rememberStepWithFeedback(item.id);
-              }}
+              @click=${() => { void this._openStep(index); }}
             >
-              ${this._t(`setupWizard.steps.${item.id}.short`)}
+              ${this._t(`setupWizard.steps.${stepTextId(item.id)}.short`)}
             </button>
           `)}
         </div>
@@ -2145,8 +2179,8 @@ class HomeAlarmSetupWizard extends LitElement {
             <div class="step-icon"><ha-icon icon=${step.icon}></ha-icon></div>
             <div>
               <div class="muted">${this._t("setupWizard.stepProgress", { current: this._stepIndex + 1, total: STEPS.length })}</div>
-              <div class="step-title">${this._t(`setupWizard.steps.${step.id}.title`)}</div>
-              <div class="description">${this._t(`setupWizard.steps.${step.id}.description`)}</div>
+              <div class="step-title">${this._t(`setupWizard.steps.${stepTextId(step.id)}.title`)}</div>
+              <div class="description">${this._t(`setupWizard.steps.${stepTextId(step.id)}.description`)}</div>
             </div>
           </div>
           ${this._loading && !this._payload ? html`<div class="readiness-card">${this._t("setupWizard.loading")}</div>` : this._renderStepBody(step)}

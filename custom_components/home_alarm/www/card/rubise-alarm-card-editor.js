@@ -1,13 +1,13 @@
-import { DEFAULT_CONFIG, normalizeCardSize, sanitizeConfig } from "./rubise-alarm-card-helpers.js?v=18";
-import { CARD_LANGUAGE_AUTO, cardLanguageOptions } from "./rubise-alarm-card-i18n.js?v=53";
+import { DEFAULT_CONFIG, normalizeCardSize, sanitizeConfig } from "./rubise-alarm-card-helpers.js?v=19";
+import { CARD_LANGUAGE_AUTO, cardLanguageOptions } from "./rubise-alarm-card-i18n.js?v=62";
 import {
   createTranslator,
   normalizePanelLanguage,
-} from "../home_alarm/i18n/index.js?v=251";
+} from "../home_alarm/i18n/index.js?v=260";
 
 const SIZE_PRESETS = [50, 75, 90, 100, 110, 120, 150, 200, 250];
 const LAYOUT_OPTIONS = ["auto", "compact", "standard", "wall", "monitor"];
-const THEME_OPTIONS = ["auto", "rubise", "blue", "noir", "red", "gold", "green", "pink"];
+const THEME_OPTIONS = ["auto", "rubise", "merlot", "blue", "noir", "red", "gold", "green", "pink"];
 const GLOW_OPTIONS = ["auto", "off", "soft", "full"];
 const KEYPAD_MODES = ["auto", "always", "hidden"];
 const KEYPAD_SIZES = ["auto", "small", "medium", "large", "xl"];

@@ -27,7 +27,7 @@ from cryptography.hazmat.primitives.asymmetric import x25519
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-from .const import is_valid_user_pin, user_can, verify_pin
+from .const import is_password_shaped, is_valid_user_pin, user_can, verify_pin
 from .pin_checks import async_prime_new_pin, hash_new_pin
 from .mobile_device_manager import MobileDeviceError
 from .mobile_secure_actions import _verify_es256
@@ -95,7 +95,8 @@ def _bounded_string(value: object, maximum: int = 128) -> str:
 
 def hash_password(password: str) -> str:
     """Run in an executor; do not normalize or trim a user's password."""
-    if not isinstance(password, str) or not 15 <= len(password) <= 128:
+    if not is_password_shaped(password) or password.isdecimal():
+        # Only digits would be mistaken for an alarm PIN.
         raise ProfileAuthError("invalid_profile_password")
     salt = secrets.token_bytes(16)
     try:
@@ -109,7 +110,7 @@ def hash_password(password: str) -> str:
 
 def verify_password(password: object, encoded: object) -> bool:
     """Verify only bounded, versioned password hashes, not legacy PIN hashes."""
-    if not isinstance(password, str) or not 15 <= len(password) <= 128:
+    if not is_password_shaped(password):
         return False
     if not isinstance(encoded, str) or len(encoded) > 256:
         return False
@@ -201,6 +202,9 @@ class ProfileAuthAuthority:
     @staticmethod
     def is_admin(user: dict) -> bool:
         return isinstance(user, dict) and user.get("role") == "admin"
+
+    def password_configured(self, user_id: str) -> bool:
+        return bool(self._account(user_id).get("password_hash"))
 
     def password_required(self, user_id: str) -> bool:
         """Administrators sign in to the app with a password, never the alarm PIN."""
@@ -893,6 +897,43 @@ class ProfileAuthAuthority:
         if not valid or self._user_version(self._user(user_id)) != version:
             raise ProfileAuthError()
         return method
+
+    def admin_credential_version(self, user_id: str) -> str:
+        """Changes when this person's app password is set, changed or reset."""
+        account = self._account(user_id)
+        return _fingerprint({key: account.get(key) for key in (
+            "epoch", "password_hash", "setup_required")})
+
+    async def async_find_admin_by_password(self, password: str, *, prefer_user_id: str = "") -> dict | None:
+        """The administrator whose app password this is, or None.
+
+        For confirming an administrator action, never for signing in. The
+        caller charges the attempt first. The person signed in on the device
+        is tried first, so they are named when two people share a password.
+        """
+        if not is_password_shaped(password):
+            return None
+        admins = [user for user in list(self.storage.data.get("users", [])) if self.is_admin(user)]
+        admins.sort(key=lambda user: user.get("id") != prefer_user_id)
+        for candidate in admins:
+            user_id = candidate.get("id")
+            try:
+                version = self._user_version(self._user(user_id))
+                account = self._account(user_id)
+                credential_version = self.admin_credential_version(user_id)
+                encoded = account.get("password_hash")
+                if not encoded or account.get("setup_required"):
+                    continue
+                if not await asyncio.to_thread(verify_password, password, encoded):
+                    continue
+                user = self._user(user_id)
+                if (self._user_version(user) == version
+                        and self.admin_credential_version(user_id) == credential_version):
+                    return user
+            except ProfileAuthError:
+                # Disabled, outside their hours, or changed while checking.
+                continue
+        return None
 
     def _new_session(self, state: dict, user_id: str, binding: dict, method: str,
                      *, tokens: tuple[str, str, str] | None = None) -> dict:

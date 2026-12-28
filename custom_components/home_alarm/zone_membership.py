@@ -184,6 +184,52 @@ def resolve_sensor_mode_policy(
     return policy
 
 
+# Who put a sensor where it is. The alarm suggests a zone on a sensor's first
+# report only while nobody has chosen, and "no zone" is a choice as well.
+ZONE_SOURCE_AUTO = "auto"
+ZONE_SOURCE_USER = "user"
+
+
+def zone_assignments(zones: Any) -> dict[str, frozenset[str]]:
+    """Return the zones, reserved ones included, that hold each sensor."""
+    result: dict[str, set[str]] = {}
+    for zone_id, zone in (zones.items() if isinstance(zones, Mapping) else ()):
+        members = zone.get("sensors") if isinstance(zone, Mapping) else None
+        for sensor_id in members if isinstance(members, list) else []:
+            result.setdefault(str(sensor_id), set()).add(str(zone_id))
+    return {sensor_id: frozenset(zone_ids) for sensor_id, zone_ids in result.items()}
+
+
+def mark_user_zone_choices(data: dict, before: Mapping[str, frozenset[str]]) -> None:
+    """Record that a person chose the zones of every sensor that moved."""
+    after = zone_assignments(data.get("zones"))
+    sensors = (data.get("sensor_manager") or {}).get("sensors") or {}
+    for sensor_id, sensor in sensors.items():
+        if isinstance(sensor, dict) and before.get(sensor_id) != after.get(sensor_id):
+            sensor["zone_source"] = ZONE_SOURCE_USER
+
+
+# Buttons are recorded but never trigger the alarm.
+NON_ALARM_SENSOR_TYPES = frozenset({"remote"})
+
+
+def protecting_sensor_ids(zones: Any, modes: Any, sensors: Any) -> list[str]:
+    """Return enabled sensors that can set off the alarm in an enabled mode."""
+    if not isinstance(modes, Mapping) or not isinstance(sensors, Mapping):
+        return []
+    enabled_modes = [
+        mode for mode in modes.values()
+        if isinstance(mode, Mapping) and mode.get("enabled") is True
+    ]
+    return [
+        str(sensor_id) for sensor_id, sensor in sensors.items()
+        if isinstance(sensor, Mapping)
+        and sensor.get("enabled", True) is not False
+        and str(sensor.get("sensor_type") or "") not in NON_ALARM_SENSOR_TYPES
+        and any(resolve_sensor_mode_policy(zones, mode, str(sensor_id))["active"] for mode in enabled_modes)
+    ]
+
+
 def zone_overlap_delay_conflicts(zones: Any, modes: Any) -> list[dict[str, Any]]:
     """Return active overlap policies whose effective delays disagree."""
     if not isinstance(modes, Mapping):

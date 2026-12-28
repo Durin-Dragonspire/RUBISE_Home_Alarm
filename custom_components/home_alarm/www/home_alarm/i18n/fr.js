@@ -123,7 +123,9 @@ export default {
       "help": "Aide",
       "enabledLabel": "Activé",
       "disabledLabel": "Désactivé",
-      "typeToConfirm": "Saisissez la phrase pour confirmer"
+      "typeToConfirm": "Saisissez la phrase pour confirmer",
+      "ok": "OK",
+      "hide": "Masquer"
     },
     "errors": {
       "unexpected": "Une erreur inattendue s'est produite",
@@ -145,7 +147,16 @@ export default {
       "transitionRecovered": {
         "title": "Transition de l'alarme rétablie",
         "message": "L'opération d'armement précédente n'a pas abouti et l'alarme a été remise à l'état Désarmée."
-      }
+      },
+      "adminPinNotEntered": "Non enregistré. Cette modification nécessite un PIN administrateur.",
+      "adminPinWrong": "Non enregistré. Ce PIN administrateur est incorrect.",
+      "door_side_unknown": "RUBISE n'a pas bien entendu la porte. Ouvrez-la ou fermez-la une fois, puis répondez à nouveau.",
+      "integrated_rf_bridge_disabled": "Le RF Bridge est désactivé. Activez-le dans les réglages du RF Bridge.",
+      "notifications_disabled": "Les notifications sont désactivées. Activez-les dans Notifications.",
+      "notification_device_disabled": "Cet appareil ne reçoit pas encore les alertes RUBISE. Activez-le d'abord.",
+      "no_enabled_notification_targets": "Aucun appareil n'est encore activé pour les notifications.",
+      "pin_already_in_use": "Ce code PIN est déjà utilisé. Choisissez-en un autre.",
+      "invalid_pin_format": "Un code PIN comporte de 4 à 10 chiffres."
     },
     "overview": {
       "currentState": "État actuel",
@@ -622,6 +633,14 @@ export default {
             "title_one": "{{count}} entrée de détection de caméra est indisponible",
             "impact": "Les canaux d'alarme ou d'alerte des caméras concernées ne peuvent pas signaler de nouvelles détections.",
             "description": "Une entité de détection de caméra configurée est absente ou indisponible dans Home Assistant."
+          },
+          "noProtectingSensors": {
+            "title": "Aucun capteur ne protège votre domicile",
+            "description": "Vous avez des capteurs, mais aucun mode d'armement activé ne les utilise.",
+            "impact": "L'armement ne détectera rien tant qu'un mode ne surveille pas une zone contenant des capteurs."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Règles d'alerte sans personne à prévenir : {{count}}."
           }
         },
         "details": "Détails ({{count}})",
@@ -702,7 +721,8 @@ export default {
         "credentialUpdateFailed": "Impossible de mettre à jour l'identifiant d'accès",
         "credentialRemoveFailed": "Impossible de retirer l'identifiant d'accès",
         "credentialCancelFailed": "Impossible d'annuler l'enrôlement",
-        "fingerprint_slot_in_use": "Une autre empreinte utilise maintenant cet emplacement. Supprimez celle-ci et enrôlez de nouveau le doigt."
+        "fingerprint_slot_in_use": "Une autre empreinte utilise maintenant cet emplacement. Supprimez celle-ci et enrôlez de nouveau le doigt.",
+        "enrollment_active": "Un autre enrôlement est encore en cours. Annulez-le d'abord ou attendez qu'il se termine."
       },
       "lockout": {
         "enable": "Activer le verrouillage",
@@ -888,7 +908,9 @@ export default {
           "sensor_error": "Le capteur d'empreintes a refusé l'opération d'enrôlement. Vérifiez sa connexion et réessayez.",
           "image_too_messy": "L'image de l'empreinte était trop floue. Nettoyez le capteur, repositionnez le doigt et réessayez.",
           "invalid_slot": "Le module a refusé l'emplacement d'empreinte choisi. Actualisez la liste des emplacements enregistrés et réessayez.",
-          "scans_do_not_match": "Les deux lectures d'empreinte ne correspondent pas. Rien n'a été enrôlé ; réessayez avec le même doigt en le repositionnant entre les lectures."
+          "scans_do_not_match": "Les deux lectures d'empreinte ne correspondent pas. Rien n'a été enrôlé ; réessayez avec le même doigt en le repositionnant entre les lectures.",
+          "wrong_reader_named": "Cette lecture vient de {{reader}}. Présentez le badge sur le lecteur choisi, ou annulez et choisissez {{reader}}.",
+          "wrong_reader_disabled": "Cette lecture vient de {{reader}}, qui est désactivé. Annulez, activez {{reader}} dans « Liaisons aux lecteurs », puis choisissez-le en relançant l'enrôlement."
         },
         "tagVerified": "Badge vérifié : 2 lectures concordantes sur 2.",
         "waitingForConfirmation": "En attente de la confirmation d'un administrateur.",
@@ -1249,7 +1271,9 @@ export default {
         "safeguardTurnOn": "Activer la protection du foyer",
         "safeguardTurnOff": "Désactiver la protection du foyer",
         "safeguardOffWarning": "Sans cette protection, marquer tout le monde absent signifie que personne n'est prévenu si l'alarme se déclenche."
-      }
+      },
+      "pinRule": "Un code PIN comporte de 4 à 10 chiffres.",
+      "guestCannotDisarm": "Un invité peut armer, mais pas désarmer. Choisissez Utilisateur s'il doit entrer quand l'alarme est activée."
     },
     "modes": {
       "title": "Modes",
@@ -1501,7 +1525,7 @@ export default {
       "subtitle": "Regroupez les capteurs d'alarme en espaces de protection clairs et vérifiez comment chaque zone participe aux modes armés.",
       "membershipWarning": "Modifier les capteurs de la zone touche {{count}} modes activés qui utilisent cette zone. Vérifiez leur protection après l'enregistrement.",
       "membershipWarning_one": "Modifier les capteurs de la zone touche {{count}} mode activé qui utilise cette zone. Vérifiez sa protection après l'enregistrement.",
-      "unassignedWarning": "Ces capteurs ne sont protégés par aucune zone normale. Affectez-les avant de compter sur un mode armé.",
+      "unassignedWarning": "Ces capteurs n'ont pas de zone : ils comptent donc dans tous les modes d'armement. Choisissez une zone pour chacun.",
       "overlapReview": {
         "back": "Retour",
         "confirm": "Confirmer l'appartenance partagée",
@@ -1513,7 +1537,15 @@ export default {
         "warning": "Activer n'importe quelle zone contenant un capteur partagé protège ce capteur physique. Un même événement n'est évalué qu'une seule fois.",
         "memberships": "Zones : {{zones}}"
       },
-      "alsoBelongsTo": "Appartient aussi à {{zones}}"
+      "alsoBelongsTo": "Appartient aussi à {{zones}}",
+      "chooseZone": "Choisir une zone",
+      "elsewhere": {
+        "updated": "Cette zone vient d'être modifiée ailleurs. Ces changements apparaissent maintenant ici aussi.",
+        "conflict": "Également modifié ailleurs : {{changes}}. L'enregistrement conserve votre version.",
+        "deleted": "Cette zone a été supprimée ailleurs. Fermez cette fenêtre pour continuer."
+      },
+      "alertOnlyMember": "Alerte seulement pour l'instant : il prévient, mais ne déclenche pas l'alarme. Cochez-le pour le déplacer dans cette zone.",
+      "zoneNameTaken": "Une zone nommée « {{name}} » existe déjà. Choisissez un autre nom."
     },
     "sensorTypes": {
       "door": "Porte",
@@ -1676,7 +1708,8 @@ export default {
         "presetHealth": "Également configuré par l'installation guidée : {{fields}}.",
         "supervisionHoursHelp": "Marquer le capteur comme silencieux et prévenir si rien n'arrive pendant cette durée. 0 ou vide désactive la fonction.",
         "autoClearSecondsHelp": "Pour les capteurs qui ne signalent que leur déclenchement : revenir au repos après ce délai. Ignoré quand le capteur signale lui-même son retour au repos.",
-        "retriggerSecondsHelp": "Les répétitions d'un même message actif dans cette fenêtre comptent pour un seul événement. Utile pour les capteurs RF qui envoient leur code plusieurs fois."
+        "retriggerSecondsHelp": "Les répétitions d'un même message actif dans cette fenêtre comptent pour un seul événement. Utile pour les capteurs RF qui envoient leur code plusieurs fois.",
+        "entityMissing": "Home Assistant n'a aucune entité nommée {{entity}}. Vérifiez l'orthographe. Tant qu'elle n'existe pas, ce capteur ne protège rien."
       },
       "dialogs": {
         "injectEvent": "Injecter un événement",
@@ -2572,7 +2605,7 @@ export default {
           "enabled": "Règles actives",
           "user_disabled": "Désactivées par l'utilisateur",
           "needs_attention": "À vérifier / réparation manuelle",
-          "temporarily_suspended": "Suspendues temporairement par des appareils retirés"
+          "temporarily_suspended": "Suspendues temporairement"
         },
         "badges": {
           "needsAttention": "À vérifier",
@@ -2585,8 +2618,9 @@ export default {
           "enabled": "Ces règles sont censées s'exécuter et ne sont bloquées par aucune dépendance envers un appareil retiré.",
           "user_disabled": "Ces règles ont été désactivées par un administrateur et ne sont jamais réactivées automatiquement.",
           "needs_attention": "La récupération n'est plus sûre ou plus possible. Vérifiez et enregistrez une destination de remplacement valide avant d'activer la règle.",
-          "temporarily_suspended": "Ces règles, censées être actives, ne trouvent actuellement aucune destination de notification active. Restaurez et activez l'appareil retiré, ou modifiez les destinations."
-        }
+          "temporarily_suspended": "Ces règles sont activées, mais ne peuvent rien envoyer pour le moment. Chacune indique ce qu'elle attend."
+        },
+        "noPhone": "Personne ne serait prévenu. Activez un téléphone dans Appareils, ou modifiez la règle et choisissez qui prévenir."
       },
       "alertSentCount": "Alerte de test acceptée par {{count}} destinations.",
       "alertSentCount_one": "Alerte de test acceptée par {{count}} destination.",
@@ -2711,7 +2745,8 @@ export default {
           "addManualAlarmSensor": "Ajouter un capteur d'alarme manuel",
           "manageInMqttManager": "Gérer dans le gestionnaire MQTT",
           "manageInRfBridge": "Gérer dans RF Bridge"
-        }
+        },
+        "typesHelp": "Que signifient ces types ?"
       },
       "eventSources": {
         "title": "Sources d'événements",
@@ -5015,7 +5050,7 @@ export default {
       },
       "pushServices": {
         "title": "Services push",
-        "description": "Comment les alertes cloud parviennent aux téléphones quand RUBISE n'est pas connecté à Home Assistant. Chaque téléphone choisit dans Paramètres > Envoi. Les alertes sont chiffrées de bout en bout, quel que soit le service qui les transporte.",
+        "description": "Comment les alertes cloud parviennent aux téléphones quand RUBISE n'est pas connecté à Home Assistant. Chaque téléphone choisit dans Paramètres > Avancé > Préparation de l'envoi > Service push. Les alertes sont chiffrées de bout en bout, quel que soit le service qui les transporte.",
         "saved": "Enregistré. Les téléphones peuvent maintenant choisir le projet Firebase de ce foyer.",
         "removed": "Retiré. Les téléphones qui l'utilisaient repassent en « Local seulement » jusqu'à ce qu'ils choisissent un autre service.",
         "updated": "Mis à jour.",
@@ -5048,6 +5083,8 @@ export default {
           "projectMismatch": "Les deux fichiers appartiennent à des projets Firebase différents.",
           "keyInvalid": "Ce n'est pas un fichier de clé de compte de service Firebase.",
           "clientInvalid": "Ce google-services.json ne contient aucune application Android pour eu.rubise.homealarm.",
+          "keyRefused": "Google a refusé cette clé. Vérifiez qu'elle est toujours active et qu'elle peut envoyer avec Firebase Cloud Messaging.",
+          "googleUnreachable": "Google n'a pas pu vérifier cette clé, donc rien n'a été modifié. Vérifiez la connexion Internet de Home Assistant et réessayez.",
           "failed": "Les services push n'ont pas pu être modifiés. Réessayez.",
           "filesRequired": "Choisissez les deux fichiers.",
           "fileTooLarge": "Ces fichiers ne dépassent jamais 64 Ko.",
@@ -5194,7 +5231,7 @@ export default {
         },
         "noWarnings": "Aucun avertissement de capteur RF Bridge.",
         "warningGroups": {
-          "mappingPending": "Correspondance en attente",
+          "mappingPending": "Ouvert/fermé pas encore connu",
           "modeBlocked": "Bloqué par le mode",
           "suppressed": "Filtré",
           "needsReview": "À examiner",
@@ -5350,9 +5387,9 @@ export default {
         "mappingSource": "Origine de la correspondance",
         "transitions": "Transitions",
         "longIdleResolutions": "Résolutions après longue inactivité",
-        "bucketA": "Groupe A",
+        "bucketA": "Signal A",
         "bucketAHelp": "Groupe d'état actuel A",
-        "bucketB": "Groupe B",
+        "bucketB": "Signal B",
         "bucketBHelp": "Groupe d'état actuel B",
         "seedBucketA": "Groupe de départ A",
         "seedBucketAHelp": "Valeurs de départ côté A issues de l'association",
@@ -5437,7 +5474,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Correspondance en attente",
+          "label": "Ouvert/fermé pas encore connu",
           "description": "Ce capteur doit encore être examiné avant que RUBISE puisse classer entièrement son activité RF.",
           "effect": "Le capteur peut être reconnu, mais une partie de son comportement n'est peut-être pas encore fiable.",
           "recommendedAction": "Ouvrez Capteurs et examinez la correspondance du capteur."
@@ -5508,7 +5545,7 @@ export default {
       },
       "warningFilters": {
         "override": "Forçage",
-        "mapping_pending": "Correspondance en attente",
+        "mapping_pending": "Ouvert/fermé pas encore connu",
         "suppressed": "Filtré",
         "mode_blocked": "Bloqué par le mode",
         "unresolved": "Non résolu",
@@ -5672,7 +5709,20 @@ export default {
           "saveAsRemoteAnyway": "Enregistrer quand même comme télécommande/bouton"
         },
         "lastPendingConfirmation": "La dernière association est prête à être confirmée : {{reason}}",
-        "sharedCodesWarning": "Également utilisés par un autre capteur : {{codes}}. Ces codes ne déclenchent jamais ce capteur."
+        "sharedCodesWarning": "Également utilisés par un autre capteur : {{codes}}. Ces codes ne déclenchent jamais ce capteur.",
+        "openSettings": "Ouvrir les réglages RF",
+        "signalsHeard": "Signaux reçus : {{count}}",
+        "failure": {
+          "noSignal": "RUBISE n'a reçu aucun signal. Vérifiez que le module RF est en ligne, rapprochez le capteur et réessayez.",
+          "tooFew": "RUBISE n'a pas reçu assez de signaux clairs. Déclenchez le capteur 3 ou 4 fois, à quelques secondes d'intervalle, puis réessayez."
+        },
+        "doorNow": {
+          "question": "La porte est-elle ouverte ou fermée en ce moment ?",
+          "help": "RUBISE sait ainsi quel signal veut dire ouvert, et fermer la porte ne ressemblera jamais à une ouverture.",
+          "notSure": "Je ne sais pas",
+          "savedOpen": "Enregistré : la porte est ouverte.",
+          "savedClosed": "Enregistré : la porte est fermée."
+        }
       },
       "actions": {
         "startPairing": "Lancer l'association",
@@ -5880,7 +5930,7 @@ export default {
           "diagnostics": {
             "title": "Diagnostic et avertissements",
             "points": {
-              "1": "« Correspondance en attente » et « aucun code de référence de déclenchement » indiquent un apprentissage incomplet.",
+              "1": "« Ouvert/fermé pas encore connu » et « aucun code de référence de déclenchement » indiquent un apprentissage incomplet.",
               "2": "« Bloqué par le mode » signifie que la reconnaissance a réussi mais que les règles de l'alarme ont empêché le déclenchement.",
               "3": "« Filtré » indique généralement une rafale en double ou un trafic associé non déclenchant.",
               "4": "« À examiner », les anomalies et les relevés de codes demandent une interprétation humaine attentive.",
@@ -5905,7 +5955,7 @@ export default {
             "summary": "L'état d'une porte nécessite des relevés fiables sur le sens du mouvement.",
             "points": {
               "1": "Faites des cycles d'ouverture et de fermeture délibérés pendant l'association et évitez d'actionner d'autres appareils RF.",
-              "2": "« Correspondance en attente » signifie que l'appartenance est établie mais que le sens reste incertain.",
+              "2": "« Ouvert/fermé pas encore connu » signifie que RUBISE reconnaît le capteur, mais pas quel signal veut dire ouvert.",
               "3": "Ne forcez pas manuellement une correspondance d'état à partir d'une seule observation.",
               "4": "Testez les deux transitions dans l'activité en direct avant de vous fier à l'historique ouvert/fermé."
             },
@@ -6919,7 +6969,87 @@ export default {
         "visualGuideDisplayBusSensor": "Guide visuel du bus de l'écran et des sorties LED de capteurs actuellement affectées dans le générateur.",
         "visualGuideEsp32RelayBoard": "Guide visuel de la carte relais ESP32 et du câblage du récepteur RF.",
         "wakeDisplayShowState": "Réveiller l'écran / afficher l'état",
+        "wiringBoardPins": "Broches de votre carte",
+        "wiringBoardPinsHelp": "Comptez les broches des deux bords de votre carte et choisissez le même nombre ici.",
+        "wiringBuiltInScreen": "Intégré à la carte, rien à connecter.",
+        "wiringChoiceCaution": "{{net}}, aussi utilisée par l'ESP32 lui-même",
+        "wiringChoiceSwap": "{{net}}, échange avec {{pin}}",
+        "wiringChoosePin": "Choisir une broche",
+        "wiringClear": "Effacer les coches",
+        "wiringFit": "Ajuster à la fenêtre",
+        "wiringFixAll": "Tout corriger",
+        "wiringFixMove": "Déplacer vers {{pins}}",
+        "wiringFixScreen": "Utiliser ces broches",
+        "wiringFixUse": "Utiliser {{pins}}",
+        "wiringGenericBoard": "RUBISE ne connaît pas la position des broches de cette carte et n'affiche donc que celles utilisées. Fiez-vous aux noms imprimés sur la carte.",
+        "wiringIntro": "Survolez un fil, une broche ou un composant pour suivre la connexion. Cochez chaque connexion une fois faite.",
+        "wiringIssueBoot": "L'ESP32 vérifie aussi ces broches au démarrage : {{pins}}. Si la carte ne démarre pas une fois tout connecté, déplacez l'une d'elles vers une autre broche.",
+        "wiringIssueBuiltIn": "L'écran de cette carte est relié à des broches fixes, les réglages doivent donc correspondre : {{pins}}.",
+        "wiringIssueConflict": "{{pin}} est utilisée plusieurs fois : {{parts}}.",
+        "wiringIssueConsole": "La connexion USB utilise aussi ces broches : {{pins}}. L'envoi par USB peut échouer tant que quelque chose y est connecté.",
+        "wiringIssueFlash": "{{pin}} appartient à la mémoire interne de l'ESP32 et ne peut pas être utilisée.",
+        "wiringIssueInputOnly": "{{pin}} peut seulement lire des signaux et ne peut donc pas commander {{parts}}.",
+        "wiringIssueMissing": "{{pin}} n'a pas encore de broche.",
+        "wiringIssueNoPull": "{{pin}} n'a pas de résistance de tirage dans l'ESP32 ; il faudrait en ajouter une à la main pour {{parts}}.",
+        "wiringIssueNotOnBoard": "{{pin}} ne fait pas partie des broches de cette carte.",
+        "wiringIssueOctal": "Les cartes avec mémoire supplémentaire (nom du module se terminant par R8 ou R16) utilisent ces broches pour elle : {{pins}}. Vérifiez la vôtre avant d'y connecter quoi que ce soit.",
+        "wiringMove": "{{pin}} est sur {{net}}. Choisissez une broche éclairée pour déplacer le fil. Les broches vertes sont libres. Les orange sont prises par un autre fil, qui échange alors sa place, ou ont un second rôle sur l'ESP32.",
+        "wiringMoveMissing": "{{pin}} n'a pas encore de broche. Choisissez l'une des broches éclairées.",
+        "wiringMoveNone": "Aucune autre broche de cette carte ne convient à {{pin}}.",
+        "wiringMoveTo": "Déplacer vers",
+        "wiringNeedBaseResistor": "Résistance de 1 kΩ, pour le transistor",
+        "wiringNeedBreadboard": "Plaque d'essai, ou un circuit imprimé à souder",
+        "wiringNeedButton": "Bouton-poussoir",
+        "wiringNeedBuzzer3": "Buzzer actif, 3,3 V",
+        "wiringNeedBuzzer5": "Buzzer actif, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "Résistance de 220–330 Ω, pour les LED",
+        "wiringNeedPullResistor": "Résistance de 10 kΩ, pour les broches qui n'en ont pas en interne",
+        "wiringNeedRgbAnode": "LED RGB, anode commune",
+        "wiringNeedRgbCathode": "LED RGB, cathode commune",
+        "wiringNeedTransistor": "Transistor NPN, comme un BC547 ou un 2N2222",
+        "wiringNeedUsb": "Câble USB qui transmet aussi les données, pas seulement l'alimentation",
+        "wiringNeedWires": "Fils de liaison, prévoyez-en quelques-uns de plus",
+        "wiringNeeds": "Ce qu'il vous faut",
+        "wiringNoFreePin": "Il ne reste aucune broche libre pour cela. Désactivez un composant ou utilisez une carte avec plus de broches.",
+        "wiringNotConnected": "Non connecté",
+        "wiringPinCount": "{{count}} broches",
+        "wiringPlaceLeft": "Bord gauche de la carte, broche {{hole}} en partant du côté antenne",
+        "wiringPlaceLeftInner": "Côté gauche, rangée intérieure, broche {{hole}} en partant du côté antenne",
+        "wiringPlaceRight": "Bord droit de la carte, broche {{hole}} en partant du côté antenne",
+        "wiringPlaceRightInner": "Côté droit, rangée intérieure, broche {{hole}} en partant du côté antenne",
         "wiringPreview": "Aperçu du câblage",
+        "wiringPrint": "Imprimer",
+        "wiringPrintCheck": "À vérifier avant de connecter quoi que ce soit",
+        "wiringPrintPart": "Composant",
+        "wiringPrintPin": "Broche du composant",
+        "wiringPrintPlace": "Où la trouver",
+        "wiringPrintProblems": "Résolvez ces problèmes avant de connecter quoi que ce soit",
+        "wiringPrintTarget": "À relier à",
+        "wiringPrintWires": "Connexions",
+        "wiringProgress": "{{done}} sur {{total}} connectés",
+        "wiringRail": "Rail {{net}}",
+        "wiringRailHint": "Un rail est une longue ligne d'une plaque d'essai, ou un petit bornier. Un seul fil venant de la carte l'alimente, et chaque composant qui a besoin de {{net}} s'y raccorde.",
+        "wiringRails": "Rails d'alimentation",
+        "wiringResistor": "Une résistance de 220–330 Ω en série par couleur",
+        "wiringSave": "Enregistrer l'image",
+        "wiringStepBack": "Retour",
+        "wiringStepCount": "Fil {{step}} sur {{total}}",
+        "wiringStepDone": "Fait, suivant",
+        "wiringStepPower": "Gardez la carte débranchée pendant que vous connectez les fils.",
+        "wiringStepSkip": "Passer",
+        "wiringSteps": "Câbler étape par étape",
+        "wiringStepsFinished": "Tout est connecté",
+        "wiringStepsFinishedHelp": "Avant de brancher la carte, vérifiez encore une fois qu'aucun fil 3V3 ou 5V ne touche GND.",
+        "wiringStepsLeave": "Tout afficher",
+        "wiringTick": "{{part}} : {{pin}} vers {{target}}",
+        "wiringTransistor": "Utilisez un transistor NPN comme un BC547 ou un 2N2222. L'ordre de ses pattes (C, B, E) varie selon le modèle, vérifiez le vôtre.",
+        "wiringUartCross": "TX et RX se croisent entre module et carte",
+        "wiringVoltageChoice": "Vérifiez votre module : certains demandent 3,3 V, d'autres 5 V.",
+        "wiringWhichBoard": "Votre carte",
+        "wiringWhichBoardHelp": "Les cartes portant cet identifiant existent sous plusieurs formes. Choisissez celle qui ressemble à la vôtre.",
+        "wiringZoomIn": "Zoom avant",
+        "wiringZoomOut": "Zoom arrière",
         "writePlainValuesYaml": "Écrire les valeurs en clair dans le YAML",
         "writtenDirectlyMainYaml": "Écrit directement dans le YAML principal.",
         "writtenDirectlyMainYamlMust": "Écrit directement dans le YAML principal. Doit comporter au moins 8 caractères.",
@@ -7823,7 +7953,8 @@ export default {
             "high": "Priorité élevée",
             "app_default": "Valeur par défaut de l'application"
           }
-        }
+        },
+        "textFallback": "Sans texte propre, cet événement utilise votre texte pour « {{event}} »."
       },
       "messageEvents": {
         "alarmTriggered": "Alarme déclenchée",
@@ -9052,7 +9183,7 @@ export default {
           "sensors": "La configuration guidée écoute pendant que vous déclenchez chaque capteur.",
           "haMqtt": "Ajoutez l'intégration MQTT dans Paramètres → Appareils et services.",
           "broker": "Vérifiez que le broker fonctionne et que l'intégration MQTT peut s'y connecter.",
-          "zones": "Un capteur sans zone compte dans tous les modes d'armement, sans délai pour désarmer."
+          "zones": "Un capteur sans zone compte dans tous les modes d'armement."
         },
         "description": "Quelques étapes pour passer de l'absence de MQTT à des capteurs qui protègent votre logement."
       }
@@ -9283,6 +9414,7 @@ export default {
           "label": "Thème de la carte",
           "description": "Choisissez le style de couleurs de la carte d'alarme de la Vue d'ensemble.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Bleu",
             "noir": "Noir",
@@ -9716,7 +9848,9 @@ export default {
           "acknowledgeThenClear": "Acquitter d'abord, clôturer à la deuxième saisie"
         },
         "newIncidentControlPin": "Nouveau code PIN de contrôle des incidents SOS",
-        "adminPinDialogHelp": "Saisissez un code PIN administrateur existant pour autoriser ce changement de code PIN d'urgence."
+        "adminPinDialogHelp": "Saisissez un code PIN administrateur existant pour autoriser ce changement de code PIN d'urgence.",
+        "defaultPinChanged": "Le code PIN par défaut a été changé.",
+        "offWarning": "SOS / Contrainte est désactivé : ces codes PIN n'ont encore aucun effet."
       },
       "notifications": {
         "title": "Notifications et escalade",
@@ -10313,8 +10447,8 @@ export default {
           "camerasEmpty": "Aucune caméra gérée pour l'instant."
         },
         "sensorsGuide": {
-          "title": "Les capteurs forment le registre géré",
-          "description": "Chaque entrée de l'alarme finit par devenir un capteur géré. Les différents onglets créent ces capteurs de différentes façons.",
+          "title": "Ajoutez vos capteurs",
+          "description": "L'alarme ne réagit qu'aux capteurs que vous ajoutez. Choisissez d'où viennent les vôtres.",
           "pathsTitle": "D'où viennent les capteurs",
           "assignReminder": "Une fois les capteurs créés, attribuez-les à des zones et vérifiez que « Armer (domicile) » / « Armer (absence) » couvre ces zones.",
           "paths": {
@@ -11274,19 +11408,19 @@ export default {
             "bullet3": "Les alertes de capteurs et les sources en alerte seulement sont séparées de l'évaluation normale des déclenchements par zone.",
             "body2": "Les noms de zones sont destinés aux personnes ; RUBISE garde une clé de zone interne stable lorsque vous renommez une zone existante.",
             "bullet1": "Utilisez des zones qui correspondent au comportement de protection, comme Entrée, Périmètre, Intérieur, ou un étage ou un espace.",
-            "body": "Une zone regroupe des capteurs d'alarme gérés pour que chaque mode puisse activer le groupe et appliquer une seule règle de minutage. Un capteur ne peut appartenir qu'à une seule zone nommée à la fois."
+            "body": "Une zone regroupe des capteurs d'alarme gérés pour que chaque mode puisse activer le groupe et appliquer une seule règle de minutage. Un capteur peut appartenir à plusieurs zones nommées."
           },
           "unassigned": {
             "title": "Capteurs sans zone",
             "bullet1": "Chaque mode peut protéger ou ignorer « Sans zone » indépendamment.",
-            "bullet2": "Supprimer une zone nommée fait passer automatiquement ses anciens capteurs dans « Sans zone ».",
+            "bullet2": "Quand une zone nommée est supprimée, ses capteurs sans autre zone passent automatiquement dans « Sans zone ».",
             "bullet3": "Les nouveaux capteurs restent dans « Sans zone » jusqu'à ce que vous les placiez délibérément dans une zone nommée.",
             "warning": "Ne supposez pas qu'un capteur sans zone est ignoré. La règle de mode par défaut peut protéger « Sans zone ».",
             "body": "« Sans zone » est le groupe calculé des capteurs gérés qui n'appartiennent à aucune zone nommée. Ce n'est pas une zone enregistrée qu'on peut renommer ou supprimer."
           },
           "testing": {
             "title": "Tester les changements de zones sans risque",
-            "bullet1": "Dépliez chaque zone et vérifiez que chaque capteur apparaît exactement une fois.",
+            "bullet1": "Dépliez chaque zone et vérifiez qu'elle contient les capteurs attendus.",
             "bullet3": "Ouvrez chaque mode activé et vérifiez les zones actives et les délais par zone.",
             "bullet2": "Vérifiez la liste « Sans zone » pour repérer les capteurs déplacés par une suppression ou une modification incomplète.",
             "bullet4": "Armez un mode de test contrôlé et activez un capteur représentatif par zone modifiée.",
@@ -11295,18 +11429,18 @@ export default {
           },
           "membership": {
             "title": "Ajouter, renommer, déplacer et supprimer",
-            "bullet3": "Supprimer retire la zone nommée et laisse ses capteurs dans « Sans zone ».",
+            "bullet3": "Supprimer retire la zone nommée. Les capteurs sans autre zone passent dans « Sans zone ».",
             "bullet1": "Renommer conserve la clé de zone interne existante et les capteurs de la zone.",
             "bullet4": "Supprimer une zone ne supprime ni ses capteurs, ni leur historique d'activité.",
             "bullet2": "Déplacer un capteur change la règle de zone et le délai par zone qui s'appliquent aux événements futurs.",
             "warning": "La suppression ne réécrit pas automatiquement toutes les références de délai enregistrées dans les modes. Vérifiez et enregistrez les modes concernés après une suppression.",
-            "body": "Ajouter ou modifier une zone y rattache les capteurs choisis. Si un capteur choisi appartenait à une autre zone, RUBISE le retire de l'ancienne pour que chaque capteur reste dans une seule zone."
+            "body": "Ajouter ou modifier une zone définit les capteurs qu'elle contient. Les capteurs choisis restent aussi dans les autres zones nommées auxquelles ils appartiennent."
           },
           "modeImpact": {
             "title": "Effet des changements de zones sur les modes",
             "bullet3": "Une zone renommée garde sa règle, car sa clé interne ne change pas.",
             "bullet2": "Une zone nouvellement créée, sans réglage antérieur explicite dans un mode, est considérée comme active.",
-            "bullet4": "Une zone supprimée disparaît de l'interface Zones ; ses capteurs suivent la règle « Sans zone ».",
+            "bullet4": "Une zone supprimée disparaît de l'interface Zones ; ses capteurs sans autre zone suivent la règle « Sans zone ».",
             "bullet1": "Un capteur déplacé dans une autre zone suit immédiatement la règle de mode de sa zone de destination.",
             "example": "Exemple : déplacer un détecteur de mouvement intérieur dans Entrée peut lui donner un délai d'entrée en mode Absence si Entrée a un minutage propre avec délai.",
             "body": "Les modes enregistrent les zones actives et les délais facultatifs par clé de zone stable. Modifier l'appartenance peut donc changer la protection sans que la fiche du mode elle-même change."
@@ -12670,8 +12804,8 @@ export default {
         "suggested": "Suggéré",
         "notify": "Me prévenir à tout moment",
         "noAlarmType": "Les boutons et télécommandes ne font jamais sonner l'alarme ; utilisez-les dans les recettes.",
-        "noneHelp": "Déconseillé : le capteur compte dans tous les modes d'armement, sans délai pour désarmer.",
-        "noneWarning": "Sans zone, ce capteur est actif dans tous les modes d'armement, sans délai d'entrée : {{summary}}.",
+        "noneHelp": "Déconseillé : le capteur compte dans tous les modes d'armement, avec le délai d'entrée propre à chaque mode.",
+        "noneWarning": "Sans zone, ce capteur est actif dans tous les modes d'armement : {{summary}}.",
         "noTargets": "Personne n'est encore dans {{group}} : les notifications n'arriveraient nulle part. Ajoutez un téléphone dans Notifications.",
         "notifyHelp": "Ne fait jamais sonner l'alarme. Envoie une notification à {{group}} à chaque déclenchement, alarme armée ou non.",
         "introHazard": "Les détecteurs de fumée, de fuite et de CO vous préviennent généralement à tout moment, au lieu de faire sonner l'alarme anti-intrusion.",
@@ -12682,7 +12816,9 @@ export default {
       "off": "Désactivé",
       "instant": "Immédiat",
       "delay": "{{seconds}} s pour désarmer",
-      "unassignedWarning": "Aucune zone : actif dans tous les modes d'armement, sans délai pour désarmer. Choisissez une zone dans Zones."
+      "unassignedWarning": "Aucune zone : actif dans tous les modes d'armement, avec le délai propre à chaque mode. Choisissez une zone dans Zones.",
+      "autoZone": "RUBISE a placé {{sensor}} dans la zone {{zone}} lors de son premier signalement.",
+      "changeZone": "Changer de zone"
     }
   },
   "history": {
@@ -13262,8 +13398,8 @@ export default {
       "message": "Un incident SOS / Contrainte est toujours en cours au bout de {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Escalade de la contrainte",
-      "message": "Un incident de contrainte est toujours en cours au bout de {{duration_text}}."
+      "title": "Escalade du SOS",
+      "message": "Un incident SOS / Contrainte est toujours en cours au bout de {{duration_text}}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Alarme déclenchée",
@@ -13274,7 +13410,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Incident de contrainte en cours",
+      "title": "Urgence SOS en cours",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13330,11 +13466,11 @@ export default {
       "message": "L'incident {{incident_id}} est en cours depuis {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Incident de contrainte toujours en cours",
+      "title": "Incident SOS toujours en cours",
       "message": "L'incident {{incident_id}} est en cours depuis {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Incident de contrainte toujours en cours",
+      "title": "Incident SOS toujours en cours",
       "message": "L'incident {{incident_id}} est en cours depuis {{duration_text}}."
     },
     "entry_delay_started": {

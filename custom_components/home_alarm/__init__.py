@@ -22,6 +22,7 @@ from .esphome_manager import ESPHomeManager
 from .credential_manager import CredentialManager
 from .rf_bridge import HomeAlarmRFBridgeManager
 from .mqtt_manager import HomeAlarmMQTTManager
+from .entity_renames import EntityRenameManager
 from .escalation_manager import EscalationManager
 from .system_backup_manager import SystemBackupManager
 from .guided_test_manager import GuidedTestManager
@@ -53,6 +54,7 @@ EVENT_HOMEASSISTANT_FINAL_WRITE = "homeassistant_final_write"
 PLATFORMS: list[str] = ["alarm_control_panel", "binary_sensor"]
 
 _STATIC_GUARD_KEY = "home_alarm_static_registered"
+_CANCELLED_SETUP_KEY = "home_alarm_cancelled_setup_retried"
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -397,6 +399,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if user_bus is not None:
             _register_entry_cleanup(hass, entry, user_bus.async_listen("user_removed", _on_ha_user_removed))
 
+        entity_renames = EntityRenameManager(hass, storage, domain_data)
+        if user_bus is not None:
+            entity_renames.async_setup()
+            _register_entry_cleanup(hass, entry, entity_renames.async_teardown)
+
         async with storage_config_transaction(storage):
             try:
                 await profile_auth.async_project_config_audits()
@@ -536,6 +543,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
             remove_merge_start = hass.bus.async_listen_once("homeassistant_started", _start_history_merges)
             _register_entry_cleanup(hass, entry, _cancel_merge_start)
+        hass.data.pop(_CANCELLED_SETUP_KEY, None)
         return True
     except BaseException as err:
         if isinstance(err, asyncio.CancelledError):
@@ -552,7 +560,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         finally:
             hass.data.pop(DOMAIN, None)
             _remove_registered_panels(hass)
+            if isinstance(err, asyncio.CancelledError):
+                _retry_cancelled_setup(hass, entry)
         raise
+
+
+def _retry_cancelled_setup(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Set up again when a browser left before the setup it asked for finished.
+
+    Home Assistant runs the first setup, and a manual reload, inside the web
+    request and cancels it with the request. Without this the integration stays
+    failed until someone reloads it. One retry, and none while stopping.
+    """
+    if not hass.is_running or hass.data.get(_CANCELLED_SETUP_KEY):
+        return
+    hass.data[_CANCELLED_SETUP_KEY] = True
+    hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

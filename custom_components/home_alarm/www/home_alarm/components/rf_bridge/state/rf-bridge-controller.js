@@ -10,7 +10,7 @@
  * @typedef {import("../types.js").RouteState} RouteState
  */
 
-import { applyImport, applySensorLifecycle, confirmPairing, createManualSensor, deleteSensor, exportSensors, fetchActivity, fetchDiagnostics, fetchPairingResult, fetchPairingStatus, fetchSensors, previewSensorLifecycle, resetSensorLearning, runAnomalyAction, startPairing, updateSensor, validateImport, } from "../api/rf-bridge-api.js?v=10";
+import { applyImport, applySensorLifecycle, confirmPairing, createManualSensor, deleteSensor, exportSensors, fetchActivity, fetchDiagnostics, fetchPairingResult, fetchPairingStatus, fetchSensors, previewSensorLifecycle, resetSensorLearning, runAnomalyAction, saveDoorStateNow, startPairing, updateSensor, validateImport, } from "../api/rf-bridge-api.js?v=12";
 const DEFAULT_STATE = {
     selectedView: "overview",
     selectedSensorId: null,
@@ -348,7 +348,12 @@ export class RfBridgeController extends EventTarget {
         const operation = this.operationContext();
         this.patchLoading("sensorAction", true);
         try {
-            await updateSensor(operation.hass, { sensor_id: sensorId, ...changes });
+            if (changes.semantic_mapping_action === "now") {
+                await saveDoorStateNow(operation.hass, sensorId, changes.door_state);
+            }
+            else {
+                await updateSensor(operation.hass, { sensor_id: sensorId, ...changes });
+            }
             if (!this.isOperationCurrent(operation)) return null;
             await this.refreshSensors();
             if (!this.isOperationCurrent(operation)) return null;

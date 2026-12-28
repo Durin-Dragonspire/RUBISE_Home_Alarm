@@ -2094,7 +2094,7 @@ export default {
         "sections": {
           "overview": {
             "title": "What zones do",
-            "body": "A zone groups managed alarm sensors so each mode can enable the group and apply one timing policy. A sensor can belong to only one named zone at a time.",
+            "body": "A zone groups managed alarm sensors so each mode can enable the group and apply one timing policy. A sensor can belong to more than one named zone.",
             "body2": "Zone names are for people; RUBISE keeps a stable internal zone key when you rename an existing zone.",
             "bullet1": "Use zones that match protection behavior, such as Entrance, Perimeter, Interior, or a floor or area.",
             "bullet2": "A zone can be empty while devices are being planned or replaced.",
@@ -2104,16 +2104,16 @@ export default {
             "title": "Unassigned sensors",
             "body": "Unassigned is the calculated group of managed sensors that do not belong to any named zone. It is not a stored zone that can be renamed or deleted.",
             "bullet1": "Each mode can protect or ignore Unassigned independently.",
-            "bullet2": "Deleting a named zone moves its former sensors into Unassigned automatically.",
+            "bullet2": "When a named zone is deleted, its sensors with no other zone become Unassigned automatically.",
             "bullet3": "New sensors remain Unassigned until you deliberately place them in a named zone.",
             "warning": "Do not assume an unassigned sensor is ignored. The default mode policy may protect Unassigned."
           },
           "membership": {
             "title": "Add, rename, move, and delete",
-            "body": "Adding or editing a zone claims the selected sensors. If a selected sensor belonged to another zone, RUBISE removes it from the old zone so one-sensor-one-zone membership is preserved.",
+            "body": "Adding or editing a zone sets which sensors it contains. Selected sensors also stay in any other named zones they belong to.",
             "bullet1": "Renaming keeps the existing internal zone key and sensor membership.",
             "bullet2": "Moving a sensor changes which zone policy and per-zone delay apply to future events.",
-            "bullet3": "Deleting removes the named zone and leaves its sensors Unassigned.",
+            "bullet3": "Deleting removes the named zone. Sensors with no other zone become Unassigned.",
             "bullet4": "Deleting a zone does not delete its sensors or their activity history.",
             "warning": "Current deletion does not automatically rewrite every saved mode delay reference. Review and save affected modes after deletion."
           },
@@ -2123,7 +2123,7 @@ export default {
             "bullet1": "A sensor moved to another zone immediately follows the destination zone's mode policy.",
             "bullet2": "A newly created zone without an explicit older mode setting is treated as active.",
             "bullet3": "A renamed zone keeps its policy because the internal key is unchanged.",
-            "bullet4": "A deleted zone disappears from the Zones UI; its sensors follow Unassigned policy.",
+            "bullet4": "A deleted zone disappears from the Zones UI; its sensors with no other zone follow Unassigned policy.",
             "example": "Example: moving an interior motion sensor into Entrance can give it an entry delay in Away mode if Entrance has a delayed override."
           },
           "behavior": {
@@ -2147,7 +2147,7 @@ export default {
           "testing": {
             "title": "Test zone changes safely",
             "body": "After editing zones, verify the resulting policy from both the Zones and Modes pages before arming normally.",
-            "bullet1": "Expand each zone and confirm every sensor appears exactly once.",
+            "bullet1": "Expand each zone and confirm it contains the sensors you expect.",
             "bullet2": "Check the Unassigned list for sensors moved by a deletion or incomplete edit.",
             "bullet3": "Open every enabled mode and confirm active zones and per-zone delays.",
             "bullet4": "Arm a controlled test mode and activate one representative sensor per changed zone.",
@@ -2249,7 +2249,9 @@ export default {
       },
       "enabledLabel": "Awake",
       "disabledLabel": "Asleep",
-      "typeToConfirm": "Scratch words to be sure"
+      "typeToConfirm": "Scratch words to be sure",
+      "ok": "Good",
+      "hide": "Hide"
     },
     "settingsSave": {
       "saved": "Kept",
@@ -2375,7 +2377,16 @@ export default {
       "transitionRecovered": {
         "title": "Alarm get unstuck",
         "message": "Guard wake no finish. Alarm now sleeping."
-      }
+      },
+      "adminPinNotEntered": "Not kept. This change need admin PIN.",
+      "adminPinWrong": "Not kept. That admin PIN wrong.",
+      "door_side_unknown": "RUBISE not hear door good. Open or shut door one time, then answer again.",
+      "integrated_rf_bridge_disabled": "RF Bridge sleep. Wake it in RF Bridge choices.",
+      "notifications_disabled": "Smoke Signals off. Turn on in Smoke Signals.",
+      "notification_device_disabled": "This thing not get RUBISE smoke signals yet. Turn on first.",
+      "no_enabled_notification_targets": "No thing turned on for smoke signals yet.",
+      "pin_already_in_use": "PIN already taken. Pick other PIN.",
+      "invalid_pin_format": "PIN have 4 to 10 numbers."
     },
     "overview": {
       "currentState": "State now",
@@ -2801,6 +2812,14 @@ export default {
             "title": "Cave health check failed",
             "description": "One part could not work out health.",
             "impact": "Other health news still good, but this part unknown."
+          },
+          "noProtectingSensors": {
+            "title": "No watch rock guard cave",
+            "description": "You have watch rocks, but no guard way that is on use them.",
+            "impact": "Guard catch nothing until guard way watch cave part with watch rocks in it."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Yell rules with nobody to yell at: {{count}}."
           }
         }
       },
@@ -3144,8 +3163,8 @@ export default {
           "camerasEmpty": "No tended seeing eyes yet."
         },
         "sensorsGuide": {
-          "title": "Watch Rocks is tended list",
-          "description": "Every alarm input become tended watch rock at last. Other tabs make them other ways.",
+          "title": "Put in watch rocks",
+          "description": "Alarm only wake for watch rocks you put in. Pick where yours come from.",
           "pathsTitle": "Where watch rocks come from",
           "assignReminder": "After watch rocks here, give them cave parts and make sure Arm Home / Arm Away cover those parts.",
           "paths": {
@@ -3399,6 +3418,7 @@ export default {
           "label": "Card paint",
           "description": "Pick color look used by Big Look alarm card.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "auto": "Self",
             "blue": "Blue",
@@ -3779,7 +3799,8 @@ export default {
         "credentialUpdateFailed": "Secret update failed",
         "credentialRemoveFailed": "Secret remove failed",
         "credentialCancelFailed": "Teaching stop failed",
-        "fingerprint_slot_in_use": "Other finger use this slot now. Smash this one and teach finger again."
+        "fingerprint_slot_in_use": "Other finger use this slot now. Smash this one and teach finger again.",
+        "enrollment_active": "Other teaching still going. Stop it first, or wait till done."
       },
       "lockout": {
         "enable": "Wake lockout",
@@ -4141,7 +4162,9 @@ export default {
           "storage_write_failed": "Module could not keep finger shape. Check module and try again.",
           "sensor_error": "Finger watch rock refused teaching. Check link and try again.",
           "device_failed": "Finger module could not finish teaching.",
-          "fingerprint_slot_owned": "This finger already belong to RUBISE person. Nothing changed."
+          "fingerprint_slot_owned": "This finger already belong to RUBISE person. Nothing changed.",
+          "wrong_reader_named": "Scan come from {{reader}}. Scan on picked reader, or stop and pick {{reader}}.",
+          "wrong_reader_disabled": "Scan come from {{reader}}. That reader asleep. Stop, wake {{reader}} in Reader links, then teach again and pick it."
         },
         "tagReaderChoiceHelp": "Pick reader you will scan tag on. After you start teaching, scan tag twice.",
         "tagScanFirst": "Scan tag on picked reader.",
@@ -4203,7 +4226,9 @@ export default {
         "safeguardTurnOn": "Turn on cave safeguard",
         "safeguardTurnOff": "Turn off cave safeguard",
         "safeguardOffWarning": "With safeguard off, marking all Gone mean nobody told if alarm go off."
-      }
+      },
+      "pinRule": "PIN have 4 to 10 numbers.",
+      "guestCannotDisarm": "Guest can turn guard on, not off. Pick Person if they must come in cave while guard on."
     },
     "sos": {
       "title": "SOS / Duress!",
@@ -4305,7 +4330,9 @@ export default {
         "adminPinDialogHelp": "Scratch old chief PIN to power this emergency PIN change.",
         "newDuressPin": "New Duress PIN",
         "newSosPin": "New SOS PIN",
-        "newIncidentControlPin": "New SOS happening control PIN"
+        "newIncidentControlPin": "New SOS happening control PIN",
+        "defaultPinChanged": "Old normal PIN changed. Good.",
+        "offWarning": "SOS / Duress asleep. These PINs do nothing yet."
       },
       "notifications": {
         "title": "Signals and louder calls",
@@ -4815,7 +4842,7 @@ export default {
       "manageSensors": "Tend watch rocks",
       "assignSensors": "Place watch rocks",
       "reviewModes": "Look at ways",
-      "unassignedWarning": "These watch rocks not guarded by normal cave part. Place them before trust guard way.",
+      "unassignedWarning": "These watch rocks have no cave part, so count in every guard way. Pick cave part for each.",
       "unassignedEmpty": "All found watch rocks placed",
       "unassignedHelp": "New watch rocks with no home show here.",
       "sensorPickerHelp": "Pick watch rocks this cave part guard. Watch rock maybe belong to more than one normal part.",
@@ -4863,7 +4890,15 @@ export default {
       },
       "sensorCount_one": "{{count}} watch rock",
       "unassignedDescription_one": "{{count}} watch rock with no cave part",
-      "modeCount_one": "{{count}} awake way"
+      "modeCount_one": "{{count}} awake way",
+      "chooseZone": "Pick cave part",
+      "elsewhere": {
+        "updated": "Cave part changed other place just now. Changes show here too.",
+        "conflict": "Also changed other place: {{changes}}. Keep button keeps your way.",
+        "deleted": "Cave part smashed other place. Close this to go on."
+      },
+      "alertOnlyMember": "Now yell only: it tell you, but no make big alarm noise. Mark it to move it to this cave part.",
+      "zoneNameTaken": "Cave part called \"{{name}}\" already here. Pick other name."
     },
     "sensorTypes": {
       "door": "Door",
@@ -5370,7 +5405,8 @@ export default {
           "jsonStatePathRequired": "Need JSON state path",
           "payloadMappingOverlap": "Same tidy value can not mean both awake and lazy: {{values}}",
           "invalidNumber": "Scratch whole number from 0 to {{max}}."
-        }
+        },
+        "entityMissing": "Home Assistant have no thing called {{entity}}. Look at name again. Until thing there, this watch rock guard nothing."
       },
       "mqttHealth": {
         "inputOff": "MQTT watch rock input off. MQTT watch rocks ignored until on.",
@@ -5933,13 +5969,13 @@ export default {
       "lifecycle": {
         "sections": {
           "enabled": "Awake rules",
-          "temporarily_suspended": "Paused because tools removed",
+          "temporarily_suspended": "Paused for now",
           "user_disabled": "Put to sleep by person",
           "needs_attention": "Need look / hand fix"
         },
         "descriptions": {
           "enabled": "These rules meant to run and no removed tool block them.",
-          "temporarily_suspended": "These meant-awake rules find no awake signal target now. Bring back and wake removed tool, or change targets.",
+          "temporarily_suspended": "These rules awake, but can't yell now. Each say what it wait for.",
           "user_disabled": "Chief put these rules to sleep and they never wake alone.",
           "needs_attention": "Rescue no longer safe or possible. Check and keep good new target before wake rule."
         },
@@ -5949,7 +5985,8 @@ export default {
         },
         "blockedBy": "Blocked by signal tool link: {{devices}}",
         "unknownDevice": "Removed or sleeping target",
-        "openDevices": "Open Tools"
+        "openDevices": "Open Tools",
+        "noPhone": "Nobody hear. Wake a phone in Tools, or change rule and pick who to tell."
       },
       "deviceRules": {
         "help": "Rules made by tended tools, like ESPHome alarm panel. Change here or on tool.",
@@ -6095,7 +6132,8 @@ export default {
           "addManualAlarmSensor": "Add hand alarm watch rock",
           "manageInMqttManager": "Tend in MQTT Drums",
           "manageInRfBridge": "Tend in RF Bridge"
-        }
+        },
+        "typesHelp": "What these kinds mean?"
       },
       "eventSources": {
         "title": "Event Sources",
@@ -9007,7 +9045,7 @@ export default {
       },
       "pushServices": {
         "title": "Push helpers",
-        "description": "How cloud yells reach phones when RUBISE not linked to Home Assistant. Each phone pick under Settings > Delivery. Yells are locked end-to-end by any helper that carry them.",
+        "description": "How cloud yells reach phones when RUBISE not linked to Home Assistant. Each phone pick under Settings > Advanced > Delivery readiness > Push service. Yells are locked end-to-end by any helper that carry them.",
         "saved": "Kept. Phones can now pick this cave's Firebase project.",
         "removed": "Removed. Phones using it fall back to Local only until they pick other helper.",
         "updated": "Updated.",
@@ -9040,6 +9078,8 @@ export default {
           "projectMismatch": "Two files belong to other Firebase projects.",
           "keyInvalid": "That not Firebase service-account key file.",
           "clientInvalid": "That google-services.json has no Android app for eu.rubise.homealarm.",
+          "keyRefused": "Google say no to this key. Check key still good and may send with Firebase Cloud Messaging.",
+          "googleUnreachable": "Google not reached, so nothing changed. Check Home Assistant internet and try again.",
           "failed": "Push helpers could not be changed. Try again.",
           "filesRequired": "Pick both files.",
           "fileTooLarge": "These files never bigger than 64 KB.",
@@ -9224,7 +9264,7 @@ export default {
             "intro": "A paired contact can be recognized before RUBISE confidently knows which observation means open or closed.",
             "points": {
               "1": "Use deliberate open and close cycles during pairing and avoid moving other RF devices.",
-              "2": "Mapping pending means ownership exists but directional meaning is still uncertain.",
+              "2": "\"Open/closed not known yet\" means RUBISE recognizes the sensor but not which signal means open.",
               "3": "Do not manually force a state mapping from a single observation.",
               "4": "Test both transitions in live activity before relying on open/closed history."
             }
@@ -9255,7 +9295,7 @@ export default {
             "summary": "Read evidence, suppression, and policy blockers without exposing raw household signals.",
             "intro": "Diagnostics explain recognition quality and why an observation did or did not become an activation.",
             "points": {
-              "1": "Mapping pending and no trigger anchor indicate incomplete learning.",
+              "1": "\"Open/closed not known yet\" and no trigger anchor indicate incomplete learning.",
               "2": "Mode blocked means recognition succeeded but alarm policy prevented a trigger.",
               "3": "Suppressed usually indicates duplicate burst or non-triggering companion traffic.",
               "4": "Needs review, anomaly, and code evidence require deliberate human interpretation.",
@@ -9490,7 +9530,7 @@ export default {
         },
         "noWarnings": "No RF Bridge watch rock warnings.",
         "warningGroups": {
-          "mappingPending": "Map waiting",
+          "mappingPending": "Open/shut not known yet",
           "modeBlocked": "Way blocked",
           "suppressed": "Hushed",
           "needsReview": "Need look",
@@ -9645,9 +9685,9 @@ export default {
         "mappingSource": "Map source",
         "transitions": "Changes",
         "longIdleResolutions": "Long rest solves",
-        "bucketA": "Pile A",
+        "bucketA": "Grunt A",
         "bucketAHelp": "Current state pile A",
-        "bucketB": "Pile B",
+        "bucketB": "Grunt B",
         "bucketBHelp": "Current state pile B",
         "seedBucketA": "Seed pile A",
         "seedBucketAHelp": "First A-side pairing seeds",
@@ -9744,7 +9784,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Map waiting",
+          "label": "Open/shut not known yet",
           "description": "This watch rock still need look before RUBISE can fully sort its RF stirs.",
           "effect": "Watch rock maybe known, but some ways maybe not trusted yet.",
           "recommendedAction": "Open Watch Rocks and check watch rock map."
@@ -9815,7 +9855,7 @@ export default {
       },
       "warningFilters": {
         "override": "Override",
-        "mapping_pending": "Map waiting",
+        "mapping_pending": "Open/shut not known yet",
         "suppressed": "Hushed",
         "mode_blocked": "Way blocked",
         "unresolved": "Unsolved",
@@ -9979,7 +10019,20 @@ export default {
           "failed": "Failed",
           "duplicate": "Make twin"
         },
-        "sharedCodesWarning": "Also used by other watch rock: {{codes}}. These codes never trigger this watch rock."
+        "sharedCodesWarning": "Also used by other watch rock: {{codes}}. These codes never trigger this watch rock.",
+        "openSettings": "Open RF choices",
+        "signalsHeard": "Grunts heard: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE hear no grunt. Look if RF thing online, bring watch rock closer, try again.",
+          "tooFew": "RUBISE not hear enough good grunts. Poke watch rock 3 or 4 times, few seconds between, try again."
+        },
+        "doorNow": {
+          "question": "Door open or shut now?",
+          "help": "This tell RUBISE which grunt mean open, so shutting door never look like opening.",
+          "notSure": "Not know",
+          "savedOpen": "Kept: door open.",
+          "savedClosed": "Kept: door shut."
+        }
       },
       "actions": {
         "startPairing": "Start pairing",
@@ -10901,7 +10954,87 @@ export default {
         "visualGuideDisplayBusSensor": "Eye guide for face bus and watch rock LED outputs now given in builder.",
         "visualGuideEsp32RelayBoard": "Eye guide for ESP32 relay board and RF ear wire path.",
         "wakeDisplayShowState": "Wake face / show state",
+        "wiringBoardPins": "Pins on your board",
+        "wiringBoardPinsHelp": "Count pins on both edges of board. Pick same number here.",
+        "wiringBuiltInScreen": "Already in board. Nothing to join.",
+        "wiringChoiceCaution": "{{net}}, ESP32 use it too",
+        "wiringChoiceSwap": "{{net}}, swap with {{pin}}",
+        "wiringChoosePin": "Pick pin",
+        "wiringClear": "Rub out marks",
+        "wiringFit": "Fit in window",
+        "wiringFixAll": "Fix all",
+        "wiringFixMove": "Move to {{pins}}",
+        "wiringFixScreen": "Use these pins",
+        "wiringFixUse": "Use {{pins}}",
+        "wiringGenericBoard": "RUBISE not know where pins sit on this board. Show only used ones. Trust names on board.",
+        "wiringIntro": "Point at wire, pin or part to follow it. Mark each one when joined.",
+        "wiringIssueBoot": "ESP32 check these pins too when wake: {{pins}}. If board not wake with all joined, move one to other pin.",
+        "wiringIssueBuiltIn": "Screen on this board use fixed pins. Settings must match: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} used more than once: {{parts}}.",
+        "wiringIssueConsole": "USB use these pins too: {{pins}}. USB upload can fail while something joined there.",
+        "wiringIssueFlash": "{{pin}} belong to ESP32 own memory. No can use.",
+        "wiringIssueInputOnly": "{{pin}} only read signals. No can drive {{parts}}.",
+        "wiringIssueMissing": "{{pin}} have no pin yet.",
+        "wiringIssueNoPull": "{{pin}} have no pull resistor inside ESP32. {{parts}} need one added by hand.",
+        "wiringIssueNotOnBoard": "{{pin}} not on this board.",
+        "wiringIssueOctal": "Boards with more memory (module name end in R8 or R16) use these pins for it: {{pins}}. Check yours before join anything there.",
+        "wiringMove": "{{pin}} sit on {{net}}. Pick glowing pin to move it. Green pins free. Orange ones used by other wire, which then swap, or have second job on ESP32.",
+        "wiringMoveMissing": "{{pin}} have no pin yet. Pick glowing pin.",
+        "wiringMoveNone": "No other pin on this board good for {{pin}}.",
+        "wiringMoveTo": "Move to",
+        "wiringNeedBaseResistor": "For transistor: 1 kΩ resistor",
+        "wiringNeedBreadboard": "Breadboard, or board to solder on",
+        "wiringNeedButton": "Push button",
+        "wiringNeedBuzzer3": "Loud buzzer, 3.3 V",
+        "wiringNeedBuzzer5": "Loud buzzer, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "For LEDs: 220–330 Ω resistor",
+        "wiringNeedPullResistor": "For pins with none inside: 10 kΩ resistor",
+        "wiringNeedRgbAnode": "RGB LED, common anode",
+        "wiringNeedRgbCathode": "RGB LED, common cathode",
+        "wiringNeedTransistor": "NPN transistor, like BC547 or 2N2222",
+        "wiringNeedUsb": "USB cable that carry data too, not just power",
+        "wiringNeedWires": "Jumper wires, bring some more",
+        "wiringNeeds": "What you need",
+        "wiringNoFreePin": "No free pin left. Turn off part, or use board with more pins.",
+        "wiringNotConnected": "Not joined",
+        "wiringPinCount": "{{count}} pins",
+        "wiringPlaceLeft": "Left edge of board, pin {{hole}} from antenna end",
+        "wiringPlaceLeftInner": "Left side, inner row, pin {{hole}} from antenna end",
+        "wiringPlaceRight": "Right edge of board, pin {{hole}} from antenna end",
+        "wiringPlaceRightInner": "Right side, inner row, pin {{hole}} from antenna end",
         "wiringPreview": "Wire peek",
+        "wiringPrint": "Print",
+        "wiringPrintCheck": "Check before join anything",
+        "wiringPrintPart": "Part",
+        "wiringPrintPin": "Pin on part",
+        "wiringPrintPlace": "Where to find",
+        "wiringPrintProblems": "Fix these before join anything",
+        "wiringPrintTarget": "Join to",
+        "wiringPrintWires": "Joins",
+        "wiringProgress": "{{done}} of {{total}} joined",
+        "wiringRail": "{{net}} rail",
+        "wiringRailHint": "Rail is one long line on breadboard, or small join block. One wire from board feed it. Every part that need {{net}} join there.",
+        "wiringRails": "Power rails",
+        "wiringResistor": "Put 220–330 Ω resistor in line with each color",
+        "wiringSave": "Keep picture",
+        "wiringStepBack": "Back",
+        "wiringStepCount": "Wire {{step}} of {{total}}",
+        "wiringStepDone": "Done, next",
+        "wiringStepPower": "Keep board unplugged while join wires.",
+        "wiringStepSkip": "Skip",
+        "wiringSteps": "Join wires one by one",
+        "wiringStepsFinished": "All joined",
+        "wiringStepsFinishedHelp": "Before plug in board, check again: no 3V3 or 5V wire touch GND.",
+        "wiringStepsLeave": "Show all",
+        "wiringTick": "{{part}}: {{pin}} to {{target}}",
+        "wiringTransistor": "Use NPN transistor like BC547 or 2N2222. Leg order (C, B, E) change by type, so check yours.",
+        "wiringUartCross": "TX and RX cross over between module and board",
+        "wiringVoltageChoice": "Check module: some eat 3.3 V, others 5 V.",
+        "wiringWhichBoard": "Your board",
+        "wiringWhichBoardHelp": "Boards with this id come in many shapes. Pick one that look like yours.",
+        "wiringZoomIn": "Look closer",
+        "wiringZoomOut": "Look farther",
         "writePlainValuesYaml": "Scratch plain values into YAML",
         "writtenDirectlyMainYaml": "Scratched straight into main YAML.",
         "writtenDirectlyMainYamlMust": "Scratched straight into main YAML. Must be 8 letters or more.",
@@ -11769,7 +11902,8 @@ export default {
             "high": "High rank",
             "app_default": "App normal"
           }
-        }
+        },
+        "textFallback": "If this event got no own words, it use your words for \"{{event}}\"."
       },
       "history": {
         "title": "Old Days",
@@ -12715,7 +12849,9 @@ export default {
       "off": "Off",
       "instant": "Right now",
       "delay": "{{seconds}} s to stop guard",
-      "unassignedWarning": "No cave part: awake in every guard way, no time to stop guard. Pick cave part in Zones."
+      "unassignedWarning": "No cave part: awake in every guard way, with wait of that guard way. Pick cave part in Zones.",
+      "autoZone": "RUBISE put {{sensor}} in {{zone}} cave part when it first grunt.",
+      "changeZone": "Change cave part"
     },
     "mqttWizard": {
       "title": "Add MQTT watch rock",
@@ -12868,8 +13004,8 @@ export default {
         "notify": "Tell me any time",
         "notifyHelp": "Never howl alarm. Send signal to {{group}} when it trigger, armed or not.",
         "none": "No cave part",
-        "noneHelp": "Not good idea: watch rock count in every guard way with no time to stop guard.",
-        "noneWarning": "With no cave part this watch rock awake in every guard way with no entry wait: {{summary}}.",
+        "noneHelp": "Not good idea: watch rock count in every guard way, with entry wait of that guard way.",
+        "noneWarning": "With no cave part this watch rock awake in every guard way: {{summary}}.",
         "suggested": "Good idea",
         "noTargets": "Nobody in {{group}} yet, so signals go nowhere. Add phone in Notifications.",
         "noAlarmType": "Buttons and far pokers never howl alarm; use them in Recipes."
@@ -12944,7 +13080,7 @@ export default {
           "broker": "Check broker running and MQTT joining can log in.",
           "input": "Turn on MQTT bridge and each watch rock links.",
           "sensors": "Guided setup listen while you trigger each watch rock.",
-          "zones": "Watch rock with no cave part count in every guard way with no time to stop guard."
+          "zones": "Watch rock with no cave part count in every guard way."
         },
         "fix": {
           "haMqtt": "Set up MQTT",
@@ -13879,7 +14015,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Duress trouble on",
+      "title": "SOS help yell on",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -14023,11 +14159,11 @@ export default {
       "message": "Trouble {{incident_id}} on for {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Duress trouble still on",
+      "title": "SOS trouble still on",
       "message": "Trouble {{incident_id}} on for {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Duress trouble still on",
+      "title": "SOS trouble still on",
       "message": "Trouble {{incident_id}} on for {{duration_text}}."
     },
     "sos_escalation": {
@@ -14035,8 +14171,8 @@ export default {
       "message": "SOS / Duress trouble still on after {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Duress yell louder",
-      "message": "Duress trouble still on after {{duration_text}}."
+      "title": "SOS yell louder",
+      "message": "SOS / Duress trouble still on after {{duration_text}}."
     },
     "alarm_action_silence_accepted": {
       "title": "Siren hushed",

@@ -123,7 +123,9 @@ export default {
       "help": "Súgó",
       "enabledLabel": "Engedélyezve",
       "disabledLabel": "Letiltva",
-      "typeToConfirm": "A megerősítéshez írja be a kifejezést"
+      "typeToConfirm": "A megerősítéshez írja be a kifejezést",
+      "ok": "OK",
+      "hide": "Elrejtés"
     },
     "errors": {
       "unexpected": "Váratlan hiba történt",
@@ -145,7 +147,16 @@ export default {
       "transitionRecovered": {
         "title": "A riasztási átmenet helyreállt",
         "message": "Az előző élesítési művelet nem fejeződött be, és a riasztó Hatástalanítva állapotba tért vissza."
-      }
+      },
+      "adminPinNotEntered": "Nincs mentve. Ehhez a módosításhoz rendszergazdai PIN-kód kell.",
+      "adminPinWrong": "Nincs mentve. Ez a rendszergazdai PIN-kód hibás.",
+      "door_side_unknown": "A RUBISE nem hallotta tisztán az ajtót. Nyissa ki vagy csukja be egyszer, majd válaszoljon újra.",
+      "integrated_rf_bridge_disabled": "Az RF Bridge ki van kapcsolva. Kapcsolja be az RF Bridge beállításaiban.",
+      "notifications_disabled": "Az értesítések ki vannak kapcsolva. Kapcsolja be őket az Értesítésekben.",
+      "notification_device_disabled": "Ez az eszköz még nem kap RUBISE-riasztásokat. Először engedélyezze.",
+      "no_enabled_notification_targets": "Még egyetlen eszköz sincs engedélyezve az értesítésekhez.",
+      "pin_already_in_use": "Ez a PIN-kód már használatban van. Válasszon másikat.",
+      "invalid_pin_format": "A PIN-kód 4–10 számjegyből áll."
     },
     "overview": {
       "currentState": "Jelenlegi állapot",
@@ -622,6 +633,14 @@ export default {
             "title_one": "{{count}} kameraérzékelési bemenet nem elérhető",
             "impact": "Az érintett kamerariasztási vagy -jelzési csatornák nem tudnak új észleléseket jelenteni.",
             "description": "Egy beállított kameraérzékelési entitás hiányzik vagy nem érhető el a Home Assistantban."
+          },
+          "noProtectingSensors": {
+            "title": "Egyetlen érzékelő sem védi az otthonát",
+            "description": "Vannak érzékelői, de egyetlen engedélyezett élesítési mód sem használja őket.",
+            "impact": "Az élesítés semmit sem észlel, amíg egy mód nem figyel olyan zónát, amelyben érzékelő van."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Címzett nélküli jelzésszabályok: {{count}}."
           }
         },
         "details": "Részletek ({{count}})",
@@ -702,7 +721,8 @@ export default {
         "credentialUpdateFailed": "A hitelesítő frissítése sikertelen",
         "credentialRemoveFailed": "A hitelesítő eltávolítása sikertelen",
         "credentialCancelFailed": "A regisztrálás megszakítása sikertelen",
-        "fingerprint_slot_in_use": "Ezt a tárhelyet most egy másik ujjlenyomat használja. Törölje ezt, és regisztrálja újra az ujjat."
+        "fingerprint_slot_in_use": "Ezt a tárhelyet most egy másik ujjlenyomat használja. Törölje ezt, és regisztrálja újra az ujjat.",
+        "enrollment_active": "Még folyamatban van egy másik regisztrálás. Előbb szakítsa meg, vagy várja meg a végét."
       },
       "lockout": {
         "enable": "Zárolás engedélyezése",
@@ -888,7 +908,9 @@ export default {
           "sensor_error": "Az ujjlenyomat-érzékelő elutasította a regisztrálási műveletet. Ellenőrizze a kapcsolatát, és próbálja újra.",
           "image_too_messy": "Az ujjlenyomat képe túl homályos volt. Tisztítsa meg az érzékelőt, helyezze át az ujját, és próbálja újra.",
           "invalid_slot": "A modul elutasította a kiválasztott ujjlenyomat-tárhelyet. Frissítse a mentett tárhelyek listáját, és próbálja újra.",
-          "scans_do_not_match": "A két ujjlenyomat-leolvasás nem egyezett. Semmi sem lett regisztrálva; próbálja újra ugyanazzal az ujjal, és a leolvasások között helyezze át."
+          "scans_do_not_match": "A két ujjlenyomat-leolvasás nem egyezett. Semmi sem lett regisztrálva; próbálja újra ugyanazzal az ujjal, és a leolvasások között helyezze át.",
+          "wrong_reader_named": "Ez a leolvasás innen érkezett: {{reader}}. Használja a kiválasztott olvasót, vagy szakítsa meg, és válassza ezt: {{reader}}.",
+          "wrong_reader_disabled": "Ez a leolvasás innen érkezett: {{reader}}, amely ki van kapcsolva. Szakítsa meg, engedélyezze az Olvasókötések alatt ezt: {{reader}}, majd az új regisztráláskor válassza ki."
         },
         "tagVerified": "A címke ellenőrizve - 2/2 egyező leolvasás rögzítve.",
         "waitingForConfirmation": "Várakozás a rendszergazdai megerősítésre.",
@@ -1249,7 +1271,9 @@ export default {
         "safeguardTurnOn": "A háztartási védelem bekapcsolása",
         "safeguardTurnOff": "A háztartási védelem kikapcsolása",
         "safeguardOffWarning": "Kikapcsolt védelem mellett, ha mindenki Távollévőként van megjelölve, senki sem értesül a riasztásról."
-      }
+      },
+      "pinRule": "A PIN-kód 4–10 számjegyből áll.",
+      "guestCannotDisarm": "A vendég élesíthet, de nem hatástalaníthat. Válassza a Felhasználó szerepkört, ha bekapcsolt riasztó mellett is be kell mennie."
     },
     "modes": {
       "title": "Módok",
@@ -1501,7 +1525,7 @@ export default {
       "subtitle": "Rendezze a riasztóérzékelőket átlátható védelmi területekre, és tekintse át, hogyan vesz részt az egyes zónák az élesített módokban.",
       "membershipWarning": "A tagság módosítása {{count}} engedélyezett módot érint, amely használja ezt a zónát. Mentés után tekintse át a védelmüket.",
       "membershipWarning_one": "A tagság módosítása {{count}} engedélyezett módot érint, amely használja ezt a zónát. Mentés után tekintse át a védelmüket.",
-      "unassignedWarning": "Ezeket az érzékelőket nem védi normál zóna. Rendelje őket zónához, mielőtt egy élesített módra támaszkodik.",
+      "unassignedWarning": "Ezeknek az érzékelőknek nincs zónájuk, ezért minden élesítési módban számítanak. Válasszon zónát mindegyiknek.",
       "overlapReview": {
         "back": "Vissza",
         "memberships": "Zónák: {{zones}}",
@@ -1513,7 +1537,15 @@ export default {
         "body": "Ezek az érzékelők már egy másik normál zónához tartoznak. Mentés előtt tekintse át a megosztott védelmet.",
         "warning": "Bármely, megosztott érzékelőt tartalmazó zóna aktiválása védi azt a fizikai érzékelőt. Egy eseményt csak egyszer értékel a rendszer."
       },
-      "alsoBelongsTo": "Ide is tartozik: {{zones}}"
+      "alsoBelongsTo": "Ide is tartozik: {{zones}}",
+      "chooseZone": "Válasszon zónát",
+      "elsewhere": {
+        "updated": "Ezt a zónát épp most módosították máshol. A módosítások már itt is láthatók.",
+        "conflict": "Ezt máshol is módosították: {{changes}}. Mentéskor az Ön változata marad meg.",
+        "deleted": "Ezt a zónát máshol törölték. A folytatáshoz zárja be ezt az ablakot."
+      },
+      "alertOnlyMember": "Most csak jelzés: értesít, de nem indítja el a riasztást. Jelölje be, hogy ebbe a zónába kerüljön.",
+      "zoneNameTaken": "Már van „{{name}}” nevű zóna. Válasszon másik nevet."
     },
     "sensorTypes": {
       "door": "Ajtó",
@@ -1676,7 +1708,8 @@ export default {
         "presetHealth": "A vezetett beállítás ezeket is beállítja: {{fields}}.",
         "supervisionHoursHelp": "Az érzékelőt némának jelöli, és értesít, ha ennyi ideig semmi sem érkezik. A 0 vagy az üres érték kikapcsolja.",
         "autoClearSecondsHelp": "Csak kiváltáskor jelentő érzékelőknél: ennyi idő után visszatér a nyugalmi állapotba. Figyelmen kívül marad, ha az érzékelő saját nyugalmi értéket jelent.",
-        "retriggerSecondsHelp": "Ugyanannak az aktív üzenetnek az ezen az időablakon belüli ismétlései egy eseménynek számítanak. Hasznos azoknál az RF-érzékelőknél, amelyek a kódjukat többször elküldik."
+        "retriggerSecondsHelp": "Ugyanannak az aktív üzenetnek az ezen az időablakon belüli ismétlései egy eseménynek számítanak. Hasznos azoknál az RF-érzékelőknél, amelyek a kódjukat többször elküldik.",
+        "entityMissing": "A Home Assistantban nincs {{entity}} nevű entitás. Ellenőrizze az írásmódot. Amíg nem létezik, ez az érzékelő nem véd semmit."
       },
       "dialogs": {
         "injectEvent": "Esemény beküldése",
@@ -2572,7 +2605,7 @@ export default {
           "enabled": "Engedélyezett szabályok",
           "user_disabled": "A felhasználó letiltotta",
           "needs_attention": "Figyelmet igényel / kézi javítás",
-          "temporarily_suspended": "Eltávolított eszközök miatt átmenetileg felfüggesztve"
+          "temporarily_suspended": "Átmenetileg felfüggesztve"
         },
         "badges": {
           "needsAttention": "Figyelmet igényel",
@@ -2585,8 +2618,9 @@ export default {
           "enabled": "Ezeknek a szabályoknak futniuk kell, és nincs eltávolított eszköz miatti akadályuk.",
           "user_disabled": "Ezeket a szabályokat egy rendszergazda letiltotta, és soha nem engedélyeződnek automatikusan.",
           "needs_attention": "A helyreállítás már nem biztonságos vagy nem lehetséges. A szabály engedélyezése előtt tekintsen át és mentsen egy érvényes csereszabályt.",
-          "temporarily_suspended": "Ezek a szándékosan engedélyezett szabályok jelenleg nem tudnak aktív értesítési célt feloldani. Állítsa vissza és engedélyezze az eltávolított eszközt, vagy szerkessze a célokat."
-        }
+          "temporarily_suspended": "Ezek a szabályok be vannak kapcsolva, de most nem tudnak semmit küldeni. Mindegyiknél látható, mire vár."
+        },
+        "noPhone": "Senki sem kapna értesítést. Kapcsoljon be egy telefont az Eszközök lapon, vagy szerkessze a szabályt, és válassza ki, ki kapjon értesítést."
       },
       "alertSentCount": "A tesztjelzést {{count}} cél fogadta el.",
       "alertSentCount_one": "A tesztjelzést {{count}} cél fogadta el.",
@@ -2711,7 +2745,8 @@ export default {
           "addManualAlarmSensor": "Kézi riasztóérzékelő hozzáadása",
           "manageInMqttManager": "Kezelés az MQTT-kezelőben",
           "manageInRfBridge": "Kezelés az RF Bridge-ben"
-        }
+        },
+        "typesHelp": "Mit jelentenek ezek a típusok?"
       },
       "eventSources": {
         "title": "Eseményforrások",
@@ -5015,7 +5050,7 @@ export default {
       },
       "pushServices": {
         "title": "Push-szolgáltatások",
-        "description": "Hogyan érik el a felhőalapú jelzések a telefonokat, ha a RUBISE nincs a Home Assistanthoz csatlakoztatva. Minden telefon a Beállítások > Kézbesítés alatt választ. A jelzések végpontok között titkosítottak, bármelyik szolgáltatás is szállítja őket.",
+        "description": "Hogyan érik el a felhőalapú jelzések a telefonokat, ha a RUBISE nincs a Home Assistanthoz csatlakoztatva. Minden telefon a Beállítások > Speciális > Kézbesítési készenlét > Push-szolgáltatás alatt választ. A jelzések végpontok között titkosítottak, bármelyik szolgáltatás is szállítja őket.",
         "saved": "Mentve. A telefonok mostantól kiválaszthatják ennek az otthonnak a Firebase-projektjét.",
         "removed": "Eltávolítva. Az azt használó telefonok Csak helyi módra állnak vissza, amíg másik szolgáltatást nem választanak.",
         "updated": "Frissítve.",
@@ -5048,6 +5083,8 @@ export default {
           "projectMismatch": "A két fájl különböző Firebase-projektekhez tartozik.",
           "keyInvalid": "Ez nem Firebase szolgáltatásfiók-kulcsfájl.",
           "clientInvalid": "Ebben a google-services.json fájlban nincs Android-alkalmazás a eu.rubise.homealarm számára.",
+          "keyRefused": "A Google elutasította ezt a kulcsot. Ellenőrizze, hogy még aktív-e, és küldhet-e a Firebase Cloud Messaging szolgáltatással.",
+          "googleUnreachable": "A Google nem tudta ellenőrizni ezt a kulcsot, ezért semmi sem változott. Ellenőrizze a Home Assistant internetkapcsolatát, és próbálja újra.",
           "failed": "A push-szolgáltatásokat nem sikerült módosítani. Próbálja újra.",
           "filesRequired": "Válassza ki mindkét fájlt.",
           "fileTooLarge": "Ezek a fájlok soha nem nagyobbak 64 KB-nál.",
@@ -5194,7 +5231,7 @@ export default {
         },
         "noWarnings": "Nincs RF Bridge érzékelőfigyelmeztetés.",
         "warningGroups": {
-          "mappingPending": "Leképezés függőben",
+          "mappingPending": "Nyitva/zárva még nem ismert",
           "modeBlocked": "A mód blokkolja",
           "suppressed": "Elfojtva",
           "needsReview": "Áttekintést igényel",
@@ -5350,9 +5387,9 @@ export default {
         "mappingSource": "Leképezés forrása",
         "transitions": "Átmenetek",
         "longIdleResolutions": "Hosszú tétlenségi feloldások",
-        "bucketA": "A gyűjtő",
+        "bucketA": "A jel",
         "bucketAHelp": "Jelenlegi A állapotgyűjtő",
-        "bucketB": "B gyűjtő",
+        "bucketB": "B jel",
         "bucketBHelp": "Jelenlegi B állapotgyűjtő",
         "seedBucketA": "A gyűjtő kezdőértékei",
         "seedBucketAHelp": "Kezdeti A oldali párosítási kezdőértékek",
@@ -5437,7 +5474,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Leképezés függőben",
+          "label": "Nyitva/zárva még nem ismert",
           "description": "Ezt az érzékelőt még át kell tekinteni, mielőtt a RUBISE teljesen besorolhatná az RF-tevékenységét.",
           "effect": "Az érzékelő felismerhető, de egyes viselkedésekben még nem lehet megbízni.",
           "recommendedAction": "Nyissa meg az Érzékelőket, és tekintse át az érzékelő leképezését."
@@ -5508,7 +5545,7 @@ export default {
       },
       "warningFilters": {
         "override": "Felülbírálás",
-        "mapping_pending": "Leképezés függőben",
+        "mapping_pending": "Nyitva/zárva még nem ismert",
         "suppressed": "Elfojtva",
         "mode_blocked": "A mód blokkolja",
         "unresolved": "Megoldatlan",
@@ -5672,7 +5709,20 @@ export default {
           "saveAsRemoteAnyway": "Mentés mégis távirányítóként/gombként"
         },
         "lastPendingConfirmation": "A legutóbbi párosítás megerősítésre kész: {{reason}}",
-        "sharedCodesWarning": "Más érzékelő is használja: {{codes}}. Ezek a kódok soha nem váltják ki ezt az érzékelőt."
+        "sharedCodesWarning": "Más érzékelő is használja: {{codes}}. Ezek a kódok soha nem váltják ki ezt az érzékelőt.",
+        "openSettings": "RF-beállítások megnyitása",
+        "signalsHeard": "Hallott jelek: {{count}}",
+        "failure": {
+          "noSignal": "A RUBISE nem hallott jelet. Ellenőrizze, hogy az RF-modul online van-e, vigye közelebb az érzékelőt, és próbálja újra.",
+          "tooFew": "A RUBISE nem hallott elég tiszta jelet. Aktiválja az érzékelőt 3-4 alkalommal, néhány másodperces szünettel, és próbálja újra."
+        },
+        "doorNow": {
+          "question": "Az ajtó most nyitva vagy zárva van?",
+          "help": "Így a RUBISE tudja, melyik jel jelent nyitást, és az ajtó becsukása sosem tűnik majd nyitásnak.",
+          "notSure": "Nem biztos",
+          "savedOpen": "Mentve: az ajtó nyitva van.",
+          "savedClosed": "Mentve: az ajtó zárva van."
+        }
       },
       "actions": {
         "startPairing": "Párosítás indítása",
@@ -5884,7 +5934,7 @@ export default {
           "diagnostics": {
             "title": "Diagnosztika és figyelmeztetések",
             "points": {
-              "1": "A függő leképezés és az eseményindító-horgony hiánya hiányos tanulást jelez.",
+              "1": "A „Nyitva/zárva még nem ismert” és az eseményindító-horgony hiánya hiányos tanulást jelez.",
               "2": "A mód által blokkolva azt jelenti, hogy a felismerés sikerült, de a riasztási szabályzat megakadályozta az eseményindítást.",
               "3": "Az elfojtott általában duplikált csomót vagy nem kiváltó kísérőforgalmat jelez.",
               "4": "Az áttekintést igénylő, a rendellenesség és a kódbizonyíték tudatos emberi értelmezést igényel.",
@@ -5909,7 +5959,7 @@ export default {
             "summary": "Az ajtóállapothoz megbízható irányjelző bizonyíték kell.",
             "points": {
               "1": "Párosítás közben használjon tudatos nyitási és zárási ciklusokat, és kerülje más RF-eszközök mozgatását.",
-              "2": "A függő leképezés azt jelenti, hogy a tulajdonlás megvan, de az irányjelentés még bizonytalan.",
+              "2": "A „Nyitva/zárva még nem ismert” azt jelenti, hogy a RUBISE felismeri az érzékelőt, de nem tudja, melyik jel jelent nyitást.",
               "3": "Ne kényszerítsen állapotleképezést kézzel egyetlen megfigyelésből.",
               "4": "Az élő tevékenységben tesztelje mindkét átmenetet, mielőtt a nyitott/zárt előzményekre támaszkodna."
             },
@@ -6919,7 +6969,87 @@ export default {
         "visualGuideDisplayBusSensor": "Vizuális útmutató a kijelzőbuszhoz és a generátorban jelenleg hozzárendelt érzékelő-LED-kimenetekhez.",
         "visualGuideEsp32RelayBoard": "Vizuális útmutató az ESP32 relélaphoz és az RF-vevő bekötéséhez.",
         "wakeDisplayShowState": "Kijelző felébresztése / állapot megjelenítése",
+        "wiringBoardPins": "A lap lábai",
+        "wiringBoardPinsHelp": "Számolja meg a lábakat a lap két szélén, és válassza ki itt ugyanazt a számot.",
+        "wiringBuiltInScreen": "A lapra építve, nincs mit csatlakoztatni.",
+        "wiringChoiceCaution": "{{net}}, maga az ESP32 is használja",
+        "wiringChoiceSwap": "{{net}}, csere ezzel: {{pin}}",
+        "wiringChoosePin": "Láb kiválasztása",
+        "wiringClear": "Pipák törlése",
+        "wiringFit": "Ablakhoz igazítás",
+        "wiringFixAll": "Összes javítása",
+        "wiringFixMove": "Áthelyezés ide: {{pins}}",
+        "wiringFixScreen": "E lábak használata",
+        "wiringFixUse": "Használat: {{pins}}",
+        "wiringGenericBoard": "A RUBISE nem tudja, hol vannak ezen a lapon a lábak, ezért csak a használtakat sorolja fel. A lapra nyomtatott nevek a mérvadók.",
+        "wiringIntro": "Egy vezetékre, lábra vagy alkatrészre mutatva követhető a kapcsolat. Az elkészült kapcsolatok kipipálhatók.",
+        "wiringIssueBoot": "Az ESP32 induláskor ezeket a lábakat is ellenőrzi: {{pins}}. Ha a lap mindent csatlakoztatva nem indul el, helyezze át az egyiket másik lábra.",
+        "wiringIssueBuiltIn": "A lap kijelzője rögzített lábakra van kötve, ezért a beállításoknak egyezniük kell: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} többször is használatban van: {{parts}}.",
+        "wiringIssueConsole": "Az USB-kapcsolat ezeket a lábakat is használja: {{pins}}. Az USB-s feltöltés sikertelen lehet, amíg valami csatlakozik hozzájuk.",
+        "wiringIssueFlash": "{{pin}} az ESP32 saját memóriájához tartozik, ezért nem használható.",
+        "wiringIssueInputOnly": "{{pin}} csak jeleket tud olvasni, ezért nem vezérelheti ezt: {{parts}}.",
+        "wiringIssueMissing": "{{pin}}: még nincs láb kiválasztva.",
+        "wiringIssueNoPull": "{{pin}}: az ESP32-ben ehhez nincs belső fel- vagy lehúzó ellenállás, ezért kézzel kellene beépíteni egyet ehhez: {{parts}}.",
+        "wiringIssueNotOnBoard": "{{pin}} nincs a lap lábai között.",
+        "wiringIssueOctal": "A bővített memóriájú lapok (a modul neve R8 vagy R16 végű) erre ezeket a lábakat használják: {{pins}}. Ellenőrizze a sajátját, mielőtt bármit ide csatlakoztat.",
+        "wiringMove": "{{pin}} jelenleg itt van: {{net}}. Az áthelyezéshez válasszon egy világító lábat. A zöld lábak szabadok. A narancssárgákat egy másik vezeték foglalja, amely ilyenkor helyet cserél, vagy második feladatuk van az ESP32-n.",
+        "wiringMoveMissing": "{{pin}}: még nincs láb kiválasztva. Válasszon a világító lábak közül.",
+        "wiringMoveNone": "Ezen a lapon nincs másik megfelelő láb ehhez: {{pin}}.",
+        "wiringMoveTo": "Áthelyezés ide",
+        "wiringNeedBaseResistor": "1 kΩ-os ellenállás a tranzisztorhoz",
+        "wiringNeedBreadboard": "Próbapanel vagy forrasztható panel",
+        "wiringNeedButton": "Nyomógomb",
+        "wiringNeedBuzzer3": "Aktív zümmögő, 3,3 V",
+        "wiringNeedBuzzer5": "Aktív zümmögő, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "220–330 Ω-os ellenállás a LED-ekhez",
+        "wiringNeedPullResistor": "10 kΩ-os ellenállás a belső ellenállás nélküli lábakhoz",
+        "wiringNeedRgbAnode": "RGB LED, közös anódos",
+        "wiringNeedRgbCathode": "RGB LED, közös katódos",
+        "wiringNeedTransistor": "NPN tranzisztor, például BC547 vagy 2N2222",
+        "wiringNeedUsb": "USB-kábel, amely nemcsak tápot, hanem adatot is továbbít",
+        "wiringNeedWires": "Átkötő vezetékek, lehetőleg néhány tartalékkal",
+        "wiringNeeds": "Szükséges alkatrészek",
+        "wiringNoFreePin": "Ehhez nem maradt szabad láb. Kapcsoljon ki egy alkatrészt, vagy használjon több lábbal rendelkező lapot.",
+        "wiringNotConnected": "Nincs csatlakoztatva",
+        "wiringPinCount": "{{count}} láb",
+        "wiringPlaceLeft": "A lap bal széle, {{hole}}. láb az antenna felőli végtől",
+        "wiringPlaceLeftInner": "Bal oldal, belső sor, {{hole}}. láb az antenna felőli végtől",
+        "wiringPlaceRight": "A lap jobb széle, {{hole}}. láb az antenna felőli végtől",
+        "wiringPlaceRightInner": "Jobb oldal, belső sor, {{hole}}. láb az antenna felőli végtől",
         "wiringPreview": "Bekötés előnézete",
+        "wiringPrint": "Nyomtatás",
+        "wiringPrintCheck": "Ellenőrizendő, mielőtt bármit csatlakoztat",
+        "wiringPrintPart": "Alkatrész",
+        "wiringPrintPin": "Az alkatrész lába",
+        "wiringPrintPlace": "Hol található",
+        "wiringPrintProblems": "Oldja meg ezeket a problémákat, mielőtt bármit csatlakoztat",
+        "wiringPrintTarget": "Ide csatlakozik",
+        "wiringPrintWires": "Kapcsolatok",
+        "wiringProgress": "{{done}} / {{total}} csatlakoztatva",
+        "wiringRail": "{{net}} sín",
+        "wiringRailHint": "A sín a próbapanel egy hosszú sora vagy egy kis sorkapocs. A lapról egyetlen vezeték táplálja, és minden {{net}} csatlakozást igénylő alkatrész erre kapcsolódik.",
+        "wiringRails": "Tápsínek",
+        "wiringResistor": "Színenként egy 220–330 Ω-os soros ellenállás",
+        "wiringSave": "Kép mentése",
+        "wiringStepBack": "Vissza",
+        "wiringStepCount": "{{step}}. vezeték, összesen {{total}}",
+        "wiringStepDone": "Kész, következő",
+        "wiringStepPower": "A vezetékek csatlakoztatása közben a lap ne kapjon tápot.",
+        "wiringStepSkip": "Kihagyás",
+        "wiringSteps": "Bekötés lépésről lépésre",
+        "wiringStepsFinished": "Minden csatlakoztatva",
+        "wiringStepsFinishedHelp": "A lap bedugása előtt ellenőrizze még egyszer, hogy egyetlen 3V3 vagy 5V vezeték sem ér a GND-hez.",
+        "wiringStepsLeave": "Minden megjelenítése",
+        "wiringTick": "{{part}}: {{pin}} ide: {{target}}",
+        "wiringTransistor": "NPN tranzisztor szükséges, például BC547 vagy 2N2222. A lábak sorrendje (C, B, E) típusonként eltér, ezért ellenőrizni kell.",
+        "wiringUartCross": "TX és RX keresztezve a modul és a lap között",
+        "wiringVoltageChoice": "Ellenőrizze a modult: van, amelyik 3,3 V-ot, és van, amelyik 5 V-ot igényel.",
+        "wiringWhichBoard": "A lap típusa",
+        "wiringWhichBoardHelp": "Ezzel az azonosítóval többféle kialakítású lap létezik. Válassza ki a sajátjához hasonlót.",
+        "wiringZoomIn": "Nagyítás",
+        "wiringZoomOut": "Kicsinyítés",
         "writePlainValuesYaml": "Egyszerű értékek írása a YAML-ba",
         "writtenDirectlyMainYaml": "Közvetlenül a fő YAML-ba íródik.",
         "writtenDirectlyMainYamlMust": "Közvetlenül a fő YAML-ba íródik. Legalább 8 karakter hosszú legyen.",
@@ -7823,7 +7953,8 @@ export default {
             "high": "Magas prioritás",
             "app_default": "Az alkalmazás alapértelmezése"
           }
-        }
+        },
+        "textFallback": "Saját szöveg nélkül ez az esemény a(z) „{{event}}” eseményhez írt szöveget használja."
       },
       "messageEvents": {
         "alarmTriggered": "Riasztás kiváltva",
@@ -9052,7 +9183,7 @@ export default {
           "sensors": "Az irányított beállítás figyel, amíg Ön kiváltja az egyes érzékelőket.",
           "haMqtt": "Adja hozzá az MQTT-integrációt a Beállítások → Eszközök és szolgáltatások alatt.",
           "broker": "Ellenőrizze, hogy a broker fut-e, és az MQTT-integráció be tud-e jelentkezni.",
-          "zones": "A zóna nélküli érzékelő minden élesítési módban számít, hatástalanítási idő nélkül."
+          "zones": "A zóna nélküli érzékelő minden élesítési módban számít."
         },
         "description": "Néhány lépés az MQTT hiányától az otthonát védő érzékelőkig."
       }
@@ -9283,6 +9414,7 @@ export default {
           "label": "Kártya témája",
           "description": "Válassza ki az Áttekintés riasztókártya színstílusát.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Kék",
             "noir": "Noir",
@@ -9716,7 +9848,9 @@ export default {
           "acknowledgeThenClear": "Először tudomásulvétel, a második megadásra lezárás"
         },
         "newIncidentControlPin": "Új SOS-eseményvezérlő PIN",
-        "adminPinDialogHelp": "A vészhelyzeti PIN módosításának engedélyezéséhez adjon meg egy meglévő rendszergazdai PIN-t."
+        "adminPinDialogHelp": "A vészhelyzeti PIN módosításának engedélyezéséhez adjon meg egy meglévő rendszergazdai PIN-t.",
+        "defaultPinChanged": "Az alapértelmezett PIN módosítva lett.",
+        "offWarning": "Az SOS / Kényszer ki van kapcsolva, ezért ezek a PIN-kódok még nem csinálnak semmit."
       },
       "notifications": {
         "title": "Értesítések és eszkaláció",
@@ -10313,8 +10447,8 @@ export default {
           "camerasEmpty": "Még nincs kezelt kamera."
         },
         "sensorsGuide": {
-          "title": "Az érzékelők a kezelt nyilvántartás",
-          "description": "Minden riasztóbemenet végül kezelt érzékelővé válik. A különböző lapok különböző módon hozzák létre ezeket az érzékelőket.",
+          "title": "Adja hozzá az érzékelőit",
+          "description": "A riasztó csak a hozzáadott érzékelőkre reagál. Válassza ki, honnan származnak az önéi.",
           "pathsTitle": "Honnan jönnek az érzékelők",
           "assignReminder": "Miután az érzékelők léteznek, rendelje őket zónákhoz, és erősítse meg, hogy az Élesítés otthon / Élesítés távol lefedi ezeket a zónákat.",
           "paths": {
@@ -11274,7 +11408,7 @@ export default {
             "bullet3": "Az Érzékelőjelzések és a csak jelzős források különállnak a normál zónakiváltás-értékeléstől.",
             "body2": "A zónanevek embereknek szólnak; a RUBISE állandó belső zónakulcsot őriz, ha átnevez egy meglévő zónát.",
             "bullet1": "Használjon a védelmi viselkedéshez illő zónákat, például Bejárat, Kerület, Beltér, vagy egy emelet vagy terület.",
-            "body": "A zóna kezelt riasztóérzékelőket csoportosít, hogy minden mód engedélyezhesse a csoportot, és egy időzítési szabályzatot alkalmazhasson. Egy érzékelő egyszerre csak egy elnevezett zónához tartozhat."
+            "body": "A zóna kezelt riasztóérzékelőket csoportosít, hogy minden mód engedélyezhesse a csoportot, és egy időzítési szabályzatot alkalmazhasson. Egy érzékelő több elnevezett zónához is tartozhat."
           },
           "troubleshooting": {
             "title": "Hibaelhárítás",
@@ -11288,14 +11422,14 @@ export default {
           "unassigned": {
             "title": "Hozzá nem rendelt érzékelők",
             "bullet1": "Minden mód egymástól függetlenül védheti vagy figyelmen kívül hagyhatja a Hozzá nem rendeltet.",
-            "bullet2": "Egy elnevezett zóna törlése automatikusan a Hozzá nem rendelt csoportba helyezi a korábbi érzékelőit.",
+            "bullet2": "Egy elnevezett zóna törlésekor a más zónához nem tartozó érzékelői automatikusan a Hozzá nem rendelt csoportba kerülnek.",
             "bullet3": "Az új érzékelők Hozzá nem rendelt állapotban maradnak, amíg tudatosan el nem helyezi őket egy elnevezett zónában.",
             "warning": "Ne feltételezze, hogy a hozzá nem rendelt érzékelőt figyelmen kívül hagyja. Az alapértelmezett módszabályzat védheti a Hozzá nem rendeltet.",
             "body": "A Hozzá nem rendelt a kezelt érzékelők számított csoportja, amelyek egyetlen elnevezett zónához sem tartoznak. Nem tárolt zóna, amelyet át lehetne nevezni vagy törölni."
           },
           "testing": {
             "title": "Zónamódosítások biztonságos tesztelése",
-            "bullet1": "Bontsa ki az egyes zónákat, és győződjön meg róla, hogy minden érzékelő pontosan egyszer szerepel.",
+            "bullet1": "Bontsa ki az egyes zónákat, és győződjön meg róla, hogy a várt érzékelőket tartalmazzák.",
             "bullet3": "Nyisson meg minden engedélyezett módot, és erősítse meg az aktív zónákat és a zónánkénti késleltetéseket.",
             "bullet2": "Ellenőrizze a Hozzá nem rendelt listát a törlés vagy hiányos szerkesztés miatt áthelyezett érzékelők szempontjából.",
             "bullet4": "Élesítsen egy ellenőrzött tesztmódot, és aktiváljon egy jellemző érzékelőt minden módosított zónából.",
@@ -11304,18 +11438,18 @@ export default {
           },
           "membership": {
             "title": "Hozzáadás, átnevezés, áthelyezés és törlés",
-            "bullet3": "A törlés eltávolítja az elnevezett zónát, és az érzékelőit Hozzá nem rendelt állapotban hagyja.",
+            "bullet3": "A törlés eltávolítja az elnevezett zónát. A más zónához nem tartozó érzékelők Hozzá nem rendelt állapotba kerülnek.",
             "bullet1": "Az átnevezés megtartja a meglévő belső zónakulcsot és az érzékelőtagságot.",
             "bullet4": "A zóna törlése nem törli az érzékelőit vagy azok tevékenységi előzményeit.",
             "bullet2": "Egy érzékelő áthelyezése megváltoztatja, melyik zónaszabályzat és zónánkénti késleltetés vonatkozik a jövőbeli eseményekre.",
             "warning": "A jelenlegi törlés nem írja át automatikusan az összes mentett módkésleltetés-hivatkozást. A törlés után tekintse át és mentse az érintett módokat.",
-            "body": "Zóna hozzáadása vagy szerkesztése magához veszi a kiválasztott érzékelőket. Ha egy kiválasztott érzékelő másik zónához tartozott, a RUBISE eltávolítja a régi zónából, hogy megmaradjon az egy érzékelő – egy zóna tagság."
+            "body": "Zóna hozzáadásakor vagy szerkesztésekor azt adja meg, mely érzékelőket tartalmazza. A kiválasztott érzékelők a többi elnevezett zónájukban is megmaradnak."
           },
           "modeImpact": {
             "title": "Hogyan hatnak a zónamódosítások a módokra",
             "bullet3": "Az átnevezett zóna megtartja a szabályzatát, mert a belső kulcs változatlan.",
             "bullet2": "A kifejezett régebbi módbeállítás nélküli újonnan létrehozott zónát aktívnak tekinti.",
-            "bullet4": "A törölt zóna eltűnik a Zónák felületről; az érzékelői a Hozzá nem rendelt szabályzatot követik.",
+            "bullet4": "A törölt zóna eltűnik a Zónák felületről; a más zónához nem tartozó érzékelői a Hozzá nem rendelt szabályzatot követik.",
             "bullet1": "Az egy másik zónába áthelyezett érzékelő azonnal a célzóna módszabályzatát követi.",
             "example": "Példa: egy beltéri mozgásérzékelő Bejárat zónába helyezése belépési késleltetést adhat neki Távol módban, ha a Bejáratnak késleltetett felülbírálása van.",
             "body": "A módok az aktív zónák választását és az opcionális késleltetéseket állandó zónakulcs szerint tárolják. A tagság módosítása ezért a módkártya változtatása nélkül is megváltoztathatja a védelmet."
@@ -12670,8 +12804,8 @@ export default {
         "suggested": "Javasolt",
         "notify": "Értesítsen bármikor",
         "noAlarmType": "A gombok és távirányítók soha nem szólaltatják meg a riasztót; használja őket a Receptekben.",
-        "noneHelp": "Nem ajánlott: az érzékelő minden élesítési módban számít, hatástalanítási idő nélkül.",
-        "noneWarning": "Zóna nélkül ez az érzékelő minden élesítési módban aktív belépési késleltetés nélkül: {{summary}}.",
+        "noneHelp": "Nem ajánlott: az érzékelő minden élesítési módban számít, az adott mód saját belépési késleltetésével.",
+        "noneWarning": "Zóna nélkül ez az érzékelő minden élesítési módban aktív: {{summary}}.",
         "noTargets": "Senki sincs még ebben: {{group}}, ezért az értesítések nem érnének el senkit. Adjon hozzá telefont az Értesítésekben.",
         "notifyHelp": "Soha nem szólaltatja meg a riasztót. Minden kiváltáskor értesítést küld ide: {{group}}, élesítve vagy sem.",
         "introHazard": "A füst-, szivárgás- és CO-érzékelők általában bármikor értesítik, ahelyett hogy a betörésriasztót szólaltatnák meg.",
@@ -12682,7 +12816,9 @@ export default {
       "off": "Ki",
       "instant": "Azonnali",
       "delay": "{{seconds}} mp a hatástalanításig",
-      "unassignedWarning": "Nincs zóna: minden élesítési módban aktív, hatástalanítási idő nélkül. Válasszon zónát a Zónákban."
+      "unassignedWarning": "Nincs zóna: minden élesítési módban aktív, az adott mód saját késleltetésével. Válasszon zónát a Zónákban.",
+      "autoZone": "A RUBISE a következő zónába tette ezt az érzékelőt, amikor először jelzett: {{sensor}} → {{zone}}.",
+      "changeZone": "Zóna módosítása"
     }
   },
   "history": {
@@ -13262,8 +13398,8 @@ export default {
       "message": "Egy SOS / Kényszer incidens {{duration_text}} után is aktív."
     },
     "duress_escalation": {
-      "title": "Kényszereszkaláció",
-      "message": "Egy kényszerincidens {{duration_text}} után is aktív."
+      "title": "SOS-eszkaláció",
+      "message": "Egy SOS / Kényszer incidens {{duration_text}} után is aktív."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Riasztás kiváltva",
@@ -13274,7 +13410,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Kényszerincidens aktív",
+      "title": "SOS vészhelyzet aktív",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13330,11 +13466,11 @@ export default {
       "message": "A(z) {{incident_id}} incidens aktív ennyi ideje: {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "A kényszerincidens még aktív",
+      "title": "Az SOS-incidens még aktív",
       "message": "A(z) {{incident_id}} incidens aktív ennyi ideje: {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "A kényszerincidens még aktív",
+      "title": "Az SOS-incidens még aktív",
       "message": "A(z) {{incident_id}} incidens aktív ennyi ideje: {{duration_text}}."
     },
     "entry_delay_started": {

@@ -1,22 +1,22 @@
-import { formatApiError, getLit } from "../utils.js?v=31";
+import { formatApiError, getLit } from "../utils.js?v=33";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import { RfBridgeController } from "./rf_bridge/state/rf-bridge-controller.js?v=14";
-import { downloadJson } from "./rf_bridge/utils/formatters.js?v=9";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import { RfBridgeController } from "./rf_bridge/state/rf-bridge-controller.js?v=16";
+import { downloadJson } from "./rf_bridge/utils/formatters.js?v=10";
 import { resolveLayoutMode } from "./rf_bridge/utils/responsive.js?v=4";
 import { summarizeWarnings } from "./rf_bridge/utils/warnings.js?v=7";
-import { fetchHelpMetadata } from "./rf_bridge/api/rf-bridge-api.js?v=10";
-import "./rf_bridge/components/rf-bridge-confirm-dialog.js?v=8";
-import "./rf_bridge/components/rf-bridge-edit-signature-dialog.js?v=8";
-import "./rf_bridge/components/rf-bridge-live-activity-drawer.js?v=9";
-import "./rf_bridge/components/rf-bridge-shell.js?v=13";
-import "./rf_bridge/views/rf-bridge-diagnostics-view.js?v=20";
-import "./rf_bridge/views/rf-bridge-import-export-view.js?v=12";
-import "./rf_bridge/views/rf-bridge-overview-view.js?v=16";
-import "./rf_bridge/views/rf-bridge-pairing-view.js?v=20";
-import "./rf_bridge/views/rf-bridge-settings-view.js?v=7";
-import "./rf_bridge/views/rf-bridge-sensors-view.js?v=25";
+import { fetchHelpMetadata } from "./rf_bridge/api/rf-bridge-api.js?v=12";
+import "./rf_bridge/components/rf-bridge-confirm-dialog.js?v=9";
+import "./rf_bridge/components/rf-bridge-edit-signature-dialog.js?v=10";
+import "./rf_bridge/components/rf-bridge-live-activity-drawer.js?v=10";
+import "./rf_bridge/components/rf-bridge-shell.js?v=14";
+import "./rf_bridge/views/rf-bridge-diagnostics-view.js?v=21";
+import "./rf_bridge/views/rf-bridge-import-export-view.js?v=13";
+import "./rf_bridge/views/rf-bridge-overview-view.js?v=17";
+import "./rf_bridge/views/rf-bridge-pairing-view.js?v=22";
+import "./rf_bridge/views/rf-bridge-settings-view.js?v=8";
+import "./rf_bridge/views/rf-bridge-sensors-view.js?v=26";
 
 const { LitElement, html, css } = getLit();
 class RfBridgePanel extends LitElement {
@@ -243,6 +243,8 @@ class RfBridgePanel extends LitElement {
                   .manualAddResetKey=${this.manualAddResetKey}
                   @start-pairing=${this.onStartPairing}
                   @confirm-pairing=${this.onConfirmPairing}
+                  @door-state-now=${this.onDoorStateNow}
+                  @open-system-settings=${this.onOpenSystemSettings}
                   @manual-add-sensor=${this.onManualAddSensor}
                   @open-sensor=${this.onOpenSensor}
                   @open-diagnostics=${this.onOpenDiagnostics}
@@ -498,7 +500,7 @@ class RfBridgePanel extends LitElement {
         const generation = this.viewGeneration;
         const hass = this.hass;
         try {
-            await import("./rf_bridge/views/rf-bridge-help-view.js?v=6");
+            await import("./rf_bridge/views/rf-bridge-help-view.js?v=7");
             if (!this.isViewCurrent(generation, hass)) {
                 return;
             }
@@ -701,7 +703,31 @@ class RfBridgePanel extends LitElement {
         if (String(error).startsWith("rf_no_trigger_code")) {
             return `${t("errors.saveFailed")}: ${t("rfBridge.warnings.noTriggerAnchor.description")}`;
         }
-        return error;
+        const code = /^([a-z][a-z0-9_]+)(?=$|[\s(])/.exec(String(error))?.[1];
+        const known = code ? t(`errors.${code}`) : "";
+        return known && known !== `errors.${code}` ? known : error;
+    }
+    async onDoorStateNow(event) {
+        const { sensorId, state, onSaved, onFailed } = event.detail;
+        const generation = this.viewGeneration;
+        const hass = this.hass;
+        try {
+            const saved = await this.controller.saveSensorMetadata(sensorId, {
+                semantic_mapping_action: "now",
+                door_state: state,
+            });
+            if (!saved || !this.isViewCurrent(generation, hass)) return;
+            onSaved?.();
+        }
+        catch (error) {
+            // The controller's error banner can be off-screen above the question,
+            // and a background refresh may already have cleared its message.
+            if (!this.isViewCurrent(generation, hass)) return;
+            const t = this.t || ((key) => key);
+            onFailed?.(error?.code === "stale_config_revision"
+                ? t("errors.saveFailed")
+                : this.errorText(error?.message) || t("errors.saveFailed"));
+        }
     }
     async onConfirmPairing(event) {
         const generation = this.viewGeneration;

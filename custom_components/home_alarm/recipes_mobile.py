@@ -260,6 +260,9 @@ class RecipesMobileService:
             "scheduler_active": engine is not None,
             "elevation": elevation,
             "elevation_methods": self.access.methods_for(connection, profile_id),
+            # Approval always takes the PIN or password, also under Config Lock.
+            "admin_password_accepted": self.access.admin_password_accepted(),
+            "approval_password_accepted": True,
             "editable": bool(elevation.get("active")),
         }
 
@@ -281,6 +284,7 @@ class RecipesMobileService:
             "elevation": self.access.view(profile_id, record["device_id"], connection, include_shared=panel),
             # A panel has nobody signed in, so it never offers "your own password".
             "elevation_methods": self.access.methods() if panel else self.access.methods_for(connection, profile_id),
+            "admin_password_accepted": self.access.admin_password_accepted(),
         }
 
     # --- signed writes ------------------------------------------------------
@@ -403,7 +407,7 @@ class RecipesMobileService:
                         "id": record["device_id"],
                         "elevated": True,
                         "elevated_by": grant.get("admin_user_id") or None,
-                        "elevation_method": grant.get("method"),
+                        "elevation_method": grant.get("proof"),
                     },
                     metadata={"source": "mobile_recipes", "section": section},
                 )
@@ -458,14 +462,14 @@ class RecipesMobileService:
 
     async def approve(self, profile_id: str, ha_user_id: str, connection, *, schedule_id: str,
                       expected_revision: int, pin: str) -> dict:
-        """Approve a scheduled arm/disarm with an administrator PIN, like the panel."""
+        """Approve a scheduled arm/disarm with an administrator's PIN or app password."""
         record = self._device(profile_id, ha_user_id)
         grant = self._require_admin(profile_id, record, connection)
         if type(expected_revision) is not int:
             raise RecipesMobileError("expected_revision_required")
         authority = self.access._authority()
         principal = authority.require_connection(connection, profile_id=profile_id)
-        admin = await self.access.verify_admin_pin(
+        admin = await self.access.verify_admin_secret(
             authority, principal, ha_user_id, pin, attempted_action="recipes_approve",
         )
         return await self._apply(record, grant, {

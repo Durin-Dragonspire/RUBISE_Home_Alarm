@@ -7,7 +7,7 @@ import {
   formatDateTime as formatSharedDateTime,
   formatLocalDate as formatSharedLocalDate,
   formatTime as formatSharedTime,
-} from "../home_alarm/utils.js?v=27";
+} from "../home_alarm/utils.js?v=33";
 
 // ── Lit accessor ─────────────────────────────────────────────────────────────
 // panel.js back-fills window.LitElement / html / css before importing us.
@@ -210,8 +210,33 @@ export function formatUserActionLabel(action, t = null) {
   const tt = translator(t);
   const raw = String(action || "").trim();
   if (!raw) return tt("history.common.unknownAction");
-  if (USER_ACTION_KEYS.has(raw)) return tt(`history.actions.${raw}`);
-  return raw;
+  const key = `history.actions.${raw}`;
+  if (USER_ACTION_KEYS.has(raw) || (typeof tt.has === "function" && tt.has(key))) return tt(key);
+  return /^[a-z0-9]+(_[a-z0-9]+)*$/.test(raw) ? humanizeToken(raw, t) : raw;
+}
+
+const SENSOR_STATE_KEYS = new Set(["open", "closed", "detected", "clear", "motion"]);
+
+export function formatSensorStateLabel(state, t = null) {
+  const raw = String(state || "").trim();
+  return SENSOR_STATE_KEYS.has(raw) ? translator(t)(`card.sensorStates.${raw}`) : raw;
+}
+
+/** What a timeline row is called, in the panel's language. The server's own
+ * title is English and carries stored codes such as "armed_home". */
+export function timelineTitle(item, t = null) {
+  const tt = translator(t);
+  const d = item?.data ?? {};
+  if (item?.type === "trigger" && d.initial_sensor) return d.initial_sensor;
+  if (item?.type === "sensor") {
+    const name = d.sensor_name || d.sensor_id;
+    if (name) return d.state ? `${name} → ${formatSensorStateLabel(d.state, t)}` : `${name} (${formatSensorTypeLabel(d.event, t)})`;
+  }
+  if (item?.type === "user" && d.action) {
+    const who = d.user_name || d.ha_user_name || tt("credentialManager.labels.unknownUser");
+    return `${who} — ${formatUserActionLabel(d.action, t)}`;
+  }
+  return item?.title ?? "";
 }
 
 export function formatResultLabel(result, t = null) {

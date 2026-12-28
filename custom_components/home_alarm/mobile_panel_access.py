@@ -181,6 +181,7 @@ class MobilePanelAccess:
                 else self._panel_state(panel, connection)
             )} for panel in PANELS},
             "elevation_methods": methods,
+            "admin_password_accepted": "admin_pin" in methods,
             "grant": self._grant_view(getattr(connection, "refresh_token_id", None), connection),
         }
 
@@ -235,11 +236,11 @@ class MobilePanelAccess:
             from .mobile_admin_access import AdminAccessError, admin_access_for
 
             pin = proof.get("pin")
-            if not isinstance(pin, str) or not 1 <= len(pin) <= 32:
+            if not isinstance(pin, str) or not 1 <= len(pin) <= 128:
                 raise PanelAccessError("invalid_credential")
             access = admin_access_for(self.protocol)
             try:
-                await access.verify_admin_pin(
+                await access.verify_admin_secret(
                     self._authority(), principal, ha_user_id, pin,
                     attempted_action="app_panel_access",
                 )

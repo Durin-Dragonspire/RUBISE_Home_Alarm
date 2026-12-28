@@ -1,12 +1,14 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import "./rubise_button.js?v=3";
-import "./form_controls.js?v=10";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import "./rubise_button.js?v=4";
+import "./form_controls.js?v=11";
 
-import { formatLocalizedApiError, getLit } from "../utils.js?v=31";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import "./rubise_dialog.js?v=3";
+import { formatLocalizedApiError, getLit } from "../utils.js?v=33";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import "./rubise_dialog.js?v=5";
+import "./esphome_wiring.js?v=6";
+import { buildWiringModel, chipOf, fixAll, placedFields } from "./esphome_wiring_model.js?v=6";
 
 const { LitElement, html, css } = getLit();
 
@@ -372,6 +374,11 @@ function slugify(value) {
     .slice(0, 63) || "home-alarm-device";
 }
 
+const STATE_CHECKER_LED_GPIOS = [
+  "GPIO4", "GPIO5", "GPIO16", "GPIO17", "GPIO18", "GPIO19", "GPIO23",
+  "GPIO25", "GPIO26", "GPIO27", "GPIO32", "GPIO33", "GPIO13", "GPIO14",
+];
+
 function defaultSecretPrefix(label) {
   return slugify(label).replace(/-/g, "_") || "alarm_relay";
 }
@@ -421,7 +428,6 @@ class HomeAlarmESPHomeBuilder extends LitElement {
     _durationUnit:{ state: true },
     _messageEditorOpen:{ state: true },
     _messageSectionsOpen:{ state: true },
-    _expandedPreview:{ state: true },
     _gpioPlan:{ state: true },
     _planningGpios:{ state: true },
     _fingerprintStages:{ state: true },
@@ -802,35 +808,6 @@ class HomeAlarmESPHomeBuilder extends LitElement {
       gap: var(--rubise-space-3);
     }
 
-    /* ── Wiring preview ─────────────────────────────────────── */
-    .wiring-preview {
-      border: 1px solid var(--rubise-border-soft);
-      border-radius: var(--rubise-radius-md);
-      background: var(--rubise-surface-inset);
-      padding: var(--rubise-space-3);
-      display: grid;
-      gap: 10px;
-    }
-    .wiring-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      min-height: 320px;
-      object-fit: contain;
-      border-radius: var(--rubise-radius-sm);
-      background: var(--rubise-surface);
-      border: 1px solid var(--rubise-border-soft);
-    }
-    .wiring-caption {
-      font: var(--rubise-font-meta);
-      color: var(--rubise-text-2);
-    }
-    .wiring-preview-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: var(--rubise-space-2);
-      flex-wrap: wrap;
-    }
     .tool-actions {
       display: flex;
       gap: var(--rubise-space-2);
@@ -869,71 +846,6 @@ class HomeAlarmESPHomeBuilder extends LitElement {
       display: grid;
       gap: var(--rubise-space-3);
     }
-    .preview-lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 10000;
-      background: color-mix(in srgb, #000 70%, transparent);
-      backdrop-filter: blur(3px);
-      display: grid;
-      place-items: center;
-      padding: 18px;
-    }
-    .preview-lightbox-card {
-      width: min(96vw, 1680px);
-      max-height: 94vh;
-      background: var(--rubise-surface);
-      border: 1px solid var(--rubise-border);
-      border-radius: var(--rubise-radius-lg);
-      box-shadow: var(--rubise-shadow-md);
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      overflow: hidden;
-    }
-    .preview-lightbox-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: var(--rubise-space-3);
-      padding: var(--rubise-space-4) var(--rubise-space-5) var(--rubise-space-3);
-      border-bottom: 1px solid var(--rubise-border);
-    }
-    .preview-lightbox-title {
-      font: var(--rubise-font-card-title);
-      font-size: 18px;
-      color: var(--rubise-text);
-    }
-    .preview-lightbox-subtitle {
-      font: var(--rubise-font-meta);
-      color: var(--rubise-text-2);
-      margin-top: 4px;
-    }
-    .preview-lightbox-body {
-      overflow: auto;
-      padding: var(--rubise-space-4);
-      background: var(--rubise-surface-inset);
-    }
-    .preview-lightbox-image {
-      display: block;
-      width: 100%;
-      min-width: 1200px;
-      height: auto;
-      border-radius: var(--rubise-radius-md);
-      border: 1px solid var(--rubise-border-soft);
-      background: var(--rubise-surface);
-    }
-    .preview-lightbox-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--rubise-space-3);
-      padding: var(--rubise-space-3) var(--rubise-space-5) var(--rubise-space-4);
-      border-top: 1px solid var(--rubise-border);
-    }
-    .preview-lightbox-hint {
-      font: var(--rubise-font-meta);
-      color: var(--rubise-text-2);
-    }
     .validation-list {
       margin: 0;
       padding-left: 18px;
@@ -971,10 +883,6 @@ class HomeAlarmESPHomeBuilder extends LitElement {
       .message-grid { grid-template-columns: 1fr; }
       .security-method-grid { grid-template-columns: 1fr; }
       .actions { justify-content: flex-start; }
-      .preview-lightbox { padding: 10px; }
-      .preview-lightbox-card { width: 100%; max-height: 96vh; }
-      .preview-lightbox-image { min-width: 980px; }
-      .preview-lightbox-footer { align-items: flex-start; flex-direction: column; }
     }
 
   `);
@@ -997,7 +905,6 @@ class HomeAlarmESPHomeBuilder extends LitElement {
     this._durationUnit = "s";
     this._messageEditorOpen = false;
     this._messageSectionsOpen = this._defaultMessageSectionState();
-    this._expandedPreview = null;
     this._gpioPlan = null;
     this._planningGpios = false;
     this._gpioPlanRequestId = 0;
@@ -1142,6 +1049,11 @@ class HomeAlarmESPHomeBuilder extends LitElement {
     return `${(preset && preset.label) || board.preset || ui("noBoardSelected")} · ${framework}`;
   }
 
+  // ESPHome builds only these chips with Arduino; the newer ones need ESP-IDF.
+  _boardFrameworks(board) {
+    return ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3"].includes(chipOf(board)) ? this._frameworks : ["esp-idf"];
+  }
+
   _boardPresetsForType(type = "relay") {
     const preferredFramework = defaultFrameworkForType(type);
     const deduped = new Map();
@@ -1198,6 +1110,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
   _defaultModule(type = "relay", excludeId = "") {
     const label = this._uniqueModuleLabel(type, excludeId);
     const prefix = defaultSecretPrefix(label);
+    const slotSensors = this._managedSensors.filter(sensor => sensor.enabled !== false).slice(0, STATE_CHECKER_LED_GPIOS.length);
     const base = {
       id: "",
       type,
@@ -1256,23 +1169,11 @@ class HomeAlarmESPHomeBuilder extends LitElement {
         display_dc_gpio: "",
         display_reset_gpio: "",
         display_backlight_gpio: "",
-        led_count: 14,
-        led_slots: [
-          { managed_sensor_id: "", gpio: "GPIO4" },
-          { managed_sensor_id: "", gpio: "GPIO5" },
-          { managed_sensor_id: "", gpio: "GPIO16" },
-          { managed_sensor_id: "", gpio: "GPIO17" },
-          { managed_sensor_id: "", gpio: "GPIO18" },
-          { managed_sensor_id: "", gpio: "GPIO19" },
-          { managed_sensor_id: "", gpio: "GPIO23" },
-          { managed_sensor_id: "", gpio: "GPIO25" },
-          { managed_sensor_id: "", gpio: "GPIO26" },
-          { managed_sensor_id: "", gpio: "GPIO27" },
-          { managed_sensor_id: "", gpio: "GPIO32" },
-          { managed_sensor_id: "", gpio: "GPIO33" },
-          { managed_sensor_id: "", gpio: "GPIO13" },
-          { managed_sensor_id: "", gpio: "GPIO14" },
-        ],
+        // Every slot needs a sensor, so start with one slot per sensor.
+        led_count: Math.max(1, slotSensors.length),
+        led_slots: STATE_CHECKER_LED_GPIOS.map((gpio, idx) => ({
+          managed_sensor_id: slotSensors[idx]?.sensor_id || "", gpio,
+        })),
         display_messages: { ...STATE_CHECKER_TEXT_DEFAULTS },
       };
     } else {
@@ -1430,21 +1331,17 @@ class HomeAlarmESPHomeBuilder extends LitElement {
     this._saving = false;
   }
 
-  _openExpandedPreview(preview) {
-    if (!preview || !preview.src) return;
-    this._expandedPreview = preview;
-  }
-
-  _closeExpandedPreview() {
-    this._expandedPreview = null;
-  }
-
   _patchForm(patch) {
     this._form = { ...(this._form || {}), ...patch };
   }
 
   _patchBoard(patch) {
     const nextBoard = { ...((this._form && this._form.board) || {}), ...patch };
+    const frameworks = this._boardFrameworks(nextBoard);
+    // Coming back from a board that forced ESP-IDF, the usual framework returns.
+    const wasForced = this._boardFrameworks((this._form && this._form.board) || {}).length < frameworks.length;
+    if (wasForced && !patch.framework) nextBoard.framework = defaultFrameworkForType((this._form && this._form.type) || "relay");
+    else if (!frameworks.includes(nextBoard.framework)) nextBoard.framework = "esp-idf";
     const currentConfig = { ...((this._form && this._form.config) || {}) };
     const readerUsesBoardDefaults =
       (currentConfig.rc522_enabled && currentConfig.rc522_use_board_spi_defaults !== false)
@@ -1785,8 +1682,20 @@ class HomeAlarmESPHomeBuilder extends LitElement {
     };
   }
 
+  // The numbers to offer for a pin. The original ESP32 keeps its full list; other
+  // chips offer the pins their board has.
+  _boardGpioNumbers(last = 39) {
+    const board = (this._form && this._form.board) || {};
+    if (chipOf(board) === "ESP32") return Array.from({ length: last }, (_, i) => i + 1);
+    const preset = this._presets.find(item => item.id === (String(board.manual_board || "").trim().toLowerCase() || board.preset));
+    if (preset) return preset.gpio_capabilities.exposed;
+    return Array.from({ length: 55 }, (_, i) => i);
+  }
+
   _recommendedGpiosFor(currentKey) {
     const type = (this._form && this._form.type) || "relay";
+    // The fixed recommendations below are pins of the original ESP32.
+    if (chipOf((this._form && this._form.board) || {}) !== "ESP32") return [];
     const recommendations = GPIO_RECOMMENDATIONS[type] || {};
     return recommendations[currentKey] || [];
   }
@@ -2138,10 +2047,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
   _stateCheckerActiveSlots(cfg = ((this._form && this._form.config) || {})) {
     const raw = Array.isArray(cfg.led_slots) ? cfg.led_slots : [];
     const count = Math.max(1, Math.min(14, Number(cfg.led_count) || 14));
-    const defaults = [
-      "GPIO4", "GPIO5", "GPIO16", "GPIO17", "GPIO18", "GPIO19", "GPIO23",
-      "GPIO25", "GPIO26", "GPIO27", "GPIO32", "GPIO33", "GPIO13", "GPIO14",
-    ];
+    const defaults = STATE_CHECKER_LED_GPIOS;
     return Array.from({ length: count }, (_unused, idx) => ({
       managed_sensor_id: (raw[idx] && raw[idx].managed_sensor_id) || "",
       gpio: (raw[idx] && raw[idx].gpio) || defaults[idx] || "",
@@ -2158,10 +2064,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
   _applyRecommendedStateCheckerGpios() {
     const formConfig = (this._form && this._form.config) || {};
     const currentSlots = this._stateCheckerActiveSlots({ ...formConfig, led_count: 14 });
-    const defaults = [
-      "GPIO4", "GPIO5", "GPIO16", "GPIO17", "GPIO18", "GPIO19", "GPIO23",
-      "GPIO25", "GPIO26", "GPIO27", "GPIO32", "GPIO33", "GPIO13", "GPIO14",
-    ];
+    const defaults = STATE_CHECKER_LED_GPIOS;
     const nextSlots = defaults.map((gpio, idx) => ({
       managed_sensor_id: (currentSlots[idx] && currentSlots[idx].managed_sensor_id) || "",
       gpio,
@@ -2298,13 +2201,20 @@ class HomeAlarmESPHomeBuilder extends LitElement {
           this._scheduleGpioPlan();
         }}>
           ${this._selectOption(current, "", optional ? ui("notUsed") : ui("selectGpio"))}
-          ${Array.from({ length: 39 }, (_, i) => i + 1).map(pin => html`
+          ${this._gpioChoices(current, 39).map(pin => html`
             ${this._selectOption(current, `GPIO${pin}`, `GPIO${pin}${this._gpioOptionSuffix(pin, currentKey)}`)}
           `)}
         </select>
         <div class="field-help">${[assignmentText, recommendationText, help].filter(Boolean).join(" ")}</div>
       </div>
     `;
+  }
+
+  // Keeps a pin the board lacks in the list, so the form shows what is stored.
+  _gpioChoices(current, last) {
+    const numbers = this._boardGpioNumbers(last);
+    const own = /^GPIO(\d{1,2})$/.exec(current || "");
+    return own && !numbers.includes(Number(own[1])) ? [Number(own[1]), ...numbers] : numbers;
   }
 
   _applyRecommendedAlarmPanelGpios() {
@@ -2449,7 +2359,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
           <div>
             <div class="field-label">${ui("rfReceiverGpio")}</div>
             <select class="ha-select" .value=${`GPIO${gpioNumber == null ? 4 : gpioNumber}`} data-current=${this._selectValue(`GPIO${gpioNumber == null ? 4 : gpioNumber}`)} @change=${e => this._patchConfig({ rf_gpio: e.target.value || "GPIO4" })}>
-              ${Array.from({ length: 50 }, (_, i) => i + 1).map(pin => this._selectOption(`GPIO${gpioNumber == null ? 4 : gpioNumber}`, `GPIO${pin}`, `GPIO${pin}${this._gpioOptionSuffix(pin, "rf_gpio")}`))}
+              ${this._gpioChoices(cfg.rf_gpio || "GPIO4", 50).map(pin => this._selectOption(`GPIO${gpioNumber == null ? 4 : gpioNumber}`, `GPIO${pin}`, `GPIO${pin}${this._gpioOptionSuffix(pin, "rf_gpio")}`))}
             </select>
             <div class="field-help">${ui("gpio4RecommendedDefaultCommonEsp32")}</div>
           </div>
@@ -2558,7 +2468,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
             <div class="field-help">${relayApHelp}</div>
           </div>
         </div>
-        ${this._renderRelayWiringPreview(cfg, (this._form && this._form.board) || {})}
+        ${this._renderWiringPreview("relay", cfg)}
         <div class="summary field-wide">
           <strong>${ui("esphomeManagerCompatibility")}</strong><br>
           ${uiHtml("relayManagerCompat", {
@@ -2657,884 +2567,78 @@ class HomeAlarmESPHomeBuilder extends LitElement {
     `;
   }
 
-  _escapeSvg(value) {
-    return String(value == null ? "" : value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  _boardPinAnchors(layout = {}) {
-    const boardX = layout.boardX == null ? 438 : layout.boardX;
-    const boardY = layout.boardY == null ? 80 : layout.boardY;
-    const boardW = layout.boardW == null ? 324 : layout.boardW;
-    const pinTop = layout.pinTop == null ? (boardY + 36) : layout.pinTop;
-    const pinGap = layout.pinGap == null ? 25 : layout.pinGap;
-    const leftPins = ["EN", "GPIO36", "GPIO39", "GPIO34", "GPIO35", "GPIO32", "GPIO33", "GPIO25", "GPIO26", "GPIO27", "GPIO14", "GPIO12", "GPIO13", "GND", "5V"];
-    const rightPins = ["GPIO23", "GPIO22", "GPIO1", "GPIO3", "GPIO21", "GPIO19", "GPIO18", "GPIO5", "GPIO17", "GPIO16", "GPIO4", "GPIO2", "GPIO15", "GND", "3V3"];
-    const anchors = [];
-    leftPins.forEach((label, idx) => anchors.push({ label, side: "left", x: boardX, y: pinTop + (idx * pinGap) }));
-    rightPins.forEach((label, idx) => anchors.push({ label, side: "right", x: boardX + boardW, y: pinTop + (idx * pinGap) }));
-    return anchors;
-  }
-
-  _resolveBoardAnchor(label, side = "right", targetY = 0, layout = {}) {
-    const wanted = String(label || "").toUpperCase();
-    const anchors = this._boardPinAnchors(layout);
-    const matches = anchors.filter(pin => pin.label === wanted);
-    if (!matches.length) {
-      const fallback = anchors.find(pin => pin.side === side) || anchors[0];
-      return { ...fallback, label: wanted || fallback.label };
+  // Pins picked on the wiring picture. Unlike the GPIO lists in the form, this does
+  // not run the pin planner: it would also move automatic pins, and those wires may
+  // already be connected. Only the chosen wires move, now and when the module is saved.
+  _applyWiringPins(moves) {
+    if (!this._form || !moves.length) return;
+    const { type, config: before, board } = this._form;
+    if (["alarm_panel", "credential_reader"].includes(type)) {
+      const readerSpi = ["rc522", "pn532"].some(reader => before[`${reader}_enabled`] && before[`${reader}_use_board_spi_defaults`] !== false);
+      placedFields(buildWiringModel({ ...this._wiringPlan(type, before, board), text: key => key })).forEach(field => {
+        const button = field.match(/^action_button_(\d+)$/);
+        if (field.startsWith("spi_") && readerSpi) return;
+        this._markGpioCustom(button ? `action_button_${before.action_buttons[button[1] - 1].id}` : field);
+      });
     }
-    const sameSide = matches.filter(pin => pin.side === side);
-    const pool = sameSide.length ? sameSide : matches;
-    return pool.sort((a, b) => Math.abs(a.y - targetY) - Math.abs(b.y - targetY))[0];
-  }
-
-  _wireColor(label, fallback = "#7dd3fc") {
-    const key = String(label || "").toUpperCase();
-    if (key.includes("GND")) return "#d1d5db";
-    if (key.includes("3V3") || key.includes("5V") || key.includes("VCC")) return "#ef5350";
-    if (key.includes("SDA")) return "#d67cff";
-    if (key.includes("SCL")) return "#61dafb";
-    if (key.includes("CLK") || key.includes("SCK")) return "#ffd166";
-    if (key.includes("MOSI")) return "#4fc3f7";
-    if (key.includes("MISO")) return "#ffb86c";
-    if (key.includes("CS")) return "#8bd450";
-    if (key.includes("DC")) return "#26c6da";
-    if (key.includes("RST") || key.includes("RESET")) return "#f48fb1";
-    if (key.includes("TX")) return "#ff8a65";
-    if (key.includes("RX")) return "#9575cd";
-    if (key.includes("RED")) return "#ef5350";
-    if (key.includes("GREEN")) return "#66bb6a";
-    if (key.includes("BLUE")) return "#42a5f5";
-    return fallback;
-  }
-
-  _wirePath(from, to) {
-    const bendX = to.x >= from.x ? Math.max(from.x + 44, to.x - 52) : Math.min(from.x - 44, to.x + 52);
-    return `M ${from.x} ${from.y} L ${bendX} ${from.y} L ${bendX} ${to.y} L ${to.x} ${to.y}`;
-  }
-
-  _svgDataUri(svg) {
-    const text = String(svg || "");
-    try {
-      const bytes = new TextEncoder().encode(text);
-      let binary = "";
-      const chunkSize = 0x8000;
-      for (let i = 0; i < bytes.length; i += chunkSize) {
-        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    if (moves.some(move => move.field.startsWith("spi_"))) {
+      // The reader follows the board's SPI pins until one of them is chosen by hand.
+      const cfg = this._form.config || {};
+      const { spi_clk_gpio, spi_mosi_gpio, spi_miso_gpio } = this._resolvedRc522Config(cfg.pn532_enabled ? this._resolvedPn532Config(cfg) : cfg);
+      this._patchConfig({
+        spi_clk_gpio, spi_mosi_gpio, spi_miso_gpio,
+        ...(cfg.rc522_enabled ? { rc522_use_board_spi_defaults: false } : {}),
+        ...(cfg.pn532_enabled ? { pn532_use_board_spi_defaults: false } : {}),
+      });
+    }
+    moves.forEach(({ field, net }) => {
+      const [, kind, number] = field.match(/^(keypad_row|keypad_col|single_led|led_slot|action_button)_(\d+)$/) || [];
+      const index = Number(number);
+      if (kind === "action_button") {
+        this._markGpioCustom(`action_button_${this._form.config.action_buttons[index - 1].id}`);
+        this._updateActionButton(index - 1, { gpio: net });
+        return;
       }
-      return `data:image/svg+xml;base64,${btoa(binary)}`;
-    } catch (_err) {
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
-    }
+      this._markGpioCustom(kind === "led_slot" ? `state_led_${index}` : field);
+      if (kind === "keypad_row" || kind === "keypad_col") this._updateArrayConfig(`${kind}_gpios`, index, net);
+      else if (kind === "single_led") this._updateSingleLed(index, { gpio: net });
+      else if (kind === "led_slot") this._updateStateCheckerSlot(index, { gpio: net });
+      else this._patchConfig({ [field]: net });
+    });
   }
 
-  _buildAlarmPanelWiringSvg(cfg, board = ((this._form && this._form.board) || {})) {
+  // Panels and readers are planned by the server. For the other roles, move the
+  // pins that the newly picked board does not have.
+  _fitPinsToBoard() {
+    const { type, config, board } = this._form;
+    if (!["relay", "state_checker"].includes(type)) return;
+    const model = buildWiringModel({ ...this._wiringPlan(type, config, board), text: key => key });
+    model.issues = model.issues.filter(issue => ["wiringIssueNotOnBoard", "wiringIssueFlash", "wiringIssueInputOnly"].includes(issue.key));
+    this._applyWiringPins(fixAll(model));
+  }
+
+  _wiringPlan(type, cfg, board) {
+    return {
+      type, cfg, board,
+      display: type === "state_checker" ? this._stateCheckerDisplayPreset(cfg) : this._alarmPanelDisplayPreset(cfg),
+      connectorOrder: this._keypadConnectorOrder(cfg),
+      singleLeds: this._singleLedEntries(cfg),
+      slots: type === "state_checker" ? this._stateCheckerActiveSlots(cfg) : [],
+      sensorNames: new Map(this._managedSensors.map(sensor => [sensor.sensor_id, sensor.sensor_name || ""])),
+    };
+  }
+
+  // The picture, the pin checks and the connection list live in esphome_wiring.js.
+  _renderWiringPreview(type, cfg, board = ((this._form && this._form.board) || {}), moduleId = ((this._form && this._form.id) || ""), editable = true) {
+    const helpKeys = { relay: "visualGuideEsp32RelayBoard", state_checker: "visualGuideDisplayBusSensor" };
+    if (cfg.pn532_enabled) cfg = this._resolvedPn532Config(cfg, board);
     cfg = this._resolvedRc522Config(cfg, board);
-    const displayEnabled = cfg.display_enabled !== false;
-    const ledEnabled = cfg.led_enabled !== false;
-    if (!displayEnabled) {
-      cfg = { ...cfg, i2c_sda_gpio: "", i2c_scl_gpio: "", display_cs_gpio: "", display_dc_gpio: "", display_reset_gpio: "", display_backlight_gpio: "" };
-    }
-    const esc = value => this._escapeSvg(value);
-    const display = this._alarmPanelDisplayPreset(cfg);
-    const keypadCount = (cfg.keypad_size || "4x4") === "3x3" ? 3 : 4;
-    const connectorOrder = this._keypadConnectorOrder(cfg);
-    const singleLedCount = Math.max(1, Math.min(3, Number(cfg.single_led_count) || 1));
-    const singleLeds = ledEnabled ? this._singleLedEntries(cfg).slice(0, singleLedCount) : [];
-    const ledType = cfg.led_type || "rgb_common_cathode";
-    const rgbEnabledChannels = ledEnabled ? (cfg.led_enabled_channels || ["red", "green", "blue"]) : [];
-    const speakerEnabled = cfg.speaker_enabled === true;
-
-    const colors = {
-      bg: "#16181d",
-      panel: "#20242b",
-      panelAlt: "#282d36",
-      board: "#2b313a",
-      boardEdge: "#49505c",
-      text: "#f5f7fb",
-      muted: "#aeb6c2",
-      soft: "#7d8797",
-      pin: "#ffd54f",
-      line: "#5b6473",
-      chipLight: "#dcdfe4",
-      chipInner: "#fafbfc",
-    };
-
-    const svg = [];
-    const wires = [];
-    const legendItems = [];
-    const legendSeen = new Set();
-    const boardLayout = { boardX: 646, boardY: 116, boardW: 280, pinTop: 156, pinGap: 33 };
-
-    const addLegend = (text, color) => {
-      const key = `${text}|${color}`;
-      if (!text || legendSeen.has(key)) return;
-      legendSeen.add(key);
-      legendItems.push({ text, color });
-    };
-
-    const addWire = (boardLabel, boardSide, boardYHint, toX, toY, label, color, legendText = "") => {
-      if (!boardLabel) return;
-      if (["GND", "3V3"].includes(String(boardLabel).toUpperCase())) return;
-      const from = this._resolveBoardAnchor(boardLabel, boardSide, boardYHint, boardLayout);
-      const stroke = color || this._wireColor(label);
-      wires.push(`
-        <path d="${this._wirePath(from, { x: toX, y: toY })}" fill="none" stroke="${stroke}" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
-        <circle cx="${from.x}" cy="${from.y}" r="4.4" fill="${stroke}"/>
-        <circle cx="${toX}" cy="${toY}" r="4.4" fill="${stroke}"/>
-      `);
-      addLegend(legendText || `${label} -> ${boardLabel}`, stroke);
-    };
-
-    svg.push(`<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1280" viewBox="0 0 1760 1280" role="img" aria-label="${esc(ui("alarmPanelWiringGuide"))}" preserveAspectRatio="xMidYMid meet">`);
-    svg.push(`<rect width="1760" height="1280" rx="24" fill="${colors.bg}"/>`);
-
-    const boardX = boardLayout.boardX;
-    const boardY = boardLayout.boardY;
-    const boardW = boardLayout.boardW;
-    const boardH = 690;
-    const boardPins = this._boardPinAnchors(boardLayout);
-    svg.push(`
-      <rect x="${boardX}" y="${boardY}" width="${boardW}" height="${boardH}" rx="30" fill="${colors.board}" stroke="${colors.boardEdge}" stroke-width="3"/>
-      <rect x="${boardX + 58}" y="${boardY + 86}" width="${boardW - 116}" height="${boardH - 208}" rx="18" fill="${colors.chipLight}" stroke="#b0b7c3" stroke-width="2"/>
-      <rect x="${boardX + 108}" y="${boardY + 142}" width="${boardW - 216}" height="${boardH - 326}" rx="10" fill="${colors.chipInner}" stroke="#c8ced8" stroke-width="1.5"/>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 228}" text-anchor="middle" fill="#66707e" font-size="18" font-weight="700">ESPRESSIF</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 268}" text-anchor="middle" fill="#66707e" font-size="30" font-weight="700">ESP32</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 312}" text-anchor="middle" fill="${colors.soft}" font-size="18">Alarm Panel</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 352}" text-anchor="middle" fill="${colors.soft}" font-size="16">${esc(cfg.friendly_name || "Alarm Panel")}</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 382}" text-anchor="middle" fill="${colors.soft}" font-size="13">${esc(cfg.device_slug || "alarm-panel")}</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 646}" text-anchor="middle" fill="${colors.soft}" font-size="15">${esc(this._boardLabel({ type: "alarm_panel", board }))}</text>
-    `);
-    boardPins.forEach(pin => {
-      const labelX = pin.side === "left" ? pin.x - 14 : pin.x + 14;
-      const labelAnchor = pin.side === "left" ? "end" : "start";
-      const padX = pin.side === "left" ? pin.x - 7 : pin.x + 7;
-      const isPower = pin.label === "3V3" || pin.label === "5V";
-      svg.push(`
-        <circle cx="${pin.x}" cy="${pin.y}" r="7.4" fill="${colors.pin}" stroke="${colors.boardEdge}" stroke-width="2"/>
-        <line x1="${padX}" y1="${pin.y}" x2="${pin.side === "left" ? boardX + 22 : boardX + boardW - 22}" y2="${pin.y}" stroke="${colors.line}" stroke-width="2"/>
-        <text x="${labelX}" y="${pin.y + 5}" text-anchor="${labelAnchor}" fill="${pin.label === "GND" ? "#d7dde8" : (isPower ? "#ffdd80" : "#9be26b")}" font-size="13" font-weight="700">${esc(pin.label)}</text>
-      `);
-    });
-
-    const keypadX = 40;
-    const keypadY = 148;
-    const keypadW = 390;
-    const keypadH = 404;
-    svg.push(`
-      <rect x="${keypadX}" y="${keypadY}" width="${keypadW}" height="${keypadH}" rx="20" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-      <text x="${keypadX + 18}" y="${keypadY + 30}" fill="${colors.text}" font-size="18" font-weight="700">${esc(cfg.keypad_enabled === false ? ui("keypadDisabled") : ui("keypadWithSize", { size: cfg.keypad_size || "4x4" }))}</text>
-      <text x="${keypadX + 18}" y="${keypadY + 52}" fill="${colors.muted}" font-size="12">${esc(ui("connectorShort", { order: connectorOrder === "rows_first" ? ui("rowsFirst") : ui("columnsFirst") }))}</text>
-    `);
-    const keys = keypadCount === 4
-      ? [["1", "2", "3", "A"], ["4", "5", "6", "B"], ["7", "8", "9", "C"], ["*", "0", "#", "D"]]
-      : [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]];
-    keys.forEach((row, rowIdx) => {
-      row.forEach((key, colIdx) => {
-        const boxW = keypadCount === 4 ? 58 : 76;
-        const gap = 12;
-        const x = keypadX + 26 + (colIdx * (boxW + gap));
-        const y = keypadY + 84 + (rowIdx * 62);
-        svg.push(`
-          <rect x="${x}" y="${y}" width="${boxW}" height="40" rx="8" fill="${colors.panelAlt}" stroke="${colors.boardEdge}" stroke-width="1.4"/>
-          <text x="${x + (boxW / 2)}" y="${y + 25}" text-anchor="middle" fill="${colors.text}" font-size="18" font-weight="700">${key}</text>
-        `);
-      });
-    });
-    const keypadPinColors = ["#7dd3fc", "#81c784", "#ffb74d", "#ba68c8", "#4dd0e1", "#aed581", "#ff8a65", "#9575cd"];
-    for (let idx = 0; idx < keypadCount * 2; idx += 1) {
-      const x = keypadX + keypadW + 8;
-      const y = keypadY + 88 + (idx * 24);
-      const isRowSlot = connectorOrder === "rows_first" ? idx < keypadCount : idx >= keypadCount;
-      const logicalIdx = idx < keypadCount ? idx : idx - keypadCount;
-      const boardPin = isRowSlot ? (cfg.keypad_row_gpios || [])[logicalIdx] : (cfg.keypad_col_gpios || [])[logicalIdx];
-      const label = isRowSlot ? `R${logicalIdx + 1}` : `C${logicalIdx + 1}`;
-      const color = keypadPinColors[idx % keypadPinColors.length];
-      svg.push(`
-        <circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="${colors.bg}" stroke-width="2"/>
-        <text x="${x - 18}" y="${y + 4}" text-anchor="end" fill="${colors.muted}" font-size="11">P${idx + 1}</text>
-        <text x="${x + 14}" y="${y + 4}" text-anchor="start" fill="${colors.text}" font-size="11" font-weight="700">${label}</text>
-      `);
-      if (cfg.keypad_enabled !== false && boardPin) addWire(
-        boardPin,
-        "left",
-        y,
-        x,
-        y,
-        label,
-        color,
-        `Keypad ${isRowSlot ? `row ${logicalIdx + 1}` : `column ${logicalIdx + 1}`} -> ${boardPin}`,
-      );
-    }
-
-    const displayX = 1110;
-    const displayY = 78;
-    const displayW = 380;
-    const displayH = 220;
-    svg.push(`
-      <rect x="${displayX}" y="${displayY}" width="${displayW}" height="${displayH}" rx="20" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-      <rect x="${displayX + 84}" y="${displayY + 28}" width="${displayW - 116}" height="${displayH - 82}" rx="12" fill="#0f1724" stroke="#394253" stroke-width="2"/>
-      <rect x="${displayX + 104}" y="${displayY + 48}" width="${displayW - 156}" height="${displayH - 122}" rx="8" fill="#4957a1"/>
-      <text x="${displayX + 20}" y="${displayY + 30}" fill="${colors.text}" font-size="18" font-weight="700">${esc(displayEnabled ? (display.label || ui("display")) : ui("displayDisabled"))}</text>
-        <text x="${displayX + 20}" y="${displayY + 50}" fill="${colors.muted}" font-size="12">${esc(display.bus_type === "i2c" ? ui("i2cDisplayHeader") : ui("spiDisplayHeader"))}</text>
-    `);
-    const displayPins = !displayEnabled ? [] : display.bus_type === "i2c"
-      ? [
-          { name: "GND", x: displayX + 28, y: displayY + 68, board: "GND", side: "right", color: this._wireColor("GND") },
-          { name: "VCC", x: displayX + 28, y: displayY + 104, board: "3V3", side: "right", color: this._wireColor("VCC") },
-          { name: "SCL", x: displayX + 28, y: displayY + 140, board: cfg.i2c_scl_gpio, side: "right", color: this._wireColor("SCL") },
-          { name: "SDA", x: displayX + 28, y: displayY + 176, board: cfg.i2c_sda_gpio, side: "right", color: this._wireColor("SDA") },
-        ]
-      : [
-          { name: "GND", x: displayX + 28, y: displayY + 54, board: "GND", side: "right", color: this._wireColor("GND") },
-          { name: "VCC", x: displayX + 28, y: displayY + 82, board: "3V3", side: "right", color: this._wireColor("VCC") },
-          { name: "CLK", x: displayX + 28, y: displayY + 110, board: cfg.spi_clk_gpio, side: "right", color: this._wireColor("CLK") },
-          { name: "MOSI", x: displayX + 28, y: displayY + 138, board: cfg.spi_mosi_gpio, side: "right", color: this._wireColor("MOSI") },
-          { name: "CS", x: displayX + 28, y: displayY + 166, board: cfg.display_cs_gpio, side: "right", color: this._wireColor("CS") },
-          { name: "DC", x: displayX + 28, y: displayY + 194, board: cfg.display_dc_gpio, side: "right", color: this._wireColor("DC") },
-        ];
-    displayPins.forEach(pin => {
-      svg.push(`<circle cx="${pin.x}" cy="${pin.y}" r="6" fill="${pin.color}" stroke="${colors.bg}" stroke-width="2"/><text x="${pin.x + 14}" y="${pin.y + 4}" fill="${colors.muted}" font-size="11">${pin.name}</text>`);
-      addWire(pin.board, pin.side, pin.y, pin.x, pin.y, pin.name, pin.color, `OLED ${pin.name} -> ${pin.board || "unassigned"}`);
-    });
-    if (cfg.display_reset_gpio) {
-      const pin = { x: displayX + 28, y: displayY + 208, board: cfg.display_reset_gpio, side: "right", color: this._wireColor("RESET") };
-      svg.push(`<circle cx="${pin.x}" cy="${pin.y}" r="6" fill="${pin.color}" stroke="${colors.bg}" stroke-width="2"/><text x="${pin.x + 14}" y="${pin.y + 4}" fill="${colors.muted}" font-size="11">RST</text>`);
-      addWire(pin.board, pin.side, pin.y, pin.x, pin.y, "RESET", pin.color, `OLED RESET -> ${pin.board}`);
-    }
-
-    const ledX = 1308;
-    const ledY = 354;
-    const ledW = 414;
-    const ledH = 334;
-    svg.push(`
-      <rect x="${ledX}" y="${ledY}" width="${ledW}" height="${ledH}" rx="20" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-      <text x="${ledX + 18}" y="${ledY + 30}" fill="${colors.text}" font-size="18" font-weight="700">${esc(((this._alarmPanelMeta.led_types || {})[ledType] && (this._alarmPanelMeta.led_types || {})[ledType].label) || ui("leds"))}</text>
-      <text x="${ledX + 18}" y="${ledY + 50}" fill="${colors.muted}" font-size="12">${esc(ledType === "single" ? ui("pinoutPreview13Discrete") : `${(((this._alarmPanelMeta.led_types || {})[ledType] && (this._alarmPanelMeta.led_types || {})[ledType].label) || "RGB LED")} pinout`)}</text>
-    `);
-    if (ledType === "single") {
-      const ledCenters = singleLedCount === 1
-        ? [ledX + 210]
-        : singleLedCount === 2
-          ? [ledX + 150, ledX + 270]
-          : [ledX + 110, ledX + 207, ledX + 304];
-      singleLeds.forEach((led, idx) => {
-        const cx = ledCenters[idx];
-        const bodyTop = ledY + 76;
-        const bodyBottom = ledY + 166;
-        const pinTop = ledY + 174;
-        const signalBottom = ledY + 260;
-        const returnBottom = ledY + 280;
-        const signalX = cx - 10;
-        const returnX = cx + 10;
-        const stroke = this._wireColor((led.color || `LED${idx + 1}`).toUpperCase(), ["#ef5350", "#66bb6a", "#42a5f5"][idx] || "#ffd54f");
-        svg.push(`
-          <path d="M ${cx - 22} ${bodyBottom}
-                   L ${cx - 22} ${bodyTop + 28}
-                   Q ${cx - 22} ${bodyTop} ${cx} ${bodyTop}
-                   Q ${cx + 22} ${bodyTop} ${cx + 22} ${bodyTop + 28}
-                   L ${cx + 22} ${bodyBottom}
-                   Z"
-                fill="${stroke}" fill-opacity="0.18" stroke="${stroke}" stroke-width="3"/>
-          <rect x="${cx - 28}" y="${bodyBottom - 10}" width="56" height="18" rx="7" fill="${stroke}" fill-opacity="0.12" stroke="${stroke}" stroke-width="2"/>
-          <ellipse cx="${cx - 8}" cy="${bodyTop + 26}" rx="7" ry="20" fill="#ffffff" fill-opacity="0.22"/>
-          <line x1="${signalX}" y1="${pinTop}" x2="${signalX}" y2="${signalBottom}" stroke="${stroke}" stroke-width="2.4"/>
-          <line x1="${returnX}" y1="${pinTop}" x2="${returnX}" y2="${returnBottom}" stroke="#d1d5db" stroke-width="2.4"/>
-          <text x="${signalX}" y="${signalBottom + 18}" text-anchor="middle" fill="${stroke}" font-size="11" font-weight="700">SIG</text>
-          <text x="${returnX}" y="${returnBottom + 18}" text-anchor="middle" fill="${colors.muted}" font-size="11" font-weight="700">RET</text>
-          <text x="${cx}" y="${returnBottom + 42}" text-anchor="middle" fill="${colors.muted}" font-size="11">${esc((led.color || `LED ${idx + 1}`).toUpperCase())}</text>
-        `);
-        if (led.gpio) addWire(led.gpio, "right", signalBottom, signalX, signalBottom, led.color || `LED${idx + 1}`, stroke, `LED ${idx + 1} signal -> ${led.gpio}`);
-      });
-      svg.push(`<text x="${ledX + 18}" y="${ledY + 306}" fill="${colors.soft}" font-size="11">${esc(ui("singleLedsShownStandardTwo"))}</text>`);
-    } else {
-      const pinDefs = {
-        red: { key: "red", label: "R", board: cfg.led_red_gpio, color: "#ef5350" },
-        green: { key: "green", label: "G", board: cfg.led_green_gpio, color: "#66bb6a" },
-        blue: { key: "blue", label: "B", board: cfg.led_blue_gpio, color: "#42a5f5" },
-      };
-      const commonWire = ledType === "rgb_common_anode" ? "3V3" : "GND";
-      const bodyX = ledX + 282;
-      const bodyTop = ledY + 66;
-      const bodyBottom = ledY + 174;
-      const pinTop = ledY + 182;
-      const pinXs = [bodyX - 48, bodyX - 18, bodyX + 14, bodyX + 46];
-      const headerX = ledX + 24;
-      const headerYs = [ledY + 92, ledY + 128, ledY + 164, ledY + 200];
-      const packageColor = "#d7dee9";
-      const legDefs = [
-        { key: "red", label: "R", board: pinDefs.red.board, color: pinDefs.red.color, x: pinXs[0], headerY: headerYs[0], bottomY: ledY + 258, enabled: rgbEnabledChannels.includes("red") },
-        { key: "common", label: "COM", board: commonWire, color: commonWire === "3V3" ? "#ef5350" : "#d1d5db", x: pinXs[1], headerY: headerYs[1], bottomY: ledY + 292, enabled: true },
-        { key: "green", label: "G", board: pinDefs.green.board, color: pinDefs.green.color, x: pinXs[2], headerY: headerYs[2], bottomY: ledY + 258, enabled: rgbEnabledChannels.includes("green") },
-        { key: "blue", label: "B", board: pinDefs.blue.board, color: pinDefs.blue.color, x: pinXs[3], headerY: headerYs[3], bottomY: ledY + 238, enabled: rgbEnabledChannels.includes("blue") },
-      ];
-      svg.push(`
-        <path d="M ${bodyX - 40} ${bodyBottom}
-                 L ${bodyX - 40} ${bodyTop + 42}
-                 Q ${bodyX - 40} ${bodyTop} ${bodyX} ${bodyTop}
-                 Q ${bodyX + 40} ${bodyTop} ${bodyX + 40} ${bodyTop + 42}
-                 L ${bodyX + 40} ${bodyBottom}
-                 Z"
-              fill="${packageColor}" fill-opacity="0.18" stroke="#cfd6e2" stroke-width="3"/>
-        <rect x="${bodyX - 46}" y="${bodyBottom - 12}" width="92" height="22" rx="8" fill="${packageColor}" fill-opacity="0.12" stroke="#cfd6e2" stroke-width="2"/>
-        <ellipse cx="${bodyX - 14}" cy="${bodyTop + 34}" rx="9" ry="26" fill="#ffffff" fill-opacity="0.24"/>
-      `);
-      legDefs.forEach(item => {
-        if (!item.enabled) return;
-        const headerY = item.headerY;
-        svg.push(`
-          <circle cx="${headerX}" cy="${headerY}" r="6" fill="${item.color}" stroke="${colors.bg}" stroke-width="2"/>
-          <text x="${headerX + 14}" y="${headerY + 4}" fill="${colors.muted}" font-size="11">${item.label}</text>
-          <line x1="${headerX + 8}" y1="${headerY}" x2="${item.x}" y2="${headerY}" stroke="${item.color}" stroke-width="1.7"/>
-          <line x1="${item.x}" y1="${headerY}" x2="${item.x}" y2="${pinTop}" stroke="${item.color}" stroke-width="1.7"/>
-          <line x1="${item.x}" y1="${pinTop}" x2="${item.x}" y2="${item.bottomY}" stroke="${item.color}" stroke-width="1.7"/>
-          <text x="${item.x}" y="${item.bottomY + 24}" text-anchor="middle" fill="${item.color}" font-size="12" font-weight="700">${item.label}</text>
-        `);
-        if (item.key !== "common" && item.board) addWire(item.board, "right", headerY, headerX, headerY, item.label, item.color, `LED ${item.label} -> ${item.board}`);
-      });
-      svg.push(`<text x="${ledX + 18}" y="${ledY + 304}" fill="${colors.soft}" font-size="11">${commonWire === "3V3" ? ui("commonAnodeShownFourthLed") : ui("commonCathodeShownFourthLed")}</text>`);
-    }
-
-    if (cfg.rc522_enabled) {
-      const rcX = 40;
-      const rcY = 606;
-      const rcW = 390;
-      const rcH = 236;
-      svg.push(`
-        <rect x="${rcX}" y="${rcY}" width="${rcW}" height="${rcH}" rx="20" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-        <text x="${rcX + 18}" y="${rcY + 30}" fill="${colors.text}" font-size="18" font-weight="700">RC522 RFID</text>
-        <text x="${rcX + 18}" y="${rcY + 50}" fill="#ffb4a9" font-size="12" font-weight="700">${esc(ui("vcc3v3GndGroundIrq"))}</text>
-        <rect x="${rcX + 44}" y="${rcY + 54}" width="${rcW - 88}" height="${rcH - 88}" rx="12" fill="#6c1b1b" stroke="#ff8a80" stroke-width="2"/>
-      `);
-      [
-        { name: "GND", x: rcX + rcW + 8, y: rcY + 38, board: "GND" },
-        { name: "VCC", x: rcX + rcW + 8, y: rcY + 66, board: "3V3" },
-        { name: "SCK/CLK", x: rcX + rcW + 8, y: rcY + 94, board: cfg.spi_clk_gpio },
-        { name: "MOSI", x: rcX + rcW + 8, y: rcY + 122, board: cfg.spi_mosi_gpio },
-        { name: "MISO", x: rcX + rcW + 8, y: rcY + 150, board: cfg.spi_miso_gpio },
-        { name: "SDA/CS", x: rcX + rcW + 8, y: rcY + 178, board: cfg.rc522_cs_gpio },
-        { name: "IRQ", x: rcX + rcW + 8, y: rcY + 206, board: "" },
-      ].forEach(pin => {
-        const color = this._wireColor(pin.name);
-        svg.push(`<circle cx="${pin.x}" cy="${pin.y}" r="6" fill="${color}" stroke="${colors.bg}" stroke-width="2"/><text x="${pin.x - 14}" y="${pin.y + 4}" text-anchor="end" fill="${colors.muted}" font-size="11">${pin.name}</text>`);
-        if (pin.board) {
-          addWire(pin.board, "left", pin.y, pin.x, pin.y, pin.name, color, `RC522 ${pin.name} -> ${pin.board}`);
-        } else {
-          svg.push(`<line x1="${pin.x + 8}" y1="${pin.y}" x2="${pin.x + 48}" y2="${pin.y}" stroke="${colors.soft}" stroke-width="2" stroke-dasharray="7 6"/>`);
-          addLegend(`RC522 ${pin.name} -> Not connected`, colors.soft);
-        }
-      });
-      addLegend(ui("rc522Vcc3v3"), this._wireColor("VCC"));
-      addLegend(ui("rc522GndGround"), this._wireColor("GND"));
-      if (cfg.rc522_reset_gpio) {
-        const x = rcX + rcW + 8;
-        const y = rcY + 226;
-        const color = this._wireColor("RESET");
-        svg.push(`<circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="${colors.bg}" stroke-width="2"/><text x="${x - 14}" y="${y + 4}" text-anchor="end" fill="${colors.muted}" font-size="11">RST</text>`);
-        addWire(cfg.rc522_reset_gpio, "left", y, x, y, "RESET", color, `RC522 RESET -> ${cfg.rc522_reset_gpio}`);
-      } else {
-        addLegend(ui("rc522ResetNotConnected"), this._wireColor("RESET"));
-      }
-    }
-
-    if (cfg.pn532_enabled) {
-      const pnX = 40;
-      const pnY = 606;
-      const pnW = 390;
-      const pnH = 236;
-      svg.push(`
-        <rect x="${pnX}" y="${pnY}" width="${pnW}" height="${pnH}" rx="20" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-        <text x="${pnX + 18}" y="${pnY + 30}" fill="${colors.text}" font-size="18" font-weight="700">PN532 NFC (SPI)</text>
-        <text x="${pnX + 18}" y="${pnY + 50}" fill="#ffb4a9" font-size="12" font-weight="700">${esc(ui("setHardwareSwitchesJumpersSpi"))}</text>
-        <rect x="${pnX + 44}" y="${pnY + 64}" width="${pnW - 88}" height="${pnH - 98}" rx="12" fill="#17354f" stroke="#80bfff" stroke-width="2"/>
-      `);
-      [
-        { name: "GND", x: pnX + pnW + 8, y: pnY + 38, board: "GND" },
-        { name: "VCC", x: pnX + pnW + 8, y: pnY + 66, board: "3V3" },
-        { name: "SCK", x: pnX + pnW + 8, y: pnY + 100, board: cfg.spi_clk_gpio },
-        { name: "MOSI", x: pnX + pnW + 8, y: pnY + 134, board: cfg.spi_mosi_gpio },
-        { name: "MISO", x: pnX + pnW + 8, y: pnY + 168, board: cfg.spi_miso_gpio },
-        { name: "CS", x: pnX + pnW + 8, y: pnY + 202, board: cfg.pn532_cs_gpio },
-      ].forEach(pin => {
-        const color = this._wireColor(pin.name);
-        svg.push(`<circle cx="${pin.x}" cy="${pin.y}" r="6" fill="${color}" stroke="${colors.bg}" stroke-width="2"/><text x="${pin.x - 14}" y="${pin.y + 4}" text-anchor="end" fill="${colors.muted}" font-size="11">${pin.name}</text>`);
-        addWire(pin.board, "left", pin.y, pin.x, pin.y, pin.name, color, `PN532 ${pin.name} -> ${pin.board}`);
-      });
-      addLegend(ui("pn532Vcc3v3VerifyBoard"), this._wireColor("VCC"));
-      addLegend(ui("pn532GndGround"), this._wireColor("GND"));
-    }
-
-    if (cfg.fingerprint_enabled) {
-      const fpX = 40;
-      const fpY = 818;
-      const fpW = 390;
-      const fpH = 164;
-      svg.push(`
-        <rect x="${fpX}" y="${fpY}" width="${fpW}" height="${fpH}" rx="20" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-        <text x="${fpX + 18}" y="${fpY + 30}" fill="${colors.text}" font-size="18" font-weight="700">${esc(ui("fingerprintReader"))}</text>
-        <circle cx="${fpX + 110}" cy="${fpY + 86}" r="28" fill="#ffffff" fill-opacity="0.04" stroke="#b39ddb" stroke-width="2"/>
-        <path d="M ${fpX + 96} ${fpY + 78} q 14 -18 28 0 q -10 10 -6 24" fill="none" stroke="#b39ddb" stroke-width="2.4"/>
-        <path d="M ${fpX + 88} ${fpY + 94} q 22 -28 44 0 q -14 14 -10 26" fill="none" stroke="#b39ddb" stroke-width="2.2"/>
-      `);
-      [
-        { name: "GND", x: fpX + fpW + 8, y: fpY + 46, board: "GND" },
-        { name: "VCC", x: fpX + fpW + 8, y: fpY + 76, board: "5V" },
-        { name: "TX", x: fpX + fpW + 8, y: fpY + 106, board: cfg.fingerprint_uart_rx_gpio },
-        { name: "RX", x: fpX + fpW + 8, y: fpY + 136, board: cfg.fingerprint_uart_tx_gpio },
-      ].forEach(pin => {
-        const color = this._wireColor(pin.name);
-        svg.push(`<circle cx="${pin.x}" cy="${pin.y}" r="6" fill="${color}" stroke="${colors.bg}" stroke-width="2"/><text x="${pin.x - 14}" y="${pin.y + 4}" text-anchor="end" fill="${colors.muted}" font-size="11">${pin.name}</text>`);
-        addWire(pin.board, "left", pin.y, pin.x, pin.y, pin.name, color);
-      });
-      if (cfg.fingerprint_sensing_gpio) {
-        const x = fpX + fpW + 8;
-        const y = fpY + 164;
-        svg.push(`<circle cx="${x}" cy="${y}" r="6" fill="#ffd54f" stroke="${colors.bg}" stroke-width="2"/><text x="${x - 14}" y="${y + 4}" text-anchor="end" fill="${colors.muted}" font-size="11">SENSE</text>`);
-        addWire(cfg.fingerprint_sensing_gpio, "left", y, x, y, "SENSE", "#ffd54f");
-      }
-    }
-
-    if (cfg.action_buttons_enabled) {
-      const buttons = cfg.action_buttons || [];
-      const btnX = 490;
-      const btnY = 860;
-      const btnW = 600;
-      const btnH = 190;
-      svg.push(`
-        <rect x="${btnX}" y="${btnY}" width="${btnW}" height="${btnH}" rx="20" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-        <text x="${btnX + 18}" y="${btnY + 30}" fill="${colors.text}" font-size="18" font-weight="700">${esc(ui("actionButtons"))}</text>
-      `);
-      buttons.slice(0, 8).forEach((button, idx) => {
-        const cx = btnX + 100 + ((idx % 4) * 132);
-        const cy = btnY + 72 + (Math.floor(idx / 4) * 70);
-        svg.push(`
-          <circle cx="${cx}" cy="${cy}" r="18" fill="${colors.panelAlt}" stroke="${colors.boardEdge}" stroke-width="2"/>
-          <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="${colors.text}" font-size="10" font-weight="700">${esc((button.label || ((button.actions || {}).press) || "Btn").slice(0, 7))}</text>
-        `);
-        if (button.gpio) addWire(
-          button.gpio,
-          idx === 0 ? "left" : "right",
-          cy,
-          cx,
-          cy,
-          `BTN${idx + 1}`,
-          ["#4fc3f7", "#81c784", "#ffb74d", "#ce93d8", "#4dd0e1", "#aed581", "#ffd54f", "#ff8a65"][idx],
-          `Action button ${idx + 1} -> ${button.gpio}`,
-        );
-      });
-    }
-
-    if (speakerEnabled) {
-      const spX = 1308;
-      const spY = 724;
-      const spW = 414;
-      const spH = 178;
-      svg.push(`
-        <rect x="${spX}" y="${spY}" width="${spW}" height="${spH}" rx="20" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-        <text x="${spX + 18}" y="${spY + 30}" fill="${colors.text}" font-size="18" font-weight="700">${esc(ui("activeBuzzer"))}</text>
-        <text x="${spX + 18}" y="${spY + 50}" fill="${colors.muted}" font-size="12">${esc((cfg.speaker_voltage || "3.3v") === "5v" ? ui("n5vActiveBuzzerDriverTransistor") : ui("n33vActiveBuzzerDirect"))}</text>
-        <circle cx="${spX + 292}" cy="${spY + 98}" r="34" fill="#2b3038" stroke="#c2cad8" stroke-width="2.4"/>
-        <circle cx="${spX + 292}" cy="${spY + 98}" r="22" fill="#13171d" stroke="#8f98a8" stroke-width="1.8"/>
-        <rect x="${spX + 250}" y="${spY + 126}" width="84" height="18" rx="6" fill="#9aa3b2" fill-opacity="0.14" stroke="#aab3c1" stroke-width="1.6"/>
-        <path d="M ${spX + 272} ${spY + 84} q 20 -16 40 0" fill="none" stroke="#9aa3b2" stroke-width="1.6"/>
-        <text x="${spX + 292}" y="${spY + 108}" text-anchor="middle" fill="#f5f7fb" font-size="27">🔊</text>
-        <line x1="${spX + 30}" y1="${spY + 88}" x2="${spX + 186}" y2="${spY + 88}" stroke="#ffd166" stroke-width="3"/>
-        <line x1="${spX + 30}" y1="${spY + 132}" x2="${spX + 186}" y2="${spY + 132}" stroke="#d1d5db" stroke-width="3"/>
-        <text x="${spX + 18}" y="${spY + 160}" fill="${colors.soft}" font-size="11">${esc(ui("groundReturnShownPinoutRouted"))}</text>
-      `);
-      const sigX = spX + 30;
-      const sigY = spY + 88;
-      const gndX = spX + 30;
-      const gndY = spY + 132;
-      svg.push(`
-        <circle cx="${sigX}" cy="${sigY}" r="6" fill="#ffd166" stroke="${colors.bg}" stroke-width="2"/><text x="${sigX + 14}" y="${sigY + 4}" fill="${colors.muted}" font-size="11">SIG</text>
-        <circle cx="${gndX}" cy="${gndY}" r="6" fill="#d1d5db" stroke="${colors.bg}" stroke-width="2"/><text x="${gndX + 14}" y="${gndY + 4}" fill="${colors.muted}" font-size="11">GND</text>
-      `);
-      addWire(cfg.speaker_gpio, "right", sigY, sigX, sigY, "BUZZER", "#ffd166", `Buzzer signal -> ${cfg.speaker_gpio}`);
-    }
-
-    svg.push(...wires);
-    const legendX = 40;
-    const legendY = 980;
-    const legendCols = 2;
-    const legendColW = 300;
-    const legendRows = Math.max(1, Math.ceil(legendItems.length / legendCols));
-    const legendH = 70 + (legendRows * 26);
-    svg.push(`
-      <rect x="${legendX}" y="${legendY}" width="${legendColW * legendCols + 34}" height="${legendH}" rx="20" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-      <text x="${legendX + 18}" y="${legendY + 30}" fill="${colors.text}" font-size="18" font-weight="700">${esc(ui("routingLegend"))}</text>
-      <text x="${legendX + 18}" y="${legendY + 50}" fill="${colors.muted}" font-size="12">${esc(ui("ground3v3OtherCommonReturn"))}</text>
-    `);
-    legendItems.forEach((item, idx) => {
-      const col = idx % legendCols;
-      const row = Math.floor(idx / legendCols);
-      const x = legendX + 18 + (col * legendColW);
-      const y = legendY + 76 + (row * 24);
-      svg.push(`
-        <line x1="${x}" y1="${y}" x2="${x + 26}" y2="${y}" stroke="${item.color}" stroke-width="3.4" stroke-linecap="round"/>
-        <text x="${x + 38}" y="${y + 4}" fill="${colors.text}" font-size="13">${esc(item.text)}</text>
-      `);
-    });
-    svg.push(`<text x="34" y="1240" fill="${colors.muted}" font-size="14">${esc(ui("connectorOrderPreviewNote", { order: connectorOrder === "rows_first" ? ui("rowsFirst") : ui("columnsFirst") }))}</text>`);
-    svg.push(`</svg>`);
-    return svg.join("");
-  }
-
-  _buildRelayWiringSvg(cfg, board = ((this._form && this._form.board) || {})) {
-    const esc = value => this._escapeSvg(value);
-    const rfPin = this._selectValue(cfg.rf_gpio, "GPIO4");
-    const colors = {
-      bg: "#16181d",
-      panel: "#20242b",
-      board: "#2b313a",
-      boardEdge: "#49505c",
-      pin: "#ffd54f",
-      text: "#f5f7fb",
-      muted: "#aeb6c2",
-      soft: "#7d8797",
-      line: "#5b6473",
-    };
-    const svg = [];
-    const wires = [];
-    const boardLayout = { boardX: 430, boardY: 72, boardW: 340, pinTop: 108, pinGap: 24 };
-    const boardX = boardLayout.boardX;
-    const boardY = boardLayout.boardY;
-    const boardW = boardLayout.boardW;
-    const boardH = 528;
-    const boardPins = this._boardPinAnchors(boardLayout);
-
-    const addWire = (boardLabel, boardSide, boardYHint, toX, toY, label, color) => {
-      if (!boardLabel) return;
-      const from = this._resolveBoardAnchor(boardLabel, boardSide, boardYHint, boardLayout);
-      const stroke = color || this._wireColor(label);
-      wires.push(`
-        <path d="${this._wirePath(from, { x: toX, y: toY })}" fill="none" stroke="${stroke}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
-        <circle cx="${from.x}" cy="${from.y}" r="4.5" fill="${stroke}"/>
-        <circle cx="${toX}" cy="${toY}" r="4.5" fill="${stroke}"/>
-      `);
-    };
-
-    svg.push(`<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="720" viewBox="0 0 1320 720" role="img" aria-label="${esc(ui("relayWiringGuide"))}" preserveAspectRatio="xMidYMid meet">`);
-    svg.push(`<rect width="1320" height="720" rx="22" fill="${colors.bg}"/>`);
-    svg.push(`
-      <rect x="${boardX}" y="${boardY}" width="${boardW}" height="${boardH}" rx="28" fill="${colors.board}" stroke="${colors.boardEdge}" stroke-width="3"/>
-      <rect x="${boardX + 62}" y="${boardY + 82}" width="${boardW - 124}" height="${boardH - 180}" rx="18" fill="#dcdfe4" stroke="#b0b7c3" stroke-width="2"/>
-      <rect x="${boardX + 112}" y="${boardY + 136}" width="${boardW - 224}" height="${boardH - 290}" rx="10" fill="#fafbfc" stroke="#c8ced8" stroke-width="1.5"/>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 194}" text-anchor="middle" fill="#66707e" font-size="18" font-weight="700">ESPRESSIF</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 232}" text-anchor="middle" fill="#66707e" font-size="28" font-weight="700">ESP32</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 270}" text-anchor="middle" fill="${colors.soft}" font-size="18">Alarm Relay</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 304}" text-anchor="middle" fill="${colors.soft}" font-size="15">${esc(cfg.friendly_name || "Alarm Relay")}</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 328}" text-anchor="middle" fill="${colors.soft}" font-size="13">${esc(cfg.device_slug || "alarm-relay")}</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 574}" text-anchor="middle" fill="${colors.soft}" font-size="15">${esc(this._boardLabel({ type: "relay", board }))}</text>
-    `);
-    boardPins.forEach(pin => {
-      const labelX = pin.side === "left" ? pin.x - 14 : pin.x + 14;
-      const labelAnchor = pin.side === "left" ? "end" : "start";
-      const padX = pin.side === "left" ? pin.x - 7 : pin.x + 7;
-      svg.push(`
-        <circle cx="${pin.x}" cy="${pin.y}" r="7.5" fill="${colors.pin}" stroke="${colors.boardEdge}" stroke-width="2"/>
-        <line x1="${padX}" y1="${pin.y}" x2="${pin.side === "left" ? boardX + 22 : boardX + boardW - 22}" y2="${pin.y}" stroke="${colors.line}" stroke-width="2"/>
-        <text x="${labelX}" y="${pin.y + 5}" text-anchor="${labelAnchor}" fill="${pin.label === "GND" ? "#d7dde8" : "#9be26b"}" font-size="13" font-weight="700">${esc(pin.label)}</text>
-      `);
-    });
-
-    const receiverX = 970;
-    const receiverY = 148;
-    const receiverW = 250;
-    const receiverH = 210;
-    svg.push(`
-      <rect x="${receiverX}" y="${receiverY}" width="${receiverW}" height="${receiverH}" rx="18" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-      <path d="M ${receiverX + 58} ${receiverY + 54} h 54 l 10 -18 h 34 l 10 18 h 54" fill="none" stroke="#707785" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="${receiverX + 72}" y="${receiverY + 78}" width="${receiverW - 144}" height="${receiverH - 128}" rx="8" fill="#31404f" stroke="#60738b" stroke-width="2"/>
-      <text x="${receiverX + (receiverW / 2)}" y="${receiverY + 182}" text-anchor="middle" fill="${colors.text}" font-size="18" font-weight="700">${esc(ui("n433MhzRfReceiver"))}</text>
-      <text x="${receiverX + (receiverW / 2)}" y="${receiverY + 202}" text-anchor="middle" fill="${colors.muted}" font-size="12">data -> ${esc(rfPin)} · vcc -> 3V3 · gnd -> GND</text>
-    `);
-    const receiverPins = [
-      { name: "GND", x: receiverX + 44, y: receiverY + 34, board: "GND", color: this._wireColor("GND") },
-      { name: "VCC", x: receiverX + 106, y: receiverY + 34, board: "3V3", color: this._wireColor("VCC") },
-      { name: "DATA", x: receiverX + 172, y: receiverY + 34, board: rfPin, color: "#7dd3fc" },
-    ];
-    receiverPins.forEach(pin => {
-      svg.push(`<circle cx="${pin.x}" cy="${pin.y}" r="6" fill="${pin.color}" stroke="${colors.bg}" stroke-width="2"/><text x="${pin.x}" y="${pin.y - 10}" text-anchor="middle" fill="${colors.muted}" font-size="11">${pin.name}</text>`);
-      addWire(pin.board, pin.name === "VCC" ? "left" : "right", pin.y, pin.x, pin.y, pin.name, pin.color);
-    });
-
-    const noteX = 68;
-    const noteY = 190;
-    const noteW = 250;
-    const noteH = 154;
-    svg.push(`
-      <rect x="${noteX}" y="${noteY}" width="${noteW}" height="${noteH}" rx="18" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-      <text x="${noteX + 18}" y="${noteY + 30}" fill="${colors.text}" font-size="18" font-weight="700">${esc(ui("signalFlow"))}</text>
-      <text x="${noteX + 18}" y="${noteY + 64}" fill="${colors.muted}" font-size="14">${esc(ui("rfBurstReceived"))}</text>
-      <text x="${noteX + 18}" y="${noteY + 92}" fill="${colors.muted}" font-size="14">${esc(ui("normalizedEsphome"))}</text>
-      <text x="${noteX + 18}" y="${noteY + 120}" fill="${colors.muted}" font-size="14">${esc(ui("sentUpstreamHomeAlarm"))}</text>
-      <text x="${noteX + 18}" y="${noteY + 144}" fill="${colors.soft}" font-size="12">${esc(ui("previewShowsPhysicalReceiverWiring"))}</text>
-    `);
-
-    svg.push(...wires);
-    svg.push(`<text x="32" y="688" fill="${colors.muted}" font-size="14">${esc(ui("recommendedDefaultGpio4DataCommon"))}</text>`);
-    svg.push(`</svg>`);
-    return svg.join("");
-  }
-
-  _renderRelayWiringPreview(cfg, board = ((this._form && this._form.board) || {})) {
-    const svg = this._buildRelayWiringSvg(cfg, board);
-    const preview = {
-      title: ui("relayWiringPreview"),
-      subtitle: ui("expandedViewEsp32RelayBoard"),
-      caption: ui("relayConnectionCaption", { pin: this._selectValue(cfg.rf_gpio, "GPIO4") }),
-      src: this._svgDataUri(svg),
-      alt: ui("relayWiringGuide"),
-    };
+    const plan = this._wiringPlan(type, cfg, board);
     return html`
-      <div class="wiring-preview field-wide">
-        <div class="field-row">
-          <div>
-            <strong>${ui("wiringPreview")}</strong>
-            <div class="field-help">${ui("visualGuideEsp32RelayBoard")}</div>
-          </div>
-          <div class="field-help">${this._boardLabel({ type: "relay", board })}</div>
-        </div>
-        <img class="wiring-svg" src=${preview.src} alt=${preview.alt}>
-        <div class="wiring-preview-actions">
-          <rubise-button outlined @click=${() => this._openExpandedPreview(preview)}>
-            <ha-icon icon="mdi:arrow-expand" style="--mdc-icon-size:16px;margin-right:4px"></ha-icon>
-            ${ui("expandPreview")}
-          </rubise-button>
-        </div>
-        <div class="wiring-caption">
-          ${uiHtml("relayConnectionCaption", { pin: html`<strong>${this._selectValue(cfg.rf_gpio, "GPIO4")}</strong>` })}
-        </div>
-      </div>
-    `;
-  }
-
-  _buildStateCheckerWiringSvg(cfg, board = ((this._form && this._form.board) || {})) {
-    const esc = value => this._escapeSvg(value);
-    const display = this._stateCheckerDisplayPreset(cfg);
-    const slots = this._stateCheckerActiveSlots(cfg);
-    const managedById = new Map(this._managedSensors.map(sensor => [sensor.sensor_id, sensor]));
-    const colors = {
-      bg: "#16181d",
-      panel: "#20242b",
-      board: "#2b313a",
-      boardEdge: "#49505c",
-      pin: "#ffd54f",
-      text: "#f5f7fb",
-      muted: "#aeb6c2",
-      soft: "#7d8797",
-      line: "#5b6473",
-    };
-    const legendItems = [];
-    const legendSeen = new Set();
-    const wires = [];
-    const svg = [];
-    const boardLayout = { boardX: 550, boardY: 90, boardW: 300, pinTop: 132, pinGap: 29 };
-    const denseLedLayout = slots.length >= 9;
-    const addLegend = (text, color) => {
-      const key = `${text}|${color}`;
-      if (!text || legendSeen.has(key)) return;
-      legendSeen.add(key);
-      legendItems.push({ text, color });
-    };
-    const addWire = (boardLabel, boardSide, boardYHint, toX, toY, label, color, legendText = "") => {
-      if (!boardLabel) return;
-      if (["GND", "3V3", "5V", "VCC"].includes(String(boardLabel).toUpperCase())) return;
-      const from = this._resolveBoardAnchor(boardLabel, boardSide, boardYHint, boardLayout);
-      const stroke = color || this._wireColor(label);
-      wires.push(`
-        <path d="${this._wirePath(from, { x: toX, y: toY })}" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
-        <circle cx="${from.x}" cy="${from.y}" r="4.4" fill="${stroke}"/>
-        <circle cx="${toX}" cy="${toY}" r="4.4" fill="${stroke}"/>
-      `);
-      addLegend(legendText || `${label} -> ${boardLabel}`, stroke);
-    };
-
-    svg.push(`<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1220" viewBox="0 0 1680 1220" role="img" aria-label="${esc(ui("stateCheckerWiringGuide"))}" preserveAspectRatio="xMidYMid meet">`);
-    svg.push(`<rect width="1680" height="1220" rx="24" fill="${colors.bg}"/>`);
-
-    const boardX = boardLayout.boardX;
-    const boardY = boardLayout.boardY;
-    const boardW = boardLayout.boardW;
-    const boardH = 760;
-    const boardPins = this._boardPinAnchors(boardLayout);
-    svg.push(`
-      <rect x="${boardX}" y="${boardY}" width="${boardW}" height="${boardH}" rx="30" fill="${colors.board}" stroke="${colors.boardEdge}" stroke-width="3"/>
-      <rect x="${boardX + 58}" y="${boardY + 92}" width="${boardW - 116}" height="${boardH - 212}" rx="18" fill="#dcdfe4" stroke="#b0b7c3" stroke-width="2"/>
-      <rect x="${boardX + 106}" y="${boardY + 154}" width="${boardW - 212}" height="${boardH - 340}" rx="10" fill="#fafbfc" stroke="#c8ced8" stroke-width="1.5"/>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 232}" text-anchor="middle" fill="#66707e" font-size="18" font-weight="700">ESPRESSIF</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 274}" text-anchor="middle" fill="#66707e" font-size="30" font-weight="700">ESP32</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 320}" text-anchor="middle" fill="${colors.soft}" font-size="18">State Checker</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 356}" text-anchor="middle" fill="${colors.soft}" font-size="16">${esc(cfg.friendly_name || "State Checker")}</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 382}" text-anchor="middle" fill="${colors.soft}" font-size="13">${esc(cfg.device_slug || "state-checker")}</text>
-      <text x="${boardX + (boardW / 2)}" y="${boardY + 726}" text-anchor="middle" fill="${colors.soft}" font-size="15">${esc(this._boardLabel({ type: "state_checker", board }))}</text>
-    `);
-    boardPins.forEach(pin => {
-      const labelX = pin.side === "left" ? pin.x - 14 : pin.x + 14;
-      const labelAnchor = pin.side === "left" ? "end" : "start";
-      const padX = pin.side === "left" ? pin.x - 7 : pin.x + 7;
-      const isPower = pin.label === "3V3" || pin.label === "5V";
-      svg.push(`
-        <circle cx="${pin.x}" cy="${pin.y}" r="7.4" fill="${colors.pin}" stroke="${colors.boardEdge}" stroke-width="2"/>
-        <line x1="${padX}" y1="${pin.y}" x2="${pin.side === "left" ? boardX + 22 : boardX + boardW - 22}" y2="${pin.y}" stroke="${colors.line}" stroke-width="2"/>
-        <text x="${labelX}" y="${pin.y + 5}" text-anchor="${labelAnchor}" fill="${pin.label === "GND" ? "#d7dde8" : (isPower ? "#ffdd80" : "#9be26b")}" font-size="13" font-weight="700">${esc(pin.label)}</text>
-      `);
-    });
-
-    const displayX = 1120;
-    const displayY = 98;
-    const displayW = 440;
-    const displayH = 220;
-    svg.push(`
-      <rect x="${displayX}" y="${displayY}" width="${displayW}" height="${displayH}" rx="20" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-      <text x="${displayX + 18}" y="${displayY + 32}" fill="${colors.text}" font-size="18" font-weight="700">${esc(display.label || ui("oledDisplay"))}</text>
-      <text x="${displayX + 18}" y="${displayY + 54}" fill="${colors.muted}" font-size="12">${esc(ui("showsTimeAlarmStateMost"))}</text>
-      <rect x="${displayX + 230}" y="${displayY + 38}" width="168" height="108" rx="12" fill="#415090" stroke="#8596d6" stroke-width="2"/>
-      <rect x="${displayX + 250}" y="${displayY + 58}" width="128" height="68" rx="8" fill="#2f3f7b" opacity="0.6"/>
-    `);
-    const displayPins = display.bus_type === "i2c"
-      ? [
-          { label: "SCL", x: displayX + 36, y: displayY + 96, board: cfg.i2c_scl_gpio, side: "right" },
-          { label: "SDA", x: displayX + 36, y: displayY + 136, board: cfg.i2c_sda_gpio, side: "right" },
-        ]
-      : [
-          { label: "CLK", x: displayX + 36, y: displayY + 84, board: cfg.spi_clk_gpio, side: "right" },
-          { label: "MOSI", x: displayX + 36, y: displayY + 118, board: cfg.spi_mosi_gpio, side: "right" },
-          { label: "CS", x: displayX + 36, y: displayY + 152, board: cfg.display_cs_gpio, side: "right" },
-          { label: "DC", x: displayX + 36, y: displayY + 186, board: cfg.display_dc_gpio, side: "right" },
-        ];
-    displayPins.forEach(pin => {
-      const color = this._wireColor(pin.label);
-      svg.push(`<circle cx="${pin.x}" cy="${pin.y}" r="6" fill="${color}" stroke="${colors.bg}" stroke-width="2"/><text x="${pin.x + 14}" y="${pin.y + 4}" fill="${colors.muted}" font-size="11">${pin.label}</text>`);
-      addWire(pin.board, pin.side, pin.y, pin.x, pin.y, pin.label, color, `Display ${pin.label} -> ${pin.board || "unset"}`);
-    });
-    if (cfg.display_reset_gpio) {
-      const x = displayX + 36;
-      const y = displayY + 204;
-      const color = this._wireColor("RESET");
-      svg.push(`<circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="${colors.bg}" stroke-width="2"/><text x="${x + 14}" y="${y + 4}" fill="${colors.muted}" font-size="11">RST</text>`);
-      addWire(cfg.display_reset_gpio, "right", y, x, y, "RST", color, `Display reset -> ${cfg.display_reset_gpio}`);
-    }
-
-    const ledX = 1080;
-    const ledY = 370;
-    const ledW = 500;
-    const ledCols = denseLedLayout ? 2 : 1;
-    const ledRows = denseLedLayout ? Math.ceil(slots.length / ledCols) : slots.length;
-    const ledCellW = denseLedLayout ? 214 : 0;
-    const ledCellH = denseLedLayout ? 66 : 42;
-    const ledH = denseLedLayout
-      ? Math.max(300, 106 + (ledRows * ledCellH))
-      : Math.max(260, 90 + (slots.length * 44));
-    svg.push(`
-      <rect x="${ledX}" y="${ledY}" width="${ledW}" height="${ledH}" rx="20" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-      <text x="${ledX + 18}" y="${ledY + 30}" fill="${colors.text}" font-size="18" font-weight="700">${esc(ui("sensorLeds"))}</text>
-      <text x="${ledX + 18}" y="${ledY + 52}" fill="${colors.muted}" font-size="12">${esc(ui("eachLedSlotBindsOne"))}</text>
-      <text x="${ledX + 18}" y="${ledY + 70}" fill="${colors.soft}" font-size="11">${denseLedLayout ? ui("compactDashboardLayoutEnabledLarger") : ui("singleColumnLayoutShownSmaller")}</text>
-    `);
-    const ledColors = ["#ef5350", "#66bb6a", "#42a5f5", "#ffb74d", "#ba68c8", "#26c6da", "#8bc34a", "#ffa726"];
-    slots.forEach((slot, idx) => {
-      const col = denseLedLayout ? Math.floor(idx / ledRows) : 0;
-      const row = denseLedLayout ? (idx % ledRows) : idx;
-      const cellX = denseLedLayout ? (ledX + 18 + (col * 234)) : ledX + 18;
-      const rowY = denseLedLayout ? (ledY + 116 + (row * ledCellH)) : (ledY + 92 + (idx * 42));
-      const sensor = managedById.get(slot.managed_sensor_id) || null;
-      const label = (sensor && sensor.sensor_name) || slot.managed_sensor_id || ui("unassigned");
-      const type = (sensor && sensor.sensor_type) || "sensor";
-      const gpio = slot.gpio || "";
-      const color = ledColors[idx % ledColors.length];
-      const pinX = denseLedLayout ? cellX + 8 : ledX + 18;
-      const bodyX = denseLedLayout ? cellX + 182 : ledX + 312;
-      if (denseLedLayout) {
-        svg.push(`
-          <rect x="${cellX}" y="${rowY - 28}" width="${ledCellW}" height="52" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(174,182,194,0.18)" stroke-width="1.2"/>
-          <circle cx="${pinX}" cy="${rowY - 2}" r="5.6" fill="${color}" stroke="${colors.bg}" stroke-width="2"/>
-          <text x="${pinX + 12}" y="${rowY + 2}" fill="${colors.muted}" font-size="10">${esc(gpio || "GPIO?")}</text>
-          <text x="${cellX + 78}" y="${rowY - 8}" fill="${colors.text}" font-size="12" font-weight="600">${esc(String(label).slice(0, 20))}</text>
-          <text x="${cellX + 78}" y="${rowY + 10}" fill="${colors.soft}" font-size="10">${esc(slot.managed_sensor_id || ui("assignManagedSensor"))}</text>
-          <text x="${cellX + 78}" y="${rowY + 24}" fill="${colors.soft}" font-size="10">${esc(type)}</text>
-          <ellipse cx="${bodyX}" cy="${rowY - 9}" rx="11" ry="14" fill="rgba(245,247,251,0.16)" stroke="#d6dbe3" stroke-width="1.8"/>
-          <rect x="${bodyX - 11}" y="${rowY - 9}" width="22" height="18" rx="4" fill="rgba(245,247,251,0.10)" stroke="#d6dbe3" stroke-width="1.1"/>
-          <line x1="${bodyX - 6}" y1="${rowY + 9}" x2="${bodyX - 6}" y2="${rowY + 22}" stroke="#cdd3de" stroke-width="1.8"/>
-          <line x1="${bodyX + 6}" y1="${rowY + 9}" x2="${bodyX + 6}" y2="${rowY + 20}" stroke="#cdd3de" stroke-width="1.8"/>
-        `);
-      } else {
-        svg.push(`
-          <circle cx="${pinX}" cy="${rowY}" r="6" fill="${color}" stroke="${colors.bg}" stroke-width="2"/>
-          <text x="${pinX + 14}" y="${rowY + 4}" fill="${colors.muted}" font-size="11">${esc(gpio || "GPIO?")}</text>
-          <text x="${ledX + 126}" y="${rowY - 4}" fill="${colors.text}" font-size="13" font-weight="600">${esc(String(label).slice(0, 30))}</text>
-          <text x="${ledX + 126}" y="${rowY + 14}" fill="${colors.soft}" font-size="11">${esc(slot.managed_sensor_id || ui("assignManagedSensor"))} · ${esc(type)}</text>
-          <ellipse cx="${bodyX}" cy="${rowY - 8}" rx="14" ry="18" fill="rgba(245,247,251,0.16)" stroke="#d6dbe3" stroke-width="2"/>
-          <rect x="${bodyX - 14}" y="${rowY - 8}" width="28" height="22" rx="4" fill="rgba(245,247,251,0.10)" stroke="#d6dbe3" stroke-width="1.2"/>
-          <line x1="${bodyX - 8}" y1="${rowY + 14}" x2="${bodyX - 8}" y2="${rowY + 36}" stroke="#cdd3de" stroke-width="2"/>
-          <line x1="${bodyX + 8}" y1="${rowY + 14}" x2="${bodyX + 8}" y2="${rowY + 32}" stroke="#cdd3de" stroke-width="2"/>
-        `);
-      }
-      addWire(gpio, "right", rowY, pinX, rowY, `LED ${idx + 1}`, color, `${label} LED -> ${gpio || "unset"}`);
-    });
-
-    svg.push(...wires);
-
-    const legendX = 40;
-    const legendY = 980;
-    const legendCols = 2;
-    const legendColW = 360;
-    const legendRows = Math.max(1, Math.ceil(legendItems.length / legendCols));
-    const legendH = 70 + (legendRows * 24);
-    svg.push(`
-      <rect x="${legendX}" y="${legendY}" width="${legendColW * legendCols + 34}" height="${legendH}" rx="20" fill="${colors.panel}" stroke="${colors.boardEdge}" stroke-width="2"/>
-      <text x="${legendX + 18}" y="${legendY + 30}" fill="${colors.text}" font-size="18" font-weight="700">${esc(ui("routingLegend"))}</text>
-      <text x="${legendX + 18}" y="${legendY + 50}" fill="${colors.muted}" font-size="12">${esc(ui("managedSensorLabelsComeHome"))}</text>
-    `);
-    legendItems.forEach((item, idx) => {
-      const col = idx % legendCols;
-      const row = Math.floor(idx / legendCols);
-      const x = legendX + 18 + (col * legendColW);
-      const y = legendY + 76 + (row * 22);
-      svg.push(`
-        <line x1="${x}" y1="${y}" x2="${x + 26}" y2="${y}" stroke="${item.color}" stroke-width="3.2" stroke-linecap="round"/>
-        <text x="${x + 38}" y="${y + 4}" fill="${colors.text}" font-size="12">${esc(item.text)}</text>
-      `);
-    });
-    svg.push(`<text x="34" y="1188" fill="${colors.muted}" font-size="14">${esc(ui("stateCheckerUsesManagedSensor"))}</text>`);
-    svg.push(`</svg>`);
-    return svg.join("");
-  }
-
-  _renderStateCheckerWiringPreview(cfg, board = ((this._form && this._form.board) || {})) {
-    const preview = {
-      title: ui("stateCheckerWiringPreview"),
-      subtitle: ui("expandedViewDisplayBusPer"),
-      caption: ui("previewShowsCurrentDisplayBus"),
-      src: this._svgDataUri(this._buildStateCheckerWiringSvg(cfg, board)),
-      alt: ui("stateCheckerWiringGuide"),
-    };
-    return html`
-      <div class="wiring-preview field-wide">
-        <div class="field-row">
-          <div>
-            <strong>${ui("wiringPreview")}</strong>
-            <div class="field-help">${ui("visualGuideDisplayBusSensor")}</div>
-          </div>
-          <div class="field-help">${this._boardLabel({ type: "state_checker", board })}</div>
-        </div>
-        <img class="wiring-svg" src=${preview.src} alt=${preview.alt}>
-        <div class="wiring-preview-actions">
-          <rubise-button outlined @click=${() => this._openExpandedPreview(preview)}>
-            <ha-icon icon="mdi:arrow-expand" style="--mdc-icon-size:16px;margin-right:4px"></ha-icon>
-            ${ui("expandPreview")}
-          </rubise-button>
-        </div>
-        <div class="wiring-caption">
-          ${ui("stateCheckerCaption")}
-        </div>
-      </div>
+      <rubise-wiring-preview class="field-wide" .t=${this.t} .plan=${plan} .moduleId=${moduleId}
+        .editable=${editable} @wiring-pins=${event => this._applyWiringPins(event.detail.moves)}
+        .name=${cfg.friendly_name || ""} .boardLabel=${this._boardLabel({ type, board })}
+        .help=${ui(helpKeys[type] || "quickVisualCheckBeforeSaving")}></rubise-wiring-preview>
     `;
   }
 
@@ -3713,48 +2817,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
           ` : ""}
         </div>
 
-        ${this._renderStateCheckerWiringPreview(cfg, (this._form && this._form.board) || {})}
-      </div>
-    `;
-  }
-
-  _renderAlarmPanelWiringPreview(cfg, board = ((this._form && this._form.board) || {})) {
-    cfg = this._resolvedRc522Config(cfg, board);
-    const connectorOrder = this._keypadConnectorOrder(cfg);
-    const svg = this._buildAlarmPanelWiringSvg(cfg, board);
-    const connectorLabel = connectorOrder === "rows_first" ? ui("rowsFirst") : ui("columnsFirst");
-    const connectorMeaning = connectorOrder === "rows_first"
-      ? ui("firstKeypadWiresInterpretedRows")
-      : ui("firstKeypadWiresInterpretedColumns");
-    const preview = {
-      title: ui("alarmPanelWiringPreview"),
-      subtitle: ui("expandedViewKeypadDisplayLeds"),
-      caption: `${ui("connectorOrderCurrently", { order: connectorLabel })} ${connectorMeaning}`,
-      src: this._svgDataUri(svg),
-      alt: ui("alarmPanelWiringGuide"),
-    };
-    return html`
-      <div class="wiring-preview field-wide">
-        <div class="field-row">
-          <div>
-            <strong>${ui("wiringPreview")}</strong>
-            <div class="field-help">${ui("quickVisualCheckBeforeSaving")}</div>
-          </div>
-          <div class="field-help">${this._boardLabel({ type: "alarm_panel", board })}</div>
-        </div>
-        <img class="wiring-svg" src=${preview.src} alt=${preview.alt}>
-        <div class="wiring-preview-actions">
-          <rubise-button outlined @click=${() => this._openExpandedPreview(preview)}>
-            <ha-icon icon="mdi:arrow-expand" style="--mdc-icon-size:16px;margin-right:4px"></ha-icon>
-            ${ui("expandPreview")}
-          </rubise-button>
-        </div>
-        <div class="wiring-caption">
-          ${uiHtml("connectorOrderCurrently", { order: html`<strong>${connectorOrder === "rows_first" ? ui("rowsFirst") : ui("columnsFirst")}</strong>` })}
-          ${connectorOrder === "rows_first"
-            ? ui("firstKeypadWiresInterpretedRows")
-            : ui("firstKeypadWiresInterpretedColumns")}
-        </div>
+        ${this._renderWiringPreview("state_checker", cfg)}
       </div>
     `;
   }
@@ -4393,7 +3456,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
           ${advancedBody}
         </div>`}
 
-        ${this._renderAlarmPanelWiringPreview(cfg, (this._form && this._form.board) || {})}
+        ${this._renderWiringPreview(this._form.type, cfg)}
 
         <div class="summary field-wide">
           <strong>${ui("esphomeManagerCompatibility")}</strong><br>
@@ -4427,6 +3490,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
                 });
               } else {
                 this._patchBoard({ preset: e.target.value, manual_board: "" });
+                this._fitPinsToBoard();
               }
             }}
           >
@@ -4440,7 +3504,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
         <div>
           <div class="field-label">${ui("framework")}</div>
           <select class="ha-select" .value=${board.framework || defaultFrameworkForType(type)} data-current=${this._selectValue(board.framework, defaultFrameworkForType(type))} @change=${e => this._patchBoard({ framework: e.target.value })}>
-            ${this._frameworks.map(framework => this._selectOption(board.framework || defaultFrameworkForType(type), framework, framework))}
+            ${this._boardFrameworks(board).map(framework => this._selectOption(board.framework || defaultFrameworkForType(type), framework, framework))}
           </select>
           <div class="field-help">
             ${type === "relay"
@@ -4607,14 +3671,9 @@ class HomeAlarmESPHomeBuilder extends LitElement {
     const stages = Array.isArray(this._fingerprintStages) ? this._fingerprintStages : [];
     const stageOne = stages.find(stage => Number(stage.stage) === 1);
     const stageTwo = stages.find(stage => Number(stage.stage) === 2);
-    let wiringPreview = "";
-    if (module && ["alarm_panel", "credential_reader"].includes(module.type)) {
-      wiringPreview = this._renderAlarmPanelWiringPreview(module.config || {}, module.board || {});
-    } else if (module && module.type === "state_checker") {
-      wiringPreview = this._renderStateCheckerWiringPreview(module.config || {}, module.board || {});
-    } else if (module && module.type === "relay") {
-      wiringPreview = this._renderRelayWiringPreview(module.config || {}, module.board || {});
-    }
+    const wiringPreview = module && FALLBACK_TYPES[module.type]
+      ? this._renderWiringPreview(module.type, module.config || {}, module.board || {}, module.id, false)
+      : "";
     return html`
       <ha-card>
         <div class="section-title">${t("esphome.fingerprintSecurity.output.title")}</div>
@@ -4712,35 +3771,6 @@ class HomeAlarmESPHomeBuilder extends LitElement {
     `;
   }
 
-  _renderExpandedPreview() {
-    const preview = this._expandedPreview;
-    if (!preview || !preview.src) return html``;
-    const t = this.t || ((key) => key);
-    return html`
-      <div class="preview-lightbox" @click=${this._closeExpandedPreview}>
-        <div class="preview-lightbox-card" @click=${e => e.stopPropagation()}>
-          <div class="preview-lightbox-head">
-            <div>
-              <div class="preview-lightbox-title">${preview.title || t("esphome.builder.wiringPreview")}</div>
-              ${preview.subtitle ? html`<div class="preview-lightbox-subtitle">${preview.subtitle}</div>` : ""}
-            </div>
-            <rubise-button @click=${this._closeExpandedPreview}>
-              <ha-icon icon="mdi:close" style="--mdc-icon-size:18px;margin-right:4px"></ha-icon>
-              ${t("esphome.builder.close")}
-            </rubise-button>
-          </div>
-          <div class="preview-lightbox-body">
-            <img class="preview-lightbox-image" src=${preview.src} alt=${preview.alt || preview.title || t("esphome.builder.wiringPreview")}>
-          </div>
-          <div class="preview-lightbox-footer">
-            <div class="preview-lightbox-hint">${preview.caption || t("esphome.builder.expandedHint")}</div>
-            <div class="preview-lightbox-hint">${t("esphome.builder.zoomTip")}</div>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
   render() {
     if (this.t) activeTranslator = this.t;
     const t = this.t || ((key) => key);
@@ -4770,7 +3800,6 @@ class HomeAlarmESPHomeBuilder extends LitElement {
 
       ${this._renderPreview()}
       ${this._renderDialog()}
-      ${this._renderExpandedPreview()}
     `;
   }
 }

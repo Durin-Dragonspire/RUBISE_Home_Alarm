@@ -1,15 +1,15 @@
 export {};
 
-import "./rubise_button.js?v=3";
+import "./rubise_button.js?v=4";
 import {
   findAlarmEntityId,
   formatAlarmState,
   formatDateTime,
   formatSensorSource,
   getLit,
-} from "../utils.js?v=32";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import { formatHealthArgs, formatHealthMetricValue } from "./health_format.js?v=3";
+} from "../utils.js?v=33";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import { formatHealthArgs, formatHealthMetricValue } from "./health_format.js?v=4";
 
 const { LitElement, html, css } = getLit();
 
@@ -699,6 +699,9 @@ class HomeAlarmOverview extends LitElement {
     if (!this._cardStatusLoaded && !this._cardStatusLoading && this.hass) {
       this._loadCardStatus();
     }
+    // Status events are missed while another tab is open, so the cached status
+    // may be old. Show it at once, then ask the server.
+    if (this._cardStatus) this._scheduleStatusRefresh();
   }
 
   disconnectedCallback() {
@@ -995,6 +998,13 @@ class HomeAlarmOverview extends LitElement {
     return this.config?.ui?.history_tab_enabled === true || this.config?.ui_panels?.history_panel_enabled === true;
   }
 
+  _enableHistory() {
+    this.dispatchEvent(new CustomEvent("config-update", {
+      bubbles: true, composed: true,
+      detail: { section: "ui", data: { history_tab_enabled: true }, flushNow: true },
+    }));
+  }
+
   _openHistory() {
     if (this.config?.ui?.history_tab_enabled === true) return this._navigate("history");
     if (typeof window === "undefined") return;
@@ -1262,7 +1272,7 @@ class HomeAlarmOverview extends LitElement {
                 ${this._t("overview.actions.openHistory")}
               </rubise-button>
             ` : html`
-              <rubise-button outlined @click=${() => this._navigate("system", "interface")}>
+              <rubise-button outlined @click=${this._enableHistory}>
                 <ha-icon slot="icon" icon="mdi:history"></ha-icon>
                 ${this._t("overview.actions.enableHistory")}
               </rubise-button>

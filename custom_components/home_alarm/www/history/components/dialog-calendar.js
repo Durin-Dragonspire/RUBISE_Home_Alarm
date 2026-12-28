@@ -1,6 +1,6 @@
 export {};
 
-import { getLit, formatDate, formatLocalizedDatePart } from "../utils.js?v=11";
+import { getLit, formatDate, formatLocalizedDatePart } from "../utils.js?v=12";
 
 const { LitElement, html, css } = getLit();
 

@@ -10,8 +10,10 @@ import {
   formatSensorTypeLabel,
   formatTimelineTypeLabel,
   formatUserActionLabel,
+  formatSensorStateLabel,
+  timelineTitle,
   humanizeToken,
-} from "../utils.js?v=11";
+} from "../utils.js?v=12";
 
 const { LitElement, html, css } = getLit();
 
@@ -1122,7 +1124,7 @@ class HistoryTimeline extends LitElement {
       if (!this._filters.has(i.type)) return false;
       if (!query) return true;
       const d = i.data || {};
-      return [i.title, i.type, d.sensor, d.sensor_name, d.sensor_id, d.zone,
+      return [i.title, timelineTitle(i, this.t), i.type, d.sensor, d.sensor_name, d.sensor_id, d.zone,
         d.mode, d.user_name, d.action, d.result, d.details, d.state, d.event]
         .some(value => String(value ?? "").toLocaleLowerCase(this.language || undefined).includes(query));
     });
@@ -1178,7 +1180,7 @@ class HistoryTimeline extends LitElement {
     const sensors = data.filter(i => i.type === "sensor" && new Date(i.ts) >= t0 && new Date(i.ts) <= t1);
     const events  = sensors.map(i => ({
       t:     Math.max((new Date(i.ts) - t0) / 1000, 0),
-      label: i.title,
+      label: timelineTitle(i, this.t),
       zone:  null,
       ctx:   "",
     }));
@@ -1270,10 +1272,9 @@ class HistoryTimeline extends LitElement {
     const t = this.t || ((key) => key);
     const d = item.data ?? {};
     let values = [];
-    if (item.type === "trigger") values = [formatModeLabel(d.mode, t), d.initial_sensor];
+    if (item.type === "trigger") values = [formatModeLabel(d.mode, t)];
     if (item.type === "trigger_event") values = [d.zone, formatContextLabel(d.context, t)];
     if (item.type === "sensor") values = [d.sensor_id, formatSensorTypeLabel(d.event, t), d.mode ? formatModeLabel(d.mode, t) : ""];
-    if (item.type === "user") values = [formatUserActionLabel(d.action, t), formatResultLabel(d.result, t)];
     if (item.type === "system") values = [d.details, Array.isArray(d.open_sensors) ? d.open_sensors.join(", ") : "", d.result ? formatResultLabel(d.result, t) : ""];
     return [...new Set(values.filter(value => value && value !== "—"))].join(" · ");
   }
@@ -1285,7 +1286,7 @@ class HistoryTimeline extends LitElement {
     const d        = item.data ?? {};
 
     const badgeText = item.type === "sensor" && d.state
-      ? d.state
+      ? formatSensorStateLabel(d.state, t)
       : (item.type === "user" && d.result ? formatResultLabel(d.result, t) : "");
     const stateBadge = badgeText ? html`<span class="state-badge">${badgeText}</span>` : "";
 
@@ -1298,7 +1299,7 @@ class HistoryTimeline extends LitElement {
     const actionLabel = actionKey && (typeof t.has !== "function" || t.has(actionKey)) ? t(actionKey) : "";
     const title = item.type === "system"
       ? (actionLabel && actionLabel !== actionKey ? actionLabel : humanizeToken(d.action || item.title))
-      : item.title;
+      : timelineTitle(item, t);
     const context = this._secondaryContext(item);
 
     return html`

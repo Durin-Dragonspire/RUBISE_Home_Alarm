@@ -15,14 +15,15 @@ export const CARD_CSS = `
   box-shadow: none;
 }
 .sac-card {
-  /* Neutral surfaces from the RUBISE interface tokens (dark by default).
-     Themes only set the accent; alarm states keep their own colours. */
-  --sac-bg: #282329;
-  --sac-panel: #1c181d;
-  --sac-panel-hover: #332d34;
-  --sac-card-border: #4b424b;
-  --sac-border: #4b424b;
-  --sac-border-strong: #6e646e;
+  /* Surfaces step up in tone, as in Material 3: the card, then its controls,
+     then a hovered control. Obsidian by default; a theme sets the accent and
+     may bring surfaces of its own. Alarm states keep their own colours. */
+  --sac-bg: #171317;
+  --sac-panel: #262027;
+  --sac-panel-hover: #322a33;
+  --sac-card-border: #3a323b;
+  --sac-border: #3a323b;
+  --sac-border-strong: #7b6f7c;
   --sac-text: #faf8f5;
   --sac-muted: #cfc5cf;
   --sac-subtle: #b3a9b3;
@@ -42,13 +43,13 @@ export const CARD_CSS = `
   --sac-warning: #f6b643;
   --sac-danger: #fb7185;
   --sac-error: #ef4444;
-  --sac-accent: #fb596b;
-  --sac-accent-text: #ff9fab;
-  --sac-accent-soft: rgba(251, 89, 107, 0.16);
-  --sac-accent-strong: rgba(251, 89, 107, 0.28);
-  --sac-accent-border: rgba(251, 89, 107, 0.50);
-  --sac-radius-card: 26px;
-  --sac-radius-panel: 20px;
+  --sac-accent: #fa3046;
+  --sac-accent-text: #ffa3ad;
+  --sac-accent-soft: rgba(250, 48, 70, 0.16);
+  --sac-accent-strong: rgba(250, 48, 70, 0.28);
+  --sac-accent-border: rgba(250, 48, 70, 0.50);
+  --sac-radius-card: 28px;
+  --sac-radius-panel: 16px;
   --sac-radius-pill: 999px;
   --sac-scale: 1;
   --sac-card-padding: clamp(14px, calc(var(--sac-scale) * 20px), 52px);
@@ -92,8 +93,8 @@ export const CARD_CSS = `
 }
 .sac-card.sac-mode-light {
   --sac-bg: #ffffff;
-  --sac-panel: #faf8f5;
-  --sac-panel-hover: #f1eeea;
+  --sac-panel: #f7f4f1;
+  --sac-panel-hover: #ece7e4;
   --sac-card-border: #e4dde0;
   --sac-border: #e4dde0;
   --sac-border-strong: #c9bfc4;
@@ -117,11 +118,11 @@ export const CARD_CSS = `
   --sac-error: #dc2626;
 }
 .sac-theme-rubise.sac-mode-dark {
-  --sac-accent: #fb596b;
-  --sac-accent-text: #ff9fab;
-  --sac-accent-soft: rgba(251, 89, 107, 0.16);
-  --sac-accent-strong: rgba(251, 89, 107, 0.28);
-  --sac-accent-border: rgba(251, 89, 107, 0.50);
+  --sac-accent: #fa3046;
+  --sac-accent-text: #ffa3ad;
+  --sac-accent-soft: rgba(250, 48, 70, 0.16);
+  --sac-accent-strong: rgba(250, 48, 70, 0.28);
+  --sac-accent-border: rgba(250, 48, 70, 0.50);
 }
 .sac-theme-rubise.sac-mode-light {
   --sac-accent: #bf2035;
@@ -214,6 +215,40 @@ export const CARD_CSS = `
   --sac-accent-strong: rgba(219, 39, 119, 0.18);
   --sac-accent-border: rgba(219, 39, 119, 0.40);
 }
+/* Merlot and gold: the one theme with surfaces of its own. Royal Merlot with
+   Parchment text and a gold accent in dark mode, Parchment with Merlot in light. */
+.sac-theme-merlot.sac-mode-dark {
+  --sac-bg: #300712;
+  --sac-panel: #47101f;
+  --sac-panel-hover: #58162a;
+  --sac-card-border: #6a2638;
+  --sac-border: #6a2638;
+  --sac-border-strong: #b07e84;
+  --sac-text: #fff4dc;
+  --sac-muted: #e8cdbb;
+  --sac-subtle: #dbbcab;
+  --sac-accent: #ffdc78;
+  --sac-accent-text: #ffe7b0;
+  --sac-accent-soft: rgba(255, 220, 120, 0.14);
+  --sac-accent-strong: rgba(255, 220, 120, 0.26);
+  --sac-accent-border: rgba(255, 220, 120, 0.46);
+}
+.sac-theme-merlot.sac-mode-light {
+  --sac-bg: #fffbf0;
+  --sac-panel: #fbebcb;
+  --sac-panel-hover: #f4dbad;
+  --sac-card-border: #e3cda4;
+  --sac-border: #e3cda4;
+  --sac-border-strong: #9c7b62;
+  --sac-text: #2a0510;
+  --sac-muted: #64423c;
+  --sac-subtle: #6e4b44;
+  --sac-accent: #440818;
+  --sac-accent-text: #440818;
+  --sac-accent-soft: rgba(68, 8, 24, 0.10);
+  --sac-accent-strong: rgba(68, 8, 24, 0.18);
+  --sac-accent-border: rgba(68, 8, 24, 0.40);
+}
 .sac-card.sac-functional-controls {
   --sac-control-accent: #7cc4ff;
   --sac-control-accent-text: #a8d1ff;
@@ -240,7 +275,7 @@ export const CARD_CSS = `
 .sac-card.sac-glow-soft {
   --sac-wash: color-mix(in srgb, var(--sac-accent) 14%, transparent);
   --sac-glow: color-mix(in srgb, var(--sac-accent) 16%, transparent);
-  --sac-card-border: color-mix(in srgb, var(--sac-accent) 38%, var(--sac-border));
+  --sac-card-border: color-mix(in srgb, var(--sac-accent) 26%, var(--sac-border));
   background:
     linear-gradient(135deg, var(--sac-wash), transparent 74%),
     var(--sac-bg);
@@ -340,7 +375,7 @@ export const CARD_CSS = `
 }
 .sac-title {
   font-size: var(--sac-title-size);
-  font-weight: 820;
+  font-weight: 700;
   line-height: 1.12;
   min-width: 0;
   overflow: visible;
@@ -421,7 +456,7 @@ export const CARD_CSS = `
   color: var(--sac-text);
   padding: 0 var(--sac-pill-padding);
   font-size: clamp(0.82rem, calc(var(--sac-scale) * 0.9rem), 1.12rem);
-  font-weight: 760;
+  font-weight: 600;
   line-height: 1;
 }
 .sac-state-pill {
@@ -433,6 +468,9 @@ export const CARD_CSS = `
 }
 .sac-state-pill span {
   overflow: hidden;
+  /* Room below the baseline: at the pill's line-height of 1 the overflow
+     clip cuts the tails off letters like "g" and "y". */
+  line-height: 1.4;
   text-overflow: ellipsis;
 }
 .sac-state-icon,
@@ -508,13 +546,13 @@ export const CARD_CSS = `
   isolation: isolate;
   overflow: hidden;
   min-height: var(--sac-action-height);
-  border-radius: clamp(18px, calc(var(--sac-scale) * 20px), 30px);
-  border: 1px solid var(--sac-control-accent-border);
+  border-radius: clamp(14px, calc(var(--sac-scale) * 16px), 26px);
+  border: 1px solid transparent;
   background: var(--sac-panel);
   color: var(--sac-text);
   padding: 0 clamp(16px, calc(var(--sac-scale) * 18px), 30px);
   font-size: var(--sac-action-font-size);
-  font-weight: 790;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -612,15 +650,15 @@ export const CARD_CSS = `
 .sac-pin-label {
   color: var(--sac-muted);
   font-size: clamp(0.82rem, calc(var(--sac-scale) * 0.9rem), 1.22rem);
-  font-weight: 740;
+  font-weight: 500;
 }
 .sac-pin-input,
 .sac-pin-display {
   width: min(calc(var(--sac-scale) * 320px), 100%);
   min-height: var(--sac-pin-height);
-  border: 1px solid var(--sac-control-accent-border);
-  border-radius: clamp(14px, calc(var(--sac-scale) * 16px), 26px);
-  background: var(--sac-panel);
+  border: 1px solid var(--sac-border-strong);
+  border-radius: clamp(10px, calc(var(--sac-scale) * 12px), 20px);
+  background: transparent;
   color: var(--sac-text);
   text-align: center;
   font: inherit;
@@ -648,11 +686,11 @@ export const CARD_CSS = `
   height: var(--sac-key-size);
   min-height: var(--sac-key-size);
   border-radius: var(--sac-radius-pill);
-  border: 1px solid var(--sac-border-strong);
+  border: 1px solid transparent;
   background: var(--sac-panel);
   color: var(--sac-text);
   font-size: var(--sac-key-font-size);
-  font-weight: 800;
+  font-weight: 600;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -681,7 +719,7 @@ export const CARD_CSS = `
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--sac-muted);
-  font-weight: 840;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: clamp(8px, calc(var(--sac-scale) * 10px), 18px);
@@ -714,7 +752,7 @@ export const CARD_CSS = `
   justify-content: center;
   color: var(--sac-control-accent);
   background: var(--sac-control-accent-soft);
-  border: 1px solid var(--sac-control-accent-border);
+  border: 1px solid transparent;
   flex: 0 0 auto;
 }
 .sac-sensor-avatar ha-icon {
@@ -726,7 +764,7 @@ export const CARD_CSS = `
 .sac-sensor-name {
   color: var(--sac-text);
   font-size: clamp(0.9rem, calc(var(--sac-scale) * 0.96rem), 1.28rem);
-  font-weight: 790;
+  font-weight: 600;
   line-height: 1.24;
   overflow-wrap: anywhere;
 }
@@ -777,7 +815,7 @@ export const CARD_CSS = `
   background: transparent;
   color: var(--sac-control-accent);
   font-size: clamp(0.82rem, calc(var(--sac-scale) * 0.9rem), 1.16rem);
-  font-weight: 790;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
@@ -879,7 +917,7 @@ export const CARD_CSS = `
   color: var(--sac-alarm);
   font-size: clamp(0.98rem, calc(var(--sac-scale) * 1.08rem), 1.45rem);
   line-height: 1.15;
-  font-weight: 840;
+  font-weight: 700;
 }
 .sac-sos-discreet .sac-sos-title {
   color: var(--sac-amber);
@@ -918,7 +956,7 @@ export const CARD_CSS = `
   border: 1px solid color-mix(in srgb, var(--sac-alarm) 45%, transparent);
   background: var(--sac-alarm-bg);
   color: var(--sac-alarm);
-  font-weight: 820;
+  font-weight: 700;
 }
 .sac-visible-sos-button ha-icon {
   --mdc-icon-size: clamp(20px, calc(var(--sac-scale) * 22px), 34px);
@@ -926,7 +964,7 @@ export const CARD_CSS = `
 .sac-visible-sos-button small {
   color: var(--sac-alarm);
   font-size: clamp(0.66rem, calc(var(--sac-scale) * 0.72rem), 0.94rem);
-  font-weight: 720;
+  font-weight: 500;
 }
 .sac-feedback {
   justify-self: center;
@@ -941,7 +979,7 @@ export const CARD_CSS = `
   background: var(--sac-panel);
   color: var(--sac-muted);
   font-size: clamp(0.72rem, calc(var(--sac-scale) * 0.78rem), 1rem);
-  font-weight: 740;
+  font-weight: 500;
   line-height: 1.2;
   text-align: center;
 }
@@ -992,7 +1030,7 @@ export const CARD_CSS = `
   align-items: center;
   color: var(--sac-muted);
   font-size: clamp(0.76rem, calc(var(--sac-scale) * 0.84rem), 1.04rem);
-  font-weight: 720;
+  font-weight: 500;
 }
 .sac-monitor-summary span {
   display: inline-flex;
@@ -1039,7 +1077,7 @@ export const CARD_CSS = `
 .sac-takeover-title {
   color: var(--sac-text);
   font-size: clamp(1rem, calc(var(--sac-scale) * 1.16rem), 1.55rem);
-  font-weight: 820;
+  font-weight: 700;
   line-height: 1.15;
 }
 .sac-takeover-copy,
@@ -1078,7 +1116,7 @@ export const CARD_CSS = `
   color: var(--sac-good);
   background: var(--sac-good-bg);
   border: 1px solid color-mix(in srgb, var(--sac-good) 45%, transparent);
-  font-weight: 860;
+  font-weight: 700;
 }
 .sac-hidden-confirm {
   display: flex;

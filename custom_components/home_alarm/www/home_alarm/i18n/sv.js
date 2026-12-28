@@ -123,7 +123,9 @@ export default {
       "help": "Hjälp",
       "enabledLabel": "Aktiverad",
       "disabledLabel": "Inaktiverad",
-      "typeToConfirm": "Skriv frasen för att bekräfta"
+      "typeToConfirm": "Skriv frasen för att bekräfta",
+      "ok": "OK",
+      "hide": "Dölj"
     },
     "errors": {
       "unexpected": "Ett oväntat fel inträffade",
@@ -145,7 +147,16 @@ export default {
       "transitionRecovered": {
         "title": "Larmövergången återställdes",
         "message": "Den föregående påslagsåtgärden slutfördes inte och larmet återfördes till Avlarmat."
-      }
+      },
+      "adminPinNotEntered": "Inte sparat. Den här ändringen kräver en administratörs-PIN.",
+      "adminPinWrong": "Inte sparat. Administratörs-PIN-koden är fel.",
+      "door_side_unknown": "RUBISE hörde inte dörren tydligt. Öppna eller stäng den en gång och svara igen.",
+      "integrated_rf_bridge_disabled": "RF Bridge är avstängd. Slå på den i RF Bridge-inställningarna.",
+      "notifications_disabled": "Aviseringar är avstängda. Slå på dem under Aviseringar.",
+      "notification_device_disabled": "Den här enheten tar inte emot RUBISE-larm ännu. Aktivera den först.",
+      "no_enabled_notification_targets": "Ingen enhet är aktiverad för aviseringar ännu.",
+      "pin_already_in_use": "Den här PIN-koden används redan. Välj en annan.",
+      "invalid_pin_format": "En PIN-kod har 4 till 10 siffror."
     },
     "overview": {
       "currentState": "Aktuellt tillstånd",
@@ -622,6 +633,14 @@ export default {
             "title_one": "{{count}} kameradetekteringsingång är otillgänglig",
             "impact": "Berörda kameralarm- eller aviseringskanaler kan inte rapportera nya detekteringar.",
             "description": "En konfigurerad kameradetekteringsentitet saknas eller är otillgänglig i Home Assistant."
+          },
+          "noProtectingSensors": {
+            "title": "Ingen sensor skyddar ditt hem",
+            "description": "Du har sensorer, men inget aktiverat påslagsläge använder dem.",
+            "impact": "Larmet upptäcker ingenting förrän ett läge bevakar en zon med sensorer."
+          },
+          "sensorAlertsNoPhone": {
+            "description": "Aviseringsregler utan mottagare: {{count}}."
           }
         },
         "details": "Detaljer ({{count}})",
@@ -702,7 +721,8 @@ export default {
         "credentialUpdateFailed": "Det gick inte att uppdatera behörigheten",
         "credentialRemoveFailed": "Det gick inte att ta bort behörigheten",
         "credentialCancelFailed": "Det gick inte att avbryta registreringen",
-        "fingerprint_slot_in_use": "Ett annat fingeravtryck använder nu den här platsen. Ta bort det här och registrera fingret igen."
+        "fingerprint_slot_in_use": "Ett annat fingeravtryck använder nu den här platsen. Ta bort det här och registrera fingret igen.",
+        "enrollment_active": "En annan registrering pågår fortfarande. Avbryt den först eller vänta tills den är klar."
       },
       "lockout": {
         "enable": "Aktivera spärr",
@@ -888,7 +908,9 @@ export default {
           "sensor_error": "Fingeravtryckssensorn avvisade registreringsåtgärden. Kontrollera anslutningen och försök igen.",
           "image_too_messy": "Fingeravtrycksbilden var för otydlig. Rengör sensorn, flytta fingret och försök igen.",
           "invalid_slot": "Modulen avvisade den valda fingeravtrycksplatsen. Uppdatera inventeringen av sparade platser och försök igen.",
-          "scans_do_not_match": "De två fingeravtrycksskanningarna matchade inte. Inget registrerades; försök igen med samma finger och flytta det mellan skanningarna."
+          "scans_do_not_match": "De två fingeravtrycksskanningarna matchade inte. Inget registrerades; försök igen med samma finger och flytta det mellan skanningarna.",
+          "wrong_reader_named": "Skanningen kom från {{reader}}. Skanna på den valda läsaren, eller avbryt och välj {{reader}} i stället.",
+          "wrong_reader_disabled": "Skanningen kom från {{reader}}, som är avstängd. Avbryt, aktivera {{reader}} under Läsarkopplingar och välj den när du registrerar igen."
         },
         "tagVerified": "Taggen verifierad - 2 av 2 matchande skanningar lästes in.",
         "waitingForConfirmation": "Väntar på administratörens bekräftelse.",
@@ -1249,7 +1271,9 @@ export default {
         "safeguardTurnOn": "Slå på hushållsskyddet",
         "safeguardTurnOff": "Slå av hushållsskyddet",
         "safeguardOffWarning": "När skyddet är av innebär det att ingen får veta om larmet går om alla markeras som Frånvarande."
-      }
+      },
+      "pinRule": "En PIN-kod har 4 till 10 siffror.",
+      "guestCannotDisarm": "En gäst kan larma på men inte larma av. Välj Användare om personen behöver komma in när larmet är på."
     },
     "modes": {
       "title": "Lägen",
@@ -1501,7 +1525,7 @@ export default {
       "subtitle": "Organisera larmsensorer i tydliga skyddsområden och granska hur varje zon deltar i de påslagna lägena.",
       "membershipWarning": "Ändrat medlemskap påverkar {{count}} aktiverade lägen som använder den här zonen. Granska deras skydd efter att du har sparat.",
       "membershipWarning_one": "Ändrat medlemskap påverkar {{count}} aktiverat läge som använder den här zonen. Granska dess skydd efter att du har sparat.",
-      "unassignedWarning": "Dessa sensorer skyddas inte genom en vanlig zon. Tilldela dem innan du förlitar dig på ett påslaget läge.",
+      "unassignedWarning": "De här sensorerna har ingen zon och räknas därför i varje påslagsläge. Välj en zon för var och en.",
       "overlapReview": {
         "back": "Tillbaka",
         "memberships": "Zoner: {{zones}}",
@@ -1513,7 +1537,15 @@ export default {
         "body": "Dessa sensorer tillhör redan en annan vanlig zon. Granska det delade skyddet innan du sparar.",
         "warning": "Att aktivera en zon som innehåller en delad sensor skyddar den fysiska sensorn. En händelse utvärderas bara en gång."
       },
-      "alsoBelongsTo": "Tillhör även {{zones}}"
+      "alsoBelongsTo": "Tillhör även {{zones}}",
+      "chooseZone": "Välj en zon",
+      "elsewhere": {
+        "updated": "Den här zonen ändrades just på annat håll. Ändringarna visas nu även här.",
+        "conflict": "Detta ändrades också på annat håll: {{changes}}. När du sparar behålls din version.",
+        "deleted": "Den här zonen togs bort på annat håll. Stäng fönstret för att fortsätta."
+      },
+      "alertOnlyMember": "Endast avisering just nu: den meddelar dig men utlöser inte larmet. Markera den för att flytta den till den här zonen.",
+      "zoneNameTaken": "Det finns redan en zon som heter ”{{name}}”. Välj ett annat namn."
     },
     "sensorTypes": {
       "door": "Dörr",
@@ -1676,7 +1708,8 @@ export default {
         "presetHealth": "Ställs även in av den guidade konfigurationen: {{fields}}.",
         "supervisionHoursHelp": "Markera sensorn som tyst och avisera när inget kommit in på så här länge. 0 eller tomt stänger av det.",
         "autoClearSecondsHelp": "För sensorer som bara rapporterar när de utlöses: återgå till vilande efter den här tiden. Ignoreras när sensorn rapporterar sitt eget vilovärde.",
-        "retriggerSecondsHelp": "Upprepningar av samma aktiva meddelande inom det här fönstret räknas som en händelse. Användbart för RF-sensorer som skickar sin kod flera gånger."
+        "retriggerSecondsHelp": "Upprepningar av samma aktiva meddelande inom det här fönstret räknas som en händelse. Användbart för RF-sensorer som skickar sin kod flera gånger.",
+        "entityMissing": "Home Assistant har ingen entitet som heter {{entity}}. Kontrollera stavningen. Tills den finns skyddar den här sensorn ingenting."
       },
       "dialogs": {
         "injectEvent": "Injicera händelse",
@@ -2572,7 +2605,7 @@ export default {
           "enabled": "Aktiverade regler",
           "user_disabled": "Inaktiverade av användaren",
           "needs_attention": "Kräver åtgärd / manuell reparation",
-          "temporarily_suspended": "Tillfälligt pausade på grund av borttagna enheter"
+          "temporarily_suspended": "Tillfälligt pausade"
         },
         "badges": {
           "needsAttention": "Kräver åtgärd",
@@ -2585,8 +2618,9 @@ export default {
           "enabled": "Dessa regler är avsedda att köras och har inget hinder i form av borttagna enheter.",
           "user_disabled": "Dessa regler inaktiverades av en administratör och aktiveras aldrig automatiskt.",
           "needs_attention": "Återställning är inte längre säker eller möjlig. Granska och spara ett giltigt ersättningsmål innan du aktiverar regeln.",
-          "temporarily_suspended": "Dessa regler som är avsedda att vara aktiverade kan just nu inte hitta något aktivt aviseringsmål. Återställ och aktivera en borttagen enhet, eller redigera målen."
-        }
+          "temporarily_suspended": "De här reglerna är på men kan inte skicka något just nu. Vid varje regel står vad den väntar på."
+        },
+        "noPhone": "Ingen skulle få veta något. Slå på en telefon under Enheter, eller redigera regeln och välj vem som ska få veta."
       },
       "alertSentCount": "Testaviseringen godkändes av {{count}} mål.",
       "alertSentCount_one": "Testaviseringen godkändes av {{count}} mål.",
@@ -2711,7 +2745,8 @@ export default {
           "addManualAlarmSensor": "Lägg till manuell larmsensor",
           "manageInMqttManager": "Hantera i MQTT-hanteraren",
           "manageInRfBridge": "Hantera i RF Bridge"
-        }
+        },
+        "typesHelp": "Vad betyder de här typerna?"
       },
       "eventSources": {
         "title": "Händelsekällor",
@@ -5015,7 +5050,7 @@ export default {
       },
       "pushServices": {
         "title": "Pushtjänster",
-        "description": "Hur molnaviseringar når telefoner när RUBISE inte är anslutet till Home Assistant. Varje telefon väljer under Inställningar > Leverans. Aviseringar är end-to-end-krypterade oavsett vilken tjänst som bär dem.",
+        "description": "Hur molnaviseringar når telefoner när RUBISE inte är anslutet till Home Assistant. Varje telefon väljer under Inställningar > Avancerat > Leveransberedskap > Pushtjänst. Aviseringar är end-to-end-krypterade oavsett vilken tjänst som bär dem.",
         "saved": "Sparat. Telefoner kan nu välja det här hemmets Firebase-projekt.",
         "removed": "Borttaget. Telefoner som använder det faller tillbaka till Endast lokalt tills de väljer en annan tjänst.",
         "updated": "Uppdaterat.",
@@ -5048,6 +5083,8 @@ export default {
           "projectMismatch": "De två filerna tillhör olika Firebase-projekt.",
           "keyInvalid": "Det är inte en nyckelfil för ett Firebase-tjänstkonto.",
           "clientInvalid": "Den google-services.json har ingen Android-app för eu.rubise.homealarm.",
+          "keyRefused": "Google avvisade den här nyckeln. Kontrollera att den fortfarande är aktiv och får skicka med Firebase Cloud Messaging.",
+          "googleUnreachable": "Google kunde inte kontrollera den här nyckeln, så inget ändrades. Kontrollera Home Assistants internetanslutning och försök igen.",
           "failed": "Pushtjänsterna kunde inte ändras. Försök igen.",
           "filesRequired": "Välj båda filerna.",
           "fileTooLarge": "Dessa filer är aldrig större än 64 KB.",
@@ -5194,7 +5231,7 @@ export default {
         },
         "noWarnings": "Inga sensorvarningar för RF Bridge.",
         "warningGroups": {
-          "mappingPending": "Mappning väntar",
+          "mappingPending": "Öppen/stängd är inte känt ännu",
           "modeBlocked": "Blockerat av läge",
           "suppressed": "Undertryckt",
           "needsReview": "Behöver granskas",
@@ -5350,9 +5387,9 @@ export default {
         "mappingSource": "Mappningskälla",
         "transitions": "Övergångar",
         "longIdleResolutions": "Lösningar vid lång vila",
-        "bucketA": "Grupp A",
+        "bucketA": "Signal A",
         "bucketAHelp": "Aktuellt tillstånd grupp A",
-        "bucketB": "Grupp B",
+        "bucketB": "Signal B",
         "bucketBHelp": "Aktuellt tillstånd grupp B",
         "seedBucketA": "Startvärden grupp A",
         "seedBucketAHelp": "Första startvärden för A-sidan vid ihopparning",
@@ -5437,7 +5474,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "Mappning väntar",
+          "label": "Öppen/stängd är inte känt ännu",
           "description": "Den här sensorn behöver fortfarande granskas innan RUBISE helt kan klassificera dess RF-aktivitet.",
           "effect": "Sensorn kanske känns igen, men visst beteende är kanske inte betrott än.",
           "recommendedAction": "Öppna Sensorer och granska sensormappningen."
@@ -5508,7 +5545,7 @@ export default {
       },
       "warningFilters": {
         "override": "Åsidosättning",
-        "mapping_pending": "Mappning väntar",
+        "mapping_pending": "Öppen/stängd är inte känt ännu",
         "suppressed": "Undertryckt",
         "mode_blocked": "Blockerat av läge",
         "unresolved": "Olöst",
@@ -5672,7 +5709,20 @@ export default {
           "saveAsRemoteAnyway": "Spara som fjärrkontroll/knapp ändå"
         },
         "lastPendingConfirmation": "Senaste ihopparning är redo att bekräftas: {{reason}}",
-        "sharedCodesWarning": "Används också av en annan sensor: {{codes}}. Dessa koder utlöser aldrig den här sensorn."
+        "sharedCodesWarning": "Används också av en annan sensor: {{codes}}. Dessa koder utlöser aldrig den här sensorn.",
+        "openSettings": "Öppna RF-inställningar",
+        "signalsHeard": "Hörda signaler: {{count}}",
+        "failure": {
+          "noSignal": "RUBISE hörde ingen signal. Kontrollera att RF-modulen är online, flytta sensorn närmare och försök igen.",
+          "tooFew": "RUBISE hörde inte tillräckligt många tydliga signaler. Utlös sensorn 3 eller 4 gånger med några sekunders mellanrum och försök igen."
+        },
+        "doorNow": {
+          "question": "Är dörren öppen eller stängd just nu?",
+          "help": "Då vet RUBISE vilken signal som betyder öppen, så att det aldrig ser ut som en öppning när dörren stängs.",
+          "notSure": "Osäker",
+          "savedOpen": "Sparat: dörren är öppen.",
+          "savedClosed": "Sparat: dörren är stängd."
+        }
       },
       "actions": {
         "startPairing": "Starta ihopparning",
@@ -5882,7 +5932,7 @@ export default {
           "diagnostics": {
             "title": "Diagnostik och varningar",
             "points": {
-              "1": "Mappning väntar och inget utlösarankare tyder på ofullständig inlärning.",
+              "1": "”Öppen/stängd är inte känt ännu” och inget utlösarankare tyder på ofullständig inlärning.",
               "2": "Blockerat av läge betyder att igenkänningen lyckades men att larmpolicyn förhindrade en utlösning.",
               "3": "Undertryckt tyder vanligtvis på en dubblettskur eller följetrafik som inte utlöser.",
               "4": "Behöver granskas, avvikelse och kodunderlag kräver avsiktlig mänsklig tolkning.",
@@ -5907,7 +5957,7 @@ export default {
             "summary": "Dörrtillståndet kräver pålitligt riktningsunderlag.",
             "points": {
               "1": "Använd avsiktliga öppna- och stäng-cykler under ihopparning och undvik att flytta andra RF-enheter.",
-              "2": "Mappning väntar betyder att ägande finns men att den riktade betydelsen fortfarande är osäker.",
+              "2": "”Öppen/stängd är inte känt ännu” betyder att RUBISE känner igen sensorn men inte vet vilken signal som betyder öppen.",
               "3": "Tvinga inte manuellt fram en tillståndsmappning utifrån en enda observation.",
               "4": "Testa båda övergångarna i live-aktivitet innan du förlitar dig på öppen/stängd-historik."
             },
@@ -6919,7 +6969,87 @@ export default {
         "visualGuideDisplayBusSensor": "Visuell guide till skärmbussen och de sensor-LED-utgångar som för närvarande är tilldelade i generatorn.",
         "visualGuideEsp32RelayBoard": "Visuell guide till ESP32-relékortet och kopplingen av RF-mottagaren.",
         "wakeDisplayShowState": "Väck skärmen / visa status",
+        "wiringBoardPins": "Stift på ditt kort",
+        "wiringBoardPinsHelp": "Räkna stiften längs kortets båda kanter och välj samma antal här.",
+        "wiringBuiltInScreen": "Inbyggd i kortet, inget att ansluta.",
+        "wiringChoiceCaution": "{{net}}, används även av ESP32 självt",
+        "wiringChoiceSwap": "{{net}}, byt med {{pin}}",
+        "wiringChoosePin": "Välj ett stift",
+        "wiringClear": "Ta bort bockar",
+        "wiringFit": "Anpassa till fönstret",
+        "wiringFixAll": "Åtgärda alla",
+        "wiringFixMove": "Flytta till {{pins}}",
+        "wiringFixScreen": "Använd dessa stift",
+        "wiringFixUse": "Använd {{pins}}",
+        "wiringGenericBoard": "RUBISE vet inte var stiften sitter på det här kortet och visar därför bara de som används. Gå efter namnen som är tryckta på kortet.",
+        "wiringIntro": "Peka på en ledning, ett stift eller en del för att följa kopplingen. Bocka av varje koppling när den är gjord.",
+        "wiringIssueBoot": "ESP32 kontrollerar också dessa stift vid start: {{pins}}. Om kortet inte startar när allt är anslutet, flytta en av dem till ett annat stift.",
+        "wiringIssueBuiltIn": "Skärmen på det här kortet är kopplad till fasta stift, så inställningarna måste stämma: {{pins}}.",
+        "wiringIssueConflict": "{{pin}} används mer än en gång: {{parts}}.",
+        "wiringIssueConsole": "USB-anslutningen använder också dessa stift: {{pins}}. Uppladdning via USB kan misslyckas medan något är anslutet till dem.",
+        "wiringIssueFlash": "{{pin}} hör till ESP32:s eget minne och kan inte användas.",
+        "wiringIssueInputOnly": "{{pin}} kan bara läsa signaler och kan därför inte styra {{parts}}.",
+        "wiringIssueMissing": "{{pin}} har inget stift ännu.",
+        "wiringIssueNoPull": "{{pin}} har inget pull-motstånd inuti ESP32, så {{parts}} skulle kräva att du lägger till ett själv.",
+        "wiringIssueNotOnBoard": "{{pin}} finns inte bland stiften på det här kortet.",
+        "wiringIssueOctal": "Kort med extra minne (modulnamnet slutar på R8 eller R16) använder dessa stift till det: {{pins}}. Kontrollera ditt innan du ansluter något där.",
+        "wiringMove": "{{pin}} sitter på {{net}}. Välj ett upplyst stift för att flytta den. Gröna stift är lediga. Orange stift är upptagna av en annan ledning, som då byter plats, eller har en andra uppgift på ESP32.",
+        "wiringMoveMissing": "{{pin}} har inget stift ännu. Välj ett av de upplysta stiften.",
+        "wiringMoveNone": "Inget annat stift på det här kortet passar {{pin}}.",
+        "wiringMoveTo": "Flytta till",
+        "wiringNeedBaseResistor": "Motstånd på 1 kΩ, för transistorn",
+        "wiringNeedBreadboard": "Kopplingsdäck, eller ett kretskort att löda på",
+        "wiringNeedButton": "Tryckknapp",
+        "wiringNeedBuzzer3": "Aktiv summer, 3,3 V",
+        "wiringNeedBuzzer5": "Aktiv summer, 5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "Motstånd på 220–330 Ω, för LED:erna",
+        "wiringNeedPullResistor": "Motstånd på 10 kΩ, för stift utan inbyggt motstånd",
+        "wiringNeedRgbAnode": "RGB-LED, gemensam anod",
+        "wiringNeedRgbCathode": "RGB-LED, gemensam katod",
+        "wiringNeedTransistor": "NPN-transistor, till exempel BC547 eller 2N2222",
+        "wiringNeedUsb": "USB-kabel som även överför data, inte bara ström",
+        "wiringNeedWires": "Kopplingstrådar, gärna några extra",
+        "wiringNeeds": "Det här behövs",
+        "wiringNoFreePin": "Det finns inget ledigt stift kvar för detta. Stäng av en del eller använd ett kort med fler stift.",
+        "wiringNotConnected": "Ej ansluten",
+        "wiringPinCount": "{{count}} stift",
+        "wiringPlaceLeft": "Kortets vänstra kant, stift {{hole}} från antennänden",
+        "wiringPlaceLeftInner": "Vänster sida, inre raden, stift {{hole}} från antennänden",
+        "wiringPlaceRight": "Kortets högra kant, stift {{hole}} från antennänden",
+        "wiringPlaceRightInner": "Höger sida, inre raden, stift {{hole}} från antennänden",
         "wiringPreview": "Förhandsvisning av kopplingen",
+        "wiringPrint": "Skriv ut",
+        "wiringPrintCheck": "Kontrollera detta innan du ansluter något",
+        "wiringPrintPart": "Del",
+        "wiringPrintPin": "Stift på delen",
+        "wiringPrintPlace": "Var det sitter",
+        "wiringPrintProblems": "Lös dessa problem innan du ansluter något",
+        "wiringPrintTarget": "Ansluts till",
+        "wiringPrintWires": "Anslutningar",
+        "wiringProgress": "{{done}} av {{total}} anslutna",
+        "wiringRail": "{{net}}-skena",
+        "wiringRailHint": "En skena är en lång rad på ett kopplingsdäck, eller en liten kopplingsplint. En enda ledning från kortet matar den, och alla delar som behöver {{net}} ansluts dit.",
+        "wiringRails": "Matningsskenor",
+        "wiringResistor": "Motstånd på 220–330 Ω i serie med varje färg",
+        "wiringSave": "Spara bild",
+        "wiringStepBack": "Tillbaka",
+        "wiringStepCount": "Ledning {{step}} av {{total}}",
+        "wiringStepDone": "Klart, nästa",
+        "wiringStepPower": "Håll kortet strömlöst medan du ansluter ledningarna.",
+        "wiringStepSkip": "Hoppa över",
+        "wiringSteps": "Koppla steg för steg",
+        "wiringStepsFinished": "Allt är anslutet",
+        "wiringStepsFinishedHelp": "Kontrollera en gång till att ingen 3V3- eller 5V-ledning vidrör GND innan du strömsätter kortet.",
+        "wiringStepsLeave": "Visa allt",
+        "wiringTick": "{{part}}: {{pin}} till {{target}}",
+        "wiringTransistor": "Använd en NPN-transistor som BC547 eller 2N2222. Benens ordning (C, B, E) skiljer sig mellan typer, så kontrollera din.",
+        "wiringUartCross": "TX och RX korsas mellan modul och kort",
+        "wiringVoltageChoice": "Kontrollera din modul: vissa behöver 3,3 V, andra 5 V.",
+        "wiringWhichBoard": "Ditt kort",
+        "wiringWhichBoardHelp": "Kort med detta id finns i fler än ett utförande. Välj det som liknar ditt.",
+        "wiringZoomIn": "Zooma in",
+        "wiringZoomOut": "Zooma ut",
         "writePlainValuesYaml": "Skriv vanliga värden i YAML",
         "writtenDirectlyMainYaml": "Skrivs direkt i huvud-YAML.",
         "writtenDirectlyMainYamlMust": "Skrivs direkt i huvud-YAML. Måste vara minst 8 tecken.",
@@ -7823,7 +7953,8 @@ export default {
             "high": "Hög prioritet",
             "app_default": "Appens standard"
           }
-        }
+        },
+        "textFallback": "Utan egen text använder den här händelsen din text för ”{{event}}”."
       },
       "messageEvents": {
         "alarmTriggered": "Larm utlöst",
@@ -9052,7 +9183,7 @@ export default {
           "sensors": "Den guidade konfigurationen lyssnar medan du utlöser varje sensor.",
           "haMqtt": "Lägg till MQTT-integrationen under Inställningar → Enheter och tjänster.",
           "broker": "Kontrollera att brokern körs och att MQTT-integrationen kan logga in.",
-          "zones": "En sensor utan zon räknas i varje påslagsläge utan tid för avlarmning."
+          "zones": "En sensor utan zon räknas i varje påslagsläge."
         },
         "description": "Några steg från ingen MQTT till sensorer som skyddar ditt hem."
       }
@@ -9283,6 +9414,7 @@ export default {
           "label": "Korttema",
           "description": "Välj färgstilen som används av larmkortet i Översikt.",
           "options": {
+            "merlot": "Merlot",
             "rubise": "RUBISE",
             "blue": "Blå",
             "noir": "Noir",
@@ -9716,7 +9848,9 @@ export default {
           "acknowledgeThenClear": "Kvittera först, avsluta vid andra inmatningen"
         },
         "newIncidentControlPin": "Ny PIN för SOS-incidentkontroll",
-        "adminPinDialogHelp": "Ange en befintlig administratörs-PIN för att godkänna den här ändringen av nöd-PIN."
+        "adminPinDialogHelp": "Ange en befintlig administratörs-PIN för att godkänna den här ändringen av nöd-PIN.",
+        "defaultPinChanged": "Standard-PIN-koden har ändrats.",
+        "offWarning": "SOS / Tvång är avstängt, så de här PIN-koderna gör ingenting ännu."
       },
       "notifications": {
         "title": "Aviseringar och eskalering",
@@ -10313,8 +10447,8 @@ export default {
           "camerasEmpty": "Inga hanterade kameror ännu."
         },
         "sensorsGuide": {
-          "title": "Sensorer är det hanterade registret",
-          "description": "Varje larmingång blir till sist en hanterad sensor. Olika flikar skapar dessa sensorer på olika sätt.",
+          "title": "Lägg till dina sensorer",
+          "description": "Larmet reagerar bara på sensorer du lägger till. Välj var dina kommer ifrån.",
           "pathsTitle": "Var sensorer kommer från",
           "assignReminder": "När sensorerna finns, tilldela dem till zoner och bekräfta att Larma hemma / Larma borta täcker de zonerna.",
           "paths": {
@@ -11274,7 +11408,7 @@ export default {
             "bullet3": "Sensoraviseringar och källor endast för avisering är separata från normal utvärdering av zonutlösning.",
             "body2": "Zonnamn är till för människor; RUBISE behåller en stabil intern zonnyckel när du byter namn på en befintlig zon.",
             "bullet1": "Använd zoner som matchar skyddsbeteende, till exempel Ingång, Perimeter, Inomhus eller en våning eller ett område.",
-            "body": "En zon grupperar hanterade larmsensorer så att varje läge kan aktivera gruppen och tillämpa en tidspolicy. En sensor kan tillhöra bara en namngiven zon åt gången."
+            "body": "En zon grupperar hanterade larmsensorer så att varje läge kan aktivera gruppen och tillämpa en tidspolicy. En sensor kan tillhöra mer än en namngiven zon."
           },
           "troubleshooting": {
             "title": "Felsökning",
@@ -11288,14 +11422,14 @@ export default {
           "unassigned": {
             "title": "Ej tilldelade sensorer",
             "bullet1": "Varje läge kan skydda eller ignorera Ej tilldelad oberoende.",
-            "bullet2": "Att ta bort en namngiven zon flyttar automatiskt dess tidigare sensorer till Ej tilldelad.",
+            "bullet2": "När en namngiven zon tas bort flyttas dess sensorer utan annan zon automatiskt till Ej tilldelad.",
             "bullet3": "Nya sensorer förblir Ej tilldelade tills du medvetet placerar dem i en namngiven zon.",
             "warning": "Anta inte att en ej tilldelad sensor ignoreras. Standardpolicyn för läget kan skydda Ej tilldelad.",
             "body": "Ej tilldelad är den beräknade gruppen av hanterade sensorer som inte tillhör någon namngiven zon. Det är inte en lagrad zon som kan byta namn eller tas bort."
           },
           "testing": {
             "title": "Testa zonändringar säkert",
-            "bullet1": "Expandera varje zon och bekräfta att varje sensor visas exakt en gång.",
+            "bullet1": "Expandera varje zon och bekräfta att den innehåller de sensorer du förväntar dig.",
             "bullet3": "Öppna varje aktiverat läge och bekräfta aktiva zoner och fördröjningar per zon.",
             "bullet2": "Kontrollera listan Ej tilldelade efter sensorer som flyttats av en borttagning eller en ofullständig redigering.",
             "bullet4": "Slå på ett kontrollerat testläge och aktivera en representativ sensor per ändrad zon.",
@@ -11304,18 +11438,18 @@ export default {
           },
           "membership": {
             "title": "Lägg till, byt namn, flytta och ta bort",
-            "bullet3": "Borttagning tar bort den namngivna zonen och lämnar dess sensorer Ej tilldelade.",
+            "bullet3": "Borttagning tar bort den namngivna zonen. Sensorer utan annan zon blir Ej tilldelade.",
             "bullet1": "Att byta namn behåller den befintliga interna zonnyckeln och sensormedlemskapet.",
             "bullet4": "Att ta bort en zon tar inte bort dess sensorer eller deras aktivitetshistorik.",
             "bullet2": "Att flytta en sensor ändrar vilken zonpolicy och zonfördröjning som gäller för framtida händelser.",
             "warning": "Nuvarande borttagning skriver inte automatiskt om varje sparad referens till lägesfördröjning. Granska och spara berörda lägen efter borttagning.",
-            "body": "Att lägga till eller redigera en zon tar de valda sensorerna i anspråk. Om en vald sensor tillhörde en annan zon tar RUBISE bort den från den gamla zonen så att medlemskapet en-sensor-en-zon bevaras."
+            "body": "När du lägger till eller redigerar en zon bestämmer du vilka sensorer den innehåller. Valda sensorer är också kvar i andra namngivna zoner som de tillhör."
           },
           "modeImpact": {
             "title": "Hur zonändringar påverkar lägen",
             "bullet3": "En zon med nytt namn behåller sin policy eftersom den interna nyckeln är oförändrad.",
             "bullet2": "En nyskapad zon utan en uttrycklig äldre lägesinställning behandlas som aktiv.",
-            "bullet4": "En borttagen zon försvinner från Zoner-gränssnittet; dess sensorer följer policyn för Ej tilldelad.",
+            "bullet4": "En borttagen zon försvinner från Zoner-gränssnittet; dess sensorer utan annan zon följer policyn för Ej tilldelad.",
             "bullet1": "En sensor som flyttas till en annan zon följer omedelbart målzonens lägespolicy.",
             "example": "Exempel: att flytta en rörelsesensor inomhus till Ingång kan ge den en ingångsfördröjning i läget Borta om Ingång har en fördröjd åsidosättning.",
             "body": "Lägen lagrar val av aktiva zoner och valfria fördröjningar via stabil zonnyckel. Att ändra medlemskap kan därför ändra skyddet utan att själva lägeskortet ändras."
@@ -12670,8 +12804,8 @@ export default {
         "suggested": "Föreslagen",
         "notify": "Avisera mig när som helst",
         "noAlarmType": "Knappar och fjärrkontroller ljuder aldrig larmet; använd dem i Recept.",
-        "noneHelp": "Rekommenderas inte: sensorn räknas i varje påslagsläge utan tid för avlarmning.",
-        "noneWarning": "Utan en zon är den här sensorn aktiv i varje påslagsläge utan ingångsfördröjning: {{summary}}.",
+        "noneHelp": "Rekommenderas inte: sensorn räknas i varje påslagsläge, med lägets egen ingångsfördröjning.",
+        "noneWarning": "Utan en zon är den här sensorn aktiv i varje påslagsläge: {{summary}}.",
         "noTargets": "Ingen finns i {{group}} än, så aviseringar skulle inte gå någonstans. Lägg till en telefon under Aviseringar.",
         "notifyHelp": "Ljuder aldrig larmet. Skickar en avisering till {{group}} varje gång den utlöser, påslaget eller inte.",
         "introHazard": "Rök-, läckage- och CO-sensorer aviserar vanligtvis dig när som helst i stället för att ljuda inbrottslarmet.",
@@ -12682,7 +12816,9 @@ export default {
       "off": "Av",
       "instant": "Direkt",
       "delay": "{{seconds}} s för avlarmning",
-      "unassignedWarning": "Ingen zon: aktiv i varje påslagsläge utan tid för avlarmning. Välj en zon under Zoner."
+      "unassignedWarning": "Ingen zon: aktiv i varje påslagsläge, med lägets egen fördröjning. Välj en zon under Zoner.",
+      "autoZone": "RUBISE lade {{sensor}} i zonen {{zone}} när den rapporterade första gången.",
+      "changeZone": "Byt zon"
     }
   },
   "history": {
@@ -13262,8 +13398,8 @@ export default {
       "message": "En SOS- / Tvångsincident är fortfarande aktiv efter {{duration_text}}."
     },
     "duress_escalation": {
-      "title": "Tvångseskalering",
-      "message": "En tvångsincident är fortfarande aktiv efter {{duration_text}}."
+      "title": "SOS-eskalering",
+      "message": "En SOS- / Tvångsincident är fortfarande aktiv efter {{duration_text}}."
     },
     "alarm_triggered_actionable": {
       "title": "🚨 Larm utlöst",
@@ -13274,7 +13410,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "Tvångsincident aktiv",
+      "title": "SOS-nödläge aktivt",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13330,11 +13466,11 @@ export default {
       "message": "Incident {{incident_id}} har varit aktiv i {{duration_text}}."
     },
     "duress_still_active_reminder": {
-      "title": "Tvångsincident fortfarande aktiv",
+      "title": "SOS-incident fortfarande aktiv",
       "message": "Incident {{incident_id}} har varit aktiv i {{duration_text}}."
     },
     "duress_still_active_reminder_actionable": {
-      "title": "Tvångsincident fortfarande aktiv",
+      "title": "SOS-incident fortfarande aktiv",
       "message": "Incident {{incident_id}} har varit aktiv i {{duration_text}}."
     },
     "entry_delay_started": {

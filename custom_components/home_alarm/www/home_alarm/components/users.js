@@ -1,16 +1,17 @@
 export {};
 
-import { rubiseConfirm } from "./confirm_dialog.js?v=3";
-import "./rubise_button.js?v=3";
-import "./form_controls.js?v=10";
+import { rubiseConfirm } from "./confirm_dialog.js?v=5";
+import "./rubise_button.js?v=4";
+import "./form_controls.js?v=11";
 import "./context_help_button.js?v=5";
-import "./context_help_dialog.js?v=13";
+import "./context_help_dialog.js?v=14";
 import { submitDialogMutation, pendingFor } from "./dialog_commit.js?v=4";
+import { sameValue } from "./config_mutation_helpers.js?v=3";
 
-import { formatDateTime, formatLocalizedApiError, formatNotificationGroupLabel, formatUserRole, getLit } from "../utils.js?v=31";
-import { getFormattingLocale } from "../i18n/index.js?v=251";
-import { rubiseStyles } from "./ui_theme.js?v=5";
-import "./rubise_dialog.js?v=3";
+import { formatDateTime, formatLocalizedApiError, formatNotificationGroupLabel, formatUserRole, getLit } from "../utils.js?v=33";
+import { getFormattingLocale } from "../i18n/index.js?v=260";
+import { rubiseStyles } from "./ui_theme.js?v=6";
+import "./rubise_dialog.js?v=5";
 
 const { LitElement, html, css } = getLit();
 
@@ -226,6 +227,7 @@ class HomeAlarmUsers extends LitElement {
       padding: var(--rubise-space-3) var(--rubise-space-5); border-top: 1px solid var(--rubise-border); gap: var(--rubise-space-3);
     }
     .field-row > div:first-child { min-width: 0; }
+    .role-field { display: grid; gap: 4px; }
     .field-label { font: var(--rubise-font-label); color: var(--rubise-text); flex: 1; }
     .field-desc { font: var(--rubise-font-meta); color: var(--rubise-text-2); margin-top: 2px; }
     .number-control { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--rubise-space-2); flex: 0 0 auto; min-width: 150px; }
@@ -1955,7 +1957,7 @@ class HomeAlarmUsers extends LitElement {
     if (!admin_pin)        { this._error = t("users.errors.adminPinRequiredAdd"); return; }
     if (!name.trim())      { this._error = t("users.errors.nameRequired"); return; }
     if (!new_pin)          { this._error = t("users.errors.pinRequired"); return; }
-    if (!/^[0-9]{4,10}$/.test(new_pin)){ this._error = t("validation.invalid"); return; }
+    if (!/^[0-9]{4,10}$/.test(new_pin)){ this._error = t("users.pinRule"); return; }
     if (!ROLES.includes(role)) { this._error = t("validation.invalid"); return; }
     const temporaryError = this._validateTemporaryAccess();
     if (temporaryError) { this._error = temporaryError; return; }
@@ -2015,17 +2017,24 @@ class HomeAlarmUsers extends LitElement {
     const adminPin = this._editNeedsAdminPin() ? String(this._form.admin_pin || "") : null;
     if (adminPin === "") { this._error = t("users.errors.adminPinRequired"); return; }
 
+    // Send only what was changed here. Someone else may have disabled this
+    // person meanwhile, and saving a new name must not undo that.
+    const user = this._dialog.user;
+    const data = { id: user.id };
+    if (name.trim() !== user.name) data.name = name.trim();
+    if (role !== user.role) data.role = role;
+    if ((enabled !== false) !== (user.enabled !== false)) data.enabled = enabled !== false;
+    if ((allow_personal_device_registration !== false) !== (user.allow_personal_device_registration !== false)) {
+      data.allow_personal_device_registration = allow_personal_device_registration !== false;
+    }
+    if (!sameValue(this._form.temporary_access, this._copyTemporaryAccess(user.temporary_access, false))) {
+      data.temporary_access = this._temporaryAccessPayload();
+    }
+    if (Object.keys(data).length === 1) { this._closeDialog(); return; }
+
     this._error = null;
     this._saving = true;
     const draft = { dialog: this._dialog, form: { ...this._form }, error: this._error };
-    const data = {
-      id: this._dialog.user.id,
-      name: name.trim(),
-      role,
-      enabled: enabled !== false,
-      allow_personal_device_registration: allow_personal_device_registration !== false,
-      temporary_access: this._temporaryAccessPayload(),
-    };
     submitDialogMutation({
       draft,
       close: () => { this._closeDialog(); },
@@ -2052,7 +2061,7 @@ class HomeAlarmUsers extends LitElement {
     const t = this.t || ((key) => key);
     if (!admin_pin)  { this._error = t("users.errors.currentAdminPinRequired"); return; }
     if (!new_pin)    { this._error = t("users.errors.newPinRequired"); return; }
-    if (!/^[0-9]{4,10}$/.test(new_pin)) { this._error = t("validation.invalid"); return; }
+    if (!/^[0-9]{4,10}$/.test(new_pin)) { this._error = t("users.pinRule"); return; }
     if (new_pin !== confirm_pin) { this._error = t("users.errors.pinsDoNotMatch"); return; }
 
     this._error = null;
@@ -3543,17 +3552,38 @@ class HomeAlarmUsers extends LitElement {
     return identities.filter(identity => identity.user_id === user.id);
   }
 
+  /** Who and where. Steps such as "cancelled" have no reader, so none is named. */
+  _credentialActivitySubject(entry) {
+    const t = this.t || ((key) => key);
+    const user = entry.user_name
+      || (entry.user_id && (this.config?.users ?? []).find(row => row.id === entry.user_id)?.name)
+      || t("credentialManager.labels.unknownUser");
+    const enrollmentStep = String(entry.action || "").startsWith("credential_enrollment_");
+    const reader = entry.reader_name || this._readerLabel(entry.reader_id)
+      || (enrollmentStep ? "" : t("credentialManager.labels.unknownReader"));
+    return [user, reader].filter(Boolean).join(" · ");
+  }
+
   _readerLabel(readerId) {
     if (!readerId) return "";
     const reader = (this.config?.credential_identity?.readers ?? []).find(row => row.reader_id === readerId);
     return reader?.name || reader?.reader_id || readerId;
   }
 
-  _tagEnrollmentErrorLabel(reason) {
+  _tagEnrollmentErrorLabel(reason, reader = null) {
     const t = this.t || ((key) => key);
-    const key = `users.credentialsPanel.enrollmentErrors.${reason}`;
-    const label = t(key);
-    return label && label !== key ? label : t("credentialManager.errors.enrollmentFailed");
+    if (reason === "wrong_reader" && reader?.name) {
+      return t(
+        `users.credentialsPanel.enrollmentErrors.${reader.enabled === false ? "wrong_reader_disabled" : "wrong_reader_named"}`,
+        { reader: reader.name },
+      );
+    }
+    for (const group of ["enrollmentErrors", "confirmErrors"]) {
+      const key = `users.credentialsPanel.${group}.${reason}`;
+      const label = t(key);
+      if (label && label !== key) return label;
+    }
+    return t("credentialManager.errors.enrollmentFailed");
   }
 
   _credentialApiErrorLabel(err, fallbackKey, { fingerprint = false } = {}) {
@@ -3569,7 +3599,8 @@ class HomeAlarmUsers extends LitElement {
         // An HTML/network error body is deliberately not shown to the user.
       }
     }
-    const code = String(reason || "").trim();
+    let code = String(reason || "").trim();
+    if (code === "Another credential enrollment is already active") code = "enrollment_active";
     if (fingerprint && code) {
       const specific = this._fingerprintReasonLabel(code);
       const unknown = t("credentialManager.fingerprintProtection.states.unknown");
@@ -3753,7 +3784,7 @@ class HomeAlarmUsers extends LitElement {
                 <br>${t("users.credentialsPanel.waitingForConfirmation")}
                 <br>${t("users.credentialsPanel.confirmationExpiresIn", { time: this._enrollmentRemaining(runtime.confirmation_expires_at) })}
               ` : ""}
-              ${runtime.last_error ? html`<br><span style="color:var(--rubise-danger-text)">${this._tagEnrollmentErrorLabel(runtime.last_error)}</span>` : ""}
+              ${runtime.last_error ? html`<br><span style="color:var(--rubise-danger-text)">${this._tagEnrollmentErrorLabel(runtime.last_error, runtime.last_error_reader)}</span>` : ""}
             ` : ""}
           </div>
           <div class="credential-actions" style="margin-top:12px">
@@ -4611,7 +4642,7 @@ class HomeAlarmUsers extends LitElement {
             ${bindings.map(binding => html`<div class="binding-policy-card">
               <div class="binding-copy"><strong>${identities.find(row => row.credential_id === binding.credential_id)?.label || binding.credential_id}</strong>
                 <div class="muted">${readers.find(row => row.reader_id === binding.reader_id)?.name || binding.reader_id}</div></div>
-              ${this._renderCredentialAction({ label: t("common.remove"), icon: "mdi:delete-outline", variant: "danger", compact: true, onClick: () => this._openCredentialConfirmation({ title: t("common.remove"), message: t("common.deleteConfirm", { name: binding.reader_name || binding.reader_id || binding.binding_id }), label: t("common.remove"), icon: "mdi:delete-outline", run: () => this._removeCredentialBinding(binding.binding_id, { propagateError: true }) }) })}
+              ${this._renderCredentialAction({ label: t("common.remove"), icon: "mdi:delete-outline", variant: "danger", compact: true, onClick: () => this._openCredentialConfirmation({ title: t("common.remove"), message: t("common.deleteConfirm", { name: this._credentialReaderName(binding.reader_id) || binding.binding_id }), label: t("common.remove"), icon: "mdi:delete-outline", run: () => this._removeCredentialBinding(binding.binding_id, { propagateError: true }) }) })}
               ${this._renderCredentialPolicyFields(binding, patch => this._saveCredentialBinding({ ...binding, ...patch }), { disabled: this._credentialPolicyBusy })}
             </div>`)}
             ${bindings.length ? "" : html`<div class="muted">${t("users.credentialsManager.authorization.noOverrides")}</div>`}
@@ -5239,7 +5270,7 @@ class HomeAlarmUsers extends LitElement {
         <rubise-textfield label=${t("credentialManager.labels.result")} .value=${filters.result || ""} @input=${event => { this._credentialActivityFilters = { ...this._credentialActivityFilters, result: event.target.value }; }}></rubise-textfield>
         ${this._renderCredentialAction({ label: t("credentialManager.actions.applyFilters"), icon: "mdi:filter-check", onClick: () => { this._credentialActivityPage = 1; this._loadCredentialActivity(); } })}
       </div>
-      <div class="activity-list">${this._credentialActivityBusy ? html`<div class="muted">${t("credentialManager.activity.loading")}</div>` : this._credentialActivityRows.map(entry => html`<div class="activity-entry"><div class="activity-entry-copy"><strong>${entry.action ? this._activityCodeLabel("actions", entry.action) : t("credentialManager.activity.entry")}</strong><div class="activity-entry-meta">${entry.ts ? this._formatTs(entry.ts) : ""}<br>${entry.user_name || t("credentialManager.labels.unknownUser")} · ${entry.reader_name || (entry.reader_id ? this._readerLabel(entry.reader_id) : "") || t("credentialManager.labels.unknownReader")}</div></div><span class="status-badge ${entry.result === "accepted" || entry.result === "success" ? "active" : entry.result === "failed" || entry.result === "failure" ? "needs_attention" : "disabled"}">${this._activityCodeLabel("results", entry.result || "info")}</span></div>`)}</div>
+      <div class="activity-list">${this._credentialActivityBusy ? html`<div class="muted">${t("credentialManager.activity.loading")}</div>` : this._credentialActivityRows.map(entry => html`<div class="activity-entry"><div class="activity-entry-copy"><strong>${entry.action ? this._activityCodeLabel("actions", entry.action) : t("credentialManager.activity.entry")}</strong><div class="activity-entry-meta">${entry.ts ? this._formatTs(entry.ts) : ""}<br>${this._credentialActivitySubject(entry)}</div></div><span class="status-badge ${entry.result === "accepted" || entry.result === "success" ? "active" : entry.result === "failed" || entry.result === "failure" ? "needs_attention" : "disabled"}">${this._activityCodeLabel("results", entry.result || "info")}</span></div>`)}</div>
       <div class="activity-pagination">${this._renderCredentialAction({ label: t("credentialManager.actions.previous"), icon: "mdi:chevron-left", compact: true, disabled: this._credentialActivityBusy || this._credentialActivityPage <= 1, onClick: () => { this._credentialActivityPage = Math.max(1, this._credentialActivityPage - 1); this._loadCredentialActivity(); } })}<span>${t("credentialManager.activity.records", { count: this._credentialActivityTotal, page: this._credentialActivityPage, pages: this._credentialActivityPages || 1 })}</span>${this._renderCredentialAction({ label: t("credentialManager.actions.next"), icon: "mdi:chevron-right", compact: true, disabled: this._credentialActivityBusy || this._credentialActivityPage >= (this._credentialActivityPages || 1), onClick: () => { this._credentialActivityPage = Math.min(this._credentialActivityPages || 1, this._credentialActivityPage + 1); this._loadCredentialActivity(); } })}</div>
       <ha-alert alert-type="warning">${t("credentialManager.activity.cleanupHelp")}</ha-alert>
       <rubise-textfield label=${t("users.adminPin")} type="password" inputmode="numeric" .value=${filters.admin_pin || ""} @input=${event => { this._credentialActivityFilters = { ...this._credentialActivityFilters, admin_pin: event.target.value }; }}></rubise-textfield>
@@ -5262,11 +5293,18 @@ class HomeAlarmUsers extends LitElement {
     const t = this.t || ((key) => key);
     if (binding?.type === "fingerprint_template") {
       return t("users.credentialsManager.fingerprintBinding", {
-        reader: binding.managed_device_id || binding.reader_id || t("common.unknown"),
+        reader: this._credentialReaderName(binding.reader_id || binding.managed_device_id) || t("common.unknown"),
         slot: binding.template_slot ?? t("common.unknown"),
       });
     }
-    return binding?.reader_id || binding?.managed_device_id || t("users.credentialsManager.readerBinding");
+    return this._credentialReaderName(binding?.reader_id || binding?.managed_device_id) || t("users.credentialsManager.readerBinding");
+  }
+
+  _credentialReaderName(id) {
+    if (!id) return "";
+    const readers = this.config?.credential_identity?.readers || [];
+    return readers.find(reader => reader?.reader_id === id || (reader?.reader_id_aliases || []).includes(id)
+      || reader?.source_binding?.device_id === id)?.name || String(id);
   }
 
   _renderCredentialCard(identity) {
@@ -5334,10 +5372,10 @@ class HomeAlarmUsers extends LitElement {
               <h3>${t("users.credentialsManager.identityDetails")}</h3>
               <dl class="detail-list">
                 <dt>${t("users.credentialsManager.owner")}</dt><dd>${identity.user_name || identity.user_id || t("common.unknown")}</dd>
-                <dt>${t("users.credentialsManager.allowedActions")}</dt><dd>${(identity.allowed_actions || []).join(", ") || t("users.credentialsManager.inheritRole")}</dd>
+                <dt>${t("users.credentialsManager.allowedActions")}</dt><dd>${(identity.allowed_actions || []).map(action => this._policyLabel(action)).join(", ") || t("users.credentialsManager.inheritRole")}</dd>
                 <dt>${t("users.credentialsManager.created")}</dt><dd>${identity.created_at ? this._formatTs(identity.created_at) : t("common.unknown")}</dd>
                 <dt>${t("users.credentialsManager.lastUsed")}</dt><dd>${identity.last_used_at ? this._formatTs(identity.last_used_at) : t("users.credentialsManager.neverUsed")}</dd>
-                <dt>${t("users.credentialsManager.lastReader")}</dt><dd>${identity.last_reader_id || t("users.credentialsManager.neverUsed")}</dd>
+                <dt>${t("users.credentialsManager.lastReader")}</dt><dd>${this._credentialReaderName(identity.last_used_reader_id) || t(identity.last_used_at ? "common.unknown" : "users.credentialsManager.neverUsed")}</dd>
                 ${["tag", "rfid"].includes(identity.credential_type) ? html`
                   <dt>${t("users.credentialsPanel.tagProtection")}</dt>
                   <dd>${t(compositeTag ? "users.credentialsPanel.compositeProtectedHelp" : "users.credentialsPanel.uidOnlyLegacyHelp")}</dd>
@@ -5355,7 +5393,7 @@ class HomeAlarmUsers extends LitElement {
                   <div class="alias-row">
                     <div class="binding-copy">
                       <strong>${alias.masked_value || t("users.credentialsPanel.maskedUidUnavailable")}</strong>
-                      <div class="muted">${alias.kind || alias.format || t("common.unknown")} · ${alias.reader_id || alias.source_type || t("users.credentialsManager.anyReader")}${alias.tag_material_mode === "uid_ndef_composite" ? ` · ${t("users.credentialsPanel.compositeProtected")}` : ""}</div>
+                      <div class="muted">${alias.source ? `${this._readerSourceLabel(alias.source)} · ` : ""}${this._credentialReaderName(alias.reader_id) || t("users.credentialsManager.anyReader")}${alias.tag_material_mode === "uid_ndef_composite" ? ` · ${t("users.credentialsPanel.compositeProtected")}` : ""}</div>
                     </div>
                     <div class="card-actions">
                       <span class="status-badge ${alias.revoked ? "revoked" : "active"}">${alias.revoked ? t("users.credentialsPanel.revoked") : t("users.credentialsManager.status.active")}</span>
@@ -5396,9 +5434,9 @@ class HomeAlarmUsers extends LitElement {
               </div>` : ""}
               <div class="binding-list">
                 ${recentScans.length ? recentScans.map(entry => html`<div class="binding-row">
-                  <div class="binding-copy"><strong>${entry.action || entry.result || t("common.unknown")}</strong>
+                  <div class="binding-copy"><strong>${entry.action ? this._activityCodeLabel("actions", entry.action) : t("credentialManager.activity.entry")}</strong>
                     <div class="muted">${entry.ts ? this._formatTs(entry.ts) : ""} · ${entry.reader_name || entry.reader_id || (this.t || (key => key))("users.credentialsManager.anyReader")}</div>
-                  </div><span class="status-badge ${entry.result === "accepted" ? "active" : "needs_attention"}">${entry.result || t("common.unknown")}</span>
+                  </div><span class="status-badge ${["accepted", "success"].includes(entry.result) ? "active" : "needs_attention"}">${this._activityCodeLabel("results", entry.result || "info")}</span>
                 </div>`) : html`<div class="muted">${t("users.credentialsManager.noActivity")}</div>`}
               </div>
             </section>
@@ -5406,7 +5444,7 @@ class HomeAlarmUsers extends LitElement {
               <h3>${t("users.credentialsManager.security")}</h3>
               <dl class="detail-list">
                 <dt>${t("users.credentialsManager.effectiveStatus")}</dt><dd>${this._credentialStatusLabel(status)}</dd>
-                <dt>${t("users.credentialsManager.userAccess")}</dt><dd>${identity.access?.status || t("common.unknown")}</dd>
+                <dt>${t("users.credentialsManager.userAccess")}</dt><dd>${this._renderTemporaryMeta({ temporary_access: identity.access })}</dd>
                 <dt>${t("users.credentialsManager.hardwareAuthority")}</dt><dd>${t("users.credentialsManager.hardwareAuthorityHelp")}</dd>
               </dl>
             </section>
@@ -5951,17 +5989,22 @@ class HomeAlarmUsers extends LitElement {
           ></rubise-textfield>
           <rubise-textfield
             label=${t("users.pin")}
+            helper=${t("users.pinRule")}
             type="password"
             inputmode="numeric"
             autocomplete="new-password"
             .value=${f.new_pin ?? ""}
             @input=${e => this._patchForm({ new_pin: e.target.value })}
           ></rubise-textfield>
-          <select class="ha-select"
-            @change=${e => this._patchForm({ role: e.target.value })}
-          >
-            ${ROLES.map(r => html`<option value=${r} ?selected=${(f.role ?? "user") === r}>${formatUserRole(r, t)}</option>`)}
-          </select>
+          <label class="role-field">
+            <span class="field-label">${t("users.role")}</span>
+            <select class="ha-select"
+              @change=${e => this._patchForm({ role: e.target.value })}
+            >
+              ${ROLES.map(r => html`<option value=${r} ?selected=${(f.role ?? "user") === r}>${formatUserRole(r, t)}</option>`)}
+            </select>
+            ${f.role === "guest" ? html`<span class="field-desc">${t("users.guestCannotDisarm")}</span>` : ""}
+          </label>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
             <div>
               <div class="field-label">${t("users.profileAuth.personalRegistration")}</div>
@@ -6009,11 +6052,15 @@ class HomeAlarmUsers extends LitElement {
             @input=${e => this._patchForm({ name: e.target.value })}
             autofocus
           ></rubise-textfield>
-          <select class="ha-select"
-            @change=${e => this._patchForm({ role: e.target.value })}
-          >
-            ${ROLES.map(r => html`<option value=${r} ?selected=${(f.role ?? "user") === r}>${formatUserRole(r, t)}</option>`)}
-          </select>
+          <label class="role-field">
+            <span class="field-label">${t("users.role")}</span>
+            <select class="ha-select"
+              @change=${e => this._patchForm({ role: e.target.value })}
+            >
+              ${ROLES.map(r => html`<option value=${r} ?selected=${(f.role ?? "user") === r}>${formatUserRole(r, t)}</option>`)}
+            </select>
+            ${f.role === "guest" ? html`<span class="field-desc">${t("users.guestCannotDisarm")}</span>` : ""}
+          </label>
           <div style="display:flex;align-items:center;justify-content:space-between">
             <span style="font-size:14px">${t("users.accountEnabled")}</span>
             <ha-switch
@@ -6208,7 +6255,7 @@ class HomeAlarmUsers extends LitElement {
             .value=${f.new_pin ?? ""}
             @input=${e => this._patchForm({ new_pin: e.target.value })}
           ></rubise-textfield>
-          <rubise-textfield label=${t("users.sos.confirmPin")} type="password" inputmode="numeric"
+          <rubise-textfield label=${t("users.dialogs.confirmNewPin")} type="password" inputmode="numeric"
             .value=${f.confirm_pin ?? ""}
             @input=${e => this._patchForm({ confirm_pin: e.target.value })}
             @keydown=${e => { if (e.key === "Enter") this._saveSosPin(); }}
@@ -6828,7 +6875,7 @@ class HomeAlarmUsers extends LitElement {
                 ${runtime.masked_value ? html`<br>${t("users.credentialsPanel.capturedAlias", { value: runtime.masked_value })}` : ""}
                 ${runtime.label ? html`<br>${runtime.label}` : ""}
                 ${runtime.completed_at ? html`<br>${t("users.credentialsPanel.created", { value: this._formatTs(runtime.completed_at) })}` : ""}
-                ${runtime.last_error ? html`<br><span style="color:var(--rubise-danger-text)">${this._tagEnrollmentErrorLabel(runtime.last_error)}</span>` : ""}
+                ${runtime.last_error ? html`<br><span style="color:var(--rubise-danger-text)">${this._tagEnrollmentErrorLabel(runtime.last_error, runtime.last_error_reader)}</span>` : ""}
                 ${["home_assistant_tag", "companion_app"].includes(runtime.expected_source_type) ? "" : html`
                   <br>${t("users.credentialsPanel.uidStage")}: ${runtime.uid_read ? "✓" : "…"}
                   <br>${t("users.credentialsPanel.ndefStage")}: ${runtime.tag_material_mode === "uid_ndef_composite" ? (runtime.ndef_read ? "✓" : "…") : t("users.credentialsPanel.notRequired")}

@@ -17,6 +17,15 @@ USER_PIN_MIN_LENGTH = 4
 USER_PIN_MAX_LENGTH = 10
 
 
+# App passwords. A new one is never only digits, so it can't be taken for a PIN.
+PASSWORD_MIN_LENGTH = 8
+PASSWORD_MAX_LENGTH = 128
+
+
+def is_password_shaped(value: object) -> bool:
+    return isinstance(value, str) and PASSWORD_MIN_LENGTH <= len(value) <= PASSWORD_MAX_LENGTH
+
+
 def is_valid_user_pin(pin: object) -> bool:
     """Return whether a newly supplied user PIN has the canonical shape."""
     return (

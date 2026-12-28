@@ -122,7 +122,9 @@ export default {
       "help": "ヘルプ",
       "enabledLabel": "有効",
       "disabledLabel": "無効",
-      "typeToConfirm": "確認のため、指定の文言を入力してください"
+      "typeToConfirm": "確認のため、指定の文言を入力してください",
+      "ok": "OK",
+      "hide": "非表示"
     },
     "errors": {
       "unexpected": "予期しないエラーが発生しました",
@@ -144,7 +146,16 @@ export default {
       "transitionRecovered": {
         "title": "アラームの遷移を復旧しました",
         "message": "前回の警戒操作が完了せず、アラームは「解除」に戻りました。"
-      }
+      },
+      "adminPinNotEntered": "保存されていません。この変更には管理者PINが必要です。",
+      "adminPinWrong": "保存されていません。管理者PINが違います。",
+      "door_side_unknown": "RUBISEはドアの信号をはっきり受信できませんでした。ドアを1回開けるか閉めてから、もう一度答えてください。",
+      "integrated_rf_bridge_disabled": "RF Bridgeはオフです。RF Bridgeの設定でオンにしてください。",
+      "notifications_disabled": "通知はオフです。「通知」でオンにしてください。",
+      "notification_device_disabled": "このデバイスはまだRUBISEの通知を受け取りません。先に有効にしてください。",
+      "no_enabled_notification_targets": "通知が有効なデバイスはまだありません。",
+      "pin_already_in_use": "このPINはすでに使われています。別のPINを選んでください。",
+      "invalid_pin_format": "PINは4〜10桁です。"
     },
     "overview": {
       "currentState": "現在の状態",
@@ -593,6 +604,14 @@ export default {
             "title": "利用不可のカメラ検出入力 {{count}}件",
             "impact": "影響を受けるカメラのアラームまたはアラートのチャンネルで、新しい検出を報告できません。",
             "description": "設定済みのカメラ検出エンティティが、Home Assistant で見つからないか、利用できません。"
+          },
+          "noProtectingSensors": {
+            "title": "家を守るセンサーがありません",
+            "description": "センサーはありますが、有効な警戒モードで使われていません。",
+            "impact": "センサーのあるゾーンをいずれかのモードが監視するまで、警戒しても何も検知されません。"
+          },
+          "sensorAlertsNoPhone": {
+            "description": "通知する相手がいないアラートルール: {{count}}件"
           }
         },
         "details": "詳細({{count}})",
@@ -670,7 +689,8 @@ export default {
         "credentialUpdateFailed": "認証情報を更新できませんでした",
         "credentialRemoveFailed": "認証情報を削除できませんでした",
         "credentialCancelFailed": "登録をキャンセルできませんでした",
-        "fingerprint_slot_in_use": "このスロットは現在、別の指紋が使用しています。この指紋を削除して、指を登録し直してください。"
+        "fingerprint_slot_in_use": "このスロットは現在、別の指紋が使用しています。この指紋を削除して、指を登録し直してください。",
+        "enrollment_active": "別の登録がまだ進行中です。先にキャンセルするか、終わるまでお待ちください。"
       },
       "lockout": {
         "enable": "ロックアウトを有効にする",
@@ -855,7 +875,9 @@ export default {
           "sensor_error": "指紋センサーが登録操作を拒否しました。接続を確認して、もう一度お試しください。",
           "image_too_messy": "指紋の画像が不鮮明すぎました。センサーを掃除し、指を置き直して、もう一度お試しください。",
           "invalid_slot": "モジュールが、選択した指紋スロットを拒否しました。保存済みスロットの一覧を更新して、もう一度お試しください。",
-          "scans_do_not_match": "2回の指紋スキャンが一致しませんでした。何も登録されていません。同じ指で、スキャンの間に置き直して、もう一度お試しください。"
+          "scans_do_not_match": "2回の指紋スキャンが一致しませんでした。何も登録されていません。同じ指で、スキャンの間に置き直して、もう一度お試しください。",
+          "wrong_reader_named": "このスキャンは「{{reader}}」からのものです。選択したリーダーでスキャンするか、キャンセルして「{{reader}}」を選んでください。",
+          "wrong_reader_disabled": "このスキャンは、無効になっている「{{reader}}」からのものです。キャンセルし、「リーダーのバインディング」で「{{reader}}」を有効にしてから、もう一度登録して選択してください。"
         },
         "tagVerified": "タグを確認しました - 一致するスキャンを2回中2回読み取りました。",
         "waitingForConfirmation": "管理者の確認を待っています。",
@@ -1215,7 +1237,9 @@ export default {
         "safeguardTurnOn": "世帯のセーフガードをオンにする",
         "safeguardTurnOff": "世帯のセーフガードをオフにする",
         "safeguardOffWarning": "セーフガードがオフの状態で全員を「不在」にすると、アラームが鳴っても誰にも通知されません。"
-      }
+      },
+      "pinRule": "PINは4〜10桁です。",
+      "guestCannotDisarm": "ゲストは警戒を開始できますが、解除はできません。警戒中に入る必要がある場合は「ユーザー」を選んでください。"
     },
     "modes": {
       "title": "モード",
@@ -1461,7 +1485,7 @@ export default {
       "sensorPickerHelp": "このゾーンで保護するセンサーを選びます。センサーは複数の通常ゾーンに所属できます。",
       "subtitle": "アラームセンサーを分かりやすい保護エリアに整理し、各ゾーンが警戒モードでどのように使われているかを確認します。",
       "membershipWarning": "所属を変更すると、このゾーンを使う有効なモード {{count}}件に影響します。保存後に、それらの保護内容を確認してください。",
-      "unassignedWarning": "これらのセンサーは、通常のゾーンでは保護されていません。警戒モードに頼る前に割り当ててください。",
+      "unassignedWarning": "これらのセンサーにはゾーンがないため、すべての警戒モードで有効になります。それぞれにゾーンを選択してください。",
       "overlapReview": {
         "back": "戻る",
         "memberships": "ゾーン: {{zones}}",
@@ -1476,7 +1500,15 @@ export default {
       "alsoBelongsTo": "{{zones}}にも所属",
       "sensorCount_one": "センサー {{count}}件",
       "unassignedDescription_one": "どのゾーンにも属さないセンサー {{count}}件",
-      "modeCount_one": "有効なモード {{count}}件"
+      "modeCount_one": "有効なモード {{count}}件",
+      "chooseZone": "ゾーンを選択",
+      "elsewhere": {
+        "updated": "このゾーンは別の場所で変更されました。その変更はここにも反映されています。",
+        "conflict": "次の項目は別の場所でも変更されました：{{changes}}。保存すると、あなたの内容が残ります。",
+        "deleted": "このゾーンは別の場所で削除されました。続けるには、このウィンドウを閉じてください。"
+      },
+      "alertOnlyMember": "現在はアラートのみです。通知はしますが、警報は鳴りません。チェックを入れると、このゾーンに移動します。",
+      "zoneNameTaken": "「{{name}}」という名前のゾーンはすでにあります。別の名前を選んでください。"
     },
     "sensorTypes": {
       "door": "ドア",
@@ -1638,7 +1670,8 @@ export default {
         "presetHealth": "ガイド付きセットアップでも設定される項目: {{fields}}。",
         "supervisionHoursHelp": "この時間何も届かないと、センサーを無応答とし、通知します。0または空欄でオフになります。",
         "autoClearSecondsHelp": "作動時にのみ報告するセンサー向けです。この時間が経過すると正常に戻ります。センサーが自身で正常値を報告する場合は無視されます。",
-        "retriggerSecondsHelp": "この時間内に届いた同じアクティブメッセージの繰り返しは、1つのイベントとして数えます。コードを複数回送信する RF センサーに便利です。"
+        "retriggerSecondsHelp": "この時間内に届いた同じアクティブメッセージの繰り返しは、1つのイベントとして数えます。コードを複数回送信する RF センサーに便利です。",
+        "entityMissing": "Home Assistant に {{entity}} というエンティティはありません。つづりを確認してください。エンティティが存在するまで、このセンサーは何も保護しません。"
       },
       "dialogs": {
         "injectEvent": "イベントをインジェクト",
@@ -2529,7 +2562,7 @@ export default {
           "enabled": "有効なルール",
           "user_disabled": "ユーザーにより無効化",
           "needs_attention": "要確認 / 手動での修復が必要",
-          "temporarily_suspended": "削除されたデバイスにより一時停止中"
+          "temporarily_suspended": "一時停止中"
         },
         "badges": {
           "needsAttention": "要確認",
@@ -2542,8 +2575,9 @@ export default {
           "enabled": "これらのルールは実行される想定で、削除されたデバイスへの依存による障害もありません。",
           "user_disabled": "これらのルールは管理者によって無効化されており、自動的に有効になることはありません。",
           "needs_attention": "復旧は、もはや安全でないか不可能です。ルールを有効にする前に、有効な代わりの通知先を確認して保存してください。",
-          "temporarily_suspended": "有効にする想定のこれらのルールは、現在、有効な通知先を解決できません。削除されたデバイスを復元して有効にするか、通知先を編集してください。"
-        }
+          "temporarily_suspended": "これらのルールはオンですが、現在は何も送信できません。何を待っているかは各ルールに表示されます。"
+        },
+        "noPhone": "誰にも通知されません。「デバイス」でスマートフォンをオンにするか、ルールを編集して通知する相手を選んでください。"
       },
       "alertSentCount": "テストアラートを通知先 {{count}}件が受け付けました。",
       "testPartial": "テストアラートを通知先 {{accepted}}件が受け付け、{{failed}}件が失敗しました。",
@@ -2667,7 +2701,8 @@ export default {
           "addManualAlarmSensor": "手動のアラームセンサーを追加",
           "manageInMqttManager": "MQTTマネージャーで管理",
           "manageInRfBridge": "RF Bridge で管理"
-        }
+        },
+        "typesHelp": "これらの種類の意味"
       },
       "eventSources": {
         "title": "イベントソース",
@@ -4960,7 +4995,7 @@ export default {
       },
       "pushServices": {
         "title": "プッシュサービス",
-        "description": "RUBISE が Home Assistant に接続されていないときに、クラウドのアラートがスマートフォンに届く方法です。各スマートフォンが、設定 > 送信で選択します。アラートは、どのサービスを経由しても、エンドツーエンドで暗号化されます。",
+        "description": "RUBISE が Home Assistant に接続されていないときに、クラウドのアラートがスマートフォンに届く方法です。各スマートフォンが、設定 > 詳細設定 > 送信の準備状況 > プッシュサービスで選択します。アラートは、どのサービスを経由しても、エンドツーエンドで暗号化されます。",
         "saved": "保存しました。スマートフォンで、このホームの Firebase プロジェクトを選択できるようになりました。",
         "removed": "削除しました。これを使用しているスマートフォンは、別のサービスを選択するまで「ローカルのみ」に切り替わります。",
         "updated": "更新しました。",
@@ -4993,6 +5028,8 @@ export default {
           "projectMismatch": "二つのファイルは、異なる Firebase プロジェクトのものです。",
           "keyInvalid": "これは Firebase のサービスアカウントのキーファイルではありません。",
           "clientInvalid": "その google-services.json には、eu.rubise.homealarm の Android アプリがありません。",
+          "keyRefused": "Google がこのキーを拒否しました。キーがまだ有効で、Firebase Cloud Messaging で送信できることを確認してください。",
+          "googleUnreachable": "Google でこのキーを確認できなかったため、何も変更されていません。Home Assistant のインターネット接続を確認して、もう一度お試しください。",
           "failed": "プッシュサービスを変更できませんでした。もう一度お試しください。",
           "filesRequired": "両方のファイルを選択してください。",
           "fileTooLarge": "これらのファイルが 64 KB を超えることはありません。",
@@ -5137,7 +5174,7 @@ export default {
         },
         "noWarnings": "RF Bridge のセンサーの警告はありません。",
         "warningGroups": {
-          "mappingPending": "マッピング保留中",
+          "mappingPending": "開閉の向きがまだ不明",
           "modeBlocked": "モードでブロック",
           "suppressed": "抑制",
           "needsReview": "要レビュー",
@@ -5292,9 +5329,9 @@ export default {
         "mappingSource": "マッピングのソース",
         "transitions": "遷移",
         "longIdleResolutions": "長時間アイドルの解決",
-        "bucketA": "バケット A",
+        "bucketA": "信号A",
         "bucketAHelp": "現在の状態のバケット A",
-        "bucketB": "バケット B",
+        "bucketB": "信号B",
         "bucketBHelp": "現在の状態のバケット B",
         "seedBucketA": "シードのバケット A",
         "seedBucketAHelp": "A 側の最初のペアリングのシード",
@@ -5376,7 +5413,7 @@ export default {
       },
       "warnings": {
         "mappingPending": {
-          "label": "マッピング保留中",
+          "label": "開閉の向きがまだ不明",
           "description": "このセンサーは、RUBISE が RF のアクティビティを完全に分類できるようになる前に、確認が必要です。",
           "effect": "センサーは認識される場合がありますが、一部の動作はまだ信頼できない可能性があります。",
           "recommendedAction": "センサーを開き、センサーのマッピングを確認してください。"
@@ -5447,7 +5484,7 @@ export default {
       },
       "warningFilters": {
         "override": "上書き",
-        "mapping_pending": "マッピング保留中",
+        "mapping_pending": "開閉の向きがまだ不明",
         "suppressed": "抑制",
         "mode_blocked": "モードでブロック",
         "unresolved": "未解決",
@@ -5611,7 +5648,20 @@ export default {
           "saveAsRemoteAnyway": "それでもリモコン/ボタンとして保存"
         },
         "lastPendingConfirmation": "前回のペアリングは確認の準備ができています: {{reason}}",
-        "sharedCodesWarning": "別のセンサーでも使用されています: {{codes}}。これらのコードが、このセンサーを作動させることはありません。"
+        "sharedCodesWarning": "別のセンサーでも使用されています: {{codes}}。これらのコードが、このセンサーを作動させることはありません。",
+        "openSettings": "RF設定を開く",
+        "signalsHeard": "受信した信号: {{count}}",
+        "failure": {
+          "noSignal": "RUBISEは信号を受信しませんでした。RFモジュールがオンラインか確認し、センサーを近づけてもう一度お試しください。",
+          "tooFew": "RUBISEははっきりした信号を十分に受信できませんでした。数秒おきに3〜4回センサーを反応させて、もう一度お試しください。"
+        },
+        "doorNow": {
+          "question": "ドアは今、開いていますか、閉まっていますか？",
+          "help": "どの信号が「開」なのかをRUBISEに伝えます。これで、ドアを閉めても開いたと判断されることはありません。",
+          "notSure": "わからない",
+          "savedOpen": "保存しました: ドアは開いています。",
+          "savedClosed": "保存しました: ドアは閉まっています。"
+        }
       },
       "actions": {
         "startPairing": "ペアリングを開始",
@@ -5834,7 +5884,7 @@ export default {
           "diagnostics": {
             "title": "診断と警告",
             "points": {
-              "1": "「マッピング保留中」と「トリガーのアンカーなし」は、学習が不完全であることを示します。",
+              "1": "「開閉の向きがまだ不明」と「トリガーのアンカーなし」は、学習が不完全であることを示します。",
               "2": "「モードでブロック」は、認識は成功したものの、アラームのポリシーによってトリガーが妨げられたことを意味します。",
               "3": "「抑制」は、通常、重複したバーストか、作動しない付随の通信を示します。",
               "4": "「要レビュー」、異常、コードのエビデンスは、人間による意図的な解釈が必要です。",
@@ -5859,7 +5909,7 @@ export default {
             "summary": "ドアの状態には、信頼できる方向のエビデンスが必要です。",
             "points": {
               "1": "ペアリング中は、意図的に開閉のサイクルを行い、他の RF デバイスを動かさないようにします。",
-              "2": "「マッピング保留中」は、所有者は確定しているものの、方向の意味がまだ不確かであることを意味します。",
+              "2": "「開閉の向きがまだ不明」は、RUBISEがセンサーを認識しているものの、どの信号が「開」なのかまだ分からないことを意味します。",
               "3": "一度の観測だけで、状態のマッピングを手動で強制しないでください。",
               "4": "開/閉の履歴を頼りにする前に、ライブのアクティビティで両方の遷移をテストしてください。"
             },
@@ -6854,7 +6904,87 @@ export default {
         "visualGuideDisplayBusSensor": "ビルダーで現在割り当てられているディスプレイバスとセンサー LED 出力の図解です。",
         "visualGuideEsp32RelayBoard": "ESP32 リレーボードと RF 受信機の配線経路の図解です。",
         "wakeDisplayShowState": "ディスプレイを点灯 / 状態を表示",
+        "wiringBoardPins": "お使いのボードのピン",
+        "wiringBoardPinsHelp": "ボードの両端に並ぶピンを数えて、同じ本数をここで選択してください。",
+        "wiringBuiltInScreen": "ボードに内蔵されているため、接続は不要です。",
+        "wiringChoiceCaution": "{{net}}、ESP32 自体も使用",
+        "wiringChoiceSwap": "{{net}}、{{pin}} と入れ替え",
+        "wiringChoosePin": "ピンを選択",
+        "wiringClear": "チェックを消去",
+        "wiringFit": "ウィンドウに合わせる",
+        "wiringFixAll": "すべて修正",
+        "wiringFixMove": "{{pins}} に移動",
+        "wiringFixScreen": "これらのピンを使用",
+        "wiringFixUse": "{{pins}} を使用",
+        "wiringGenericBoard": "RUBISE はこのボードのピンの位置を把握していないため、使用中のピンだけを一覧にします。ボードに印刷された名前を目印にしてください。",
+        "wiringIntro": "配線、ピン、部品を指すと、つながりをたどれます。接続できたものから順にチェックを付けてください。",
+        "wiringIssueBoot": "ESP32 は起動時に次のピンも確認します: {{pins}}。すべて接続した状態でボードが起動しない場合は、いずれかを別のピンに移動してください。",
+        "wiringIssueBuiltIn": "このボードの画面は決まったピンに配線されているため、設定を合わせる必要があります: {{pins}}。",
+        "wiringIssueConflict": "{{pin}} が重複して使用されています: {{parts}}。",
+        "wiringIssueConsole": "USB 接続でも次のピンを使用します: {{pins}}。何かが接続されていると、USB での書き込みに失敗することがあります。",
+        "wiringIssueFlash": "{{pin}} は ESP32 自体のメモリが使用しているため、使えません。",
+        "wiringIssueInputOnly": "{{pin}} は信号の読み取り専用のため、{{parts}} を駆動できません。",
+        "wiringIssueMissing": "{{pin}} のピンはまだ決まっていません。",
+        "wiringIssueNoPull": "{{pin}} には ESP32 内部のプル抵抗がないため、{{parts}} には抵抗を自分で追加する必要があります。",
+        "wiringIssueNotOnBoard": "{{pin}} はこのボードのピンにありません。",
+        "wiringIssueOctal": "追加メモリ付きのボード（モジュール名の末尾が R8 または R16）は、次のピンをメモリに使用します: {{pins}}。接続する前に、お使いのボードを確認してください。",
+        "wiringMove": "{{pin}} は {{net}} に接続されています。移動するには、点灯しているピンを選択してください。緑のピンは空いています。オレンジのピンは別の配線が使用中で、選ぶと入れ替わるか、ESP32 で別の役割を持っています。",
+        "wiringMoveMissing": "{{pin}} のピンはまだ決まっていません。点灯しているピンから選択してください。",
+        "wiringMoveNone": "このボードには、{{pin}} に使えるピンがほかにありません。",
+        "wiringMoveTo": "移動先",
+        "wiringNeedBaseResistor": "1 kΩ の抵抗（トランジスタ用）",
+        "wiringNeedBreadboard": "ブレッドボード、またははんだ付け用の基板",
+        "wiringNeedButton": "押しボタン",
+        "wiringNeedBuzzer3": "アクティブブザー、3.3 V",
+        "wiringNeedBuzzer5": "アクティブブザー、5 V",
+        "wiringNeedLed": "LED",
+        "wiringNeedLedResistor": "220–330 Ω の抵抗（LED 用）",
+        "wiringNeedPullResistor": "10 kΩ の抵抗（内蔵抵抗のないピン用）",
+        "wiringNeedRgbAnode": "RGB LED、アノードコモン",
+        "wiringNeedRgbCathode": "RGB LED、カソードコモン",
+        "wiringNeedTransistor": "NPN トランジスタ（BC547 や 2N2222 など）",
+        "wiringNeedUsb": "電源だけでなくデータも通せる USB ケーブル",
+        "wiringNeedWires": "ジャンパー線（数本多めに）",
+        "wiringNeeds": "必要なもの",
+        "wiringNoFreePin": "空いているピンがありません。いずれかの部品を無効にするか、ピンの多いボードを使用してください。",
+        "wiringNotConnected": "未接続",
+        "wiringPinCount": "{{count}} ピン",
+        "wiringPlaceLeft": "ボードの左端、アンテナ側から {{hole}} 番目のピン",
+        "wiringPlaceLeftInner": "左側の内側の列、アンテナ側から {{hole}} 番目のピン",
+        "wiringPlaceRight": "ボードの右端、アンテナ側から {{hole}} 番目のピン",
+        "wiringPlaceRightInner": "右側の内側の列、アンテナ側から {{hole}} 番目のピン",
         "wiringPreview": "配線プレビュー",
+        "wiringPrint": "印刷",
+        "wiringPrintCheck": "接続する前に確認すること",
+        "wiringPrintPart": "部品",
+        "wiringPrintPin": "部品側のピン",
+        "wiringPrintPlace": "場所",
+        "wiringPrintProblems": "接続する前に、次の問題を解決してください",
+        "wiringPrintTarget": "接続先",
+        "wiringPrintWires": "接続一覧",
+        "wiringProgress": "{{total}} 本中 {{done}} 本を接続済み",
+        "wiringRail": "{{net}} ライン",
+        "wiringRailHint": "電源ラインは、ブレッドボードの長い一列、または小さな端子台のことです。ボードからの一本の配線で給電し、{{net}} が必要な部品はすべてここに接続します。",
+        "wiringRails": "電源ライン",
+        "wiringResistor": "各色に 220–330 Ω の抵抗を直列に接続",
+        "wiringSave": "画像を保存",
+        "wiringStepBack": "戻る",
+        "wiringStepCount": "配線 {{step}} / {{total}}",
+        "wiringStepDone": "完了、次へ",
+        "wiringStepPower": "配線を接続している間は、ボードの電源を外しておいてください。",
+        "wiringStepSkip": "スキップ",
+        "wiringSteps": "手順に沿って配線",
+        "wiringStepsFinished": "すべて接続されました",
+        "wiringStepsFinishedHelp": "ボードの電源を入れる前に、3V3 や 5V の配線が GND に触れていないことをもう一度確認してください。",
+        "wiringStepsLeave": "すべて表示",
+        "wiringTick": "{{part}}: {{pin}} を {{target}} へ",
+        "wiringTransistor": "BC547 や 2N2222 などの NPN トランジスタを使用してください。足の並び（C、B、E）は種類によって異なるため、お使いのものを確認してください。",
+        "wiringUartCross": "TX と RX はモジュールとボードの間で交差させます",
+        "wiringVoltageChoice": "モジュールを確認してください。3.3 V のものと 5 V のものがあります。",
+        "wiringWhichBoard": "お使いのボード",
+        "wiringWhichBoardHelp": "この ID のボードには複数の形状があります。お使いのものに似ているものを選択してください。",
+        "wiringZoomIn": "拡大",
+        "wiringZoomOut": "縮小",
         "writePlainValuesYaml": "プレーンな値を YAML に書き込む",
         "writtenDirectlyMainYaml": "メインの YAML に直接書き込まれます。",
         "writtenDirectlyMainYamlMust": "メインの YAML に直接書き込まれます。8 文字以上である必要があります。",
@@ -7756,7 +7886,8 @@ export default {
             "high": "高優先度",
             "app_default": "アプリのデフォルト"
           }
-        }
+        },
+        "textFallback": "専用の文面がない場合、このイベントには「{{event}}」用に設定した文面が使われます。"
       },
       "messageEvents": {
         "alarmTriggered": "アラームが作動",
@@ -8978,7 +9109,7 @@ export default {
           "sensors": "ガイド付きセットアップは、各センサーを作動させる間、待ち受けます。",
           "haMqtt": "設定 → デバイスとサービスで、MQTT インテグレーションを追加します。",
           "broker": "ブローカーが実行されていること、MQTT インテグレーションがログインできることを確認してください。",
-          "zones": "ゾーンのないセンサーは、すべての警戒モードで、解除までの猶予なしで有効になります。"
+          "zones": "ゾーンのないセンサーは、すべての警戒モードで有効になります。"
         },
         "description": "MQTT がない状態から、家を守るセンサーまで、数ステップです。"
       }
@@ -9208,6 +9339,7 @@ export default {
           "label": "カードのテーマ",
           "description": "概要のアラームカードで使う配色スタイルを選びます。",
           "options": {
+            "merlot": "メルロー",
             "rubise": "RUBISE",
             "blue": "ブルー",
             "noir": "ノワール",
@@ -9639,7 +9771,9 @@ export default {
           "acknowledgeThenClear": "最初は確認し、2回目の入力で解決"
         },
         "newIncidentControlPin": "新しいSOSインシデント管理用PINコード",
-        "adminPinDialogHelp": "この緊急用PINコードの変更を承認するため、既存の管理者のPINコードを入力してください。"
+        "adminPinDialogHelp": "この緊急用PINコードの変更を承認するため、既存の管理者のPINコードを入力してください。",
+        "defaultPinChanged": "既定のPINコードは変更済みです。",
+        "offWarning": "SOS / 強迫が無効なため、これらのPINコードはまだ機能しません。"
       },
       "notifications": {
         "title": "通知とエスカレーション",
@@ -10233,8 +10367,8 @@ export default {
           "camerasEmpty": "管理対象のカメラはまだありません。"
         },
         "sensorsGuide": {
-          "title": "センサーは管理対象の一覧です",
-          "description": "すべてのアラーム入力は、最終的に管理対象のセンサーになります。タブごとに、センサーの作成方法が異なります。",
+          "title": "センサーを追加",
+          "description": "アラームは追加したセンサーにだけ反応します。センサーの追加元を選んでください。",
           "pathsTitle": "センサーの入手元",
           "assignReminder": "センサーを作成したら、ゾーンに割り当て、「在宅警戒」/「外出警戒」がそのゾーンを保護していることを確認してください。",
           "paths": {
@@ -11189,7 +11323,7 @@ export default {
             "bullet3": "センサーアラートとアラート専用ソースは、通常のゾーンの作動の評価とは別です。",
             "body2": "ゾーン名は人のためのものです。既存のゾーンの名前を変更しても、RUBISEは安定した内部のゾーンキーを保持します。",
             "bullet1": "「玄関」、「外周」、「室内」、フロアやエリアなど、保護の動作に合ったゾーンを使ってください。",
-            "body": "ゾーンは管理対象のアラームセンサーをまとめ、各モードがそのグループを有効にして、1つのタイミングポリシーを適用できるようにします。センサーが同時に属せる名前付きゾーンは1つだけです。"
+            "body": "ゾーンは管理対象のアラームセンサーをまとめ、各モードがそのグループを有効にして、1つのタイミングポリシーを適用できるようにします。センサーは複数の名前付きゾーンに所属できます。"
           },
           "troubleshooting": {
             "title": "トラブルシューティング",
@@ -11203,14 +11337,14 @@ export default {
           "unassigned": {
             "title": "未割り当てのセンサー",
             "bullet1": "各モードで、「未割り当て」を保護するか無視するかを個別に設定できます。",
-            "bullet2": "名前付きゾーンを削除すると、そのセンサーは自動的に「未割り当て」に移ります。",
+            "bullet2": "名前付きゾーンを削除すると、他のゾーンに属さないセンサーは自動的に「未割り当て」に移ります。",
             "bullet3": "新しいセンサーは、名前付きゾーンに意図的に配置するまで「未割り当て」のままです。",
             "warning": "未割り当てのセンサーが無視されると決めつけないでください。デフォルトのモードポリシーでは、「未割り当て」が保護される場合があります。",
             "body": "「未割り当て」は、どの名前付きゾーンにも属さない管理対象センサーを計算してまとめたグループです。名前の変更や削除ができる、保存されたゾーンではありません。"
           },
           "testing": {
             "title": "ゾーンの変更を安全にテストする",
-            "bullet1": "各ゾーンを展開し、すべてのセンサーがちょうど1回だけ表示されることを確認します。",
+            "bullet1": "各ゾーンを展開し、想定どおりのセンサーが含まれていることを確認します。",
             "bullet3": "有効なすべてのモードを開き、有効なゾーンとゾーンごとの遅延を確認します。",
             "bullet2": "削除や不完全な編集で移動したセンサーがないか、「未割り当て」の一覧を確認します。",
             "bullet4": "管理されたテスト用のモードで警戒し、変更した各ゾーンの代表的なセンサーを1つずつ動作させます。",
@@ -11219,18 +11353,18 @@ export default {
           },
           "membership": {
             "title": "追加、名前の変更、移動、削除",
-            "bullet3": "削除すると名前付きゾーンがなくなり、そのセンサーは「未割り当て」になります。",
+            "bullet3": "削除すると名前付きゾーンがなくなります。他のゾーンに属さないセンサーは「未割り当て」になります。",
             "bullet1": "名前を変更しても、既存の内部のゾーンキーとセンサーのメンバーは保たれます。",
             "bullet4": "ゾーンを削除しても、そのセンサーやアクティビティ履歴は削除されません。",
             "bullet2": "センサーを移動すると、今後のイベントに適用されるゾーンのポリシーとゾーンごとの遅延が変わります。",
             "warning": "現在の削除では、保存されているすべてのモードの遅延の参照が自動的には書き換えられません。削除後に、影響を受けるモードを確認して保存してください。",
-            "body": "ゾーンを追加または編集すると、選択したセンサーがそのゾーンに取り込まれます。選択したセンサーが別のゾーンに属していた場合、RUBISEは1センサー1ゾーンのメンバーを保つため、元のゾーンから外します。"
+            "body": "ゾーンの追加や編集では、そのゾーンに含めるセンサーを決めます。選択したセンサーは、所属している他の名前付きゾーンにもそのまま残ります。"
           },
           "modeImpact": {
             "title": "ゾーンの変更がモードに与える影響",
             "bullet3": "名前を変更したゾーンは、内部キーが変わらないため、ポリシーを保ちます。",
             "bullet2": "古いモード設定に明示的な指定がない新規作成のゾーンは、有効として扱われます。",
-            "bullet4": "削除したゾーンはゾーンのUIから消え、そのセンサーは「未割り当て」のポリシーに従います。",
+            "bullet4": "削除したゾーンはゾーンのUIから消え、他のゾーンに属さないセンサーは「未割り当て」のポリシーに従います。",
             "bullet1": "別のゾーンに移動したセンサーは、すぐに移動先のゾーンのモードポリシーに従います。",
             "example": "例: 室内のモーションセンサーを「玄関」に移すと、「玄関」に遅延付きの上書きがある場合、外出中モードでそのセンサーに入場遅延が適用されることがあります。",
             "body": "モードは、有効なゾーンの選択と任意の遅延を、安定したゾーンキーで保存します。そのため、メンバーを変更すると、モードのカード自体を変えなくても保護が変わることがあります。"
@@ -12581,8 +12715,8 @@ export default {
         "suggested": "おすすめ",
         "notify": "いつでも通知",
         "noAlarmType": "ボタンとリモコンは、アラームを鳴らしません。レシピで使用してください。",
-        "noneHelp": "非推奨: このセンサーは、すべての警戒モードで、解除までの猶予なしで有効になります。",
-        "noneWarning": "ゾーンがないと、このセンサーはすべての警戒モードで、入場遅延なしで有効になります: {{summary}}。",
+        "noneHelp": "非推奨: このセンサーは、すべての警戒モードで、各モードの入場遅延に従って有効になります。",
+        "noneWarning": "ゾーンがないと、このセンサーはすべての警戒モードで有効になります: {{summary}}。",
         "noTargets": "{{group}} にはまだ誰もいないため、通知はどこにも届きません。通知で、スマートフォンを追加してください。",
         "notifyHelp": "アラームは鳴りません。警戒中かどうかに関係なく、作動するたびに、{{group}} に通知を送信します。",
         "introHazard": "煙、水漏れ、一酸化炭素のセンサーは、通常、防犯アラームを鳴らさずに、いつでも通知します。",
@@ -12593,7 +12727,9 @@ export default {
       "off": "オフ",
       "instant": "即時",
       "delay": "解除まで {{seconds}} 秒",
-      "unassignedWarning": "ゾーンなし: すべての警戒モードで有効で、解除までの猶予がありません。ゾーンで、ゾーンを選択してください。"
+      "unassignedWarning": "ゾーンなし: すべての警戒モードで、各モードの遅延時間に従って有効になります。ゾーンで、ゾーンを選択してください。",
+      "autoZone": "{{sensor}}が最初に反応したとき、RUBISEが「{{zone}}」ゾーンに追加しました。",
+      "changeZone": "ゾーンを変更"
     }
   },
   "history": {
@@ -13152,8 +13288,8 @@ export default {
       "message": "{{duration_text}}経っても、SOS / 強迫のインシデントは継続しています。"
     },
     "duress_escalation": {
-      "title": "強迫のエスカレーション",
-      "message": "{{duration_text}}経っても、強迫インシデントは継続しています。"
+      "title": "SOS のエスカレーション",
+      "message": "{{duration_text}}経っても、SOS / 強迫のインシデントは継続しています。"
     },
     "alarm_triggered_actionable": {
       "title": "🚨 アラームが作動",
@@ -13164,7 +13300,7 @@ export default {
       "message": "{{trigger}} • {{source_label}}"
     },
     "duress_incident_created_actionable": {
-      "title": "強迫インシデントが発生中",
+      "title": "SOS の緊急事態が発生中",
       "message": "{{trigger}} • {{source_label}}"
     },
     "notification_action_result": {
@@ -13220,11 +13356,11 @@ export default {
       "message": "インシデント {{incident_id}} は、{{duration_text}}間、継続しています。"
     },
     "duress_still_active_reminder": {
-      "title": "強迫インシデントが継続中",
+      "title": "SOS インシデントが継続中",
       "message": "インシデント {{incident_id}} は、{{duration_text}}間、継続しています。"
     },
     "duress_still_active_reminder_actionable": {
-      "title": "強迫インシデントが継続中",
+      "title": "SOS インシデントが継続中",
       "message": "インシデント {{incident_id}} は、{{duration_text}}間、継続しています。"
     },
     "entry_delay_started": {

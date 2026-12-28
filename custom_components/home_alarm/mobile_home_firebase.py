@@ -15,6 +15,8 @@ import time
 
 SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
 TOKEN_LIFETIME = 3600
+# No phone has this token. FCM refuses it only after it accepted the key.
+CHECK_TOKEN = "rubise-settings-check"
 TOKEN_MARGIN = 300
 # aiohttp's errors for a connection that failed, matched by name so this
 # module needs no aiohttp import; subclasses such as a DNS or certificate
@@ -72,6 +74,43 @@ def classify(status, body, retry_after, project_id):
     return outcome("provider_rejected")
 
 
+class FirebaseCheckError(ValueError):
+    """Why the household's Firebase settings can't be used: ``str()`` is a
+    machine code the panel explains."""
+
+
+async def check_settings(session, home):
+    """Ask Google whether ``home`` may send, before it replaces a working key.
+
+    Signs in with the key and has FCM validate, but not send, a message.
+    Raises ``FirebaseCheckError``: ``home_firebase_refused`` or, when Google
+    gave no verdict, ``home_firebase_unreachable``."""
+    sender = HomeFirebaseSender(session, lambda: home)
+    try:
+        token = await sender.access_token(home)
+    except PermissionError as error:
+        raise FirebaseCheckError(
+            "home_firebase_refused" if error.args[1:] and error.args[1] in (400, 401, 403)
+            else "home_firebase_unreachable") from None
+    except Exception:
+        raise FirebaseCheckError("home_firebase_unreachable") from None
+    try:
+        async with asyncio.timeout(15):
+            async with session().post(
+                    f"https://fcm.googleapis.com/v1/projects/{home['project_id']}/messages:send",
+                    json={"validate_only": True, "message": {"token": CHECK_TOKEN, "data": {"check": "1"}}},
+                    allow_redirects=False,
+                    headers={"Authorization": f"Bearer {token}", "Accept": "application/json"}) as response:
+                status = response.status
+    except Exception:
+        raise FirebaseCheckError("home_firebase_unreachable") from None
+    if status in (401, 403):
+        raise FirebaseCheckError("home_firebase_refused")
+    # 400 and 404 are about the made-up token, so the key itself works.
+    if status not in (200, 400, 404):
+        raise FirebaseCheckError("home_firebase_unreachable")
+
+
 class HomeFirebaseSender:
     def __init__(self, session, settings, clock=time.time):
         """``session`` is a callable returning an aiohttp session; ``settings``
@@ -112,7 +151,7 @@ class HomeFirebaseSender:
             token, lifetime = body.get("access_token"), body.get("expires_in")
             if (response.status != 200 or not isinstance(token, str) or not 16 <= len(token) <= 4096
                     or type(lifetime) is not int or lifetime <= TOKEN_MARGIN):
-                raise PermissionError("home_firebase_token_unavailable")
+                raise PermissionError("home_firebase_token_unavailable", response.status)
             self.token, self.token_expires, self.token_owner = token, now + min(lifetime, TOKEN_LIFETIME), owner
             return token
 
