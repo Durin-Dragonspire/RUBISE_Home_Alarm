@@ -1,10 +1,9 @@
 """RUBISE keeps out of what other integrations store in ``hass.data``.
 
 Every integration shares that dictionary, but each entry belongs to the one that
-made it and can change in any Home Assistant release. The HACS review of 1.0.1
-turned the integration down over this. The rules, and what to use instead, are in
-``docs/developer/home-assistant-boundaries.md``. The public repository doesn't have
-that page: ask in an issue there.
+made it and can change in any Home Assistant release. The rules, and what to use
+instead, are in ``docs/developer/home-assistant-boundaries.md``. The public
+repository doesn't have that page: ask in an issue there.
 
 The test reads the syntax tree of every shipped Python file. It has to see that a
 key is RUBISE's own: a key it can't work out fails, and so does handing the whole
