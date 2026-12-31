@@ -283,7 +283,8 @@ export default {
       "enableReader": "Enableway eaderray",
       "disableReader": "Isableday eaderray",
       "restoreReader": "Estoreray eaderray",
-      "configureDefault": "Onfigurecay efaultday"
+      "configureDefault": "Onfigurecay efaultday",
+      "addTag": "Addway agtay orway ingerprintfay"
     },
     "labels": {
       "active": "Activeway",
@@ -671,7 +672,9 @@ export default {
         "reader": "Isthay eaderray isway isabledday orway otnay ustedtray enoughway.",
         "action": "Isthay actionway isn'tway allowedway orway isn'tway etsay upway.",
         "tagContent": "Ethay ag'stay ontentcay ashay angedchay orway an'tcay ebay eckedchay.",
-        "fingerprintModule": "Ethay ingerprintfay odulemay ouldn'tcay erifyvay isthay anscay."
+        "fingerprintModule": "Ethay ingerprintfay odulemay ouldn'tcay erifyvay isthay anscay.",
+        "tagReader": "Isthay agtay isn'tway etsay upway orfay isthay eaderray.",
+        "tagLimits": "Ethay agtay an'tcay ebay usedway ownay. Eckchay itsway aysday, imestay andway astlay ayday inway Ecipesray."
       }
     },
     "add": {
@@ -724,7 +727,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Ingerprintfay appingmay emovedray",
         "fingerprint_delete_requested": "Ingerprintfay eletionday equestedray",
         "credential_scan_test_started": "Anscay esttay artedstay",
-        "credential_scan_test_ended": "Anscay esttay endedway"
+        "credential_scan_test_ended": "Anscay esttay endedway",
+        "tag_run": "Agtay usedway"
       },
       "results": {
         "success": "Uccesssay",
@@ -758,6 +762,24 @@ export default {
       "identity_only": "Identifyway onlyway",
       "authentication": "Authenticationway",
       "direct_action": "Irectday actionway"
+    },
+    "actionTags": {
+      "title": "Agstay atthay unray actionsway",
+      "count_one": "{{count}} agtay",
+      "count": "{{count}} agstay",
+      "edit": "Editway inway Ecipesray",
+      "purpose": "Atwhay isway itway orfay?",
+      "person": "Owshay owhay omeonesay isway",
+      "personHelp": "Away agtay, ardcay orway ingerfay atthay armsway andway isarmsday asway atthay ersonpay.",
+      "actions": "Unray actionsway",
+      "actionsHelp": "Away ickerstay orway odecay atthay urnstay offway ightslay, armsway Ightnay andway oremay. Ouyay etsay itway upway inway Ecipesray.",
+      "homeAssistantTitle": "Home Assistant agstay",
+      "homeAssistantHelp": "RUBISE ashay onay ettingssay orfay esethay. Home Assistant aymay alreadyway useway emthay inway anway automationway.",
+      "giveActions": "Ivegay itway actionsway",
+      "makePersonal": "Akemay itway ersonalpay",
+      "open": "Owshay isthay agtay",
+      "loadFailed": "Home Assistant agstay ouldn'tcay ebay oadedlay.",
+      "labelFailed": "Ethay abellay ouldn'tcay ebay openedway."
     }
   },
   "panel": {
@@ -1913,7 +1935,8 @@ export default {
           "smart_arm": "Artsmay Armway Iggerstray",
           "reactions": "Alarmway Eactionsray",
           "action_schedules": "Actionway Edulesschay",
-          "vacation_schedules": "Acationvay Edulesschay"
+          "vacation_schedules": "Acationvay Edulesschay",
+          "tags": "Tags"
         },
         "related": {
           "alarmScheduler": "Openway Alarmway Edulerschay",
@@ -1925,7 +1948,8 @@ export default {
           "modes": "Openway Odesmay",
           "sensors": "Openway Ensorssay",
           "notificationHistory": "Openway Otificationnay Istoryhay",
-          "alarmHistory": "Openway Alarmway Istoryhay"
+          "alarmHistory": "Openway Alarmway Istoryhay",
+          "tags": "Open Tags"
         },
         "sections": {
           "overview": {
@@ -2077,6 +2101,15 @@ export default {
             "bullet2": "Eythay do otnay eplayray issedmay edulesschay afterway owntimeday.",
             "bullet3": "Eythay do otnay inferway ownershipway, everseray actionsway, or ypassbay alarmway authorizationway andway afetysay eckschay.",
             "bullet4": "Ovemay advancedway ogiclay to Home Assistant automationsway andway eepkay oneway earclay ownerway orfay eachway outineray."
+          },
+          "tags": {
+            "title": "19. Tags",
+            "body": "A tag is a sticker or printed code that arms, disarms or runs actions when someone scans it with a phone or an Alarm Panel.",
+            "bullet1": "A tag never proves who scanned it. Arming and disarming still need a PIN, a personal tag or the person's own phone.",
+            "bullet2": "On an Alarm Panel, choose for each tag whether anyone can run its actions or the panel asks who it is first.",
+            "bullet3": "If the alarm refuses the request, the tag's other actions don't run.",
+            "bullet4": "If a tag is lost, replace it here. The old sticker or label stops working when you save.",
+            "warning": "Anyone who sees a printed code can copy it. For locks, garage doors and gates, let the panel ask who it is."
           }
         }
       },
@@ -2763,7 +2796,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} is unavailableway",
-            "description": "RUBISE annotcay urrentlycay onfirmcay isthay evice'sday ESPHome ansporttray. Urrentcay irmwarefay usesway itsway eriodicpay ealthhay obepray; entityway atestay is onlyway a ompatibilitycay allbackfay orfay olderway irmwarefay.",
+            "description": "RUBISE annotcay onfirmcay atthay isthay eviceday orksway. A orkingway eviceday allscay RUBISE atway eastlay onceway a inutemay, andway onay allcay ashay arrivedway atelylay. Home Assistant aymay illstay owshay it as availableway.",
             "impact": "Isthay anelpay or odulemay aymay otnay eceiveray or endsay alarmway updatesway."
           },
           "sensorAlerts": {
@@ -2820,6 +2853,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Alertway ulesray ithway obodynay otay elltay: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} eedsnay ewnay irmwarefay",
+            "description": "Ethay irmwarefay on isthay eviceday is ootay oldway orfay isthay ersionvay ofway RUBISE, osay othingnay it endssay arrivesway. Openway ESPHome Anagermay in ethay RUBISE anelpay, enerategay ethay evice'sday ilefay againway andway ashflay it.",
+            "impact": "Untilway enthay, a eypadkay orway eaderray annotcay armway orway isarmday, andway a elayray oesn'tday asspay on itsway 433 MHz ensorssay."
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz ensorssay aymay owshay an oldway atestay",
+            "description": "Onay elayray is onfirmedcay otay orkway, osay RUBISE earshay othingnay omfray ouryay 433 MHz ensorssay ({{count}}). Eachway oneway eepskay owingshay itsway astlay atestay.",
+            "impact": "An openway oorday ancay owshay as osedclay, andway esethay ensorssay annotcay etsay offway ethay alarmway."
           }
         }
       },
@@ -3897,7 +3940,8 @@ export default {
           "disabled": "Isabledday",
           "tag": "Agstay",
           "rfid": "RFID",
-          "fingerprint": "Ingerprintsfay"
+          "fingerprint": "Ingerprintsfay",
+          "action_tag": "Actionway agstay"
         },
         "search": "Earchsay edentialscray",
         "filterByUser": "Ilterfay by userway",
@@ -3917,12 +3961,14 @@ export default {
           "signed_out": "Ignedsay outway",
           "disabled": "Isabledday",
           "expired": "Expiredway",
-          "needs_attention": "Eedsnay attentionway"
+          "needs_attention": "Eedsnay attentionway",
+          "action_tag": "Unsray actionsway"
         },
         "types": {
           "tag": "Agtay",
           "rfid": "RFID",
-          "fingerprint": "Ingerprintfay"
+          "fingerprint": "Ingerprintfay",
+          "action_tag": "Unsray actionsway"
         },
         "status": {
           "active": "Activeway",
@@ -4164,7 +4210,8 @@ export default {
           "device_failed": "Ethay ingerprintfay odulemay ouldcay otnay ompletecay enrollmentway.",
           "fingerprint_slot_owned": "Isthay ingerprintfay is alreadyway egisteredray to away RUBISE userway. Othingnay asway angedchay.",
           "wrong_reader_named": "Atthay anscay amecay omfray {{reader}}. Anscay onway ethay electedsay eaderray, orway ancelcay andway oosechay {{reader}} insteadway.",
-          "wrong_reader_disabled": "Atthay anscay amecay omfray {{reader}}, ichwhay isway urnedtay offway. Ancelcay, enableway {{reader}} underway Eaderray indingsbay, enthay enrollway againway andway oosechay itway."
+          "wrong_reader_disabled": "Atthay anscay amecay omfray {{reader}}, ichwhay isway urnedtay offway. Ancelcay, enableway {{reader}} underway Eaderray indingsbay, enthay enrollway againway andway oosechay itway.",
+          "credential_used_by_action_tag": "Isthay agtay alreadyway unsray actionsway, so it an'tcay be a ersonalpay agtay."
         },
         "tagReaderChoiceHelp": "Oosechay ethay eaderray ouyay illway anscay ethay agtay on. Afterway ouyay artstay enrollmentway, anscay ethay agtay icetway.",
         "tagScanFirst": "Anscay ethay agtay on ethay electedsay eaderray.",
@@ -4188,7 +4235,7 @@ export default {
         "panelScanAction": "Anscay on alarmway anelpay",
         "panelScannerChoose": "Or anscay ithway an alarmway anelpay ablettay:",
         "panelScanHold": "{{panel}} ownay asksway to anscay orfay {{user}}. Oldhay ethay QR odecay, arcodebay or NFC agtay to itsway ameracay or NFC eaderray.",
-        "panelScanHelp": "Egisterray a QR odecay, arcodebay or NFC agtay ithway ethay ameracay or NFC eaderray of a ablettay atthay unsray ethay RUBISE appway as an Alarmway Anelpay. Oneway anscay is enoughway. Administratorsway ancay alsoway do it in ethay RUBISE appway itselfway: “Egisterray odescay andway agstay”, on ethay anelpay underway “Edentialcray eadersray”, or on eirthay onephay underway “Oolstay”.",
+        "panelScanHelp": "Egisterray a QR odecay, arcodebay or NFC agtay ithway ethay ameracay or NFC eaderray of a ablettay atthay unsray ethay RUBISE appway as an Alarmway Anelpay. Oneway anscay is enoughway. Administratorsway ancay alsoway do it in ethay RUBISE appway, underway Tools → Tags.",
         "panelScanNoPanels": "No Alarmway Anelpay is onnectedcay etyay. Ivegay a ablettay ethay Alarmway Anelpay oleray in ethay RUBISE appway to anscay ithway it erehay."
       },
       "absence": {
@@ -7013,7 +7060,11 @@ export default {
         "invalid_cooldown_seconds": "Ethay ooldowncay ustmay be 0 to 1440 inutesmay.",
         "invalid_delay_seconds": "Ethay elayday ustmay be 0 to 3600 econdssay.",
         "invalid_time_window": "Oosechay ifferentday artstay andway endway imestay.",
-        "scheduler_unavailable": "Ethay edulerschay isn'tway unningray etyay. Ytray againway in a omentmay."
+        "scheduler_unavailable": "Ethay edulerschay isn'tway unningray etyay. Ytray againway in a omentmay.",
+        "tag_is_personal": "Isthay is omeone'ssay ersonalpay agtay, so it an'tcay unray actionsway.",
+        "tag_already_used": "Anotherway agtay in isthay istlay alreadyway usesway it.",
+        "tag_not_in_home_assistant": "Home Assistant oesn'tday avehay isthay agtay anyway oremay.",
+        "alarm_step_not_allowed": "Oosechay atwhay ethay alarmway oesday underway Alarmway, otnay as an actionway."
       },
       "title": "Ecipesray",
       "description": "Ecipesray unray implesay actionsway enwhay ethay alarmway angeschay atestay or enwhay a eduleschay is eachedray. Eythay ancay ontrolcay ightslay, itchessway, enesscay, iptsscray, or emitway ompatibilitycay eventsway. Ecipesray do otnay eplaceray Home Assistant automationsway; eythay ovidepray ommoncay alarm-focusedway ortcutsshay.",
@@ -7025,7 +7076,8 @@ export default {
         "actionSchedules": "Actionway Edulesschay",
         "vacationSchedules": "Acationvay Edulesschay",
         "alarmScheduler": "Alarmway Edulerschay",
-        "smartArmTriggers": "Artsmay Armway Iggerstray"
+        "smartArmTriggers": "Artsmay Armway Iggerstray",
+        "tags": "Agstay"
       },
       "help": {
         "alarmReactions": "Unray actionsway enwhay ethay alarmway entersway a electedsay atestay, uchsay as iggeredtray, armedway awayway, or isarmedday, or enwhay a inkedlay Ensorsay Alertway uleray iresfay.",
@@ -8226,6 +8278,60 @@ export default {
         "manualOverrideActive": "Anualmay overrideway activeway",
         "manualOverrideHelp": "Orcesfay on-actionsway to irefay immediatelyway egardlessray of alarmway atestay. Usefulway orfay estingtay.",
         "onTimeActions": "On-timeway actionsway (off-timeway eversesray turn_on -> turn_off automaticallyway):"
+      },
+      "tags": {
+        "help": "Anscay a agtay ithway a onephay or an Alarmway Anelpay to useway it. A agtay evernay ovespray owhay annedscay it, so isarmingday is eckedchay ikelay ethay Isarmday uttonbay.",
+        "empty": "No agstay etyay. Addway oneway orfay ethay ontfray oorday, ethay edsidebay abletay or ethay aragegay.",
+        "add": "Ewnay agtay",
+        "neverUsed": "Evernay usedway",
+        "lastUsed": "Astlay usedway: {{details}}",
+        "alarmNone": "Eavelay it as it is",
+        "alarmSwitch": "Armway enwhay offway, isarmday enwhay on",
+        "alarmMode": "Armway in isthay odemay",
+        "actionsAfterAlarm": "Optionalway actionsway atthay unray afterway ethay alarmway acceptsway ethay equestray.",
+        "homeAssistant": "Artstay Home Assistant automationsway ootay",
+        "homeAssistantHelp": "Home Assistant etsgay a agtay ithway isthay amenay orfay ouryay automationsway.",
+        "who": "Owhay ancay useway it",
+        "onPanel": "On an Alarmway Anelpay",
+        "ask": "Askway owhay it is",
+        "anyone": "Anyoneway",
+        "onPanelHelp": "Armingway andway isarmingday alwaysway askway orfay a PIN or ersonalpay agtay.",
+        "anyoneWarning": "Anyoneway andingstay at ethay anelpay ancay unray esethay actionsway, andway oneway of emthay opensway omethingsay or unsray a iptscray.",
+        "people": "Onlyway esethay eoplepay",
+        "devices": "Onlyway on esethay evicesday",
+        "noneIsAll": "Oosechay onenay to allowway allway.",
+        "when": "Enwhay it orksway",
+        "onlyBetween": "Onlyway etweenbay esethay imestay",
+        "ends": "Opstay afterway a ateday",
+        "lastDay": "Astlay ayday",
+        "pause": "Ausepay etweenbay ansscay (econdssay)",
+        "link": "Ethay agtay",
+        "linkRubise": "RUBISE ickerstay or abellay",
+        "linkScanned": "A ickerstay or odecay ouyay alreadyway adhay",
+        "linkHomeAssistant": "Home Assistant agtay “{{name}}”",
+        "replace": "Eplaceray a ostlay agtay",
+        "replaceBody": "Ethay oldway ickerstay or abellay opsstay orkingway enwhay ouyay avesay. Itewray or intpray a ewnay oneway afterway atthay.",
+        "label": "Ickerstay andway abellay",
+        "nothing": "Addway an actionway, or oosechay atwhay ethay alarmway oesday.",
+        "start": {
+          "title": "Artstay ithway",
+          "good_night": "Oodgay ightnay",
+          "leaving": "Eavinglay omehay",
+          "home": "I'myay omehay",
+          "lights": "Ightslay",
+          "garage": "Aragegay"
+        },
+        "nextScan": "On ethay extnay anscay",
+        "nextScanHelp": "Addway actionsway erehay to akemay ethay agtay aketay urnstay: oneway anscay unsray ethay actionsway aboveway, ethay extnay anscay unsray esethay.",
+        "whenDisarming": "Enwhay it isarmsday",
+        "whenDisarmingHelp": "Eavelay isthay emptyway to unray ethay amesay actionsway as enwhay it armsway.",
+        "notify": "Elltay administratorsway enwhay it's usedway",
+        "notifyHelp": "Eythay etgay an alertway on eirthay onesphay ithway ethay agtay's amenay, owhay usedway it andway erewhay.",
+        "readers": "Alsoway at esethay agtay eadersray",
+        "readersHelp": "If ethay agtay armsway, isarmsday, opensway omethingsay or asksway owhay it is, atthay ersonpay anscays eirthay ownway agtay or ingerfay at ethay eaderray ightray afterway.",
+        "labelHelp": "Intpray isthay odecay andway utpay it erewhay ou'llyay useway it. To itewray an NFC ickerstay insteadway, openway ethay agtay in ethay appway underway Tools > Tags.",
+        "personalNote": "Agstay atthay owshay owhay omeonesay isway areway inway ethay Edentialcray Anagermay.",
+        "openCredentialManager": "Openway Edentialcray Anagermay"
       }
     },
     "configLock": {
@@ -10477,12 +10583,12 @@ export default {
         },
         "relay": {
           "health": {
-            "firmwareUpdateRequired": "Elayray irmwarefay is incompatibleway or itsway avedsay artifactway is alestay. Egenerateray andway ashflay v3.",
+            "firmwareUpdateRequired": "Ethay irmwarefay on isthay eviceday is ootay oldway orfay isthay ersionvay ofway RUBISE, osay othingnay it endssay arrivesway.",
             "applicationError": "Ethay Ativenay API oundray iptray orksway, utbay ethay integratedway RF outeray is unavailableway."
           },
           "actions": {
             "openBuilder": "Openway elayray irmwarefay uilderbay",
-            "regenerateV3": "Egenerateray andway ashflay v3"
+            "regenerateV3": "Enerategay ewnay irmwarefay"
           },
           "labels": {
             "connection": "Esolvedray onnectioncay",
@@ -10876,8 +10982,8 @@ export default {
         "redLed": "Edray LED",
         "relayConnectionCaption": "Ethay eviewpray owsshay ethay ysicalphay eceiverray onnectioncay onlyway: DATA -> {{pin}}, usplay 3V3 andway GND.",
         "relayManagerCompat": "Eneratedgay elayray urstsbay areway entsay oughthray {{burst}}, ethay odenay announcesway itselfway ithway {{ping}}, andway ethay elayray exposesway {{outgoing}} orfay anager-drivenmay yncsay. Urrentcay elayray oleray ofilepray: incomingway {{incoming}}.",
-        "relayV3SendsRawRf": "Elayray v3 endssay awray RF urstsbay oughthray ethay anagedmay integratedway RF Bridge outeray.",
-        "relayV3WorkflowOpenedRegenerate": "Elayray v3 orkflowway openedway. Egenerateray ethay avedsay artifactway, eviewray it, andway ashflay ethay elayray explicitlyway.",
+        "relayV3SendsRawRf": "Elayray endssay awray RF urstsbay oughthray ethay anagedmay integratedway RF Bridge outeray.",
+        "relayV3WorkflowOpenedRegenerate": "Ethay evice'sday ilefay is openway. Enerategay it againway, eckchay it andway ashflay ethay eviceday ourselfyay.",
         "relayWiringGuide": "Elayray iringway uidegay",
         "relayWiringPreview": "Elayray iringway eviewpray",
         "requireConfirmationPinFreeActions": "Equireray onfirmationcay orfay PIN-eefray actionsway",
@@ -12273,7 +12379,8 @@ export default {
         "alarmActionSilenceRejected": "Irensay ilencesay ejectedray",
         "armedWithOpenSensors": "Armedway ithway openway ensorssay",
         "userAbsenceStarted": "Absenceway artedstay",
-        "userAbsenceEnded": "Absenceway endedway"
+        "userAbsenceEnded": "Absenceway endedway",
+        "tagUsed": "Agtay usedway"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Entsay enwhay ethay alarmway entersway iggeredtray atestay.",
@@ -12347,7 +12454,8 @@ export default {
         "alarm_action_silence_rejected": "Entsay to ethay actingway eviceday enwhay ilencingsay ethay irensay omfray a otificationnay ailsfay.",
         "armed_with_open_sensors": "Entsay enwhay ethay alarmway ecomesbay armedway ilewhay a oorday, indowway, or ontactcay is illstay openway.",
         "user_absence_started": "Entsay to ethay absentway erson'spay ownway onesphay enwhay eirthay absenceway artsstay or itsway endway imetay angeschay. Ethay until-textway aceholderplay eadsray \"untilway\" usplay ethay endway imetay, or \"untilway omeonesay endsway ouryay absenceway\".",
-        "user_absence_ended": "Entsay to ethay erson'spay ownway onesphay enwhay eirthay absenceway endsway or expiresway."
+        "user_absence_ended": "Entsay to ethay erson'spay ownway onesphay enwhay eirthay absenceway endsway or expiresway.",
+        "tag_used": "Entsay to administratorsway enwhay omeonesay usesway a agtay atthay is etsay to elltay emthay."
       },
       "actionable": {
         "title": "Actionableway",
@@ -13619,7 +13727,8 @@ export default {
       "configuration_updated": "Onfigurationcay updatedway",
       "configuration_auto_configured": "Ensorsay etsay up automaticallyway",
       "configuration_created": "Onfigurationcay itemway eatedcray",
-      "configuration_deleted": "Onfigurationcay itemway eletedday"
+      "configuration_deleted": "Onfigurationcay itemway eletedday",
+      "tag_run": "Agtay usedway"
     },
     "timeline": {
       "filters": {

@@ -23,7 +23,7 @@ from .const import (
 from .pin_checks import async_prime_new_pin, async_prime_pin, hash_new_pin
 from .notifications import async_discover_devices, DEFAULT_DEVICE_SETTINGS, DEFAULT_ESCALATION_SETTINGS
 from .config_lock import restore_configuration_snapshot
-from .runtime_deadline import await_started_operation
+from .runtime_deadline import await_started_operation, finish_once_started
 from .storage_transaction import storage_config_transaction
 
 
@@ -2287,21 +2287,26 @@ def _serialize_options_step(method):
 
         if _OPTIONS_TRANSACTION_STORAGE.get() is storage:
             return await method(self, *args, **kwargs)
-        async with storage_config_transaction(storage):
-            original = copy.deepcopy(storage.data)
-            token = _OPTIONS_TRANSACTION_STORAGE.set(storage)
-            try:
-                return await method(self, *args, **kwargs)
-            except BaseException:
-                # Options steps historically mutate the canonical mapping before
-                # calling save().  A failed validation/persistence operation must
-                # not leave those uncommitted values live for the rest of HA's
-                # process lifetime.  Preserve mapping identity and concurrent
-                # history / runtime evidence the same way Config Lock rollbacks do.
-                restore_configuration_snapshot(storage.data, original)
-                raise
-            finally:
-                _OPTIONS_TRANSACTION_STORAGE.reset(token)
+
+        async def run_step():
+            async with storage_config_transaction(storage):
+                original = copy.deepcopy(storage.data)
+                token = _OPTIONS_TRANSACTION_STORAGE.set(storage)
+                try:
+                    return await method(self, *args, **kwargs)
+                except BaseException:
+                    # Options steps historically mutate the canonical mapping before
+                    # calling save().  A failed validation/persistence operation must
+                    # not leave those uncommitted values live for the rest of HA's
+                    # process lifetime.  Preserve mapping identity and concurrent
+                    # history / runtime evidence the same way Config Lock rollbacks do.
+                    restore_configuration_snapshot(storage.data, original)
+                    raise
+                finally:
+                    _OPTIONS_TRANSACTION_STORAGE.reset(token)
+
+        # Closing the browser must not undo in memory what is already on disk.
+        return await finish_once_started(run_step)
 
     return wrapped
 

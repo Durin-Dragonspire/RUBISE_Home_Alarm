@@ -279,7 +279,8 @@ export default {
       "enableReader": "Rouse reader",
       "disableReader": "Brig reader",
       "restoreReader": "Bring reader back",
-      "configureDefault": "Rig default"
+      "configureDefault": "Rig default",
+      "addTag": "Add tag or fingerprint"
     },
     "labels": {
       "active": "On watch",
@@ -667,7 +668,9 @@ export default {
         "reader": "This reader be brigged or too shifty.",
         "action": "This order ain't allowed or ain't set up.",
         "tagContent": "The tag's cargo has changed or can't be checked.",
-        "fingerprintModule": "The fingerprint module couldn't vouch for this scan."
+        "fingerprintModule": "The fingerprint module couldn't vouch for this scan.",
+        "tagReader": "This tag be not rigged for this reader.",
+        "tagLimits": "The tag can't be used now. Check its days, times and last day in Standing Orders."
       }
     },
     "add": {
@@ -720,7 +723,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Print link removed",
         "fingerprint_delete_requested": "Print sinkin' asked",
         "credential_scan_test_started": "Scan test set sail",
-        "credential_scan_test_ended": "Scan test ashore"
+        "credential_scan_test_ended": "Scan test ashore",
+        "tag_run": "Tag used"
       },
       "results": {
         "success": "Huzzah",
@@ -754,6 +758,24 @@ export default {
       "identity_only": "Just identify",
       "authentication": "Prove it",
       "direct_action": "Do it now"
+    },
+    "actionTags": {
+      "title": "Tags that run deeds",
+      "count_one": "{{count}} tag",
+      "count": "{{count}} tags",
+      "edit": "Edit in Standing Orders",
+      "purpose": "What be it for?",
+      "person": "Show who a hand is",
+      "personHelp": "A tag, card or finger that arms and disarms as that hand.",
+      "actions": "Run deeds",
+      "actionsHelp": "A sticker or code that douses the lights, arms Night and more. Rig it in Standing Orders.",
+      "homeAssistantTitle": "Home Assistant tags",
+      "homeAssistantHelp": "RUBISE has no settings for these. Home Assistant may already use 'em in an automation.",
+      "giveActions": "Give it deeds",
+      "makePersonal": "Make it personal",
+      "open": "Show this tag",
+      "loadFailed": "Home Assistant's tags couldn't be hauled aboard.",
+      "labelFailed": "The label wouldn't open."
     }
   },
   "panel": {
@@ -1909,7 +1931,8 @@ export default {
           "smart_arm": "Smart Arm Triggers",
           "reactions": "Alarm Reactions",
           "action_schedules": "Action Schedules",
-          "vacation_schedules": "Vacation Schedules"
+          "vacation_schedules": "Vacation Schedules",
+          "tags": "Tags"
         },
         "related": {
           "alarmScheduler": "Open Alarm Scheduler",
@@ -1921,7 +1944,8 @@ export default {
           "modes": "Open Modes",
           "sensors": "Open Sensors",
           "notificationHistory": "Open Notification History",
-          "alarmHistory": "Open Alarm History"
+          "alarmHistory": "Open Alarm History",
+          "tags": "Open Tags"
         },
         "sections": {
           "overview": {
@@ -2073,6 +2097,15 @@ export default {
             "bullet2": "They do not replay missed schedules after downtime.",
             "bullet3": "They do not infer ownership, reverse actions, or bypass alarm authorization and safety checks.",
             "bullet4": "Move advanced logic to Home Assistant automations and keep one clear owner for each routine."
+          },
+          "tags": {
+            "title": "19. Tags",
+            "body": "A tag is a sticker or printed code that arms, disarms or runs actions when someone scans it with a phone or an Alarm Panel.",
+            "bullet1": "A tag never proves who scanned it. Arming and disarming still need a PIN, a personal tag or the person's own phone.",
+            "bullet2": "On an Alarm Panel, choose for each tag whether anyone can run its actions or the panel asks who it is first.",
+            "bullet3": "If the alarm refuses the request, the tag's other actions don't run.",
+            "bullet4": "If a tag is lost, replace it here. The old sticker or label stops working when you save.",
+            "warning": "Anyone who sees a printed code can copy it. For locks, garage doors and gates, let the panel ask who it is."
           }
         }
       },
@@ -2759,7 +2792,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} is off sailing",
-            "description": "RUBISE can't confirm this gizmo's ESPHome link. New firmware uses a health ping; entity state only covers old firmware.",
+            "description": "RUBISE can't confirm this gizmo works. A sound one hails at least once a minute, and no hail came lately. Home Assistant may still call it available.",
             "impact": "This panel or module may miss or not send alarm news."
           },
           "sensorAlerts": {
@@ -2816,6 +2849,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Alert rules with no soul to tell: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} needs new firmware",
+            "description": "The firmware on this gizmo be too old for this RUBISE, so nothin' it sends comes ashore. Open ESPHome Engine in the RUBISE panel, remake the gizmo's file and flash it.",
+            "impact": "Till then, a keypad or reader can't arm or disarm, and a relay don't pass on its 433 MHz lookouts."
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz lookouts may show an old state",
+            "description": "No relay be known to work, so RUBISE hears nothin' from yer 433 MHz lookouts ({{count}}). Each one keeps showin' its last state.",
+            "impact": "An open hatch can look shut, and these lookouts can't raise the alarm."
           }
         }
       },
@@ -3893,7 +3936,8 @@ export default {
           "disabled": "In the brig",
           "tag": "Tags",
           "rfid": "RFID",
-          "fingerprint": "Fingerprints"
+          "fingerprint": "Fingerprints",
+          "action_tag": "Deed tags"
         },
         "search": "Hunt keys",
         "filterByUser": "Sift by crewmate",
@@ -3913,12 +3957,14 @@ export default {
           "signed_out": "Gone ashore",
           "disabled": "In the brig",
           "expired": "Gone stale",
-          "needs_attention": "Needs swabbin'"
+          "needs_attention": "Needs swabbin'",
+          "action_tag": "Runs deeds"
         },
         "types": {
           "tag": "Tag",
           "rfid": "RFID",
-          "fingerprint": "Fingerprint"
+          "fingerprint": "Fingerprint",
+          "action_tag": "Runs deeds"
         },
         "status": {
           "active": "On watch",
@@ -4160,7 +4206,8 @@ export default {
           "device_failed": "The print module couldn't finish enrollin'.",
           "fingerprint_slot_owned": "This print already belongs to a RUBISE crewmate. Nothin' was changed.",
           "wrong_reader_named": "That scan came from {{reader}}. Scan at the picked reader, or cancel and pick {{reader}} instead.",
-          "wrong_reader_disabled": "That scan came from {{reader}}, and she be in the brig. Cancel, enable {{reader}} under Reader links, then enroll again and pick her."
+          "wrong_reader_disabled": "That scan came from {{reader}}, and she be in the brig. Cancel, enable {{reader}} under Reader links, then enroll again and pick her.",
+          "credential_used_by_action_tag": "This tag already runs deeds, so it can't be a personal tag."
         },
         "tagReaderChoiceHelp": "Pick the reader for scannin'. Once enrollin' starts, scan the tag twice.",
         "tagScanFirst": "Scan the tag on the picked reader.",
@@ -4184,7 +4231,7 @@ export default {
         "panelScanAction": "Scan on alarm panel",
         "panelScannerChoose": "Or scan with an alarm panel tablet:",
         "panelScanHold": "{{panel}} asks to scan for {{user}}. Hold the QR code, barcode or NFC tag to its camera or NFC reader.",
-        "panelScanHelp": "Sign up a QR code, barcode or NFC tag with a tablet runnin' the RUBISE app as an Alarm Panel. One scan does it. Captains can also do it in the RUBISE app: “Register codes and tags”, on the panel under “Credential readers”, or on their phone under “Tools”.",
+        "panelScanHelp": "Sign up a QR code, barcode or NFC tag with a tablet runnin' the RUBISE app as an Alarm Panel. One scan does it. Captains can also do it in the RUBISE app, under Tools → Tags.",
         "panelScanNoPanels": "No Alarm Panel aboard. Give a tablet the Alarm Panel role in the RUBISE app to scan here."
       },
       "absence": {
@@ -7009,7 +7056,11 @@ export default {
         "invalid_cooldown_seconds": "Cooldown must be 0 to 1440 minutes.",
         "invalid_delay_seconds": "Delay must be 0 to 3600 seconds.",
         "invalid_time_window": "Start and end times must differ.",
-        "scheduler_unavailable": "The scheduler ain't awake yet. Try shortly."
+        "scheduler_unavailable": "The scheduler ain't awake yet. Try shortly.",
+        "tag_is_personal": "This be someone's personal tag, so it can't run deeds.",
+        "tag_already_used": "Another tag on this list already uses it.",
+        "tag_not_in_home_assistant": "Home Assistant has lost this tag overboard.",
+        "alarm_step_not_allowed": "Choose what the alarm does under Alarm, not as a deed."
       },
       "title": "Standing Orders",
       "description": "Orders run simple deeds when the alarm changes or a schedule hits: lights, switches, scenes, scripts or compat events. They're handy alarm shortcuts, not a swap for Home Assistant automations.",
@@ -7021,7 +7072,8 @@ export default {
         "actionSchedules": "Deed Schedules",
         "vacationSchedules": "Shore Leave Schedules",
         "alarmScheduler": "Alarm Timekeeper",
-        "smartArmTriggers": "Smart Arm Triggers"
+        "smartArmTriggers": "Smart Arm Triggers",
+        "tags": "Tags"
       },
       "help": {
         "alarmReactions": "Run deeds when the alarm hits a picked state, like triggered, armed away or disarmed, or a linked Squawk rule fires.",
@@ -8222,6 +8274,60 @@ export default {
         "manualOverrideActive": "Hand override on",
         "manualOverrideHelp": "Fires on-deeds at once whatever the alarm state. Handy for testin'.",
         "onTimeActions": "On-time deeds (off-time flips turn_on -> turn_off):"
+      },
+      "tags": {
+        "help": "Scan a tag with a phone or an Alarm Panel to use it. A tag never proves which matey scanned it, so standin' down be checked just like the Stand down button.",
+        "empty": "No tags in the chest yet. Add one for the front door, yer bunk or the garage.",
+        "add": "New tag",
+        "neverUsed": "Never used",
+        "lastUsed": "Last used: {{details}}",
+        "alarmNone": "Leave it be",
+        "alarmSwitch": "Arm when off, stand down when on",
+        "alarmMode": "Arm in this watch",
+        "actionsAfterAlarm": "Extra deeds to run once the alarm agrees.",
+        "homeAssistant": "Start Home Assistant automations too",
+        "homeAssistantHelp": "Home Assistant gets a tag by this name for yer automations.",
+        "who": "Who can use it",
+        "onPanel": "On an Alarm Panel",
+        "ask": "Ask who goes there",
+        "anyone": "Any scallywag",
+        "onPanelHelp": "Armin' and standin' down always need a PIN or a personal tag.",
+        "anyoneWarning": "Any scallywag at the panel can run these deeds, and one of 'em opens somethin' or runs a script.",
+        "people": "Only these mateys",
+        "devices": "Only on this gear",
+        "noneIsAll": "Pick none to allow all.",
+        "when": "When it works",
+        "onlyBetween": "Only betwixt these bells",
+        "ends": "Stop after a date",
+        "lastDay": "Last day",
+        "pause": "Pause between scans (seconds)",
+        "link": "The tag",
+        "linkRubise": "RUBISE sticker or label",
+        "linkScanned": "A sticker or code ye already had",
+        "linkHomeAssistant": "Home Assistant tag “{{name}}”",
+        "replace": "Replace a tag lost at sea",
+        "replaceBody": "The old sticker or label stops workin' when ye save. Write or print a new one after that.",
+        "label": "Sticker and label",
+        "nothing": "Add a deed, or choose what the alarm does.",
+        "start": {
+          "title": "Set sail with",
+          "good_night": "Good night, matey",
+          "leaving": "Leavin' port",
+          "home": "Back aboard",
+          "lights": "Lanterns",
+          "garage": "Garage"
+        },
+        "nextScan": "On the next scan",
+        "nextScanHelp": "Add deeds here and the tag takes turns: one scan runs the deeds above, the next scan runs these.",
+        "whenDisarming": "When it stands down",
+        "whenDisarmingHelp": "Leave this empty to run the same deeds as when it arms.",
+        "notify": "Tell the captains when it's used",
+        "notifyHelp": "Their phones get a holler with the tag's name, who used it and where.",
+        "readers": "At these tag readers too",
+        "readersHelp": "If the tag arms, stands down, opens somethin' or asks who goes there, that matey scans their own tag or finger at the reader right after.",
+        "labelHelp": "Print this code and stick it where ye'll use it. Rather write an NFC sticker? Open the tag in the app under Tools > Tags.",
+        "personalNote": "Tags that show who a hand is be in Keys & Booty.",
+        "openCredentialManager": "Open Keys & Booty"
       }
     },
     "configLock": {
@@ -10473,12 +10579,12 @@ export default {
         },
         "relay": {
           "health": {
-            "firmwareUpdateRequired": "Relay firmware don't fit or its saved build is stale. Remake and flash v3.",
+            "firmwareUpdateRequired": "The firmware on this gizmo be too old for this RUBISE, so nothin' it sends comes ashore.",
             "applicationError": "The Native API round trip works, but the built-in RF route is off sailing."
           },
           "actions": {
             "openBuilder": "Open relay firmware builder",
-            "regenerateV3": "Remake and flash v3"
+            "regenerateV3": "Make new firmware"
           },
           "labels": {
             "connection": "Found link",
@@ -10872,8 +10978,8 @@ export default {
         "redLed": "Red LED",
         "relayConnectionCaption": "Shows the receiver link only: DATA -> {{pin}}, plus 3V3 and GND.",
         "relayManagerCompat": "Made relay bursts go through {{burst}}, the node hails with {{ping}}, and the relay shows {{outgoing}} for manager sync. Current relay role: comin' in {{incoming}}.",
-        "relayV3SendsRawRf": "Relay v3 sends raw RF bursts through the minded built-in RF Bridge route.",
-        "relayV3WorkflowOpenedRegenerate": "Relay v3 job opened. Remake the saved build, check it and flash the relay yerself.",
+        "relayV3SendsRawRf": "Relay sends raw RF bursts through the minded built-in RF Bridge route.",
+        "relayV3WorkflowOpenedRegenerate": "The gizmo's file be open. Remake it, check it and flash the gizmo yerself.",
         "relayWiringGuide": "Relay wirin' guide",
         "relayWiringPreview": "Relay wirin' peek",
         "requireConfirmationPinFreeActions": "Ask confirm for PIN-free deeds",
@@ -12269,7 +12375,8 @@ export default {
         "alarmActionSilenceRejected": "Siren hush rejected",
         "armedWithOpenSensors": "Armed with open snitches",
         "userAbsenceStarted": "Gone ashore",
-        "userAbsenceEnded": "Back aboard"
+        "userAbsenceEnded": "Back aboard",
+        "tagUsed": "Tag used"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Sent when the alarm triggers, all hands.",
@@ -12343,7 +12450,8 @@ export default {
         "alarm_action_silence_rejected": "Sent to the tapper when hushin' the siren flops.",
         "armed_with_open_sensors": "Sent when the alarm arms with a door, porthole or contact open.",
         "user_absence_started": "Sent to the away mate's phones when the absence starts or its end changes. The until-text fill-in reads \"until\" plus the end time, or \"until someone ends your absence\".",
-        "user_absence_ended": "Sent to their phones when the absence ends or expires."
+        "user_absence_ended": "Sent to their phones when the absence ends or expires.",
+        "tag_used": "Sent to the captains when some matey uses a tag that be set to tell 'em."
       },
       "actionable": {
         "title": "Has buttons",
@@ -13615,7 +13723,8 @@ export default {
       "configuration_updated": "Setup updated",
       "configuration_auto_configured": "Snitch rigged by itself",
       "configuration_created": "Setup item made",
-      "configuration_deleted": "Setup item sunk"
+      "configuration_deleted": "Setup item sunk",
+      "tag_run": "Tag used"
     },
     "timeline": {
       "filters": {

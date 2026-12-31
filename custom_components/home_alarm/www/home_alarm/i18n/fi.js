@@ -575,7 +575,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} ei ole saatavilla",
-            "description": "RUBISE ei tällä hetkellä pysty vahvistamaan tämän laitteen ESPHome-siirtoyhteyttä. Nykyinen laiteohjelmisto käyttää määräajoin tehtävää kuntotarkistusta; entiteetin tila on vain yhteensopivuuden varajärjestely vanhemmalle laiteohjelmistolle.",
+            "description": "RUBISE ei pysty vahvistamaan, että tämä laite toimii. Toimiva laite ottaa yhteyttä RUBISEen vähintään kerran minuutissa, eikä yhteydenottoja ole viime aikoina tullut. Home Assistant voi silti näyttää sen käytettävissä olevana.",
             "impact": "Tämä paneeli tai moduuli ei välttämättä vastaanota tai lähetä hälytyspäivityksiä."
           },
           "sensorAlerts": {
@@ -641,6 +641,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Huomautussäännöt, joilla ei ole vastaanottajaa: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} tarvitsee uuden laiteohjelmiston",
+            "description": "Tämän laitteen laiteohjelmisto on liian vanha tälle RUBISE-versiolle, joten mikään sen lähettämä ei tule perille. Avaa RUBISE-paneelissa ESPHome-hallinta, luo laitteen tiedosto uudelleen ja flashaa se.",
+            "impact": "Siihen asti näppäimistö tai lukija ei voi virittää hälytystä eikä poistaa viritystä, eikä rele välitä 433 MHz:n antureitaan."
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz:n anturit voivat näyttää vanhaa tilaa",
+            "description": "Yhdenkään releen toimintaa ei ole vahvistettu, joten RUBISE ei kuule 433 MHz:n antureitasi ({{count}}). Jokainen näyttää edelleen viimeistä tilaansa.",
+            "impact": "Avoin ovi voi näkyä suljettuna, eivätkä nämä anturit voi laukaista hälytystä."
           }
         },
         "details": "Tiedot ({{count}})",
@@ -910,7 +920,8 @@ export default {
           "invalid_slot": "Moduuli hylkäsi valitun sormenjälkipaikan. Päivitä tallennettujen paikkojen luettelo ja yritä uudelleen.",
           "scans_do_not_match": "Kaksi sormenjälkilukemaa eivät täsmänneet. Mitään ei rekisteröity; yritä uudelleen samalla sormella ja aseta se lukemien välillä uudelleen.",
           "wrong_reader_named": "Luku tuli lukijalta {{reader}}. Lue valitulla lukijalla tai peruuta ja valitse {{reader}}.",
-          "wrong_reader_disabled": "Luku tuli lukijalta {{reader}}, joka on pois käytöstä. Peruuta, ota {{reader}} käyttöön kohdassa Lukijasidonnat ja valitse se, kun rekisteröit uudelleen."
+          "wrong_reader_disabled": "Luku tuli lukijalta {{reader}}, joka on pois käytöstä. Peruuta, ota {{reader}} käyttöön kohdassa Lukijasidonnat ja valitse se, kun rekisteröit uudelleen.",
+          "credential_used_by_action_tag": "Tämä tunniste suorittaa jo toimintoja, joten se ei voi olla henkilökohtainen tunniste."
         },
         "tagVerified": "Tagi vahvistettu – 2 / 2 vastaavaa lukua tallennettu.",
         "waitingForConfirmation": "Odotetaan ylläpitäjän vahvistusta.",
@@ -961,7 +972,7 @@ export default {
         "panelScanAction": "Lue hälytyspaneelilla",
         "panelScannerChoose": "Tai lue hälytyspaneelina toimivalla tabletilla:",
         "panelScanHold": "{{panel}} pyytää nyt lukemaan henkilölle {{user}}. Pidä QR-koodi, viivakoodi tai NFC-tagi sen kameran tai NFC-lukijan edessä.",
-        "panelScanHelp": "Rekisteröi QR-koodi, viivakoodi tai NFC-tagi sellaisen tabletin kameralla tai NFC-lukijalla, jossa RUBISE-sovellus toimii hälytyspaneelina. Yksi lukeminen riittää. Ylläpitäjät voivat tehdä sen myös itse RUBISE-sovelluksessa: ”Rekisteröi koodit ja tagit” paneelissa kohdassa ”Tunnistelukijat” tai puhelimessa kohdassa ”Työkalut”.",
+        "panelScanHelp": "Rekisteröi QR-koodi, viivakoodi tai NFC-tagi sellaisen tabletin kameralla tai NFC-lukijalla, jossa RUBISE-sovellus toimii hälytyspaneelina. Yksi lukeminen riittää. Ylläpitäjät voivat tehdä sen myös RUBISE-sovelluksessa kohdassa Työkalut → Tunnisteet.",
         "panelScanNoPanels": "Yhtään hälytyspaneelia ei ole vielä yhdistetty. Anna tabletille Hälytyspaneeli-rooli RUBISE-sovelluksessa, jotta voit lukea sillä täällä."
       },
       "temporaryAccess": {
@@ -1073,7 +1084,8 @@ export default {
           "disabled": "Pois käytöstä",
           "fingerprint": "Sormenjäljet",
           "rfid": "RFID",
-          "tag": "Tagit"
+          "tag": "Tagit",
+          "action_tag": "Toimintotunnisteet"
         },
         "filterBySource": "Suodata lähteen mukaan",
         "filters": {
@@ -1085,12 +1097,14 @@ export default {
           "needs_attention": "Vaativat huomiota",
           "rfid": "RFID",
           "all": "Kaikki tunnisteet",
-          "tag": "Tagit"
+          "tag": "Tagit",
+          "action_tag": "Suorittaa toimintoja"
         },
         "types": {
           "fingerprint": "Sormenjälki",
           "rfid": "RFID",
-          "tag": "Tagi"
+          "tag": "Tagi",
+          "action_tag": "Suorittaa toimintoja"
         },
         "status": {
           "active": "Aktiivinen",
@@ -3506,7 +3520,8 @@ export default {
         "actionSchedules": "Toimintoajastukset",
         "vacationSchedules": "Lomaajastukset",
         "alarmScheduler": "Hälytysajastin",
-        "smartArmTriggers": "Älyviritysliipaisimet"
+        "smartArmTriggers": "Älyviritysliipaisimet",
+        "tags": "Tunnisteet"
       },
       "help": {
         "alarmReactions": "Suorita toimintoja, kun hälytys siirtyy valittuun tilaan, kuten lauennut, viritetty poissa tai viritys poistettu, tai kun liitetty anturihuomautussääntö laukeaa.",
@@ -4694,7 +4709,65 @@ export default {
         "invalid_date_range": "Valitse alkupäivä, joka on päättymispäivänä tai sitä ennen.",
         "scheduler_unavailable": "Ajastin ei ole vielä käynnissä. Yritä hetken kuluttua uudelleen.",
         "nobody_home_requires_arm": "”Vain kun kukaan ei ole kotona” on tarkoitettu vain virittämiseen.",
-        "smart_arm_rule_revision_conflict": "Tätä sääntöä muutettiin jossain muualla, esimerkiksi RUBISE-sovelluksessa. Lataa uudelleen ja yritä uudelleen."
+        "smart_arm_rule_revision_conflict": "Tätä sääntöä muutettiin jossain muualla, esimerkiksi RUBISE-sovelluksessa. Lataa uudelleen ja yritä uudelleen.",
+        "tag_is_personal": "Tämä on jonkun henkilökohtainen tunniste, joten se ei voi suorittaa toimintoja.",
+        "tag_already_used": "Toinen tämän luettelon tunniste käyttää sitä jo.",
+        "tag_not_in_home_assistant": "Home Assistantissa ei enää ole tätä tunnistetta.",
+        "alarm_step_not_allowed": "Valitse hälytyksen toiminta kohdassa Hälytys, älä toimintona."
+      },
+      "tags": {
+        "help": "Käytä tunnistetta skannaamalla se puhelimella tai hälytyspaneelilla. Tunniste ei koskaan todista, kuka sen skannasi, joten virityksen poisto tarkistetaan samoin kuin Poista viritys -painikkeella.",
+        "empty": "Ei vielä tunnisteita. Lisää sellainen ulko-ovelle, yöpöydälle tai autotalliin.",
+        "add": "Uusi tunniste",
+        "neverUsed": "Ei koskaan käytetty",
+        "lastUsed": "Viimeksi käytetty: {{details}}",
+        "alarmNone": "Jätä ennalleen",
+        "alarmSwitch": "Viritä, kun pois päältä; poista viritys, kun päällä",
+        "alarmMode": "Viritä tähän tilaan",
+        "actionsAfterAlarm": "Valinnaiset toiminnot, jotka suoritetaan, kun hälytys on hyväksynyt pyynnön.",
+        "homeAssistant": "Käynnistä myös Home Assistantin automaatiot",
+        "homeAssistantHelp": "Home Assistant saa tämännimisen tunnisteen automaatioitasi varten.",
+        "who": "Kuka voi käyttää sitä",
+        "onPanel": "Hälytyspaneelissa",
+        "ask": "Kysy, kuka on kyseessä",
+        "anyone": "Kuka tahansa",
+        "onPanelHelp": "Viritykseen ja virityksen poistoon tarvitaan aina PIN-koodi tai henkilökohtainen tunniste.",
+        "anyoneWarning": "Kuka tahansa paneelin luona voi suorittaa nämä toiminnot, ja yksi niistä avaa jotain tai suorittaa skriptin.",
+        "people": "Vain nämä henkilöt",
+        "devices": "Vain näillä laitteilla",
+        "noneIsAll": "Salli kaikki jättämällä valitsematta.",
+        "when": "Milloin se toimii",
+        "onlyBetween": "Vain näiden aikojen välillä",
+        "ends": "Lopeta tietyn päivän jälkeen",
+        "lastDay": "Viimeinen päivä",
+        "pause": "Tauko skannausten välillä (sekuntia)",
+        "link": "Tunniste",
+        "linkRubise": "RUBISE-tarra tai -etiketti",
+        "linkScanned": "Tarra tai koodi, joka sinulla jo oli",
+        "linkHomeAssistant": "Home Assistant -tunniste ”{{name}}”",
+        "replace": "Korvaa kadonnut tunniste",
+        "replaceBody": "Vanha tarra tai etiketti lakkaa toimimasta, kun tallennat. Kirjoita tai tulosta uusi sen jälkeen.",
+        "label": "Tarra ja etiketti",
+        "nothing": "Lisää toiminto tai valitse, mitä hälytys tekee.",
+        "start": {
+          "title": "Valmiit pohjat",
+          "good_night": "Hyvää yötä",
+          "leaving": "Lähdössä kotoa",
+          "home": "Olen kotona",
+          "lights": "Valot",
+          "garage": "Autotalli"
+        },
+        "nextScan": "Seuraavalla lukukerralla",
+        "nextScanHelp": "Lisää tähän toimintoja, niin tunniste vuorottelee: yksi lukukerta suorittaa yllä olevat toiminnot ja seuraava nämä.",
+        "whenDisarming": "Kun se poistaa virityksen",
+        "whenDisarmingHelp": "Jätä tyhjäksi, niin suoritetaan samat toiminnot kuin viritettäessä.",
+        "notify": "Kerro ylläpitäjille, kun sitä käytetään",
+        "notifyHelp": "He saavat puhelimeensa ilmoituksen, jossa on tunnisteen nimi, kuka sitä käytti ja missä.",
+        "readers": "Myös näillä lukijoilla",
+        "readersHelp": "Jos tunniste virittää, poistaa virityksen, avaa jotain tai kysyy, kuka on kyseessä, henkilö lukee heti perään oman tunnisteensa tai sormensa samalla lukijalla.",
+        "labelHelp": "Tulosta tämä koodi ja kiinnitä se paikkaan, jossa käytät sitä. Jos haluat mieluummin kirjoittaa NFC-tarran, avaa tunniste sovelluksessa kohdassa Työkalut > Tunnisteet.",
+        "personalNote": "Tunnisteet, jotka osoittavat, kuka joku on, löytyvät Tunnisteiden hallinnasta.",
+        "openCredentialManager": "Avaa Tunnisteiden hallinta"
       }
     },
     "system": {
@@ -6343,12 +6416,12 @@ export default {
             "ingressCounts": "Vastaanotto vastaanotettu / hyväksytty / hylätty"
           },
           "actions": {
-            "regenerateV3": "Luo uudelleen ja flashaa v3",
+            "regenerateV3": "Luo uusi laiteohjelmisto",
             "openBuilder": "Avaa releen laiteohjelmiston rakentaja"
           },
           "health": {
             "applicationError": "Native API:n edestakainen kierros toimii, mutta integroitu RF-reitti ei ole saatavilla.",
-            "firmwareUpdateRequired": "Releen laiteohjelmisto on yhteensopimaton tai sen tallennettu artefakti on vanhentunut. Luo uudelleen ja flashaa v3."
+            "firmwareUpdateRequired": "Tämän laitteen laiteohjelmisto on liian vanha tälle RUBISE-versiolle, joten mikään sen lähettämä ei tule perille."
           }
         }
       },
@@ -6891,8 +6964,8 @@ export default {
         "redLed": "Punainen LED",
         "relayConnectionCaption": "Esikatselu näyttää vain vastaanottimen fyysisen liitännän: DATA -> {{pin}}, sekä 3V3 ja GND.",
         "relayManagerCompat": "Luodut releen purskeet lähetetään kautta {{burst}}, solmu ilmoittautuu käyttäen {{ping}} ja rele tarjoaa {{outgoing}} hallinnan ohjaamaa synkronointia varten. Releen nykyinen roolinprofiili: saapuva {{incoming}}.",
-        "relayV3SendsRawRf": "Rele v3 lähettää raakoja RF-purskeita sisäänrakennetun RF Bridgen hallitun reitin kautta.",
-        "relayV3WorkflowOpenedRegenerate": "Rele v3 -virta avattu. Luo tallennettu artefakti uudelleen, tarkista se ja flashaa rele erikseen.",
+        "relayV3SendsRawRf": "Rele lähettää raakoja RF-purskeita sisäänrakennetun RF Bridgen hallitun reitin kautta.",
+        "relayV3WorkflowOpenedRegenerate": "Laitteen tiedosto on auki. Luo se uudelleen, tarkista se ja flashaa laite itse.",
         "relayWiringGuide": "Releen johdotusopas",
         "relayWiringPreview": "Releen johdotuksen esikatselu",
         "requireConfirmationPinFreeActions": "Vaadi vahvistus toiminnoille ilman PIN-koodia",
@@ -8028,7 +8101,8 @@ export default {
         "alarmActionSilenceRejected": "Sireenin vaimennus hylätty",
         "armedWithOpenSensors": "Viritetty avoimilla antureilla",
         "userAbsenceStarted": "Poissaolo alkoi",
-        "userAbsenceEnded": "Poissaolo päättyi"
+        "userAbsenceEnded": "Poissaolo päättyi",
+        "tagUsed": "Tunnistetta käytettiin"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Lähetetään, kun hälytys siirtyy lauenneeseen tilaan.",
@@ -8102,7 +8176,8 @@ export default {
         "alarm_action_silence_rejected": "Lähetetään toimivalle laitteelle, kun sireenin vaimennus ilmoituksesta epäonnistuu.",
         "armed_with_open_sensors": "Lähetetään, kun hälytys viritetään, vaikka ovi, ikkuna tai kontakti on yhä auki.",
         "user_absence_started": "Lähetetään poissaolevan henkilön omille puhelimille, kun poissaolo alkaa tai sen päättymisaika muuttuu. Asti-tekstin paikkamerkki on muotoa ”klo 18.00 asti” tai ”kunnes joku päättää poissaolosi”.",
-        "user_absence_ended": "Lähetetään henkilön omille puhelimille, kun hänen poissaolonsa päättyy tai vanhenee."
+        "user_absence_ended": "Lähetetään henkilön omille puhelimille, kun hänen poissaolonsa päättyy tai vanhenee.",
+        "tag_used": "Lähetetään ylläpitäjille, kun joku käyttää tunnistetta, joka on asetettu kertomaan siitä heille."
       },
       "actionable": {
         "title": "Toiminnalliset",
@@ -11890,7 +11965,8 @@ export default {
           "smartArm": "Avaa Älyviritysliipaisimet",
           "vacationSchedules": "Avaa Lomaajastukset",
           "notificationHistory": "Avaa Ilmoitushistoria",
-          "phoneDeparture": "Avaa Puhelimen lähdön asetukset"
+          "phoneDeparture": "Avaa Puhelimen lähdön asetukset",
+          "tags": "Avaa Tunnisteet"
         },
         "title": "Reseptien ohje",
         "snapshot": {
@@ -12051,6 +12127,15 @@ export default {
             "bullet4": "Testiarvioija on kuivaharjoitus, ja se raportoi, pyytäisikö sääntö viritystä.",
             "body": "Älyviritys tarkkailee määritettyä hallittua anturia ja voi pyytää yhtä viritystilaa, kun sen liipaisin, viive, ajastus, PIN-käytäntö, ehdot ja jäähtymisaika täyttyvät.",
             "title": "6. Älyviritysliipaisimet"
+          },
+          "tags": {
+            "title": "19. Tunnisteet",
+            "body": "Tunniste on tarra tai tulostettu koodi, joka virittää, poistaa virityksen tai suorittaa toimintoja, kun joku skannaa sen puhelimella tai hälytyspaneelilla.",
+            "bullet1": "Tunniste ei koskaan todista, kuka sen skannasi. Viritykseen ja virityksen poistoon tarvitaan edelleen PIN-koodi, henkilökohtainen tunniste tai henkilön oma puhelin.",
+            "bullet2": "Valitse jokaiselle tunnisteelle, voiko kuka tahansa suorittaa sen toiminnot hälytyspaneelissa vai kysyykö paneeli ensin, kuka on kyseessä.",
+            "bullet3": "Jos hälytys hylkää pyynnön, tunnisteen muitakaan toimintoja ei suoriteta.",
+            "bullet4": "Korvaa kadonnut tunniste täällä. Vanha tarra tai etiketti lakkaa toimimasta, kun tallennat.",
+            "warning": "Kuka tahansa tulostetun koodin nähnyt voi kopioida sen. Anna paneelin kysyä lukkojen, autotallin ovien ja porttien kohdalla, kuka on kyseessä."
           }
         },
         "snapshotTabs": {
@@ -12058,7 +12143,8 @@ export default {
           "reactions": "Hälytysreaktiot",
           "action_schedules": "Toimintoajastukset",
           "vacation_schedules": "Lomaajastukset",
-          "smart_arm": "Älyviritysliipaisimet"
+          "smart_arm": "Älyviritysliipaisimet",
+          "tags": "Tunnisteet"
         },
         "openAria": "Avaa Reseptien ohje",
         "intro": "Ymmärrä RUBISEn hälytyskeskeiset ajastukset ja toiminnot, valitse oikea työkalu ja testaa muutokset yllätyksittä.",
@@ -12939,7 +13025,8 @@ export default {
       "configuration_updated": "Asetukset päivitetty",
       "configuration_auto_configured": "Anturi määritetty automaattisesti",
       "configuration_created": "Asetuskohde luotu",
-      "configuration_deleted": "Asetuskohde poistettu"
+      "configuration_deleted": "Asetuskohde poistettu",
+      "tag_run": "Tunnistetta käytetty"
     },
     "timeline": {
       "filters": {
@@ -14147,7 +14234,8 @@ export default {
       "enableReader": "Ota lukija käyttöön",
       "disableReader": "Poista lukija käytöstä",
       "restoreReader": "Palauta lukija",
-      "configureDefault": "Määritä oletus"
+      "configureDefault": "Määritä oletus",
+      "addTag": "Lisää tunniste tai sormenjälki"
     },
     "labels": {
       "active": "Aktiivinen",
@@ -14256,7 +14344,9 @@ export default {
         "reader": "Tämä lukija on poissa käytöstä tai ei ole riittävän luotettu.",
         "action": "Tätä toimintoa ei sallita tai sitä ei ole määritetty.",
         "tagContent": "Tagin sisältö on muuttunut tai sitä ei voi tarkistaa.",
-        "fingerprintModule": "Sormenjälkimoduuli ei voinut varmentaa tätä luentaa."
+        "fingerprintModule": "Sormenjälkimoduuli ei voinut varmentaa tätä luentaa.",
+        "tagReader": "Tätä tunnistetta ei ole määritetty tälle lukijalle.",
+        "tagLimits": "Tunnistetta ei voi käyttää juuri nyt. Tarkista sen päivät, kellonajat ja viimeinen päivä Resepteistä."
       }
     },
     "help": {
@@ -14322,7 +14412,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Sormenjälkikartoitus poistettu",
         "fingerprint_delete_requested": "Sormenjäljen poisto pyydetty",
         "credential_scan_test_started": "Luentatesti aloitettu",
-        "credential_scan_test_ended": "Luentatesti päättynyt"
+        "credential_scan_test_ended": "Luentatesti päättynyt",
+        "tag_run": "Tunnistetta käytetty"
       },
       "results": {
         "success": "Onnistui",
@@ -14646,6 +14737,24 @@ export default {
       "identity_only": "Vain tunnistus",
       "authentication": "Todennus",
       "direct_action": "Suora toiminto"
+    },
+    "actionTags": {
+      "title": "Toimintoja suorittavat tunnisteet",
+      "count_one": "{{count}} tunniste",
+      "count": "{{count}} tunnistetta",
+      "edit": "Muokkaa Resepteissä",
+      "purpose": "Mihin sitä käytetään?",
+      "person": "Osoittaa, kuka joku on",
+      "personHelp": "Tunniste, kortti tai sormi, joka virittää ja poistaa hälytyksen kyseisen henkilön nimissä.",
+      "actions": "Suorittaa toimintoja",
+      "actionsHelp": "Tarra tai koodi, joka sammuttaa valot, virittää yöksi ja paljon muuta. Määrität sen Resepteissä.",
+      "homeAssistantTitle": "Home Assistantin tunnisteet",
+      "homeAssistantHelp": "RUBISEssa ei ole näille asetuksia. Home Assistant saattaa jo käyttää niitä automaatiossa.",
+      "giveActions": "Anna sille toimintoja",
+      "makePersonal": "Tee henkilökohtaiseksi",
+      "open": "Näytä tämä tunniste",
+      "loadFailed": "Home Assistantin tunnisteita ei voitu ladata.",
+      "labelFailed": "Tarraa ei voitu avata."
     }
   },
   "mqttReliability": {

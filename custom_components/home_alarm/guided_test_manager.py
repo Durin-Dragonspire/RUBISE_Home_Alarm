@@ -692,6 +692,7 @@ class GuidedTestManager:
         user=None,
         reader=None,
         identity=None,
+        action_tag=None,
     ) -> bool:
         """Record credential recognition before any live credential action."""
         session = self.active_session
@@ -716,14 +717,17 @@ class GuidedTestManager:
             return True
         observation = {
             "ts": _iso_now(),
-            "status": "recognized" if user else "denied",
-            "classification": "known" if user and identity else "unknown",
+            "status": "recognized" if user or action_tag else "denied",
+            "classification": (
+                "action_tag" if action_tag else "known" if user and identity else "unknown"
+            ),
+            "tag_name": _safe_text((action_tag or {}).get("name")),
             "credential_id": credential_id,
             "user_id": _safe_text((user or {}).get("id")),
             "user_name": _safe_text((user or {}).get("name")),
             "reader_id": reader_id,
             "reader_name": _safe_text((reader or {}).get("name")),
-            "credential_type": _safe_text(presentation.get("credential_type") or presentation.get("alias_kind") or "credential"),
+            "credential_type": "action_tag" if action_tag else _safe_text(presentation.get("credential_type") or presentation.get("alias_kind") or "credential"),
             "uid_byte_length": max(0, min(10, int(presentation.get("uid_byte_length") or 0))),
             "masked_identifier": _safe_text(presentation.get("masked_value"), 32),
         }

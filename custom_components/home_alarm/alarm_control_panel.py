@@ -55,6 +55,7 @@ from .sos_event_privacy import (
 )
 from .storage import AlarmStorage
 from .storage_schema import UnsupportedStorageSchemaError
+from .tag_memory import remember_accepted_command
 from .time_utils import parse_utc_timestamp
 from .alarm_side_effects import AlarmSideEffects
 from .sensor_states import ACTIVE_SENSOR_STATES, INACTIVE_SENSOR_STATES, sensor_event_alerts_allowed
@@ -3058,7 +3059,7 @@ class HomeAlarm(AlarmControlPanelEntity):
         source = str((source_context or {}).get("source") or "")
         mobile_request = source in MOBILE_ACTION_SOURCES
         try:
-            return await self._run_transition_serialized(
+            accepted = await self._run_transition_serialized(
                 _execute_locked,
                 lock_timeout=(
                     transition_lock_timeout
@@ -3070,6 +3071,9 @@ class HomeAlarm(AlarmControlPanelEntity):
                     )
                 ),
             )
+            if accepted:
+                remember_accepted_command(self.hass, source_context, action, user)
+            return accepted
         except asyncio.TimeoutError:
             diagnostics = self.transition_diagnostics()
             _LOGGER.warning(

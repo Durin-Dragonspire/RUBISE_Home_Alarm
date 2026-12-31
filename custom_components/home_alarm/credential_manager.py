@@ -133,9 +133,10 @@ def _canonical_tag_alias_kind(value: str | None) -> str:
 class TagEnrollmentError(ValueError):
     """Safe machine-readable tag enrollment failure."""
 
-    def __init__(self, code: str):
+    def __init__(self, code: str, *, action_tag_id: str | None = None):
         super().__init__(code)
         self.code = code
+        self.action_tag_id = action_tag_id
 
 
 class FingerprintModuleOperationError(ValueError):
@@ -300,6 +301,8 @@ class CredentialManager:
         # example after an MQTT reconnect). Serialize resolution and
         # consumption so two valid credentials cannot execute one request.
         self._credential_action_lock = _ReentrantAsyncLock()
+        # Per reader, the action tag that waits for the person's own tag.
+        self._waiting_action_tags: dict[str, dict[str, Any]] = {}
         self._tearing_down = False
 
     def _tag_material_candidate(self, presentation: dict[str, Any]) -> dict[str, Any]:
@@ -307,18 +310,19 @@ class CredentialManager:
         uid = normalize_nfc_uid(presentation.get("value"))
         if not uid:
             tag_id = str(presentation.get("value") or "").strip()
-            if presentation.get("alias_format") == "ha_tag_id" and tag_id:
-                # Home Assistant tag IDs are opaque (normally the UUID HA
-                # writes to the tag, or a user-chosen name), not ISO 14443
-                # UIDs. They carry no UID material to bind, so they match by
-                # their hashed alias exactly as they were enrolled.
+            opaque_format = presentation.get("alias_format")
+            if opaque_format in {"ha_tag_id", "external_uid"} and tag_id:
+                # Home Assistant tag IDs (normally the UUID HA writes to the
+                # tag, or a user-chosen name) and scanned codes are opaque,
+                # not ISO 14443 UIDs. They carry no UID material to bind, so
+                # they match by their hashed alias exactly as enrolled.
                 return {
                     "version": 1,
                     "mode": "uid_only",
                     "valid": True,
                     "reason": None,
                     "canonicalization_version": TAG_MATERIAL_CANONICALIZATION_VERSION,
-                    "uid_hash": self.storage.tag_material_hash("ha_tag_id", tag_id),
+                    "uid_hash": self.storage.tag_material_hash(opaque_format, tag_id),
                     "uid_byte_length": None,
                     "ha_tag_uuid_hash": None,
                     "ndef_fingerprint": None,
@@ -2586,6 +2590,11 @@ class CredentialManager:
         tag_material = presentation.get("tag_material_candidate")
         if not isinstance(tag_material, dict):
             tag_material = self._tag_material_candidate(presentation)
+        if tag_material.get("reason") == "invalid_rfid_uid":
+            # Every later scan would be refused, for example because an MQTT
+            # reader sends JSON while it is set to plain text.
+            await self._record_tag_enrollment_error(runtime, "credential_value_missing", presentation)
+            return True
         expected_material_mode = str(runtime.get("tag_material_mode") or "uid_only")
         if expected_material_mode == "uid_ndef_composite" and (
             not tag_material.get("valid")
@@ -2736,11 +2745,22 @@ class CredentialManager:
             "reader_id": reader_id,
             "masked_value": masked_value,
         })
+        from .action_tag_links import records
+
         try:
             if alias_kind != "home_assistant_tag" and self.storage.find_other_tag_uid_owner(
                 raw_value, user_id=runtime.get("user_id")
             ):
                 raise TagEnrollmentError("credential_already_assigned_other_user")
+            if records(self.storage):
+                # Readers register the chip, while a sticker's link may say
+                # that the tag runs actions.
+                from .action_tag_readers import find_scanned
+
+                if action_tag := find_scanned(self, presentation):
+                    raise TagEnrollmentError(
+                        "credential_used_by_action_tag", action_tag_id=action_tag["id"]
+                    )
             await self._async_commit_tag_enrollment(
                 enrollment_id=str(runtime.get("enrollment_id") or runtime.get("enrollment_token") or ""),
                 confirmed_by="matching_scan",
@@ -2754,6 +2774,7 @@ class CredentialManager:
                     "verification_ready": False,
                     "completed_at": utcnow().isoformat(timespec="seconds"),
                     "last_error": exc.code,
+                    "last_error_tag_id": exc.action_tag_id,
                 })
                 self.storage.update_credential_identity_enrollment(failed_runtime)
                 await self.storage.save()
@@ -2829,6 +2850,13 @@ class CredentialManager:
         runtime["expected_alias_kind"] = kind
         value_format = str(runtime.get("expected_alias_format") or "external_uid")
         normalization = str(runtime.get("expected_normalization") or "raw")
+        from .action_tag_links import used_by_action_tag
+
+        action_tag_id = used_by_action_tag(
+            self.storage, kind, value_format, value_hash, normalization
+        )
+        if action_tag_id is not None:
+            raise TagEnrollmentError("credential_used_by_action_tag", action_tag_id=action_tag_id)
         existing_identity, existing_alias = self.storage.find_credential_alias_by_hash(
             kind,
             value_format,
@@ -6218,6 +6246,11 @@ class CredentialManager:
     async def _handle_tag_scanned(self, event) -> None:
         if self._tearing_down:
             return
+        from .tag_memory import is_reported_tag_scan
+
+        if is_reported_tag_scan(self.hass, getattr(event, "context", None)):
+            # A tag scanned in the RUBISE app, which has already been handled.
+            return
         context_user_id = getattr(getattr(event, "context", None), "user_id", None)
         if context_user_id and not self._is_companion_app_scan(event, context_user_id):
             _LOGGER.warning("home_alarm: rejected user-originated tag_scanned event")
@@ -6411,6 +6444,89 @@ class CredentialManager:
                 presentation
             )
 
+    async def async_identify_tag_holder(
+        self, presentation: dict[str, Any]
+    ) -> tuple[dict | None, str | None]:
+        """Return (person, None) for a personal tag, or (None, why not).
+
+        The same rules apply as when the tag arms or disarms, but the scan
+        does nothing here: no alarm action, and no permission for a next one.
+        """
+        if self._tearing_down:
+            return None, "credential_manager_unavailable"
+        async with self._credential_action_lock:
+            reader = presentation["reader"]
+            tag_material = self._tag_material_candidate(presentation)
+            presentation["tag_material_candidate"] = tag_material
+            if not self._allow_credential_scan(
+                reader,
+                presentation["alias_kind"],
+                presentation["alias_format"],
+                presentation["value"],
+                presentation["normalization"],
+                presentation.get("event_id"),
+            ):
+                return None, "scan_too_soon"
+            guided_test = self.hass.data.get(DOMAIN, {}).get("guided_test_manager")
+            if self._scan_test_covers(reader) or (
+                guided_test and guided_test.blocks_live_alarm_actions()
+            ):
+                return None, "credential_test_active"
+            if self.storage.get_credential_runtime().get("active"):
+                return None, "reader_busy"
+            user, identity, alias = self._tag_owner(presentation)
+            reason = None
+            if not self._accept_tag_scan_nonce(presentation):
+                reason = "credential_scan_replayed"
+            elif not tag_material.get("valid", False):
+                reason = str(tag_material.get("reason") or "ndef_malformed")
+            elif not (user and identity and alias):
+                user = identity = alias = None
+                reason = "unknown_credential"
+            else:
+                reason = self._tag_binding_refusal(identity, alias, tag_material)
+            if not reason:
+                verdict = self._credential_scan_verdict(reader, user, identity, "tag_identity")
+                if verdict["denied"]:
+                    reason = verdict["denied"][0]
+                elif verdict["behavior"] == "identify_only":
+                    reason = "reader_identify_only"
+                elif verdict["effective_policy"].get("authentication_policy") == "tag_then_pin":
+                    # The tag alone is not enough. A PIN alone is, so ask for it.
+                    return None, "pin_required"
+            if not reason:
+                self.storage.mark_credential_identity_used(
+                    identity, alias, str(reader.get("reader_id") or "")
+                )
+                await self.storage.save(emit_event=False)
+            await self._audit_identity_scan(
+                action="credential_identity_denied" if reason else "credential_identity_seen",
+                result="failure" if reason else "success",
+                reason=reason,
+                reader=reader,
+                source_type=presentation["source_type"],
+                alias_kind=presentation["alias_kind"],
+                alias_format=presentation["alias_format"],
+                masked_value=self.storage.mask_credential_value(
+                    presentation["value"], presentation["normalization"]
+                ),
+                source_device_id=presentation.get("source_device_id"),
+                user=user,
+                identity=identity,
+                alias=alias,
+            )
+            return (None, reason) if reason else (user, None)
+
+    async def _use_action_tag(self, presentation: dict[str, Any]) -> bool:
+        """Run a tag that says what to do. False: this isn't one for this reader."""
+        from .action_tag_links import records
+
+        if not records(self.storage):
+            return False
+        from . import action_tag_readers
+
+        return await action_tag_readers.handle_scan(self, presentation)
+
     def _tag_binding_refusal(
         self, identity: dict, alias: dict | None, tag_material: dict[str, Any]
     ) -> str | None:
@@ -6603,20 +6719,35 @@ class CredentialManager:
             )
 
         user, identity, alias = self._tag_owner(presentation)
+        tested_tag = None
+        guided_test = self.hass.data.get(DOMAIN, {}).get("guided_test_manager")
+        if not identity and (
+            self._scan_test_covers(reader)
+            or (guided_test and guided_test.active_session)
+        ):
+            from .action_tag_links import records
+
+            if records(self.storage):
+                from .action_tag_readers import for_test
+
+                tested_tag = for_test(self, presentation)
         # Guided reader tests observe both recognized and unknown physical
         # presentations, then stop before enrollment or authorization can
         # mutate credentials or operate the alarm.
-        guided_test = self.hass.data.get(DOMAIN, {}).get("guided_test_manager")
         if guided_test and await guided_test.observe_credential(
             presentation,
             user=user,
             reader=reader,
             identity=identity,
+            action_tag=tested_tag,
         ):
             return True
         if self._scan_test_covers(reader):
             reason = None
-            if not tag_material.get("valid", False):
+            if tested_tag:
+                # Like a real scan, it needs no valid content of its own.
+                reason = tested_tag["reason"]
+            elif not tag_material.get("valid", False):
                 reason = str(tag_material.get("reason") or "ndef_malformed")
             elif identity:
                 reason = self._tag_binding_refusal(identity, alias, tag_material)
@@ -6624,9 +6755,12 @@ class CredentialManager:
                 user, identity, _alias, reason = self._scan_test_tag_owner(presentation)
             if await self._observe_scan_test(
                 presentation, user=user, identity=identity, reason=reason,
+                action_tag=tested_tag,
             ):
                 return True
         if await self.async_handle_enrollment_scan(presentation):
+            return True
+        if not identity and await self._use_action_tag(presentation):
             return True
         if not tag_material.get("valid", False):
             return await self._deny_tag_material(
@@ -6765,6 +6899,7 @@ class CredentialManager:
         credential_type: str = "tag_identity",
         reason: str | None = None,
         send_feedback: bool = True,
+        action_tag: dict[str, Any] | None = None,
     ) -> bool:
         """Show a scan in the running test. True means it must not go further."""
         reader = presentation.get("reader")
@@ -6789,16 +6924,19 @@ class CredentialManager:
                 if action:
                     refusal = self._credential_action_refusal(user, identity, action)
                     reason = refusal[0] if refusal else None
-        elif not reason:
+        elif not reason and not action_tag:
             reason = "unknown_credential"
-        recognized = bool(user and identity)
+        recognized = bool(user and identity) or action_tag is not None
         self._scan_test.record({
             "recognized": recognized,
             "allowed": recognized and not reason,
             "reason": reason,
-            "credential_type": "fingerprint" if credential_type == "fingerprint" else "tag",
+            "credential_type": (
+                "action_tag" if action_tag
+                else "fingerprint" if credential_type == "fingerprint" else "tag"
+            ),
             "user_name": (user or {}).get("name"),
-            "credential_label": (identity or {}).get("label"),
+            "credential_label": (action_tag or {}).get("name") or (identity or {}).get("label"),
             "masked_value": self.storage.mask_credential_value(
                 presentation.get("value"), presentation.get("normalization") or "raw"
             ) if credential_type != "fingerprint" and presentation.get("value") else "",
@@ -7052,6 +7190,11 @@ class CredentialManager:
                 )
             return True
 
+        waiting_tag = None
+        if self._waiting_action_tags:
+            from . import action_tag_readers
+
+            waiting_tag = action_tag_readers.take_waiting(self, presentation)
         verdict = self._credential_scan_verdict(reader, user, identity, credential_type)
         if verdict["denied"]:
             access = verdict["access"]
@@ -7075,6 +7218,9 @@ class CredentialManager:
         effective_policy = verdict["effective_policy"]
         behavior = verdict["behavior"]
 
+        if behavior == "identify_only" and waiting_tag:
+            # "Recognized" would look as if the tag had worked.
+            return await deny("reader_identify_only", "Reader only identifies people")
         if behavior == "identify_only":
             self.storage.mark_credential_identity_used(identity, alias, reader_id)
             await self.storage.save(emit_event=False)
@@ -7093,6 +7239,14 @@ class CredentialManager:
                     request_id=pending_action_id,
                 )
             return True
+
+        if waiting_tag:
+            return await action_tag_readers.answer_waiting(
+                self, waiting_tag, presentation, user=user, identity=identity, alias=alias,
+                credential=credential, credential_type=credential_type, event_data=event_data,
+                action_payload=action_payload, deny=deny,
+                pin_required=effective_policy.get("authentication_policy") == "tag_then_pin",
+            )
 
         pending_action = None
         if behavior == "authorize_next_action":

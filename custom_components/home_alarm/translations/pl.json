@@ -559,6 +559,14 @@
       "title": "Urządzenie {device} przestało się meldować",
       "description": "Urządzenie {device} nie zgłosiło się w Home Assistant dłużej, niż oczekiwano, więc może być wyłączone, offline lub ograniczone przez Androida. Natychmiastowe alerty mogą nadal do niego docierać. Otwórz aplikację RUBISE na tym telefonie i sprawdź Gotowość urządzenia. To powiadomienie zniknie, gdy telefon następnym razem się zgłosi."
     },
+    "native_phone_replaced": {
+      "title": "Urządzenie {device} może mieć starą rejestrację",
+      "description": "RUBISE ma dwie rejestracje urządzenia {device}. Jedna z nich milczy od {last_seen}, czyli jeszcze sprzed dodania nowszej, więc prawdopodobnie została po ponownej instalacji aplikacji. RUBISE nadal wysyła alarmy do obu. Jeśli to ten sam telefon, otwórz w RUBISE Urządzenia > Urządzenia powiadomień > Rejestracje aplikacji i przy starszej wybierz Unieważnij. Jeśli to dwa telefony, otwórz aplikację RUBISE na tym, który milczy."
+    },
+    "native_notifications_push_off": {
+      "title": "Urządzenie {device} nie ma zapasowego wysyłania alertów alarmu",
+      "description": "Urządzenie {device} nie potwierdziło kilku ostatnich alertów alarmu. Zapasowe wysyłanie nie jest włączone na tym telefonie, więc alerty docierają tylko wtedy, gdy aplikacja RUBISE jest połączona z Home Assistant. Otwórz aplikację RUBISE na tym telefonie i wybierz usługę push w Ustawienia > Zaawansowane > Gotowość wysyłania > Usługa push. To powiadomienie zniknie, gdy zapasowe wysyłanie będzie włączone lub gdy telefon następnym razem potwierdzi powiadomienie RUBISE."
+    },
     "native_notifications_unconfirmed": {
       "title": "Urządzenie {device} nie potwierdza alertów alarmu",
       "description": "Urządzenie {device} nie potwierdziło kilku ostatnich alertów alarmu, więc może ich nie otrzymywać. Otwórz aplikację RUBISE na tym telefonie i sprawdź, czy jest zalogowana i połączona. Jeśli telefon został wymieniony lub aplikację zainstalowano ponownie, dokończ jej konfigurację od nowa. To powiadomienie zniknie, gdy telefon następnym razem potwierdzi powiadomienie RUBISE."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm nie jest załadowany."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} wymaga nowego oprogramowania",
+      "description": "Oprogramowanie tego urządzenia jest za stare dla tej wersji RUBISE, więc nic, co ono wysyła, nie dociera. W panelu RUBISE otwórz ESPHome Manager, wygeneruj ponownie plik urządzenia i wgraj go. Do tego czasu klawiatura ani czytnik nie może uzbroić ani rozbroić alarmu, a przekaźnik nie przekazuje sygnałów swoich czujników 433 MHz. To powiadomienie zniknie, gdy urządzenie połączy się ponownie z nowym oprogramowaniem."
     }
   },
   "selector": {

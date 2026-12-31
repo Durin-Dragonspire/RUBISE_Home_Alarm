@@ -575,7 +575,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} está indisponível",
-            "description": "O RUBISE não consegue confirmar no momento o transporte ESPHome deste dispositivo. O firmware atual usa a sonda periódica de saúde; o estado da entidade é apenas uma alternativa de compatibilidade para firmwares mais antigos.",
+            "description": "O RUBISE não consegue confirmar que este dispositivo funciona. Um dispositivo funcionando chama o RUBISE pelo menos uma vez por minuto, e nenhuma chamada chegou recentemente. O Home Assistant ainda pode mostrá-lo como disponível.",
             "impact": "Este painel ou módulo pode não receber nem enviar atualizações do alarme."
           },
           "sensorAlerts": {
@@ -641,6 +641,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Regras de alerta sem ninguém para avisar: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} precisa de um firmware novo",
+            "description": "O firmware deste dispositivo é antigo demais para esta versão do RUBISE, por isso nada do que ele envia chega. Abra o Gerenciador ESPHome no painel do RUBISE, gere novamente o arquivo do dispositivo e grave-o.",
+            "impact": "Até lá, um teclado ou leitor não consegue armar nem desarmar, e um relé não repassa os sensores de 433 MHz."
+          },
+          "esphomeRfSensors": {
+            "title": "Os sensores de 433 MHz podem mostrar um estado antigo",
+            "description": "Nenhum relé está confirmado como funcionando, então o RUBISE não está recebendo nada dos seus sensores de 433 MHz ({{count}}). Cada um continua mostrando o último estado.",
+            "impact": "Uma porta aberta pode aparecer como fechada, e esses sensores não conseguem disparar o alarme."
           }
         },
         "details": "Detalhes ({{count}})",
@@ -910,7 +920,8 @@ export default {
           "invalid_slot": "O módulo rejeitou a posição de impressão digital selecionada. Atualize o inventário das posições salvas e tente novamente.",
           "scans_do_not_match": "As duas leituras de impressão digital não correspondem. Nada foi cadastrado; tente de novo com o mesmo dedo e reposicione-o entre as leituras.",
           "wrong_reader_named": "Essa leitura veio de {{reader}}. Leia no leitor selecionado ou cancele e escolha {{reader}}.",
-          "wrong_reader_disabled": "Essa leitura veio de {{reader}}, que está desativado. Cancele, ative {{reader}} em Vínculos de leitores e escolha-o ao cadastrar de novo."
+          "wrong_reader_disabled": "Essa leitura veio de {{reader}}, que está desativado. Cancele, ative {{reader}} em Vínculos de leitores e escolha-o ao cadastrar de novo.",
+          "credential_used_by_action_tag": "Esta tag já executa ações, então não pode ser uma tag pessoal."
         },
         "tagVerified": "Tag verificada - 2 de 2 leituras correspondentes capturadas.",
         "waitingForConfirmation": "Aguardando a confirmação do administrador.",
@@ -961,7 +972,7 @@ export default {
         "panelScanAction": "Ler no painel de alarme",
         "panelScannerChoose": "Ou leia com um tablet de painel de alarme:",
         "panelScanHold": "{{panel}} agora pede uma leitura para {{user}}. Aproxime o código QR, o código de barras ou a tag NFC da câmera ou do leitor NFC.",
-        "panelScanHelp": "Registre um código QR, código de barras ou tag NFC com a câmera ou o leitor NFC de um tablet que executa o app do RUBISE como Painel de alarme. Uma leitura basta. Os administradores também podem fazer isso no próprio app do RUBISE: “Registrar códigos e tags”, no painel em “Leitores de credenciais”, ou no celular em “Ferramentas”.",
+        "panelScanHelp": "Registre um código QR, código de barras ou tag NFC com a câmera ou o leitor NFC de um tablet que executa o app do RUBISE como Painel de alarme. Uma leitura basta. Os administradores também podem fazer isso no app do RUBISE, em Ferramentas → Tags.",
         "panelScanNoPanels": "Nenhum Painel de alarme está conectado ainda. Dê a um tablet a função de Painel de alarme no app do RUBISE para ler aqui com ele."
       },
       "temporaryAccess": {
@@ -1073,7 +1084,8 @@ export default {
           "disabled": "Desativadas",
           "fingerprint": "Impressões digitais",
           "tag": "Tags",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Tags de ação"
         },
         "filterBySource": "Filtrar por origem",
         "filters": {
@@ -1085,12 +1097,14 @@ export default {
           "needs_attention": "Requerem atenção",
           "tag": "Tags",
           "all": "Todas as credenciais",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Executa ações"
         },
         "types": {
           "fingerprint": "Impressão digital",
           "tag": "Tag",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Executa ações"
         },
         "status": {
           "active": "Ativa",
@@ -3506,7 +3520,8 @@ export default {
         "actionSchedules": "Agendamentos de ações",
         "vacationSchedules": "Agendamentos de férias",
         "alarmScheduler": "Agendador do alarme",
-        "smartArmTriggers": "Gatilhos de armação inteligente"
+        "smartArmTriggers": "Gatilhos de armação inteligente",
+        "tags": "Tags"
       },
       "help": {
         "alarmReactions": "Execute ações quando o alarme entrar em um estado selecionado, como disparado, armado (ausente) ou desarmado, ou quando uma regra de Alerta de sensor vinculada for acionada.",
@@ -4694,7 +4709,65 @@ export default {
         "invalid_date_range": "Escolha uma data de início igual ou anterior à data de término.",
         "scheduler_unavailable": "O agendador ainda não está em execução. Tente novamente em instantes.",
         "nobody_home_requires_arm": "\"Somente quando não há ninguém em casa\" serve apenas para armar.",
-        "smart_arm_rule_revision_conflict": "Esta regra foi alterada em outro lugar, por exemplo no app RUBISE. Recarregue e tente novamente."
+        "smart_arm_rule_revision_conflict": "Esta regra foi alterada em outro lugar, por exemplo no app RUBISE. Recarregue e tente novamente.",
+        "tag_is_personal": "Esta é a tag pessoal de alguém, então ela não pode executar ações.",
+        "tag_already_used": "Outra tag desta lista já a usa.",
+        "tag_not_in_home_assistant": "O Home Assistant não tem mais esta tag.",
+        "alarm_step_not_allowed": "Escolha o que o alarme faz em Alarme, não como ação."
+      },
+      "tags": {
+        "help": "Leia uma tag com um celular ou painel de alarme para usá-la. Uma tag nunca prova quem a leu, por isso o desarme é verificado como no botão Desarmar.",
+        "empty": "Nenhuma tag ainda. Adicione uma para a porta da frente, a mesa de cabeceira ou a garagem.",
+        "add": "Nova tag",
+        "neverUsed": "Nunca usada",
+        "lastUsed": "Último uso: {{details}}",
+        "alarmNone": "Deixar como está",
+        "alarmSwitch": "Armar se estiver desarmado, desarmar se estiver armado",
+        "alarmMode": "Armar neste modo",
+        "actionsAfterAlarm": "Ações opcionais executadas depois que o alarme aceita a solicitação.",
+        "homeAssistant": "Iniciar também automações do Home Assistant",
+        "homeAssistantHelp": "O Home Assistant recebe uma tag com este nome para suas automações.",
+        "who": "Quem pode usar",
+        "onPanel": "Em um painel de alarme",
+        "ask": "Perguntar quem é",
+        "anyone": "Qualquer pessoa",
+        "onPanelHelp": "Armar e desarmar sempre pedem um PIN ou uma tag pessoal.",
+        "anyoneWarning": "Qualquer pessoa em frente ao painel pode executar estas ações, e uma delas abre algo ou executa um script.",
+        "people": "Somente estas pessoas",
+        "devices": "Somente nestes dispositivos",
+        "noneIsAll": "Não escolha nada para permitir tudo.",
+        "when": "Quando funciona",
+        "onlyBetween": "Somente entre estes horários",
+        "ends": "Parar depois de uma data",
+        "lastDay": "Último dia",
+        "pause": "Pausa entre leituras (segundos)",
+        "link": "A tag",
+        "linkRubise": "Adesivo ou etiqueta RUBISE",
+        "linkScanned": "Um adesivo ou código que você já tinha",
+        "linkHomeAssistant": "Tag do Home Assistant “{{name}}”",
+        "replace": "Substituir uma tag perdida",
+        "replaceBody": "O adesivo ou a etiqueta antiga para de funcionar quando você salvar. Depois disso, grave ou imprima outra.",
+        "label": "Adesivo e etiqueta",
+        "nothing": "Adicione uma ação ou escolha o que o alarme faz.",
+        "start": {
+          "title": "Começar com",
+          "good_night": "Boa noite",
+          "leaving": "Saindo de casa",
+          "home": "Cheguei em casa",
+          "lights": "Luzes",
+          "garage": "Garagem"
+        },
+        "nextScan": "Na próxima leitura",
+        "nextScanHelp": "Adicione ações aqui para a tag alternar: uma leitura executa as ações acima e a próxima executa estas.",
+        "whenDisarming": "Ao desarmar",
+        "whenDisarmingHelp": "Deixe vazio para executar as mesmas ações de quando ela arma.",
+        "notify": "Avisar os administradores quando for usada",
+        "notifyHelp": "Eles recebem um alerta no celular com o nome da tag, quem usou e onde.",
+        "readers": "Também nestes leitores",
+        "readersHelp": "Se a tag arma, desarma, abre algo ou pergunta quem é, a pessoa lê a própria tag ou o dedo no leitor logo em seguida.",
+        "labelHelp": "Imprima este código e coloque onde você vai usar. Se preferir gravar um adesivo NFC, abra a tag no app em Ferramentas > Tags.",
+        "personalNote": "As tags que identificam uma pessoa ficam no Gerenciador de credenciais.",
+        "openCredentialManager": "Abrir o Gerenciador de credenciais"
       }
     },
     "system": {
@@ -6343,12 +6416,12 @@ export default {
             "ingressCounts": "Entradas recebidas / aceitas / rejeitadas"
           },
           "actions": {
-            "regenerateV3": "Gerar novamente e gravar a v3",
+            "regenerateV3": "Gerar firmware novo",
             "openBuilder": "Abrir o construtor de firmware do relé"
           },
           "health": {
             "applicationError": "O ciclo completo da API nativa funciona, mas a rota RF integrada está indisponível.",
-            "firmwareUpdateRequired": "O firmware do relé é incompatível ou o artefato salvo dele está desatualizado. Gere novamente e grave a v3."
+            "firmwareUpdateRequired": "O firmware deste dispositivo é antigo demais para esta versão do RUBISE, por isso nada do que ele envia chega."
           }
         }
       },
@@ -6891,8 +6964,8 @@ export default {
         "redLed": "LED vermelho",
         "relayConnectionCaption": "A prévia mostra apenas a conexão física do receptor: DATA -> {{pin}}, mais 3V3 e GND.",
         "relayManagerCompat": "As rajadas de relé geradas são enviadas por {{burst}}, o nó se anuncia com {{ping}} e o relé expõe {{outgoing}} para a sincronização conduzida pelo gerenciador. Perfil de papel do relé atual: entrada {{incoming}}.",
-        "relayV3SendsRawRf": "O relé v3 envia rajadas RF brutas pela rota gerenciada do RF Bridge integrado.",
-        "relayV3WorkflowOpenedRegenerate": "Fluxo do relé v3 aberto. Gere de novo o artefato salvo, revise-o e grave o relé explicitamente.",
+        "relayV3SendsRawRf": "O relé envia rajadas RF brutas pela rota gerenciada do RF Bridge integrado.",
+        "relayV3WorkflowOpenedRegenerate": "O arquivo do dispositivo está aberto. Gere-o novamente, confira e grave o dispositivo.",
         "relayWiringGuide": "Guia de fiação do relé",
         "relayWiringPreview": "Prévia da fiação do relé",
         "requireConfirmationPinFreeActions": "Exigir confirmação para ações sem PIN",
@@ -8028,7 +8101,8 @@ export default {
         "alarmActionSilenceRejected": "Silenciamento da sirene rejeitado",
         "armedWithOpenSensors": "Armado com sensores abertos",
         "userAbsenceStarted": "Ausência iniciada",
-        "userAbsenceEnded": "Ausência encerrada"
+        "userAbsenceEnded": "Ausência encerrada",
+        "tagUsed": "Tag usada"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Enviada quando o alarme entra no estado disparado.",
@@ -8102,7 +8176,8 @@ export default {
         "alarm_action_silence_rejected": "Enviada ao dispositivo que agiu quando o silenciamento da sirene pela notificação falha.",
         "armed_with_open_sensors": "Enviada quando o alarme é armado enquanto uma porta, janela ou contato ainda está aberto.",
         "user_absence_started": "Enviada aos celulares da própria pessoa ausente quando a ausência dela começa ou o horário de término muda. A variável do texto de prazo diz \"até\" mais o horário de término, ou \"até alguém encerrar a sua ausência\".",
-        "user_absence_ended": "Enviada aos celulares da própria pessoa quando a ausência dela termina ou expira."
+        "user_absence_ended": "Enviada aos celulares da própria pessoa quando a ausência dela termina ou expira.",
+        "tag_used": "Enviado aos administradores quando alguém usa uma tag configurada para avisá-los."
       },
       "actionable": {
         "title": "Acionáveis",
@@ -11890,7 +11965,8 @@ export default {
           "smartArm": "Abrir Gatilhos de armação inteligente",
           "vacationSchedules": "Abrir Agendamentos de férias",
           "notificationHistory": "Abrir Histórico de notificações",
-          "phoneDeparture": "Abrir configuração de Saída do celular"
+          "phoneDeparture": "Abrir configuração de Saída do celular",
+          "tags": "Abrir Tags"
         },
         "title": "Ajuda de Receitas",
         "snapshot": {
@@ -12051,6 +12127,15 @@ export default {
             "bullet1": "Nome, estado ativado, ação, horário, dias da semana, política de PIN, intervalo entre execuções e ações opcionais de sucesso definem cada entrada.",
             "body": "O Agendador do alarme envia, pelo pipeline normal do alarme, uma solicitação de Armar (em casa), Armar (ausente), Armar (noite), Armar (férias), Armar (bypass personalizado) ou um Desarmar explicitamente permitido.",
             "title": "5. Agendador do alarme"
+          },
+          "tags": {
+            "title": "19. Tags",
+            "body": "Uma tag é um adesivo ou código impresso que arma, desarma ou executa ações quando alguém o lê com um celular ou painel de alarme.",
+            "bullet1": "Uma tag nunca prova quem a leu. Para armar e desarmar ainda é preciso um PIN, uma tag pessoal ou o celular da própria pessoa.",
+            "bullet2": "Escolha para cada tag se, em um painel de alarme, qualquer pessoa pode executar as ações dela ou se o painel pergunta antes quem é.",
+            "bullet3": "Se o alarme recusar a solicitação, as outras ações da tag também não são executadas.",
+            "bullet4": "Se perder uma tag, substitua-a aqui. O adesivo ou a etiqueta antiga para de funcionar quando você salvar.",
+            "warning": "Quem vê um código impresso pode copiá-lo. Para fechaduras, portas de garagem e portões, deixe o painel perguntar quem é."
           }
         },
         "snapshotTabs": {
@@ -12058,7 +12143,8 @@ export default {
           "action_schedules": "Agendamentos de ações",
           "vacation_schedules": "Agendamentos de férias",
           "alarm_scheduler": "Agendador do alarme",
-          "smart_arm": "Gatilhos de armação inteligente"
+          "smart_arm": "Gatilhos de armação inteligente",
+          "tags": "Tags"
         },
         "openAria": "Abrir ajuda de Receitas",
         "intro": "Entenda os agendamentos e as ações do RUBISE voltados ao alarme, escolha a ferramenta certa e teste as alterações sem surpresas.",
@@ -12939,7 +13025,8 @@ export default {
       "configuration_updated": "Configuração atualizada",
       "configuration_auto_configured": "Sensor configurado automaticamente",
       "configuration_created": "Item de configuração criado",
-      "configuration_deleted": "Item de configuração excluído"
+      "configuration_deleted": "Item de configuração excluído",
+      "tag_run": "Tag usada"
     },
     "timeline": {
       "filters": {
@@ -14147,7 +14234,8 @@ export default {
       "enableReader": "Ativar leitor",
       "disableReader": "Desativar leitor",
       "restoreReader": "Restaurar leitor",
-      "configureDefault": "Configurar padrão"
+      "configureDefault": "Configurar padrão",
+      "addTag": "Adicionar tag ou impressão digital"
     },
     "labels": {
       "active": "Ativa",
@@ -14256,7 +14344,9 @@ export default {
         "reader": "Este leitor está desativado ou não é confiável o suficiente.",
         "action": "Esta ação não é permitida ou não está configurada.",
         "tagContent": "O conteúdo da tag mudou ou não pode ser verificado.",
-        "fingerprintModule": "O módulo de impressão digital não conseguiu verificar esta leitura."
+        "fingerprintModule": "O módulo de impressão digital não conseguiu verificar esta leitura.",
+        "tagReader": "Esta tag não está configurada para este leitor.",
+        "tagLimits": "A tag não pode ser usada agora. Verifique os dias, os horários e o último dia em Receitas."
       }
     },
     "help": {
@@ -14322,7 +14412,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Mapeamento de impressão digital removido",
         "fingerprint_delete_requested": "Exclusão de impressão digital solicitada",
         "credential_scan_test_started": "Teste de leitura iniciado",
-        "credential_scan_test_ended": "Teste de leitura encerrado"
+        "credential_scan_test_ended": "Teste de leitura encerrado",
+        "tag_run": "Tag usada"
       },
       "results": {
         "success": "Sucesso",
@@ -14646,6 +14737,24 @@ export default {
       "identity_only": "Somente identificar",
       "authentication": "Autenticação",
       "direct_action": "Ação direta"
+    },
+    "actionTags": {
+      "title": "Tags que executam ações",
+      "count_one": "{{count}} tag",
+      "count": "{{count}} tags",
+      "edit": "Editar em Receitas",
+      "purpose": "Para que serve?",
+      "person": "Identificar uma pessoa",
+      "personHelp": "Uma tag, um cartão ou um dedo que arma e desarma como essa pessoa.",
+      "actions": "Executar ações",
+      "actionsHelp": "Um adesivo ou código que apaga as luzes, arma o modo Noite e muito mais. Você configura em Receitas.",
+      "homeAssistantTitle": "Tags do Home Assistant",
+      "homeAssistantHelp": "O RUBISE não tem configurações para estas. O Home Assistant talvez já as use em uma automação.",
+      "giveActions": "Dar ações a ela",
+      "makePersonal": "Torná-la pessoal",
+      "open": "Mostrar esta tag",
+      "loadFailed": "Não foi possível carregar as tags do Home Assistant.",
+      "labelFailed": "Não foi possível abrir a etiqueta para imprimir."
     }
   },
   "mqttReliability": {

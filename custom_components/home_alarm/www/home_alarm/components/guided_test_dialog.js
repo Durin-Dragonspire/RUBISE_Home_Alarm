@@ -434,7 +434,7 @@ class RubiseGuidedTestDialog extends LitElement {
   _statusLabel(status) { return this._tr(`sensors.guidedTest.status.${status}`, String(status || "unknown").replaceAll("_", " ")); }
   _credentialType(type) {
     // Tag scans report the kind of ID they carried, such as "hardware_uid".
-    const known = { fingerprint: "Fingerprint", rfid: "RFID", tag: "Tag" };
+    const known = { fingerprint: "Fingerprint", rfid: "RFID", tag: "Tag", action_tag: "Runs actions" };
     const key = known[type] ? type : "tag";
     return this._tr(`users.credentialsManager.types.${key}`, known[key]);
   }
@@ -515,7 +515,7 @@ class RubiseGuidedTestDialog extends LitElement {
         <div class="evidence-row"><span class="muted">${this._tr("sensors.guidedTest.delays.trigger", "Trigger delay")}</span><span>${timing.trigger_delay}s</span></div>
       </div><button class="primary" ?disabled=${this._busy} @click=${() => this._command("rehearse_delays")}>${this._tr("sensors.guidedTest.actions.rehearseDelays", "Run shadow delay rehearsal")}</button>` : html`<div class="alert">${this._tr("sensors.guidedTest.delays.noMode", "Select a mode reference when creating the session to rehearse its timing configuration.")}</div>`}`;
     } else if (phase === "credentials") {
-      body = html`<div class="sensor-list">${observations.length ? observations.map(o => html`<div class="sensor-row"><div><strong>${o.user_name || this._tr("common.unknown", "Unknown")}</strong><span class="muted">${o.reader_name || this._tr("sensors.guidedTest.unknownReader", "Unknown reader")} · ${this._credentialType(o.credential_type)}</span></div><span class=${`badge ${o.status}`}>${this._statusLabel(o.status)}</span></div>`) : html`<div class="alert">${this._tr("sensors.guidedTest.credentials.waiting", "Present a real credential at a configured reader. Recognition is recorded, but no alarm action will run.")}</div>`}</div>`;
+      body = html`<div class="sensor-list">${observations.length ? observations.map(o => html`<div class="sensor-row"><div><strong>${o.user_name || o.tag_name || this._tr("common.unknown", "Unknown")}</strong><span class="muted">${o.reader_name || this._tr("sensors.guidedTest.unknownReader", "Unknown reader")} · ${this._credentialType(o.credential_type)}</span></div><span class=${`badge ${o.status}`}>${this._statusLabel(o.status)}</span></div>`) : html`<div class="alert">${this._tr("sensors.guidedTest.credentials.waiting", "Present a real credential at a configured reader. Recognition is recorded, but no alarm action will run.")}</div>`}</div>`;
     } else if (phase === "notifications") {
       body = selectedNotifications.length ? html`<div class="sensor-list">${selectedNotifications.map(device => html`<div class="sensor-row"><div><strong>${device.name}</strong><span class="muted">${device.enabled ? this._tr("common.enabled", "Enabled") : this._tr("common.disabled", "Disabled")}</span></div><button ?disabled=${this._busy || !device.enabled} @click=${() => this._command("test_notification", {device_id: device.id})}>${this._tr("sensors.guidedTest.actions.sendNotification", "Send test notification")}</button></div>`)}</div>` : html`<div class="alert">${this._tr("sensors.guidedTest.notifications.none", "No notification target was selected for this session.")}</div>`;
     } else if (phase === "actions") {

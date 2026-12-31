@@ -5,6 +5,7 @@ from .sos_event_privacy import (
     public_node_intent_payload,
     public_node_sos_payload,
     with_private_facts,
+    is_duress_sensor,
     withhold_duress_from_node,
 )
 
@@ -67,12 +68,13 @@ from .rf_bridge.const import (
 _LOGGER = logging.getLogger(__name__)
 
 ALARM_ENTITY_ID = "alarm_control_panel.home_alarm"
+# Actions the device itself offers. ESPHome registers them; RUBISE only calls them.
 ESPHOME_DOMAIN = "esphome"
+# Actions RUBISE offers to devices. They must stay under RUBISE's own domain: see
+# docs/developer/home-assistant-boundaries.md.
+INCOMING_ACTION_DOMAIN = DOMAIN
 ESPHOME_DELIVERY_RETRY_BASE_SECONDS = 15.0
 ESPHOME_DELIVERY_RETRY_MAX_SECONDS = 300.0
-# Delivery retries remain frequent so a node recovers promptly, but an already
-# surfaced outage must not emit the same warning on every retry window.
-ESPHOME_DELIVERY_WARNING_REPEAT_SECONDS = 3600.0
 ESPHOME_DELIVERY_CALL_TIMEOUT_SECONDS = 10.0
 # A current node may have attempted its minute probe immediately before Home
 # Assistant re-registers this integration's actions.  Give it one complete
@@ -87,6 +89,7 @@ ESPHOME_TRANSPORT_INITIAL_OBSERVATION_GRACE_SECONDS = 70.0
 ESPHOME_FINGERPRINT_DELIVERY_CALL_TIMEOUT_SECONDS = 30.0
 _FINGERPRINT_UART_DELIVERY_KEYS = frozenset({"fingerprint_module_control"})
 ESPHOME_COMMAND_LEDGER_LIMIT = 2048
+_RF_SENSOR_SOURCES = frozenset({"rf_event", "integrated_rf_bridge", "external_rf_bridge"})
 ESPHOME_COMMAND_MAX_FUTURE_SECONDS = 60
 ESPHOME_COMMAND_RETENTION_SECONDS = 300
 # A keypad keeps one request ID while the person corrects a PIN. These outcomes
@@ -130,6 +133,45 @@ def _service_failure_reason(exc: BaseException) -> str:
     ):
         return "service_schema_mismatch"
     return "service_call_failed"
+
+
+def _log_delivery_failure(rows: dict[str, dict], node: str, service: str, reason: str) -> None:
+    """Warn once when a device drops out, not once per action or per hour.
+
+    The panel shows the device as unreachable for as long as it lasts, so
+    repeating it here would only bury other messages.
+    """
+    health = rows[service]
+    health["node"] = node
+    offline = reason in {"device_unavailable", "timeout"}
+    if health.get("logged") or any(
+        row.get("logged") == "offline" for row in rows.values() if row.get("node") == node
+    ):
+        health["suppressed_errors"] = int(health.get("suppressed_errors", 0)) + 1
+        _LOGGER.debug("ESPHome action %s still fails: %s", service, reason)
+        return
+    health["logged"] = "offline" if offline else "action"
+    health["suppressed_errors"] = 0
+    if offline:
+        _LOGGER.warning(
+            "The ESPHome device %s can't be reached (%s). RUBISE keeps trying and logs when it is back",
+            node, reason,
+        )
+    else:
+        _LOGGER.warning("The ESPHome action %s fails: %s. RUBISE keeps trying", service, reason)
+
+
+def _log_delivery_success(rows: dict[str, dict], node: str, service: str) -> None:
+    """The device answers again, whichever of its actions had been logged."""
+    was_offline = False
+    for name, row in rows.items():
+        if row.get("node") == node and row.get("logged") == "offline":
+            row["logged"] = None
+            was_offline = True
+        elif name == service:
+            row["logged"] = None
+    if was_offline:
+        _LOGGER.info("The ESPHome device %s is back", node)
 
 
 def _consume_late_esphome_service_result(task: asyncio.Task) -> None:
@@ -1042,7 +1084,7 @@ def _esphome_help_incoming_example(key: str, fields: list[dict[str, Any]]) -> st
         example_fields = [field for field in fields if field["name"] in {"intent", "requested_action", "pending_action_id", "source"}]
     elif key == "credential_scan":
         example_fields = [field for field in fields if field["name"] in {"credential_type", "credential_value", "reader_channel", "sequence_id"}]
-    lines = ["- homeassistant.action:", f"    action: esphome.<NODE>_{key}"]
+    lines = ["- homeassistant.action:", f"    action: {INCOMING_ACTION_DOMAIN}.<NODE>_{key}"]
     if example_fields:
         lines.append("    data:")
         for field in example_fields:
@@ -1099,7 +1141,10 @@ def esphome_help_payload(storage=None) -> dict[str, Any]:
                 "key": key,
                 "direction": direction,
                 "roles": roles,
-                "service_pattern": f"esphome.<NODE>_{key}",
+                "service_pattern": (
+                    f"{INCOMING_ACTION_DOMAIN if direction == 'incoming' else ESPHOME_DOMAIN}"
+                    f".<NODE>_{key}"
+                ),
                 "fields": fields,
                 "result_contract": _SERVICE_RESULT_CONTRACTS.get(key, "event_or_state_update"),
                 "example": (
@@ -1124,8 +1169,9 @@ def esphome_help_payload(storage=None) -> dict[str, Any]:
 
     return {
         "schema_version": ESPHOME_HELP_SCHEMA_VERSION,
-        "service_domain": ESPHOME_DOMAIN,
-        "service_pattern": "esphome.<NODE>_<SERVICE_KEY>",
+        # What a device calls on RUBISE, and what RUBISE calls on a device.
+        "incoming_service_pattern": f"{INCOMING_ACTION_DOMAIN}.<NODE>_<SERVICE_KEY>",
+        "outgoing_service_pattern": f"{ESPHOME_DOMAIN}.<NODE>_<SERVICE_KEY>",
         "transport": "Home Assistant ESPHome native API",
         "roles": [
             {
@@ -1178,7 +1224,9 @@ async def async_discover_esphome_devices(hass: HomeAssistant, storage) -> dict:
         if isinstance(row, dict) and row.get("esphome_node_name")
     }
     managed_nodes = {d.get("esphome_node_name") for d in managed.values() if d.get("esphome_node_name")}
-    esphome_services = set((hass.services.async_services().get(ESPHOME_DOMAIN) or {}).keys())
+    registered_actions = hass.services.async_services()
+    device_actions = set(registered_actions.get(ESPHOME_DOMAIN) or {})
+    rubise_actions = set(registered_actions.get(INCOMING_ACTION_DOMAIN) or {})
 
     # Addresses are diagnostic evidence only. Stable HA device/config-entry
     # identity remains authoritative for management and suppression.
@@ -1204,17 +1252,19 @@ async def async_discover_esphome_devices(hass: HomeAssistant, storage) -> dict:
 
     def service_keys_for_node(node: str) -> list[str]:
         prefix = f"{node}_"
-        known = {
-            key
-            for profile in _ROLE_SERVICE_PROFILES.values()
-            for direction in ("incoming", "outgoing")
-            for key in profile.get(direction, [])
-        }
-        return sorted(
-            service[len(prefix):]
-            for service in esphome_services
-            if service.startswith(prefix) and service[len(prefix):] in known
-        )
+        found: set[str] = set()
+        for direction, actions in (("incoming", rubise_actions), ("outgoing", device_actions)):
+            known = {
+                key
+                for profile in _ROLE_SERVICE_PROFILES.values()
+                for key in profile.get(direction, [])
+            }
+            found.update(
+                action[len(prefix):]
+                for action in actions
+                if action.startswith(prefix) and action[len(prefix):] in known
+            )
+        return sorted(found)
 
     rows: list[dict] = []
     seen_devices: set[str] = set()
@@ -1376,10 +1426,57 @@ async def async_discover_esphome_devices(hass: HomeAssistant, storage) -> dict:
     return {"devices": rows, "managed_count": len(managed)}
 
 
-# Relay firmware project names. Devices flashed before the RUBISE rebrand
-# report the SPIKE name and stay compatible, so a reflash is optional.
 RELAY_PROJECT_NAME = "rubise.home_alarm_relay"
-RELAY_PROJECT_NAMES = frozenset({RELAY_PROJECT_NAME, "spike.home_alarm_relay"})
+# Project names the YAML Builder writes, per role. Before the rebrand they
+# started with "spike.".
+FIRMWARE_PROJECT_NAMES = {
+    "relay": RELAY_PROJECT_NAME,
+    "state_checker": "rubise.home_alarm_state_checker",
+    "alarm_panel": "rubise.home_alarm_alarm_panel",
+    "credential_reader": "rubise.home_alarm_credential_reader",
+}
+# The oldest YAML version whose devices call RUBISE under its own domain. Raise it
+# only when older firmware stops working, not with every new YAML version.
+FIRMWARE_MINIMUM_VERSIONS = {
+    "relay": (4, 0),
+    "state_checker": (5, 0),
+    "alarm_panel": (5, 0),
+    "credential_reader": (5, 0),
+}
+_FIRMWARE_VERSION_RE = re.compile(r"v?(\d{1,4})(?:\.(\d{1,4}))?\Z")
+_REGISTRY_FIRMWARE_RE = re.compile(r"(?P<project>.*?) \(ESPHome (?P<esphome>[^)]*)\)\Z")
+FIRMWARE_ISSUE_PREFIX = "esphome_firmware_outdated_"
+
+
+def firmware_status(role: str, observed: dict[str, Any]) -> str:
+    """Judge a device's reported firmware against what its role needs.
+
+    ``unknown`` covers handwritten YAML and unreadable values. It is never proof
+    that a device works.
+    """
+    project = str(observed.get("project_name") or "").strip()
+    known = {
+        name: known_role
+        for known_role, current in FIRMWARE_PROJECT_NAMES.items()
+        for name in (current, current.replace("rubise.", "spike.", 1))
+    }
+    project_role = known.get(project)
+    if project_role is None:
+        return "unknown"
+    match = _FIRMWARE_VERSION_RE.fullmatch(str(observed.get("project_version") or "").strip())
+    if match is None:
+        return "unknown"
+    version = (int(match.group(1)), int(match.group(2) or 0))
+    if version < FIRMWARE_MINIMUM_VERSIONS[project_role]:
+        return "outdated"
+    return "compatible" if project_role == role else "incompatible"
+
+
+def _action_direction(domain: Any) -> str | None:
+    """Which side of the device contract an action of this domain belongs to."""
+    return {INCOMING_ACTION_DOMAIN: "incoming", ESPHOME_DOMAIN: "outgoing"}.get(
+        str(domain or "")
+    )
 
 
 class ESPHomeManager:
@@ -1397,10 +1494,15 @@ class ESPHomeManager:
         self._recovery_state: dict[str, dict[str, Any]] = {}
         self._relay_runtime: dict[str, dict[str, Any]] = {}
         self._transport_runtime: dict[str, dict[str, Any]] = {}
+        # When each device last called RUBISE, by managed ID.
+        self._inbound_activity: dict[str, str] = {}
         self._connection_expiry_handles: dict[str, asyncio.TimerHandle] = {}
         self._connection_fallback_not_before = 0.0
         self._connection_fallback_refresh_handle: asyncio.TimerHandle | None = None
-        self._incoming_service_conflicts: dict[str, dict[str, str]] = {}
+        self._incoming_service_conflicts: dict[str, dict[str, Any]] = {}
+        # Which managed device each registered action belongs to.
+        self._incoming_service_owners: dict[str, str] = {}
+        self._firmware_issue_ids: set[str] = set()
         self._transport_sync_tasks: dict[str, asyncio.Task[Any]] = {}
         # Counts lost state updates per node, so a synchronization that overlaps
         # one is not taken as complete.
@@ -1447,6 +1549,7 @@ class ESPHomeManager:
             ("home_alarm_state_heartbeat", self._on_alarm_state_update),
             ("home_alarm_triggered", self._on_alarm_triggered),
             (EVENT_SENSOR, self._on_sensor_activity),
+            ("home_alarm_sensor_activity", self._on_other_sensor_activity),
             ("home_alarm_sensor_restored", self._on_sensor_activity),
             ("home_alarm_sos_triggered", self._on_sos_triggered),
             ("home_alarm_sos_cleared", self._on_sos_cleared),
@@ -1467,6 +1570,12 @@ class ESPHomeManager:
         self._unsubs.append(
             self.hass.bus.async_listen("service_removed", self._on_service_removed)
         )
+        # Home Assistant updates a device's firmware version when it reconnects.
+        self._unsubs.append(
+            self.hass.bus.async_listen(
+                "device_registry_updated", self._on_device_registry_updated
+            )
+        )
 
         enabled_devices = self._enabled_devices()
         for device in enabled_devices:
@@ -1477,6 +1586,7 @@ class ESPHomeManager:
         )
         self._started = True
         self._start_connection_observation_window()
+        self._update_firmware_issues()
         # Do not wait for the next five-minute alarm heartbeat to discover an
         # offline or newly reconnected panel. One supervisor per enabled alarm
         # panel performs a fresh authoritative synchronization after the short
@@ -1515,6 +1625,7 @@ class ESPHomeManager:
         self._tearing_down = True
         async with self._lifecycle_lock:
             await self._async_teardown_locked()
+            self._set_firmware_issues({})
 
     async def _async_teardown_locked(self) -> None:
         # Invalidate work that already crossed an await before removing its
@@ -1529,6 +1640,7 @@ class ESPHomeManager:
         self._recovery_state.clear()
         self._relay_runtime.clear()
         self._transport_runtime.clear()
+        self._inbound_activity.clear()
         self._state_delivery_losses.clear()
         self._command_code_digests.clear()
         for handle in self._connection_expiry_handles.values():
@@ -1554,9 +1666,10 @@ class ESPHomeManager:
         self._unsubs.clear()
 
         for service in list(self._registered_services):
-            if self.hass.services.has_service(ESPHOME_DOMAIN, service):
-                self.hass.services.async_remove(ESPHOME_DOMAIN, service)
+            if self.hass.services.has_service(INCOMING_ACTION_DOMAIN, service):
+                self.hass.services.async_remove(INCOMING_ACTION_DOMAIN, service)
         self._registered_services.clear()
+        self._incoming_service_owners.clear()
         self._last_command_policy_fingerprint = None
         self._delivery_health.clear()
         status_tasks = list(self._fingerprint_status_tasks.values())
@@ -1598,14 +1711,13 @@ class ESPHomeManager:
         *,
         transport: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Resolve one managed node from transport evidence, with entity fallback.
+        """Resolve one managed node. Only a call from the device proves it works.
 
-        Current v3 firmware calls a status-only Home Assistant action every
-        minute. Receipt of that authenticated call is the manager-side proof
-        that the node and its ESPHome Native API action path are live. The
-        action response completes the round trip on the firmware and drives
-        its own recovery state; System health must not create a second active
-        probe or infer connectivity from stateless diagnostic entities.
+        Generated firmware calls a status-only RUBISE action every minute, and
+        any other trusted call from the device counts as well. Two things are
+        not proof: Home Assistant entities that answer (a reboot button does),
+        and RUBISE reaching the device. Both keep working on a device whose own
+        calls to RUBISE fail, such as one with firmware older than 1.1.0.
         """
         role = str(device.get("role") or "unknown").strip().lower()
         managed_id = str(device.get("managed_id") or "").strip()
@@ -1628,6 +1740,14 @@ class ESPHomeManager:
             role == "relay"
             and self._runtime_observation_is_fresh(runtime.get("last_ingress_at"))
         )
+        inbound_fresh = self._runtime_observation_is_fresh(
+            self._inbound_activity.get(managed_id)
+        )
+        observed_firmware = self._observed_firmware(device)
+        firmware = firmware_status(role, observed_firmware)
+        starting = time.monotonic() < float(
+            getattr(self, "_connection_fallback_not_before", 0.0) or 0.0
+        )
 
         states: list[str] = []
         for entity_id in device.get("entity_ids", []) or []:
@@ -1641,7 +1761,10 @@ class ESPHomeManager:
             for service, conflict in getattr(
                 self, "_incoming_service_conflicts", {}
             ).items()
-            if str(conflict.get("managed_id") or "") == managed_id
+            if managed_id in {
+                str(conflict.get("managed_id") or ""),
+                str(conflict.get("owner_managed_id") or ""),
+            }
         )
         synchronization = str(runtime.get("synchronization") or "").strip().lower()
         if conflicts:
@@ -1656,13 +1779,6 @@ class ESPHomeManager:
         elif ingress_fresh:
             connection_state = "online"
             connection_evidence = "trusted_rf_ingress"
-        elif (
-            recovery_sync_fresh
-            and synchronization != "unavailable"
-            and status not in {"application_error", "disconnected"}
-        ):
-            connection_state = "online"
-            connection_evidence = "recovery_state_sync"
         elif probe_fresh and status == "healthy":
             connection_state = (
                 "degraded"
@@ -1683,9 +1799,23 @@ class ESPHomeManager:
                 if role == "relay"
                 else "transport_application_error"
             )
+        elif inbound_fresh and status != "disconnected":
+            # Handwritten YAML may have no probe. Its own calls still count.
+            connection_state = "online"
+            connection_evidence = "trusted_device_call"
+        elif firmware == "outdated":
+            connection_state = "firmware_outdated"
+            connection_evidence = "firmware_version"
         elif status == "disconnected":
             connection_state = "disconnected"
             connection_evidence = "service_action_removed"
+        elif recovery_sync_fresh and (
+            starting
+            or self._runtime_observation_is_fresh(runtime.get("sync_without_proof_since"))
+        ):
+            # RUBISE reached the device. Give the device time to call back.
+            connection_state = "waiting"
+            connection_evidence = "awaiting_transport_probe"
         elif probe_at:
             connection_state = "transport_unconfirmed"
             connection_evidence = (
@@ -1693,24 +1823,21 @@ class ESPHomeManager:
                 if role == "relay"
                 else "stale_transport_probe"
             )
-        elif any(state not in {"unknown", "unavailable"} for state in states):
-            # Compatibility path for pre-v3 firmware which has no periodic
-            # transport probe yet.
-            connection_state = "online"
-            connection_evidence = "available_entity"
-        elif (
-            role in ESPHOME_DEVICE_ROLES
-            and time.monotonic()
-            < float(getattr(self, "_connection_fallback_not_before", 0.0) or 0.0)
-        ):
+        elif starting and role in ESPHOME_DEVICE_ROLES:
             # The integration has just (re)registered its incoming actions.
-            # A v2/v3 node can be almost a full probe interval away from its
-            # next call, so unavailable entities are not yet outage evidence.
+            # A node can be almost a full probe interval away from its next
+            # call, so silence is not yet outage evidence.
             connection_state = "waiting"
             connection_evidence = "awaiting_transport_probe"
         elif states and all(state == "unavailable" for state in states):
             connection_state = "disconnected"
             connection_evidence = "unavailable_entity"
+        elif recovery_sync_fresh:
+            connection_state = "transport_unconfirmed"
+            connection_evidence = "outgoing_only"
+        elif any(state not in {"unknown", "unavailable"} for state in states):
+            connection_state = "transport_unconfirmed"
+            connection_evidence = "entity_only"
         else:
             # No current transport or entity evidence arrived during the full
             # startup grace period. Remaining in "waiting" forever would hide
@@ -1725,6 +1852,7 @@ class ESPHomeManager:
             "permission_disabled": "unavailable",
             "config_entry_error": "unavailable",
             "transport_unconfirmed": "unavailable",
+            "firmware_outdated": "unavailable",
             "disconnected": "unavailable",
         }.get(connection_state, "unknown")
         readiness_reason = {
@@ -1732,6 +1860,7 @@ class ESPHomeManager:
             "permission_disabled": "ha_action_permission",
             "config_entry_error": "config_entry_state",
             "reconnecting": "state_synchronization_pending",
+            "firmware_outdated": "firmware_outdated",
             "disconnected": "service_removed",
         }.get(connection_state)
         if connection_state == "degraded":
@@ -1757,6 +1886,8 @@ class ESPHomeManager:
             "config_entry_state": str(permission.get("entry_state") or "unknown"),
             "ha_action_permission": permission.get("status") or "unknown",
             "ha_actions_allowed": permission.get("allowed"),
+            "firmware_status": firmware,
+            "observed_firmware": observed_firmware,
         }
 
     def connection_diagnostics(self) -> dict[str, dict[str, Any]]:
@@ -1768,8 +1899,91 @@ class ESPHomeManager:
             if isinstance(device, dict)
         }
 
+    def _record_inbound_activity(self, managed_id: str) -> None:
+        """Remember when a device last called RUBISE. In memory only."""
+        if not managed_id:
+            return
+        was_fresh = self._runtime_observation_is_fresh(
+            self._inbound_activity.get(managed_id)
+        )
+        self._inbound_activity[managed_id] = utcnow().isoformat(timespec="seconds")
+        transport = self._transport_runtime.get(managed_id)
+        if isinstance(transport, dict):
+            transport.pop("sync_without_proof_since", None)
+        if not was_fresh:
+            self._schedule_system_health_refresh()
+        self._schedule_connection_expiry_refresh(managed_id)
+
+    def _update_firmware_issues(self) -> None:
+        """Keep one Home Assistant repair notice per device that needs flashing."""
+        if not self._started:
+            return
+        wanted: dict[str, dict[str, str]] = {}
+        for device in self._enabled_devices():
+            managed_id = str(device.get("managed_id") or "")
+            row = self._resolve_device_connection(device)
+            if row["connection_state"] != "firmware_outdated":
+                continue
+            wanted[f"{FIRMWARE_ISSUE_PREFIX}{managed_id}"] = {
+                "device": str(
+                    device.get("label") or device.get("esphome_node_name") or managed_id
+                ),
+            }
+        self._set_firmware_issues(wanted)
+
+    def _set_firmware_issues(self, wanted: dict[str, dict[str, str]]) -> None:
+        if not wanted and not self._firmware_issue_ids:
+            return
+        try:
+            from homeassistant.helpers import issue_registry as ir
+
+            for issue_id in self._firmware_issue_ids - set(wanted):
+                ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+            for issue_id, placeholders in wanted.items():
+                ir.async_create_issue(
+                    self.hass,
+                    DOMAIN,
+                    issue_id,
+                    is_fixable=False,
+                    severity=ir.IssueSeverity.ERROR,
+                    translation_key="esphome_firmware_outdated",
+                    translation_placeholders=placeholders,
+                )
+            self._firmware_issue_ids = set(wanted)
+        except Exception:  # noqa: BLE001 - a notice never affects the alarm
+            _LOGGER.warning(
+                "home_alarm: could not update the ESPHome firmware notices",
+                exc_info=True,
+            )
+
+    async def _on_device_registry_updated(self, event: Event) -> None:
+        """A flashed device reports its new version through the device registry."""
+        if self._tearing_down or not self._started:
+            return
+        device_id = str((getattr(event, "data", {}) or {}).get("device_id") or "")
+        if not device_id or not any(
+            device_id in self._registry_device_ids(device)
+            for device in self._enabled_devices()
+        ):
+            return
+        self._schedule_system_health_refresh()
+
+    def _registry_device_ids(self, device: dict[str, Any]) -> set[str]:
+        ha_device_id = str(device.get("ha_device_id") or "").strip()
+        if not ha_device_id:
+            return set()
+        try:
+            from homeassistant.helpers import device_registry as dr
+
+            return device_registry_resolved_ids(dr.async_get(self.hass), ha_device_id) | {
+                ha_device_id
+            }
+        except Exception:  # noqa: BLE001 - registry not ready
+            return {ha_device_id}
+
     def _schedule_system_health_refresh(self) -> None:
-        """Refresh only ESPHome health after runtime connection evidence changes."""
+        """Refresh ESPHome health and notices after connection evidence changes."""
+        self._update_firmware_issues()
         registry = self.hass.data.get(DOMAIN, {}).get("system_health_registry")
         schedule = getattr(registry, "schedule_refresh", None)
         if callable(schedule):
@@ -1827,37 +2041,37 @@ class ESPHomeManager:
             91.0, expire
         )
 
-    async def _async_esphome_project_info(
-        self, permission: dict[str, Any]
-    ) -> dict[str, Any]:
-        """Read the ESPHome integration cache and return only safe firmware fields."""
-        entry_id = str(permission.get("entry_id") or "").strip()
-        if not entry_id:
+    def _observed_firmware(self, device: dict[str, Any]) -> dict[str, str]:
+        """Read a device's firmware from Home Assistant's device registry.
+
+        For firmware with a project, ESPHome puts the two halves of the project
+        name in ``manufacturer`` and ``model``, and ``<project version>
+        (ESPHome <version>)`` in ``sw_version``.
+        """
+        ha_device_id = str(device.get("ha_device_id") or "").strip()
+        if not ha_device_id:
             return {}
         try:
-            from homeassistant.helpers.storage import Store
+            from homeassistant.helpers import device_registry as dr
 
-            cached = await Store(self.hass, 1, f"esphome.{entry_id}").async_load()
-            if not isinstance(cached, dict):
-                return {}
-            candidate = cached.get("device_info")
-            if not isinstance(candidate, dict):
-                nested = cached.get("data")
-                candidate = nested.get("device_info") if isinstance(nested, dict) else None
-            if not isinstance(candidate, dict):
-                return {}
-            return {
-                "project_name": str(candidate.get("project_name") or "")[:96],
-                "project_version": str(candidate.get("project_version") or "")[:32],
-                "esphome_version": str(candidate.get("esphome_version") or "")[:32],
-                "compilation_time": str(candidate.get("compilation_time") or "")[:96],
-            }
+            registry = dr.async_get(self.hass)
+            for resolved_id in sorted(
+                device_registry_resolved_ids(registry, ha_device_id) or {ha_device_id}
+            ):
+                entry = registry.async_get(resolved_id)
+                match = _REGISTRY_FIRMWARE_RE.fullmatch(
+                    str(getattr(entry, "sw_version", "") or "")
+                )
+                if match is None:
+                    continue
+                return {
+                    "project_name": f"{entry.manufacturer or ''}.{entry.model or ''}"[:96],
+                    "project_version": match.group("project")[:32],
+                    "esphome_version": match.group("esphome")[:32],
+                }
         except Exception:  # noqa: BLE001 - diagnostics must not affect runtime
-            _LOGGER.debug(
-                "home_alarm: ESPHome cached project inspection failed",
-                exc_info=True,
-            )
-            return {}
+            _LOGGER.debug("home_alarm: ESPHome firmware inspection failed", exc_info=True)
+        return {}
 
     async def async_relay_diagnostics(
         self,
@@ -1874,21 +2088,7 @@ class ESPHomeManager:
             if not isinstance(device, dict) or str(device.get("role") or "") != "relay":
                 continue
             row = dict(delivery.get(managed_id, {}))
-            permission = self._esphome_ha_action_permission(device)
-            observed = await self._async_esphome_project_info(permission)
             artifact = dict(artifacts.get(managed_id, {}))
-            observed_name = str(observed.get("project_name") or "")
-            observed_version = str(observed.get("project_version") or "")
-            if not observed_name and not observed_version:
-                firmware_status = "not_observed"
-            elif (
-                observed_name not in RELAY_PROJECT_NAMES
-                or observed_version != expected_generator_version
-            ):
-                firmware_status = "incompatible"
-            else:
-                firmware_status = "compatible"
-
             connection = self._resolve_device_connection(device, transport=row)
 
             node = str(device.get("esphome_node_name") or "").strip()
@@ -1900,13 +2100,11 @@ class ESPHomeManager:
                     node
                     and f"{node}_rf_sensor_event" in self._registered_services
                     and self.hass.services.has_service(
-                        ESPHOME_DOMAIN, f"{node}_rf_sensor_event"
+                        INCOMING_ACTION_DOMAIN, f"{node}_rf_sensor_event"
                     )
                 ),
                 "expected_project_name": RELAY_PROJECT_NAME,
                 "expected_project_version": expected_generator_version,
-                "observed_firmware": observed,
-                "firmware_status": firmware_status,
                 "artifact": artifact,
             })
             result[str(managed_id)] = row
@@ -2218,7 +2416,7 @@ class ESPHomeManager:
             result_callback_service
             and result_callback_service in self._registered_services
             and self.hass.services.has_service(
-                ESPHOME_DOMAIN, result_callback_service
+                INCOMING_ACTION_DOMAIN, result_callback_service
             )
         )
         api_observed_at = str(runtime.get("last_activity_at") or "").strip()
@@ -2374,15 +2572,8 @@ class ESPHomeManager:
             "reason": reconciliation.get("reason"),
             "updated_at": reconciliation.get("updated_at"),
         }
-        hass_data = getattr(self.hass, "data", {})
-        credential_manager = next(
-            (
-                domain_data.get("credential_manager")
-                for domain_data in hass_data.values()
-                if isinstance(domain_data, dict)
-                and domain_data.get("credential_manager") is not None
-            ),
-            None,
+        credential_manager = (getattr(self.hass, "data", None) or {}).get(DOMAIN, {}).get(
+            "credential_manager"
         )
         consistency_getter = getattr(
             credential_manager, "fingerprint_binding_consistency", None
@@ -2681,6 +2872,8 @@ class ESPHomeManager:
 
         async def delayed_refresh() -> dict[str, Any]:
             await asyncio.sleep(1.5)
+            if not self._may_have_fingerprint_reader(device):
+                return {}
             transport = self._transport_runtime.setdefault(managed_id, {})
             boot_id = transport.get("boot_id")
             state_key = "synchronization" if device.get("role") == "credential_reader" else "fingerprint_synchronization"
@@ -2863,6 +3056,21 @@ class ESPHomeManager:
                     matches.append((device, key, direction))
         return matches
 
+    def _device_offers_action(self, device: dict[str, Any], key: str) -> bool:
+        node = str(device.get("esphome_node_name") or "").strip()
+        return self.hass.services.has_service(ESPHOME_DOMAIN, f"{node}_{key}")
+
+    def _may_have_fingerprint_reader(self, device: dict[str, Any]) -> bool:
+        """False only for a device that neither offers nor is expected to have one.
+
+        A device added through discovery has no list of inputs, so its declared
+        actions still name the fingerprint ones.
+        """
+        inputs = (device.get("capabilities") or {}).get("credential_inputs") or []
+        return "fingerprint" in inputs or self._device_offers_action(
+            device, "fingerprint_status_request"
+        )
+
     @staticmethod
     def _critical_outgoing_keys(device: dict[str, Any]) -> set[str]:
         return {
@@ -2918,7 +3126,8 @@ class ESPHomeManager:
         if self._tearing_down or not self._started:
             return
         data = getattr(event, "data", {}) or {}
-        if str(data.get("domain") or "") != ESPHOME_DOMAIN:
+        direction_changed = _action_direction(data.get("domain"))
+        if direction_changed is None:
             return
         service = str(data.get("service") or "").strip()
         if not service:
@@ -2928,8 +3137,11 @@ class ESPHomeManager:
         for device, key, direction in bindings:
             if generation != self._generation or self._tearing_down:
                 return
+            if direction != direction_changed:
+                continue
             if direction == "incoming":
                 self._registered_services.discard(service)
+                self._incoming_service_owners.pop(service, None)
                 self._incoming_service_conflicts.pop(service, None)
                 current = self._current_device_for_snapshot(
                     device, generation=generation
@@ -2945,12 +3157,17 @@ class ESPHomeManager:
     async def _on_service_registered(self, event: Event) -> None:
         """Re-evaluate managed devices when a delayed ESPHome action appears."""
         data = getattr(event, "data", {}) or {}
-        if str(data.get("domain") or "") != ESPHOME_DOMAIN:
+        direction_changed = _action_direction(data.get("domain"))
+        if direction_changed is None:
             return
         service = str(data.get("service") or "").strip()
         if not service:
             return
-        bindings = self._managed_service_bindings(service)
+        bindings = [
+            binding
+            for binding in self._managed_service_bindings(service)
+            if binding[2] == direction_changed
+        ]
         for device, key, direction in bindings:
             if direction == "incoming":
                 if service not in self._registered_services:
@@ -2979,6 +3196,8 @@ class ESPHomeManager:
                 self._schedule_node_recovery(device)
         if bindings:
             self._schedule_system_health_refresh()
+        if direction_changed == "incoming":
+            return
         for retired in self.storage.get_esphome_manager().get(
             "suppression_tombstones", {}
         ).values():
@@ -3132,11 +3351,28 @@ class ESPHomeManager:
             if not _SERVICE_NAME_RE.fullmatch(service):
                 _LOGGER.warning("home_alarm: skipping invalid ESPHome service name %s", service)
                 continue
+            managed_id = str(device.get("managed_id") or "")
             if service in self._registered_services:
+                owner = self._incoming_service_owners.get(service, managed_id)
+                if owner != managed_id:
+                    # Two devices can add up to the same name: relay "hall" with
+                    # relay_transport_probe, and panel "hall_relay" with
+                    # transport_probe. RUBISE can't tell their calls apart, so
+                    # neither may count as working.
+                    conflicts[service] = {
+                        "managed_id": managed_id,
+                        "owner_managed_id": owner,
+                        "reason": "service_shared_by_two_devices",
+                    }
+                    _LOGGER.warning(
+                        "home_alarm: two ESPHome devices share the action %s; "
+                        "rename one of them",
+                        service,
+                    )
                 continue
-            if self.hass.services.has_service(ESPHOME_DOMAIN, service):
+            if self.hass.services.has_service(INCOMING_ACTION_DOMAIN, service):
                 conflicts[service] = {
-                    "managed_id": str(device.get("managed_id") or ""),
+                    "managed_id": managed_id,
                     "reason": "service_owned_by_another_handler",
                 }
                 _LOGGER.warning(
@@ -3160,10 +3396,12 @@ class ESPHomeManager:
                 await self._handle_incoming(_device, _key, call, _generation)
 
             self._registered_services.add(service)
+            self._incoming_service_owners[service] = managed_id
             try:
-                self.hass.services.async_register(ESPHOME_DOMAIN, service, handler)
+                self.hass.services.async_register(INCOMING_ACTION_DOMAIN, service, handler)
             except Exception:
                 self._registered_services.discard(service)
+                self._incoming_service_owners.pop(service, None)
                 raise
             conflicts.pop(service, None)
 
@@ -3256,7 +3494,7 @@ class ESPHomeManager:
                 if (
                     ingress_service not in self._registered_services
                     or not self.hass.services.has_service(
-                        ESPHOME_DOMAIN, ingress_service
+                        INCOMING_ACTION_DOMAIN, ingress_service
                     )
                 ):
                     reason = "rf_ingress_unavailable"
@@ -3304,6 +3542,7 @@ class ESPHomeManager:
             "reason": reason,
             "last_probe_at": now,
         })
+        runtime.pop("sync_without_proof_since", None)
         if status == "healthy":
             runtime["last_success_at"] = now
             if previous != "healthy":
@@ -3430,7 +3669,10 @@ class ESPHomeManager:
             if role in {"alarm_panel", "state_checker"}:
                 self._schedule_transport_sync(current)
             elif role == "credential_reader":
-                if "fingerprint_status_request" in declared:
+                if (
+                    "fingerprint_status_request" in declared
+                    and self._may_have_fingerprint_reader(current)
+                ):
                     self._schedule_fingerprint_status_refresh(current)
                 else:
                     runtime["synchronization"] = "ready"
@@ -3509,7 +3751,7 @@ class ESPHomeManager:
         service = f"{node}_{key}"
         return bool(
             service in self._registered_services
-            and self.hass.services.has_service(ESPHOME_DOMAIN, service)
+            and self.hass.services.has_service(INCOMING_ACTION_DOMAIN, service)
         )
 
     async def _call_device_service(
@@ -3543,7 +3785,7 @@ class ESPHomeManager:
                 "available": True,
                 "consecutive_failures": 0,
                 "suppressed_errors": 0,
-                "last_log_monotonic": 0.0,
+                "logged": None,
                 "retry_after_monotonic": 0.0,
             },
         )
@@ -3583,26 +3825,7 @@ class ESPHomeManager:
                 scheduler = getattr(self, "_schedule_node_recovery", None)
                 if callable(scheduler):
                     scheduler(device)
-            last_log = float(health.get("last_log_monotonic", 0.0) or 0.0)
-            if (
-                not last_log
-                or now_mono - last_log
-                >= ESPHOME_DELIVERY_WARNING_REPEAT_SECONDS
-            ):
-                suppressed = int(health.get("suppressed_errors", 0))
-                _LOGGER.warning(
-                    "home_alarm: ESPHome service unavailable service=%s "
-                    "error_type=ServiceNotRegistered "
-                    "reason=service_not_registered suppressed_since_last=%s",
-                    service,
-                    suppressed,
-                )
-                health["last_log_monotonic"] = now_mono
-                health["suppressed_errors"] = 0
-            else:
-                health["suppressed_errors"] = int(
-                    health.get("suppressed_errors", 0)
-                ) + 1
+            _log_delivery_failure(self._delivery_health, node, service, "service_not_registered")
             if was_available:
                 publisher = getattr(self, "_emit_delivery_health_event", None)
                 if callable(publisher):
@@ -3668,18 +3891,14 @@ class ESPHomeManager:
                 "available": True,
                 "consecutive_failures": 0,
                 "suppressed_errors": 0,
-                "last_log_monotonic": 0.0,
                 "last_success_at": utcnow().isoformat(timespec="seconds"),
                 "last_error_type": None,
                 "last_error_reason": None,
                 "last_error_message": None,
                 "retry_after_monotonic": 0.0,
             })
+            _log_delivery_success(self._delivery_health, node, service)
             if was_unavailable:
-                _LOGGER.info(
-                    "home_alarm: ESPHome service %s reconnected; current event delivered",
-                    service,
-                )
                 publisher = getattr(self, "_emit_delivery_health_event", None)
                 if callable(publisher):
                     try:
@@ -3713,25 +3932,7 @@ class ESPHomeManager:
             # Preserve this established internal key as a reason code. Older
             # callers must never receive the raw Home Assistant exception text.
             health["last_error_message"] = failure_reason
-            last_log = float(health.get("last_log_monotonic", 0.0) or 0.0)
-            if (
-                not last_log
-                or now_mono - last_log
-                >= ESPHOME_DELIVERY_WARNING_REPEAT_SECONDS
-            ):
-                suppressed = int(health.get("suppressed_errors", 0))
-                _LOGGER.warning(
-                    "home_alarm: ESPHome service unavailable service=%s "
-                    "error_type=%s reason=%s suppressed_since_last=%s",
-                    service,
-                    type(err).__name__,
-                    failure_reason,
-                    suppressed,
-                )
-                health["last_log_monotonic"] = now_mono
-                health["suppressed_errors"] = 0
-            else:
-                health["suppressed_errors"] = int(health.get("suppressed_errors", 0)) + 1
+            _log_delivery_failure(self._delivery_health, node, service, failure_reason)
             if schedule_recovery:
                 if callable(record_loss):
                     record_loss(device, key)
@@ -3823,6 +4024,7 @@ class ESPHomeManager:
                 for service_key in critical
             ):
                 runtime = self._transport_runtime.setdefault(key, {})
+                runtime.setdefault("sync_without_proof_since", recovered_at)
                 runtime.update({
                     "status": "healthy",
                     "reason": "recovery_state_sync",
@@ -4319,7 +4521,14 @@ class ESPHomeManager:
             getattr(storage, "get_sos_config", dict)(),
             {"profile": runtime.get("sos_profile"), "behavior": runtime.get("sos_behavior")},
         )
-        if sos_key in outgoing and (keep is None or keep(device)):
+        # The update above got through, and Home Assistant registers all actions
+        # of a device together. Firmware without SOS actions, such as the Alarm
+        # Panels RUBISE generates, is therefore synchronized without them.
+        if (
+            sos_key in outgoing
+            and self._device_offers_action(device, sos_key)
+            and (keep is None or keep(device))
+        ):
             synchronized = await self._call_device_service(
                 device,
                 sos_key,
@@ -4397,10 +4606,29 @@ class ESPHomeManager:
         }
         await self._dispatch_outgoing("alarm_triggered", payload)
 
-    async def _on_sensor_activity(self, event: Event) -> None:
+    async def _on_other_sensor_activity(self, event: Event) -> None:
+        """Show Home Assistant, MQTT and camera sensors on State Checkers.
+
+        The YAML Builder gives any sensor a light. RF sensors already arrive
+        through the RF Bridge event. Keypads only show those: every movement in
+        the house would otherwise wake their screen.
+        """
+        if (event.data or {}).get("source_type") in _RF_SENSOR_SOURCES:
+            return
+        await self._on_sensor_activity(
+            event, device_filter=lambda device: device.get("role") == "state_checker"
+        )
+
+    async def _on_sensor_activity(self, event: Event, *, device_filter=None) -> None:
         if not self._accept_private_event(event):
             return
         data = dict(event.data or {})
+        if is_duress_sensor(
+            self.storage.get_sos_config(),
+            self.storage.data.get("sensor_manager", {}).get("sensors"),
+            data,
+        ):
+            return
         try:
             confidence = float(data.get("confidence") or 0.0)
         except (TypeError, ValueError):
@@ -4414,7 +4642,7 @@ class ESPHomeManager:
             "confidence": confidence,
             "ts": data.get("ts") or utcnow().isoformat(timespec="seconds"),
         }
-        await self._dispatch_outgoing("sensor_activity", payload)
+        await self._dispatch_outgoing("sensor_activity", payload, device_filter=device_filter)
 
     async def _on_sos_triggered(self, event: Event) -> None:
         if not self._accept_private_event(event):
@@ -4637,8 +4865,8 @@ class ESPHomeManager:
         node = str(retired.get("esphome_node_name") or "").strip()
         service = f"{node}_fingerprint_module_result"
         if service in self._registered_services:
-            return self.hass.services.has_service(ESPHOME_DOMAIN, service)
-        if self.hass.services.has_service(ESPHOME_DOMAIN, service):
+            return self.hass.services.has_service(INCOMING_ACTION_DOMAIN, service)
+        if self.hass.services.has_service(INCOMING_ACTION_DOMAIN, service):
             return False
         snapshot = copy.deepcopy(retired)
         generation = self._generation
@@ -4657,8 +4885,9 @@ class ESPHomeManager:
                     "owner_incarnation_id": snapshot.get("owner_incarnation_id"),
                 })
 
-        self.hass.services.async_register(ESPHOME_DOMAIN, service, handler)
+        self.hass.services.async_register(INCOMING_ACTION_DOMAIN, service, handler)
         self._registered_services.add(service)
+        self._incoming_service_owners[service] = str(snapshot.get("managed_id") or "")
         return True
 
     async def async_call_retired_fingerprint_service(
@@ -4727,6 +4956,9 @@ class ESPHomeManager:
             )
             return
         device = current_device
+        if key != "rf_sensor_event":
+            # A radio message only counts once the RF Bridge accepts it.
+            self._record_inbound_activity(str(device.get("managed_id") or ""))
         service_data = dict(call.data or {})
         # Any accepted inbound action proves the native API path is live. This
         # also covers ESPHome dropping its first on-connect action before Home

@@ -3,7 +3,7 @@ export {};
 import "./rubise_button.js?v=5";
 import "./form_controls.js?v=12";
 import "./context_help_button.js?v=6";
-import "./context_help_dialog.js?v=15";
+import "./context_help_dialog.js?v=16";
 
 import { MODE_LABELS, ARM_MODES, formatModeLabel, formatZone, formatZoneLabel, formatTriggerType, allKnownSensors, visibleZoneEntries, getLit } from "../utils.js?v=34";
 import { rubiseStyles } from "./ui_theme.js?v=7";

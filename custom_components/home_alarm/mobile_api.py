@@ -23,6 +23,7 @@ from .mobile_receipts import (
     mobile_notification_delivery_status,
 )
 from .mobile_secure_actions import MobileSecureActionError
+from .runtime_deadline import finish_requests
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -81,6 +82,15 @@ def _profile_auth(hass):
 def _setup_service(hass):
     from .mobile_setup import MobileSetupService
     return MobileSetupService(_storage(hass), _devices(hass))
+
+
+def _receipt_time(value) -> float | None:
+    """When the phone says it showed an alert, or ``None`` if that isn't a time."""
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        return parsed.timestamp() if parsed.tzinfo else None
+    except (ValueError, OverflowError, OSError):
+        return None
 
 
 def _strict_nonnegative_int(value):
@@ -2284,6 +2294,18 @@ async def websocket_mobile_unregister_device(hass, connection, msg) -> None:
         connection.send_error(msg["id"], "mobile_request_failed", "RUBISE mobile request failed")
 
 
+def _confirm_displayed(hass, msg) -> None:
+    """The app was opened later and says when it had shown this alert."""
+    try:
+        from .mobile_delivery_bridge import service_for
+        record = _devices(hass).get_by_profile(msg["profile_id"])
+        service_for(_manager(hass)).confirm_receipt(
+            msg["profile_id"], record["device_id"], msg["notification_id"], msg["delivery_id"],
+            displayed_at=_receipt_time(msg["observed_at"]))
+    except Exception:  # noqa: BLE001 - the receipt itself is already recorded
+        _LOGGER.debug("RUBISE could not match a receipt to its delivery")
+
+
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "home_alarm/mobile/notification_receipt",
@@ -2308,6 +2330,8 @@ async def websocket_mobile_notification_receipt(hass, connection, msg) -> None:
         result = await async_record_mobile_notification_receipt(
             hass, _storage(hass), _devices(hass), msg, _ha_user_id(hass, connection, msg["profile_id"])
         )
+        if msg["stage"] == "displayed":
+            _confirm_displayed(hass, msg)
         connection.send_result(msg["id"], result)
     except (MobileDeviceError, MobileProtocolError) as error:
         _send_safe_error(connection, msg["id"], error)
@@ -2517,10 +2541,13 @@ class MobileNotificationChallengeView(HomeAssistantView):
                 vol.Required("schema_version"): 1,
                 vol.Required("profile_id"): vol.All(str, vol.Length(min=1, max=128)),
                 vol.Required("installation_id"): vol.All(str, vol.Length(min=1, max=160)),
-                vol.Required("user_id"): vol.All(str, vol.Length(min=1, max=128)),
+                # Empty for an alarm panel's check-in, which has no personal profile session.
+                vol.Required("user_id"): vol.All(str, vol.Length(max=128)),
                 vol.Optional("operation", default="notification_sync"): vol.In(
                     ("notification_sync", "notification_catchup")),
             })(await request.json())
+            if not payload["user_id"] and payload["operation"] != "notification_catchup":
+                return _widget_json({"code": "invalid_request"}, status=400)
             challenge = _profile_auth(request.app["hass"]).challenge(
                 profile_id=payload["profile_id"], installation_id=payload["installation_id"],
                 ha_user_id=request["hass_user"].id, user_id=payload["user_id"],
@@ -2746,7 +2773,8 @@ class MobileNotificationSyncView(HomeAssistantView):
             # off. "Received" is also recorded when the alert was then blocked.
             if receipt["stage"] == "displayed":
                 bridge.confirm_receipt(principal.profile_id, principal.device_id,
-                                       receipt["notification_id"], receipt["delivery_id"])
+                                       receipt["notification_id"], receipt["delivery_id"],
+                                       displayed_at=_receipt_time(receipt["observed_at"]))
                 try:
                     await bridge.forget_missed(principal.profile_id, principal.device_id,
                                                receipt["delivery_id"])
@@ -2792,7 +2820,8 @@ class MobileNotificationCatchupView(HomeAssistantView):
                 vol.Required("schema_version"): 1,
                 vol.Required("profile_id"): vol.All(str, vol.Length(min=1, max=128)),
                 vol.Required("installation_id"): vol.All(str, vol.Length(min=1, max=160)),
-                vol.Required("user_id"): vol.All(str, vol.Length(min=1, max=128)),
+                # Empty for an alarm panel, which proves only its device.
+                vol.Required("user_id"): vol.All(str, vol.Length(max=128)),
                 vol.Required("authorization"): {
                     vol.Required("challenge_id"): vol.All(str, vol.Length(min=1, max=128)),
                     vol.Required("signature"): vol.All(str, vol.Length(min=1, max=1024)),
@@ -2823,7 +2852,7 @@ class MobileNotificationCatchupView(HomeAssistantView):
             hass = request.app["hass"]
             authority = _profile_auth(hass)
             tokens = {key: schema[key] for key in ("checkin_token", "refresh_token") if key in schema}
-            if len(tokens) != 1:
+            if len(tokens) != (1 if schema["user_id"] else 0):
                 return _widget_json({"code": "invalid_request"}, status=400)
             principal, issued = await authority.async_notification_catchup(
                 profile_id=schema["profile_id"], installation_id=schema["installation_id"],
@@ -3986,6 +4015,87 @@ async def websocket_mobile_panel_approval_cancel(hass, connection, msg):
     await _approval_call(hass, connection, msg, call)
 
 
+async def _tag_call(hass, connection, msg, operation):
+    from .mobile_credential_readers import MobileCredentialReaderError
+    from .mobile_tags import MobileTagError, service_for
+    try:
+        _check_schema(msg)
+        profile_id = msg["profile_id"]
+        ha_user_id = _ha_user_id(hass, connection, profile_id)
+        result = await operation(service_for(_manager(hass)), profile_id, ha_user_id)
+        connection.send_result(msg["id"], result)
+    except (MobileTagError, MobileCredentialReaderError, MobileDeviceError, MobileProtocolError) as error:
+        _send_safe_error(connection, msg["id"], error)
+    except Exception:
+        _LOGGER.exception("RUBISE tag request failed")
+        connection.send_error(msg["id"], "tag_request_failed", "Tag request failed")
+
+
+_TAG_CODE = {
+    **_READER_BASE,
+    vol.Required("credential_format"): vol.All(str, vol.Length(max=40)),
+    vol.Required("credential_value"): vol.All(str, vol.Length(max=2048)),
+}
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "home_alarm/mobile/tags/resolve",
+    **_TAG_CODE,
+})
+@websocket_api.async_response
+async def websocket_mobile_tags_resolve(hass, connection, msg):
+    async def call(service, profile_id, ha_user_id):
+        result = service.resolve(
+            profile_id, ha_user_id,
+            credential_format=msg["credential_format"], value=msg["credential_value"],
+        )
+        if result["kind"] == "action" and result["reason"]:
+            await service.log_refusal(
+                profile_id, ha_user_id, result["tag_id"], result["name"], result["reason"])
+        return result
+    await _tag_call(hass, connection, msg, call)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "home_alarm/mobile/tags/run",
+    **_TAG_CODE,
+    vol.Required("run_id"): str,
+    vol.Optional("authorization"): dict,
+    vol.Optional("command_id"): vol.All(str, vol.Length(max=128)),
+    vol.Optional("confirmed"): bool,
+})
+@websocket_api.async_response
+async def websocket_mobile_tags_run(hass, connection, msg):
+    async def call(service, profile_id, ha_user_id):
+        return await service.run(
+            profile_id, ha_user_id, run_id=msg["run_id"],
+            credential_format=msg["credential_format"], value=msg["credential_value"],
+            authorization=msg.get("authorization"),
+            command_id=msg.get("command_id"), confirmed=msg.get("confirmed") is True,
+        )
+    await _tag_call(hass, connection, msg, call)
+
+
+def _tag_admin_command(name, method, extra=()):
+    @websocket_api.websocket_command({
+        vol.Required("type"): f"home_alarm/mobile/tags/{name}", **_READER_BASE, **dict(extra),
+    })
+    @websocket_api.async_response
+    async def command(hass, connection, msg):
+        async def work():
+            return getattr(_recipes(hass), method)(
+                msg["profile_id"], _ha_user_id(hass, connection, msg["profile_id"]), connection,
+                **{key.schema: msg[key.schema] for key, _ in extra})
+        await _recipes_call(connection, msg, work, f"Tag {name}")
+    return command
+
+
+_ONE_TAG = ((vol.Required("tag_id"), vol.All(str, vol.Length(max=128))),)
+websocket_mobile_tags_overview = _tag_admin_command("overview", "tags_overview")
+websocket_mobile_tags_label = _tag_admin_command("label", "tag_label", _ONE_TAG)
+websocket_mobile_tags_preview = _tag_admin_command("preview", "tag_preview", _ONE_TAG)
+
+
 _INCIDENT_READ = {
     vol.Required("schema_version"): vol.Coerce(int), vol.Required("profile_id"): str,
     vol.Optional("household", default=False): bool,
@@ -4076,7 +4186,7 @@ async def _readiness_call(hass, connection, msg, operation):
         connection.send_error(msg["id"], "mobile_request_failed", "Check unavailable")
 
 
-_MOBILE_API_REGISTRATION_VERSION = 29
+_MOBILE_API_REGISTRATION_VERSION = 31
 
 
 async def async_register_mobile_api(hass) -> None:
@@ -4150,6 +4260,11 @@ async def async_register_mobile_api(hass) -> None:
         websocket_mobile_panel_approval_approve,
         websocket_mobile_panel_approval_status,
         websocket_mobile_panel_approval_cancel,
+        websocket_mobile_tags_resolve,
+        websocket_mobile_tags_run,
+        websocket_mobile_tags_overview,
+        websocket_mobile_tags_label,
+        websocket_mobile_tags_preview,
         websocket_register_pending_device,
         websocket_mobile_location_activation,
         websocket_mobile_reenrollment,
@@ -4203,17 +4318,20 @@ async def async_register_mobile_api(hass) -> None:
         websocket_mobile_cloud_delivery,
     ):
         websocket_api.async_register_command(hass, command)
-    hass.http.register_view(MobileWidgetStatusView)
-    hass.http.register_view(MobileNotificationSyncView)
-    hass.http.register_view(MobileNotificationChallengeView)
-    hass.http.register_view(MobileNotificationCatchupView)
-    hass.http.register_view(MobileBackgroundDepartureView)
-    hass.http.register_view(MobileNotificationActionChallengeView)
-    hass.http.register_view(MobileNotificationActionView)
-    hass.http.register_view(MobileWidgetChallengeView)
-    hass.http.register_view(MobileWidgetActionView)
-    hass.http.register_view(MobileDirectCommandView)
-    hass.http.register_view(MobileDirectCommandReceiptView)
     from .mobile_camera_media import MobileCameraMediaView
-    hass.http.register_view(MobileCameraMediaView)
+    for view in (
+        MobileWidgetStatusView,
+        MobileNotificationSyncView,
+        MobileNotificationChallengeView,
+        MobileNotificationCatchupView,
+        MobileBackgroundDepartureView,
+        MobileNotificationActionChallengeView,
+        MobileNotificationActionView,
+        MobileWidgetChallengeView,
+        MobileWidgetActionView,
+        MobileDirectCommandView,
+        MobileDirectCommandReceiptView,
+        MobileCameraMediaView,
+    ):
+        hass.http.register_view(finish_requests(view))
     hass.data[guard] = _MOBILE_API_REGISTRATION_VERSION

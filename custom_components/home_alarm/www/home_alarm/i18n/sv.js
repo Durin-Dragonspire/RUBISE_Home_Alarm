@@ -575,7 +575,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} är otillgänglig",
-            "description": "RUBISE kan just nu inte bekräfta den här enhetens ESPHome-transport. Aktuell firmware använder sin periodiska hälsokontroll; entitetstillståndet är bara en kompatibilitetsreserv för äldre firmware.",
+            "description": "RUBISE kan inte bekräfta att den här enheten fungerar. En fungerande enhet hör av sig minst en gång i minuten, och inget har kommit på sistone. Home Assistant kan ändå visa den som tillgänglig.",
             "impact": "Den här panelen eller modulen kanske inte tar emot eller skickar larmuppdateringar."
           },
           "sensorAlerts": {
@@ -641,6 +641,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Aviseringsregler utan mottagare: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} behöver ny firmware",
+            "description": "Firmwaren på den här enheten är för gammal för den här versionen av RUBISE, så inget den skickar kommer fram. Öppna ESPHome-hanterare i RUBISE-panelen, generera enhetens fil igen och flasha den.",
+            "impact": "Till dess kan en knappsats eller läsare inte larma på eller av, och ett relä skickar inte vidare sina 433 MHz-sensorer."
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz-sensorer kan visa ett gammalt läge",
+            "description": "Inget relä är bekräftat som fungerande, så RUBISE hör inget från dina 433 MHz-sensorer ({{count}}). Varje sensor fortsätter att visa sitt senaste läge.",
+            "impact": "En öppen dörr kan visas som stängd, och de här sensorerna kan inte utlösa larmet."
           }
         },
         "details": "Detaljer ({{count}})",
@@ -910,7 +920,8 @@ export default {
           "invalid_slot": "Modulen avvisade den valda fingeravtrycksplatsen. Uppdatera inventeringen av sparade platser och försök igen.",
           "scans_do_not_match": "De två fingeravtrycksskanningarna matchade inte. Inget registrerades; försök igen med samma finger och flytta det mellan skanningarna.",
           "wrong_reader_named": "Skanningen kom från {{reader}}. Skanna på den valda läsaren, eller avbryt och välj {{reader}} i stället.",
-          "wrong_reader_disabled": "Skanningen kom från {{reader}}, som är avstängd. Avbryt, aktivera {{reader}} under Läsarkopplingar och välj den när du registrerar igen."
+          "wrong_reader_disabled": "Skanningen kom från {{reader}}, som är avstängd. Avbryt, aktivera {{reader}} under Läsarkopplingar och välj den när du registrerar igen.",
+          "credential_used_by_action_tag": "Den här taggen kör redan åtgärder, så den kan inte vara en personlig tagg."
         },
         "tagVerified": "Taggen verifierad - 2 av 2 matchande skanningar lästes in.",
         "waitingForConfirmation": "Väntar på administratörens bekräftelse.",
@@ -961,7 +972,7 @@ export default {
         "panelScanAction": "Skanna på larmpanel",
         "panelScannerChoose": "Eller skanna med en larmpanelsplatta:",
         "panelScanHold": "{{panel}} ber nu om en skanning för {{user}}. Håll QR-koden, streckkoden eller NFC-taggen mot dess kamera eller NFC-läsare.",
-        "panelScanHelp": "Registrera en QR-kod, streckkod eller NFC-tagg med kameran eller NFC-läsaren på en surfplatta som kör RUBISE-appen som larmpanel. En skanning räcker. Administratörer kan också göra det i själva RUBISE-appen: ”Registrera koder och taggar”, på panelen under ”Behörighetsläsare”, eller på sin telefon under ”Verktyg”.",
+        "panelScanHelp": "Registrera en QR-kod, streckkod eller NFC-tagg med kameran eller NFC-läsaren på en surfplatta som kör RUBISE-appen som larmpanel. En skanning räcker. Administratörer kan också göra det i RUBISE-appen, under Verktyg → Taggar.",
         "panelScanNoPanels": "Ingen larmpanel är ansluten ännu. Ge en surfplatta rollen Larmpanel i RUBISE-appen för att skanna med den här."
       },
       "temporaryAccess": {
@@ -1073,7 +1084,8 @@ export default {
           "disabled": "Inaktiverade",
           "fingerprint": "Fingeravtryck",
           "tag": "Taggar",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Åtgärdstaggar"
         },
         "filterBySource": "Filtrera efter källa",
         "filters": {
@@ -1085,12 +1097,14 @@ export default {
           "needs_attention": "Kräver åtgärd",
           "all": "Alla behörigheter",
           "tag": "Taggar",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Kör åtgärder"
         },
         "types": {
           "fingerprint": "Fingeravtryck",
           "tag": "Tagg",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Kör åtgärder"
         },
         "status": {
           "active": "Aktiv",
@@ -3506,7 +3520,8 @@ export default {
         "actionSchedules": "Åtgärdsscheman",
         "vacationSchedules": "Semesterscheman",
         "alarmScheduler": "Larmschemaläggare",
-        "smartArmTriggers": "Smarta påslagsutlösare"
+        "smartArmTriggers": "Smarta påslagsutlösare",
+        "tags": "Taggar"
       },
       "help": {
         "alarmReactions": "Kör åtgärder när larmet går in i ett valt tillstånd, till exempel utlöst, larmat borta eller avlarmat, eller när en kopplad regel för sensoravisering utlöses.",
@@ -4694,7 +4709,65 @@ export default {
         "invalid_date_range": "Välj ett startdatum som är samma som eller före slutdatumet.",
         "scheduler_unavailable": "Schemaläggaren körs inte ännu. Försök igen om en stund.",
         "nobody_home_requires_arm": "”Endast när ingen är hemma” gäller bara påslag.",
-        "smart_arm_rule_revision_conflict": "Den här regeln ändrades på annat håll, till exempel i RUBISE-appen. Läs in igen och försök på nytt."
+        "smart_arm_rule_revision_conflict": "Den här regeln ändrades på annat håll, till exempel i RUBISE-appen. Läs in igen och försök på nytt.",
+        "tag_is_personal": "Det här är någons personliga tagg, så den kan inte köra åtgärder.",
+        "tag_already_used": "En annan tagg i listan använder den redan.",
+        "tag_not_in_home_assistant": "Home Assistant har inte kvar den här taggen.",
+        "alarm_step_not_allowed": "Välj vad larmet gör under Larm, inte som en åtgärd."
+      },
+      "tags": {
+        "help": "Skanna en tagg med en telefon eller en larmpanel för att använda den. En tagg bevisar aldrig vem som skannade den, så avlarmning kontrolleras på samma sätt som med knappen Larma av.",
+        "empty": "Inga taggar än. Lägg till en för ytterdörren, nattduksbordet eller garaget.",
+        "add": "Ny tagg",
+        "neverUsed": "Aldrig använd",
+        "lastUsed": "Senast använd: {{details}}",
+        "alarmNone": "Låt det vara som det är",
+        "alarmSwitch": "Larma när det är av, larma av när det är på",
+        "alarmMode": "Larma i det här läget",
+        "actionsAfterAlarm": "Valfria åtgärder som körs efter att larmet har godkänt begäran.",
+        "homeAssistant": "Starta även automationer i Home Assistant",
+        "homeAssistantHelp": "Home Assistant får en tagg med det här namnet till dina automationer.",
+        "who": "Vem som får använda den",
+        "onPanel": "På en larmpanel",
+        "ask": "Fråga vem det är",
+        "anyone": "Alla",
+        "onPanelHelp": "Att larma och larma av kräver alltid en PIN-kod eller en personlig tagg.",
+        "anyoneWarning": "Alla som står vid panelen kan köra de här åtgärderna, och en av dem öppnar något eller kör ett skript.",
+        "people": "Bara de här personerna",
+        "devices": "Bara på de här enheterna",
+        "noneIsAll": "Välj ingen för att tillåta alla.",
+        "when": "När den fungerar",
+        "onlyBetween": "Bara mellan dessa tider",
+        "ends": "Sluta efter ett datum",
+        "lastDay": "Sista dagen",
+        "pause": "Paus mellan skanningar (sekunder)",
+        "link": "Taggen",
+        "linkRubise": "RUBISE-klistermärke eller -etikett",
+        "linkScanned": "Ett klistermärke eller en kod du redan hade",
+        "linkHomeAssistant": "Home Assistant-taggen ”{{name}}”",
+        "replace": "Ersätt en borttappad tagg",
+        "replaceBody": "Det gamla klistermärket eller den gamla etiketten slutar fungera när du sparar. Skriv eller skriv ut en ny efteråt.",
+        "label": "Klistermärke och etikett",
+        "nothing": "Lägg till en åtgärd eller välj vad larmet gör.",
+        "start": {
+          "title": "Börja med",
+          "good_night": "God natt",
+          "leaving": "Går hemifrån",
+          "home": "Jag är hemma",
+          "lights": "Lampor",
+          "garage": "Garage"
+        },
+        "nextScan": "Vid nästa skanning",
+        "nextScanHelp": "Lägg till åtgärder här så turas taggen om: en skanning kör åtgärderna ovan, nästa kör de här.",
+        "whenDisarming": "När den larmar av",
+        "whenDisarmingHelp": "Lämna tomt för att köra samma åtgärder som när den larmar på.",
+        "notify": "Meddela administratörer när den används",
+        "notifyHelp": "De får en avisering i telefonen med taggens namn, vem som använde den och var.",
+        "readers": "Även vid de här läsarna",
+        "readersHelp": "Om taggen larmar på eller av, öppnar något eller frågar vem det är skannar personen sin egen tagg eller sitt finger vid läsaren direkt efteråt.",
+        "labelHelp": "Skriv ut koden och sätt den där du vill använda den. Vill du hellre skriva ett NFC-klistermärke öppnar du taggen i appen under Verktyg > Taggar.",
+        "personalNote": "Taggar som visar vem någon är finns i Behörighetshanteraren.",
+        "openCredentialManager": "Öppna Behörighetshanteraren"
       }
     },
     "system": {
@@ -6343,12 +6416,12 @@ export default {
             "ingressCounts": "Inmatning mottagen / godkänd / avvisad"
           },
           "actions": {
-            "regenerateV3": "Generera om och flasha v3",
+            "regenerateV3": "Generera ny firmware",
             "openBuilder": "Öppna relä-firmwarebyggaren"
           },
           "health": {
             "applicationError": "Rundturen via den inbyggda API:n fungerar, men den integrerade RF-vägen är otillgänglig.",
-            "firmwareUpdateRequired": "Relä-firmwaren är inkompatibel eller dess sparade artefakt är föråldrad. Generera om och flasha v3."
+            "firmwareUpdateRequired": "Firmwaren på den här enheten är för gammal för den här versionen av RUBISE, så inget den skickar kommer fram."
           }
         }
       },
@@ -6891,8 +6964,8 @@ export default {
         "redLed": "Röd LED",
         "relayConnectionCaption": "Förhandsvisningen visar bara mottagarens fysiska anslutning: DATA -> {{pin}}, plus 3V3 och GND.",
         "relayManagerCompat": "Genererade relä-skurar skickas via {{burst}}, noden anmäler sig med {{ping}} och reläet exponerar {{outgoing}} för den hanterardrivna synkroniseringen. Aktuell rollprofil för reläet: inkommande {{incoming}}.",
-        "relayV3SendsRawRf": "Relä v3 skickar råa RF-skurar via den hanterade vägen i den inbyggda RF Bridge.",
-        "relayV3WorkflowOpenedRegenerate": "Relä v3-flödet öppnades. Generera den sparade artefakten igen, granska den och flasha reläet uttryckligen.",
+        "relayV3SendsRawRf": "Reläet skickar råa RF-skurar via den hanterade vägen i den inbyggda RF Bridge.",
+        "relayV3WorkflowOpenedRegenerate": "Enhetens fil är öppen. Generera den igen, granska den och flasha enheten själv.",
         "relayWiringGuide": "Kopplingsguide för reläet",
         "relayWiringPreview": "Förhandsvisning av reläets koppling",
         "requireConfirmationPinFreeActions": "Kräv bekräftelse för åtgärder utan PIN",
@@ -8028,7 +8101,8 @@ export default {
         "alarmActionSilenceRejected": "Tystning av siren avvisad",
         "armedWithOpenSensors": "Påslaget med öppna sensorer",
         "userAbsenceStarted": "Frånvaro startad",
-        "userAbsenceEnded": "Frånvaro avslutad"
+        "userAbsenceEnded": "Frånvaro avslutad",
+        "tagUsed": "Taggen användes"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Skickas när larmet går in i utlöst tillstånd.",
@@ -8102,7 +8176,8 @@ export default {
         "alarm_action_silence_rejected": "Skickas till den agerande enheten när tystning av sirenen från en avisering misslyckas.",
         "armed_with_open_sensors": "Skickas när larmet slås på medan en dörr, ett fönster eller en kontakt fortfarande är öppen.",
         "user_absence_started": "Skickas till den frånvarande personens egna telefoner när frånvaron startar eller dess sluttid ändras. Platshållaren för till-texten läser ”till” plus sluttiden, eller ”tills någon avslutar din frånvaro”.",
-        "user_absence_ended": "Skickas till personens egna telefoner när frånvaron avslutas eller löper ut."
+        "user_absence_ended": "Skickas till personens egna telefoner när frånvaron avslutas eller löper ut.",
+        "tag_used": "Skickas till administratörer när någon använder en tagg som är inställd på att meddela dem."
       },
       "actionable": {
         "title": "Med åtgärder",
@@ -11890,7 +11965,8 @@ export default {
           "smartArm": "Öppna Smarta påslagsutlösare",
           "vacationSchedules": "Öppna Semesterscheman",
           "notificationHistory": "Öppna Aviseringshistorik",
-          "phoneDeparture": "Öppna konfiguration av Telefonavresa"
+          "phoneDeparture": "Öppna konfiguration av Telefonavresa",
+          "tags": "Öppna Taggar"
         },
         "title": "Hjälp för Recept",
         "snapshot": {
@@ -11906,7 +11982,8 @@ export default {
           "vacation_schedules": "Semesterscheman",
           "alarm_scheduler": "Larmschemaläggare",
           "reactions": "Larmreaktioner",
-          "smart_arm": "Smarta påslagsutlösare"
+          "smart_arm": "Smarta påslagsutlösare",
+          "tags": "Taggar"
         },
         "openAria": "Öppna hjälp för Recept",
         "sections": {
@@ -12059,6 +12136,15 @@ export default {
             "bullet1": "Namn, aktiverat tillstånd, åtgärd, tid, veckodagar, PIN-policy, väntetid och valfria åtgärder vid lyckat resultat definierar varje post.",
             "body": "Larmschemaläggaren skickar begäran Larma hemma, Borta, Natt, Semester, Anpassad förbikoppling eller en uttryckligen tillåten Larma av via den vanliga larmkedjan.",
             "title": "5. Larmschemaläggaren"
+          },
+          "tags": {
+            "title": "19. Taggar",
+            "body": "En tagg är ett klistermärke eller en utskriven kod som larmar, larmar av eller kör åtgärder när någon skannar den med en telefon eller en larmpanel.",
+            "bullet1": "En tagg bevisar aldrig vem som skannade den. Att larma och larma av kräver fortfarande en PIN-kod, en personlig tagg eller personens egen telefon.",
+            "bullet2": "Välj för varje tagg om vem som helst får köra dess åtgärder på en larmpanel eller om panelen först ska fråga vem det är.",
+            "bullet3": "Om larmet nekar begäran körs inte heller taggens andra åtgärder.",
+            "bullet4": "Ersätt en borttappad tagg här. Det gamla klistermärket eller den gamla etiketten slutar fungera när du sparar.",
+            "warning": "Den som ser en utskriven kod kan kopiera den. Låt panelen fråga vem det är för lås, garageportar och grindar."
           }
         },
         "intro": "Förstå RUBISE:s larminriktade scheman och åtgärder, välj rätt verktyg och testa ändringar utan överraskningar.",
@@ -12939,7 +13025,8 @@ export default {
       "configuration_updated": "Konfiguration uppdaterad",
       "configuration_auto_configured": "Sensor konfigurerad automatiskt",
       "configuration_created": "Konfigurationspost skapad",
-      "configuration_deleted": "Konfigurationspost borttagen"
+      "configuration_deleted": "Konfigurationspost borttagen",
+      "tag_run": "Tagg använd"
     },
     "timeline": {
       "filters": {
@@ -14147,7 +14234,8 @@ export default {
       "disableReader": "Inaktivera läsare",
       "restoreReader": "Återställ läsare",
       "enableReader": "Aktivera läsare",
-      "configureDefault": "Konfigurera standard"
+      "configureDefault": "Konfigurera standard",
+      "addTag": "Lägg till tagg eller fingeravtryck"
     },
     "labels": {
       "active": "Aktiv",
@@ -14256,7 +14344,9 @@ export default {
         "reader": "Den här läsaren är inaktiverad eller inte tillräckligt betrodd.",
         "action": "Den här åtgärden är inte tillåten eller inte inställd.",
         "tagContent": "Taggens innehåll har ändrats eller kan inte kontrolleras.",
-        "fingerprintModule": "Fingeravtrycksmodulen kunde inte verifiera skanningen."
+        "fingerprintModule": "Fingeravtrycksmodulen kunde inte verifiera skanningen.",
+        "tagReader": "Den här taggen är inte konfigurerad för den här läsaren.",
+        "tagLimits": "Taggen kan inte användas just nu. Kontrollera dess dagar, tider och sista dag under Recept."
       }
     },
     "help": {
@@ -14322,7 +14412,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Fingeravtrycksmappning borttagen",
         "fingerprint_delete_requested": "Borttagning av fingeravtryck begärd",
         "credential_scan_test_started": "Skanningstest startat",
-        "credential_scan_test_ended": "Skanningstest avslutat"
+        "credential_scan_test_ended": "Skanningstest avslutat",
+        "tag_run": "Tagg använd"
       },
       "results": {
         "success": "Lyckades",
@@ -14646,6 +14737,24 @@ export default {
       "identity_only": "Endast identifiera",
       "authentication": "Autentisering",
       "direct_action": "Direktåtgärd"
+    },
+    "actionTags": {
+      "title": "Taggar som kör åtgärder",
+      "count_one": "{{count}} tagg",
+      "count": "{{count}} taggar",
+      "edit": "Redigera i Recept",
+      "purpose": "Vad ska den användas till?",
+      "person": "Visa vem någon är",
+      "personHelp": "En tagg, ett kort eller ett finger som larmar på och av som den personen.",
+      "actions": "Köra åtgärder",
+      "actionsHelp": "En klisterlapp eller kod som släcker lampor, larmar för natten med mera. Du ställer in den under Recept.",
+      "homeAssistantTitle": "Taggar i Home Assistant",
+      "homeAssistantHelp": "RUBISE har inga inställningar för dessa. Home Assistant kanske redan använder dem i en automation.",
+      "giveActions": "Ge den åtgärder",
+      "makePersonal": "Gör den personlig",
+      "open": "Visa den här taggen",
+      "loadFailed": "Taggarna i Home Assistant kunde inte läsas in.",
+      "labelFailed": "Etiketten kunde inte öppnas."
     }
   },
   "mqttReliability": {

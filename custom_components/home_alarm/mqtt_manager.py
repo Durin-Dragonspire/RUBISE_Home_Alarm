@@ -406,10 +406,7 @@ class HomeAlarmMQTTManager:
         self._recovery_attempts = 0
         self._last_recovery_attempt_at: str | None = None
         self._last_recovered_at: str | None = None
-        self._last_recovery_log_monotonic = 0.0
-        self._recovery_suppressed_errors = 0
-        self._last_publish_failure_log_monotonic = 0.0
-        self._publish_failure_suppressed_errors = 0
+        self._logged_outage: str | None = None
         self._recovery_start_failures = 0
         self._generation = 0
         self._runtime = None
@@ -641,15 +638,14 @@ class HomeAlarmMQTTManager:
         if ha_mqtt is None:
             return False
         try:
-            if self.hass.config_entries.async_loaded_entries("mqtt"):
-                return True
-        except Exception as exc:  # noqa: BLE001 - compatibility fallback below
+            return bool(self.hass.config_entries.async_loaded_entries("mqtt"))
+        except Exception as exc:  # noqa: BLE001 - unknown is not available; recovery tries again
             self._last_error = f"mqtt_availability_probe_failed:{type(exc).__name__}"
             _LOGGER.debug(
-                "RUBISE Home Alarm MQTT availability probe failed; using runtime fallback",
+                "RUBISE Home Alarm MQTT availability probe failed",
                 exc_info=True,
             )
-        return "mqtt" in self.hass.data
+            return False
 
     def get_status(self) -> dict:
         cfg = self._cfg()
@@ -670,7 +666,6 @@ class HomeAlarmMQTTManager:
             "recovery_attempts": self._recovery_attempts,
             "last_recovery_attempt_at": self._last_recovery_attempt_at,
             "last_recovered_at": self._last_recovered_at,
-            "recovery_suppressed_errors": self._recovery_suppressed_errors,
             "recovery_start_failures": self._recovery_start_failures,
             "connected": self._broker_connected(),
             "ready": self._ready and self._broker_connected(),
@@ -752,6 +747,7 @@ class HomeAlarmMQTTManager:
             self._binding_topics = {}
             self._tamper_only_topics = {}
             self._ready = False
+            self._logged_outage = None
             return not (getattr(self, "_runtime", None) and self._runtime.data["cleanup"])
 
         if not self._mqtt_loaded or getattr(self, "_runtime", None) and not self._broker_connected():
@@ -793,10 +789,9 @@ class HomeAlarmMQTTManager:
             self._ready = not getattr(self, "_topic_conflicts", [])
             self._recovery_attempts = 0
             self._last_recovered_at = _utc_iso()
-            self._last_recovery_log_monotonic = 0.0
-            self._recovery_suppressed_errors = 0
-            self._last_publish_failure_log_monotonic = 0.0
-            self._publish_failure_suppressed_errors = 0
+            if self._logged_outage:
+                self._logged_outage = None
+                _LOGGER.info("MQTT works again for RUBISE")
             return True
         except Exception as exc:  # noqa: BLE001
             self._last_error = _mqtt_failure_code("setup", exc)
@@ -811,36 +806,12 @@ class HomeAlarmMQTTManager:
             return False
 
     def _log_recovery_failure(self, reason: str) -> None:
-        """Expose MQTT degradation without producing a retry warning storm."""
-        now_mono = time.monotonic()
-        if (
-            not self._last_recovery_log_monotonic
-            or now_mono - self._last_recovery_log_monotonic >= 300.0
-        ):
-            _LOGGER.warning(
-                "RUBISE Home Alarm MQTT bridge unavailable reason=%s "
-                "suppressed_since_last=%s",
-                reason,
-                self._recovery_suppressed_errors,
-            )
-            self._last_recovery_log_monotonic = now_mono
-            self._recovery_suppressed_errors = 0
-        else:
-            self._recovery_suppressed_errors += 1
-
-    def _log_publish_failure(self, error_type: str) -> None:
-        """Report the first publish failure; recovery logs track the outage."""
-        if not self._last_publish_failure_log_monotonic:
-            _LOGGER.warning(
-                "RUBISE Home Alarm MQTT publish failed error_type=%s "
-                "suppressed_since_last=%s",
-                error_type,
-                self._publish_failure_suppressed_errors,
-            )
-            self._last_publish_failure_log_monotonic = time.monotonic()
-            self._publish_failure_suppressed_errors = 0
-        else:
-            self._publish_failure_suppressed_errors += 1
+        """Warn once per outage. A broker that answers but refuses is news again."""
+        if self._logged_outage and (reason == "mqtt_unavailable" or self._logged_outage != "mqtt_unavailable"):
+            _LOGGER.debug("RUBISE still can't use MQTT: %s", reason)
+            return
+        self._logged_outage = reason
+        _LOGGER.warning("RUBISE can't use MQTT: %s. It keeps trying and logs when MQTT works again", reason)
 
     def _schedule_recovery(self) -> None:
         """Start one persistent MQTT activation supervisor."""
@@ -1318,7 +1289,8 @@ class HomeAlarmMQTTManager:
         except Exception as exc:  # noqa: BLE001
             self._last_error = _mqtt_failure_code("publish", exc)
             self._mqtt_loaded = False
-            self._log_publish_failure(type(exc).__name__)
+            # The recovery that starts now logs the outage, once.
+            _LOGGER.debug("RUBISE could not publish to MQTT: %s", type(exc).__name__)
             self._schedule_recovery()
             return False
 

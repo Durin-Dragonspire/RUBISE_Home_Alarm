@@ -550,7 +550,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}}을(를) 사용할 수 없습니다",
-            "description": "RUBISE가 현재 이 기기의 ESPHome 전송을 확인할 수 없습니다. 현재 펌웨어는 주기적인 상태 점검을 사용하며, 엔티티 상태는 이전 펌웨어를 위한 호환성 대체 수단일 뿐입니다.",
+            "description": "RUBISE가 이 기기의 작동을 확인할 수 없습니다. 작동하는 기기는 1분에 한 번 이상 RUBISE를 호출하지만 최근에는 호출이 없었습니다. Home Assistant에는 여전히 사용 가능으로 표시될 수 있습니다.",
             "impact": "이 패널이나 모듈이 경보 업데이트를 받거나 보내지 못할 수 있습니다."
           },
           "sensorAlerts": {
@@ -612,6 +612,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "알릴 사람이 없는 알림 규칙: {{count}}개."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}}에 새 펌웨어가 필요합니다",
+            "description": "이 기기의 펌웨어가 이 RUBISE 버전에 비해 너무 오래되어 기기가 보내는 내용이 전혀 도착하지 않습니다. RUBISE 패널에서 ESPHome 관리자를 열고 기기의 파일을 다시 생성한 다음 플래시하세요.",
+            "impact": "그때까지 키패드나 리더로 경비를 설정하거나 해제할 수 없고, 릴레이는 433 MHz 센서 신호를 전달하지 않습니다."
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz 센서가 이전 상태를 표시할 수 있습니다",
+            "description": "작동이 확인된 릴레이가 없어 RUBISE가 433 MHz 센서({{count}})의 신호를 받지 못합니다. 각 센서는 마지막 상태를 계속 표시합니다.",
+            "impact": "열린 문이 닫힌 것으로 표시될 수 있으며, 이 센서들은 경보를 울릴 수 없습니다."
           }
         },
         "details": "상세 ({{count}})",
@@ -877,7 +887,8 @@ export default {
           "invalid_slot": "모듈이 선택한 지문 슬롯을 거부했습니다. 저장된 슬롯 목록을 새로고침하고 다시 시도하세요.",
           "scans_do_not_match": "두 번의 지문 스캔이 일치하지 않았습니다. 등록된 것이 없습니다. 같은 손가락으로 다시 시도하되, 스캔 사이에 위치를 바꾸세요.",
           "wrong_reader_named": "이 스캔은 {{reader}}에서 들어왔습니다. 선택한 리더기에서 스캔하거나, 취소하고 {{reader}}을(를) 선택하세요.",
-          "wrong_reader_disabled": "이 스캔은 꺼져 있는 {{reader}}에서 들어왔습니다. 취소한 뒤 '리더기 바인딩'에서 {{reader}}을(를) 활성화하고, 다시 등록할 때 선택하세요."
+          "wrong_reader_disabled": "이 스캔은 꺼져 있는 {{reader}}에서 들어왔습니다. 취소한 뒤 '리더기 바인딩'에서 {{reader}}을(를) 활성화하고, 다시 등록할 때 선택하세요.",
+          "credential_used_by_action_tag": "이 태그는 이미 동작을 실행하므로 개인 태그가 될 수 없습니다."
         },
         "tagVerified": "태그 확인됨 - 일치하는 스캔 2회 중 2회 캡처되었습니다.",
         "waitingForConfirmation": "관리자 확인을 기다리는 중입니다.",
@@ -928,7 +939,7 @@ export default {
         "panelScanAction": "경보 패널에서 스캔",
         "panelScannerChoose": "또는 경보 패널 태블릿으로 스캔:",
         "panelScanHold": "이제 {{panel}}이(가) {{user}}의 스캔을 요청합니다. QR 코드, 바코드 또는 NFC 태그를 카메라나 NFC 리더기에 대세요.",
-        "panelScanHelp": "RUBISE 앱을 경보 패널로 실행하는 태블릿의 카메라 또는 NFC 리더기로 QR 코드, 바코드 또는 NFC 태그를 등록합니다. 한 번만 스캔하면 됩니다. 관리자는 RUBISE 앱에서 직접 등록할 수도 있습니다. 패널의 “코드 및 태그 등록”, “자격 증명 리더기” 아래, 또는 휴대폰의 “도구” 아래에서 할 수 있습니다.",
+        "panelScanHelp": "RUBISE 앱을 경보 패널로 실행하는 태블릿의 카메라 또는 NFC 리더기로 QR 코드, 바코드 또는 NFC 태그를 등록합니다. 한 번만 스캔하면 됩니다. 관리자는 RUBISE 앱의 도구 → 태그에서도 등록할 수 있습니다.",
         "panelScanNoPanels": "연결된 경보 패널이 아직 없습니다. 여기서 스캔하려면 RUBISE 앱에서 태블릿에 경보 패널 역할을 지정하세요."
       },
       "temporaryAccess": {
@@ -1039,7 +1050,8 @@ export default {
           "disabled": "비활성화됨",
           "fingerprint": "지문",
           "tag": "태그",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "동작 태그"
         },
         "filterBySource": "소스별 필터",
         "filters": {
@@ -1051,12 +1063,14 @@ export default {
           "needs_attention": "확인 필요",
           "tag": "태그",
           "rfid": "RFID",
-          "all": "모든 자격 증명"
+          "all": "모든 자격 증명",
+          "action_tag": "동작 실행"
         },
         "types": {
           "fingerprint": "지문",
           "tag": "태그",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "동작 실행"
         },
         "status": {
           "active": "활성",
@@ -3452,7 +3466,8 @@ export default {
         "actionSchedules": "동작 스케줄",
         "vacationSchedules": "휴가 스케줄",
         "alarmScheduler": "경보 스케줄러",
-        "smartArmTriggers": "스마트 경비 트리거"
+        "smartArmTriggers": "스마트 경비 트리거",
+        "tags": "태그"
       },
       "help": {
         "alarmReactions": "경보가 발령, 외출 경비, 해제됨 같은 선택한 상태가 되거나 연결된 센서 알림 규칙이 발생할 때 동작을 실행합니다.",
@@ -4639,7 +4654,65 @@ export default {
         "invalid_date_range": "종료일과 같거나 이전인 시작일을 선택하세요.",
         "scheduler_unavailable": "스케줄러가 아직 실행 중이 아닙니다. 잠시 후 다시 시도하세요.",
         "nobody_home_requires_arm": "「집에 아무도 없을 때만」은 경비 설정에만 사용합니다.",
-        "smart_arm_rule_revision_conflict": "이 규칙이 다른 곳(예: RUBISE 앱)에서 변경되었습니다. 다시 로드한 후 다시 시도하세요."
+        "smart_arm_rule_revision_conflict": "이 규칙이 다른 곳(예: RUBISE 앱)에서 변경되었습니다. 다시 로드한 후 다시 시도하세요.",
+        "tag_is_personal": "다른 사람의 개인 태그이므로 동작을 실행할 수 없습니다.",
+        "tag_already_used": "이 목록의 다른 태그가 이미 사용하고 있습니다.",
+        "tag_not_in_home_assistant": "Home Assistant에 이 태그가 더 이상 없습니다.",
+        "alarm_step_not_allowed": "알람이 할 일은 동작이 아니라 알람 항목에서 선택하세요."
+      },
+      "tags": {
+        "help": "휴대전화나 알람 패널로 태그를 스캔해 사용하세요. 태그로는 누가 스캔했는지 증명할 수 없으므로, 경비 해제는 경비 해제 버튼과 똑같이 확인합니다.",
+        "empty": "아직 태그가 없습니다. 현관문, 침대 옆 탁자 또는 차고용으로 추가해 보세요.",
+        "add": "새 태그",
+        "neverUsed": "사용한 적 없음",
+        "lastUsed": "마지막 사용: {{details}}",
+        "alarmNone": "그대로 두기",
+        "alarmSwitch": "꺼져 있으면 경비 설정, 켜져 있으면 경비 해제",
+        "alarmMode": "이 모드로 경비 설정",
+        "actionsAfterAlarm": "알람이 요청을 수락한 후 실행되는 선택적 동작입니다.",
+        "homeAssistant": "Home Assistant 자동화도 시작",
+        "homeAssistantHelp": "자동화에 쓸 수 있도록 Home Assistant에 이 이름의 태그가 추가됩니다.",
+        "who": "사용할 수 있는 사람",
+        "onPanel": "알람 패널에서",
+        "ask": "누구인지 묻기",
+        "anyone": "누구나",
+        "onPanelHelp": "경비 설정과 경비 해제에는 항상 PIN이나 개인 태그가 필요합니다.",
+        "anyoneWarning": "패널 앞에 있는 사람은 누구나 이 동작을 실행할 수 있으며, 그중 하나는 무언가를 열거나 스크립트를 실행합니다.",
+        "people": "이 사람들만",
+        "devices": "이 기기에서만",
+        "noneIsAll": "모두 허용하려면 아무것도 선택하지 마세요.",
+        "when": "작동하는 시간",
+        "onlyBetween": "이 시간대에만",
+        "ends": "특정 날짜 이후 중지",
+        "lastDay": "마지막 날",
+        "pause": "스캔 간격(초)",
+        "link": "태그",
+        "linkRubise": "RUBISE 스티커 또는 라벨",
+        "linkScanned": "이미 가지고 있던 스티커 또는 코드",
+        "linkHomeAssistant": "Home Assistant 태그 “{{name}}”",
+        "replace": "잃어버린 태그 교체",
+        "replaceBody": "저장하면 이전 스티커나 라벨은 작동하지 않습니다. 그다음 새로 쓰거나 인쇄하세요.",
+        "label": "스티커 및 라벨",
+        "nothing": "동작을 추가하거나 알람이 할 일을 선택하세요.",
+        "start": {
+          "title": "바로 시작하기",
+          "good_night": "잘 자요",
+          "leaving": "외출",
+          "home": "집에 왔어요",
+          "lights": "조명",
+          "garage": "차고"
+        },
+        "nextScan": "다음 스캔 때",
+        "nextScanHelp": "여기에 동작을 추가하면 태그가 번갈아 작동합니다. 한 번 스캔하면 위의 동작을, 다음 스캔 때는 이 동작을 실행합니다.",
+        "whenDisarming": "경비 해제할 때",
+        "whenDisarmingHelp": "비워 두면 경비 설정할 때와 같은 동작을 실행합니다.",
+        "notify": "사용되면 관리자에게 알리기",
+        "notifyHelp": "태그 이름, 사용한 사람, 장소가 담긴 알림을 휴대전화로 받습니다.",
+        "readers": "다음 리더기에서도 사용",
+        "readersHelp": "태그가 경비를 설정 또는 해제하거나, 무언가를 열거나, 누구인지 묻는 경우 그 사람이 바로 이어서 같은 리더기에 자신의 태그나 손가락을 스캔합니다.",
+        "labelHelp": "이 코드를 인쇄해 사용할 곳에 붙이세요. NFC 스티커에 쓰려면 앱의 도구 > 태그에서 태그를 여세요.",
+        "personalNote": "누구인지 확인하는 태그는 자격 증명 관리에 있습니다.",
+        "openCredentialManager": "자격 증명 관리 열기"
       }
     },
     "system": {
@@ -6280,12 +6353,12 @@ export default {
             "ingressCounts": "수신 수신됨 / 수락됨 / 거부됨"
           },
           "actions": {
-            "regenerateV3": "v3 다시 생성 및 플래시",
+            "regenerateV3": "새 펌웨어 생성",
             "openBuilder": "릴레이 펌웨어 빌더 열기"
           },
           "health": {
             "applicationError": "네이티브 API 왕복은 작동하지만 통합 RF 경로를 사용할 수 없습니다.",
-            "firmwareUpdateRequired": "릴레이 펌웨어가 호환되지 않거나 저장된 아티팩트가 오래되었습니다. v3를 다시 생성하고 플래시하세요."
+            "firmwareUpdateRequired": "이 기기의 펌웨어가 이 RUBISE 버전에 비해 너무 오래되어 기기가 보내는 내용이 전혀 도착하지 않습니다."
           }
         }
       },
@@ -6826,8 +6899,8 @@ export default {
         "redLed": "빨간색 LED",
         "relayConnectionCaption": "미리보기는 수신기의 물리 연결만 보여 줍니다: DATA -> {{pin}}, 그리고 3V3와 GND.",
         "relayManagerCompat": "생성된 릴레이 버스트는 {{burst}}을(를) 통해 전송되고, 노드는 {{ping}}을(를) 통해 보고하며, 릴레이는 관리자 주도의 동기화를 위해 {{outgoing}}을(를) 제공합니다. 현재 릴레이 역할 프로필: 수신 {{incoming}}.",
-        "relayV3SendsRawRf": "릴레이 v3는 내장 RF Bridge의 관리 경로로 원시 RF 버스트를 보냅니다.",
-        "relayV3WorkflowOpenedRegenerate": "릴레이 v3 흐름을 열었습니다. 저장된 결과물을 다시 생성하고 검토한 다음, 릴레이에 펌웨어를 명시적으로 기록하세요.",
+        "relayV3SendsRawRf": "릴레이는 내장 RF Bridge의 관리 경로로 원시 RF 버스트를 보냅니다.",
+        "relayV3WorkflowOpenedRegenerate": "기기의 파일이 열려 있습니다. 다시 생성하고 확인한 다음 직접 기기에 플래시하세요.",
         "relayWiringGuide": "릴레이 배선 가이드",
         "relayWiringPreview": "릴레이 배선 미리보기",
         "requireConfirmationPinFreeActions": "PIN 없는 동작에 확인 요구",
@@ -7961,7 +8034,8 @@ export default {
         "alarmActionSilenceRejected": "사이렌 끄기 거부됨",
         "armedWithOpenSensors": "열린 센서가 있는 상태로 경비 설정",
         "userAbsenceStarted": "부재 시작됨",
-        "userAbsenceEnded": "부재 종료됨"
+        "userAbsenceEnded": "부재 종료됨",
+        "tagUsed": "태그 사용됨"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "경보가 발령 상태가 되면 전송됩니다.",
@@ -8035,7 +8109,8 @@ export default {
         "alarm_action_silence_rejected": "알림에서 사이렌 끄기가 실패하면 동작한 기기로 전송됩니다.",
         "armed_with_open_sensors": "문, 창문 또는 접점이 아직 열려 있는 상태에서 경보가 경비 설정되면 전송됩니다.",
         "user_absence_started": "부재 중인 사람의 휴대폰에 부재가 시작되거나 종료 시간이 바뀔 때 전송됩니다. until-text 플레이스홀더는 「까지」 다음에 종료 시간이 오거나 「누군가 부재를 종료할 때까지」로 표시됩니다.",
-        "user_absence_ended": "부재가 종료되거나 만료되면 해당 사람의 휴대폰으로 전송됩니다."
+        "user_absence_ended": "부재가 종료되거나 만료되면 해당 사람의 휴대폰으로 전송됩니다.",
+        "tag_used": "관리자에게 알리도록 설정된 태그를 누군가 사용하면 관리자에게 전송됩니다."
       },
       "actionable": {
         "title": "동작 가능",
@@ -11805,7 +11880,8 @@ export default {
           "smartArm": "스마트 경비 트리거 열기",
           "vacationSchedules": "휴가 스케줄 열기",
           "notificationHistory": "알림 기록 열기",
-          "phoneDeparture": "휴대폰 이탈 설정 열기"
+          "phoneDeparture": "휴대폰 이탈 설정 열기",
+          "tags": "태그 열기"
         },
         "title": "레시피 도움말",
         "snapshot": {
@@ -11966,6 +12042,15 @@ export default {
             "bullet3": "휴대폰 이탈 결과와 확인 메시지는 설정된 알림 기기와 그룹을 사용합니다.",
             "bullet4": "경보 기록은 상태 전환을 설명하고, 알림 기록은 전송 시도와 수신 확인을 설명합니다.",
             "body": "레시피는 기존 모드, 센서, 사용자, 알림, 동작 대상, 기록, 표준 경보 파이프라인을 재사용합니다."
+          },
+          "tags": {
+            "title": "19. 태그",
+            "body": "태그는 스티커 또는 인쇄한 코드입니다. 누군가 휴대전화나 알람 패널로 스캔하면 경비를 설정하거나 해제하거나 동작을 실행합니다.",
+            "bullet1": "태그로는 누가 스캔했는지 증명할 수 없습니다. 경비 설정과 경비 해제에는 여전히 PIN, 개인 태그 또는 본인의 휴대전화가 필요합니다.",
+            "bullet2": "알람 패널에서 누구나 동작을 실행할 수 있는지, 아니면 패널이 먼저 누구인지 물을지 태그마다 선택하세요.",
+            "bullet3": "알람이 요청을 거부하면 태그의 다른 동작도 실행되지 않습니다.",
+            "bullet4": "태그를 잃어버리면 여기에서 교체하세요. 저장하면 이전 스티커나 라벨은 작동하지 않습니다.",
+            "warning": "인쇄된 코드를 본 사람은 누구나 복사할 수 있습니다. 자물쇠, 차고 문, 대문에는 패널이 누구인지 묻도록 하세요."
           }
         },
         "snapshotTabs": {
@@ -11973,7 +12058,8 @@ export default {
           "reactions": "경보 반응",
           "action_schedules": "동작 스케줄",
           "smart_arm": "스마트 경비 트리거",
-          "vacation_schedules": "휴가 스케줄"
+          "vacation_schedules": "휴가 스케줄",
+          "tags": "태그"
         },
         "openAria": "레시피 도움말 열기",
         "intro": "RUBISE의 경보 중심 스케줄과 동작을 이해하고, 알맞은 도구를 선택하고, 예상치 못한 일 없이 변경 사항을 테스트합니다.",
@@ -12842,7 +12928,8 @@ export default {
       "configuration_updated": "설정 업데이트됨",
       "configuration_auto_configured": "센서가 자동으로 설정됨",
       "configuration_created": "설정 항목 생성됨",
-      "configuration_deleted": "설정 항목 삭제됨"
+      "configuration_deleted": "설정 항목 삭제됨",
+      "tag_run": "태그 사용됨"
     },
     "timeline": {
       "filters": {
@@ -14034,7 +14121,8 @@ export default {
       "enableReader": "리더기 활성화",
       "disableReader": "리더기 비활성화",
       "restoreReader": "리더기 복원",
-      "configureDefault": "기본값 설정"
+      "configureDefault": "기본값 설정",
+      "addTag": "태그 또는 지문 추가"
     },
     "labels": {
       "active": "활성",
@@ -14143,7 +14231,9 @@ export default {
         "reader": "이 리더기는 비활성화되었거나 신뢰 수준이 부족합니다.",
         "action": "이 동작은 허용되지 않거나 설정되지 않았습니다.",
         "tagContent": "태그 내용이 바뀌었거나 확인할 수 없습니다.",
-        "fingerprintModule": "지문 모듈이 이 스캔을 확인하지 못했습니다."
+        "fingerprintModule": "지문 모듈이 이 스캔을 확인하지 못했습니다.",
+        "tagReader": "이 태그는 이 리더기용으로 설정되지 않았습니다.",
+        "tagLimits": "지금은 이 태그를 사용할 수 없습니다. 레시피에서 요일, 시간, 마지막 날을 확인하세요."
       }
     },
     "help": {
@@ -14208,7 +14298,8 @@ export default {
         "fingerprint_backend_mapping_removed": "지문 매핑 제거됨",
         "fingerprint_delete_requested": "지문 삭제 요청됨",
         "credential_scan_test_started": "스캔 테스트 시작됨",
-        "credential_scan_test_ended": "스캔 테스트 종료됨"
+        "credential_scan_test_ended": "스캔 테스트 종료됨",
+        "tag_run": "태그 사용됨"
       },
       "results": {
         "success": "성공",
@@ -14529,6 +14620,24 @@ export default {
       "identity_only": "식별만",
       "authentication": "인증",
       "direct_action": "직접 동작"
+    },
+    "actionTags": {
+      "title": "동작을 실행하는 태그",
+      "count_one": "태그 {{count}}개",
+      "count": "태그 {{count}}개",
+      "edit": "레시피에서 편집",
+      "purpose": "어디에 쓰나요?",
+      "person": "누구인지 확인",
+      "personHelp": "그 사람으로 경비를 설정하고 해제하는 태그, 카드 또는 손가락입니다.",
+      "actions": "동작 실행",
+      "actionsHelp": "조명을 끄거나 야간 경비를 설정하는 등의 스티커나 코드입니다. 레시피에서 설정합니다.",
+      "homeAssistantTitle": "Home Assistant 태그",
+      "homeAssistantHelp": "RUBISE에는 이 태그에 대한 설정이 없습니다. Home Assistant 자동화에서 이미 사용 중일 수 있습니다.",
+      "giveActions": "동작 지정",
+      "makePersonal": "개인용으로 만들기",
+      "open": "이 태그 보기",
+      "loadFailed": "Home Assistant의 태그를 불러오지 못했습니다.",
+      "labelFailed": "라벨을 열지 못했습니다."
     }
   },
   "mqttReliability": {

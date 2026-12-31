@@ -4,11 +4,20 @@ import { rubiseConfirm } from "./confirm_dialog.js?v=6";
 import "./rubise_button.js?v=5";
 import "./form_controls.js?v=12";
 import "./context_help_button.js?v=6";
-import "./context_help_dialog.js?v=15";
+import "./context_help_dialog.js?v=16";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
 import { rubiseStyles } from "./ui_theme.js?v=7";
 import "./rubise_dialog.js?v=6";
 import "./home_zone_map.js?v=6";
+import {
+  ALARM_ACTIONS as ALARM_SCHEDULE_ACTIONS,
+  addMissingHomeAssistantTags,
+  describeActions,
+  loadTagLabel,
+  renderTagLabel,
+  tagDoes,
+  tagLastUsed,
+} from "./action_tag_view.js?v=2";
 
 import {
   formatAlarmState,
@@ -20,6 +29,10 @@ import {
 } from "../utils.js?v=34";
 
 const { LitElement, html, css } = getLit();
+
+const SECTIONS = ["alarm_scheduler", "smart_arm", "reactions", "action_schedules", "vacation_schedules", "tags"];
+// Steps that open something, or whose effect RUBISE can't see.
+const CARE_DOMAINS = ["lock", "cover", "valve", "script", "automation"];
 
 const ALARM_STATES = [
   { value: "triggered",           label: "Alarm Triggered" },
@@ -43,14 +56,6 @@ const MODE_FILTER_OPTIONS = [
   { value: "armed_night", labelKey: "recipes.modeFilters.armedNight" },
   { value: "armed_vacation", labelKey: "recipes.modeFilters.armedVacation" },
   { value: "armed_custom_bypass", labelKey: "recipes.modeFilters.armedCustomBypass" },
-];
-const ALARM_SCHEDULE_ACTIONS = [
-  { value: "arm_home", labelKey: "recipes.scheduler.actions.armHome" },
-  { value: "arm_away", labelKey: "recipes.scheduler.actions.armAway" },
-  { value: "arm_night", labelKey: "recipes.scheduler.actions.armNight" },
-  { value: "arm_vacation", labelKey: "recipes.scheduler.actions.armVacation" },
-  { value: "arm_custom_bypass", labelKey: "recipes.scheduler.actions.armCustomBypass" },
-  { value: "disarm", labelKey: "recipes.scheduler.actions.disarm" },
 ];
 const SMART_ARM_ACTIONS = ALARM_SCHEDULE_ACTIONS.filter(opt => opt.value !== "disarm");
 const SMART_ARM_TRIGGERS = [
@@ -135,19 +140,6 @@ const LOCATION_AWARE_CONDITION_OPERATORS = [
 
 // Home Assistant services shown by name in recipe list summaries; anything
 // else keeps its service id.
-const SUMMARY_SERVICE_LABEL_IDS = {
-  turn_on: "turnOn",
-  turn_off: "turnOff",
-  toggle: "toggle",
-  lock: "lock",
-  unlock: "unlock",
-  open_cover: "openCover",
-  close_cover: "closeCover",
-  stop_cover: "stopCover",
-  press: "press",
-  volume_set: "volumeSet",
-};
-
 // Static caps for simple domains that need no state inspection.
 // Entity-aware domains (light, media_player, climate, etc.) are handled
 // by _getEntityCaps() which reads live hass.states attributes.
@@ -342,6 +334,8 @@ class HomeAlarmRecipes extends LitElement {
     _helpTopic:  { state: true },
     _pendingRecipeIds: { state: true },
     _phoneHistoryMutationBusy: { state: true },
+    _tagOptions: { state: true },
+    _tagLabel:   { state: true },
   };
 
   static styles = rubiseStyles(css`
@@ -445,6 +439,9 @@ class HomeAlarmRecipes extends LitElement {
     .state-chip.active, .day-chip.active { background: var(--rubise-accent-tint); color: var(--rubise-accent-text); border-color: transparent; }
     .days-row { display: flex; gap: 4px; flex-wrap: wrap; }
     .day-chip { padding: 4px 9px; border-radius: var(--rubise-radius-sm); }
+    .tag-label { display: grid; justify-items: center; gap: var(--rubise-space-2); padding: var(--rubise-space-3); border-radius: var(--rubise-radius-md); background: #fff; color: #000; align-self: center; width: min(260px, 100%); }
+    .tag-label .tag-code, .tag-label svg { display: block; width: 100%; }
+    .tag-label strong { overflow-wrap: anywhere; text-align: center; }
     .state-chip:focus-visible, .day-chip:focus-visible, .seg-btn:focus-visible { outline: none; box-shadow: var(--rubise-focus-ring); }
     .dependency-message { display: block; overflow-wrap: anywhere; color: var(--rubise-warning-text); }
     .ack-row { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
@@ -480,6 +477,7 @@ class HomeAlarmRecipes extends LitElement {
     .row-actions { justify-self: end; }
     .danger-btn { --mdc-theme-primary: var(--rubise-danger); }
     .sub-note { font: var(--rubise-font-meta); color: var(--rubise-text-2); margin-top: 2px; }
+    .text-link { padding: 0; border: 0; background: none; color: var(--rubise-accent-text); font: inherit; text-decoration: underline; cursor: pointer; }
     .entity-hint { font: var(--rubise-font-meta); color: var(--rubise-text-2); padding: 2px 0; }
     .time-info-bar {
       display: flex; align-items: center; gap: var(--rubise-space-2); flex-wrap: wrap;
@@ -784,6 +782,7 @@ class HomeAlarmRecipes extends LitElement {
       reactions: "alarmReactions",
       action_schedules: "actionSchedules",
       vacation_schedules: "vacationSchedules",
+      tags: "tags",
     })[section] || "overview";
   }
 
@@ -811,14 +810,14 @@ class HomeAlarmRecipes extends LitElement {
       requestAnimationFrame(() => this._openLocationAwareGuide());
       return;
     }
-    if (["alarm_scheduler", "smart_arm", "reactions", "action_schedules", "vacation_schedules"].includes(section)) {
+    if (SECTIONS.includes(section)) {
       this._section = section;
     }
   }
 
   openSection(section) {
     const requested = String(section || "").trim();
-    if (["alarm_scheduler", "smart_arm", "reactions", "action_schedules", "vacation_schedules"].includes(requested)) {
+    if (SECTIONS.includes(requested)) {
       this._section = requested;
     }
   }
@@ -1842,7 +1841,7 @@ class HomeAlarmRecipes extends LitElement {
     return this._pendingRecipeIds.has(`${collection}:${id}`);
   }
 
-  _saveRecipeRecord(collection, record) {
+  _saveRecipeRecord(collection, record, { values, onSaved } = {}) {
     this._error = null;
     // Keep the minted id on live dialog + reopen so a second Save upserts instead of duplicating.
     this._dialog = { ...this._dialog, id: record.id };
@@ -1860,9 +1859,10 @@ class HomeAlarmRecipes extends LitElement {
       dispatch: ({ onError, onDiscard }) => {
         this._recipeMutation(collection, "upsert", {
           record,
+          values,
           onError,
           onDiscard: () => { this._saving = false; },
-          onSuccess: () => { this._saving = false; },
+          onSuccess: () => { this._saving = false; onSaved?.(); },
         });
       },
     });
@@ -5976,31 +5976,12 @@ class HomeAlarmRecipes extends LitElement {
 
   // ── List view renderers ───────────────────────────────────────────
 
-  _describeActions(item) {
-    const t = this.t || ((key) => key);
-    const actions = item.actions || (item.action ? [item.action] : []);
-    if (!actions.length) return t("recipes.noActions");
-    return actions.map(a => {
-      if (a.type === "event") return `${t("recipes.actions.customEvent")}: ${a.event_type || "?"}`;
-      const tgts = this.config?.sensor_manager?.action_targets ?? [];
-      // Unregistered devices still have a Home Assistant name; show that
-      // instead of the raw entity id.
-      const name = tgts.find(t => t.entity_id === a.entity_id)?.friendly_name
-        || this.hass?.states?.[a.entity_id]?.attributes?.friendly_name
-        || a.entity_id;
-      return `${name} → ${this._describeService(a)}`;
-    }).join(", ");
+  _textView() {
+    return { t: this.t || ((key) => key), hass: this.hass, config: this.config };
   }
 
-  _describeService(action) {
-    const t = this.t || ((key) => key);
-    const service = action?.service || "";
-    if (!service) return "?";
-    const domain = String(action?.domain || action?.entity_id || "").split(".")[0];
-    let id = SUMMARY_SERVICE_LABEL_IDS[service];
-    if (service === "turn_on" && domain === "scene") id = "activate";
-    if (service === "turn_on" && domain === "script") id = "run";
-    return id ? t(`deviceCapabilities.capabilities.${id}`) : service;
+  _describeActions(item) {
+    return describeActions(item.actions || (item.action ? [item.action] : []), this._textView());
   }
 
   _renderOperationalState(item) {
@@ -6742,11 +6723,422 @@ class HomeAlarmRecipes extends LitElement {
     `;
   }
 
+  // ── Tags ─────────────────────────────────────────────────────────
+
+  _tagLastUsed(record) {
+    return tagLastUsed(record, {
+      t: this.t || ((key) => key),
+      when: this._formatScheduleLastRun(record.last_run_at),
+      outcome: this._scheduleLastResultLabel(record),
+    });
+  }
+
+  /** Open what the Credential Manager links to: a tag, or the form for a new one. */
+  openTag({ id = "", homeAssistantTag = null, list = false } = {}) {
+    this._section = "tags";
+    if (id || list) {
+      const tag = this.config?.sensor_manager?.recipes?.action_tags?.find(item => item.id === id);
+      // Deleted in the meantime: the list says as much.
+      if (tag) this._openEditTag(tag);
+      return;
+    }
+    this._openAddTag();
+    if (homeAssistantTag) {
+      this._patchForm({ link: `ha:${homeAssistantTag.id}`, name: homeAssistantTag.name || "" });
+    }
+  }
+
+  async _loadTagOptions() {
+    try {
+      this._tagOptions = await this.hass.callApi("GET", "home_alarm/action_tags");
+      void addMissingHomeAssistantTags(this.hass, this._tagOptions);
+    } catch (error) {
+      this._error = this._saveErrorMessage(error);
+    }
+  }
+
+  _openAddTag() {
+    this._loadTagOptions();
+    this._dialog = { mode: "tag_add" };
+    this._form = {
+      name: "", enabled: true, alarm_action: "", arm_action: "arm_home", actions: [], second_actions: [],
+      start_home_assistant: false, notify_admins: false, who: "", user_ids: [], device_ids: [],
+      reader_ids: [], days: [...DAY_IDS],
+      start_time: "", end_time: "", mode_filter: { mode: "always", modes: [] },
+      end_date: "", cooldown_seconds: 3, link: "rubise",
+    };
+    this._error = null;
+    this._saving = false;
+  }
+
+  /** Fill the form from a ready-made tag. Everything can still be changed. */
+  _useReadyMadeTag({ id, record }) {
+    const t = this.t || ((key) => key);
+    this._patchForm({
+      name: t(`recipes.tags.start.${id}`),
+      alarm_action: record.alarm_action || "",
+      actions: (record.actions || []).map(actionFromStorage),
+      second_actions: (record.second_actions || []).map(actionFromStorage),
+      // "Anyone" is only right until an action is added that needs care.
+      who: record.who === "anyone" ? "" : record.who || "",
+    });
+  }
+
+  _openEditTag(tag) {
+    this._loadTagOptions();
+    this._dialog = { mode: "tag_edit", id: tag.id };
+    this._form = {
+      name: tag.name || "",
+      enabled: tag.enabled !== false,
+      alarm_action: tag.alarm_action || "",
+      arm_action: tag.arm_action || "arm_home",
+      actions: (tag.actions || []).map(actionFromStorage),
+      second_actions: (tag.second_actions || []).map(actionFromStorage),
+      start_home_assistant: tag.start_home_assistant === true,
+      notify_admins: tag.notify_admins === true,
+      who: tag.who || "identity",
+      user_ids: [...(tag.user_ids || [])],
+      device_ids: [...(tag.device_ids || [])],
+      reader_ids: [...(tag.reader_ids || [])],
+      days: tag.days?.length ? [...tag.days] : [...DAY_IDS],
+      start_time: tag.time_window?.start || "",
+      end_time: tag.time_window?.end || "",
+      mode_filter: tag.mode_filter || { mode: "always", modes: [] },
+      end_date: tag.end_date || "",
+      cooldown_seconds: tag.cooldown_seconds ?? 3,
+      // "" keeps the sticker, label or Home Assistant tag it has.
+      link: "",
+    };
+    this._error = null;
+    this._saving = false;
+  }
+
+  /** A tag that only arms, or only disarms, has no second set of actions. */
+  _tagSecondActions(f) {
+    return !f.alarm_action || f.alarm_action === "switch" ? f.second_actions || [] : [];
+  }
+
+  _tagNeedsCare(f) {
+    return [...(f.actions || []), ...this._tagSecondActions(f)].some(action => (
+      action.type === "event" || action.ui_type === "event"
+      || CARE_DOMAINS.includes(inferDomain(action.entity_id)) || CARE_DOMAINS.includes(action.domain)
+      || CARE_DOMAINS.includes(inferDomain(action.service_name))));
+  }
+
+  /** Until someone chooses, a panel only asks who it is when a step needs care. */
+  _tagWho(f) {
+    return f.who || (this._tagNeedsCare(f) ? "identity" : "anyone");
+  }
+
+  _saveTag() {
+    if (this._saving) return;
+    const f = this._form;
+    const t = this.t || ((key) => key);
+    const fail = text => { this._error = text; };
+    if (!f.name?.trim()) return fail(t("recipes.validation.nameRequired"));
+    const currentLink = (this.config?.sensor_manager?.recipes?.action_tags || [])
+      .find(tag => tag.id === this._dialog.id)?.link?.type;
+    const homeAssistantTag = f.link ? f.link.startsWith("ha:") : currentLink === "home_assistant";
+    const second = this._tagSecondActions(f);
+    if (!f.actions.length && !second.length && !f.alarm_action && !f.start_home_assistant && !homeAssistantTag) {
+      return fail(t("recipes.tags.nothing"));
+    }
+    const actionError = this._validateActions({ optional: true })
+      || this._validateActionList(second, { optional: true });
+    if (actionError) return fail(actionError);
+    let actions;
+    let secondActions;
+    try {
+      actions = f.actions.map(actionToStorage);
+      secondActions = second.map(actionToStorage);
+    } catch {
+      return fail(t("recipes.validation.invalidJson"));
+    }
+    if ([...actions, ...secondActions].some(action => ["alarm_control_panel", "home_alarm"].includes(action.domain))) {
+      return fail(this._recipeCodeLabel("alarm_step_not_allowed"));
+    }
+    if (!f.days.length) return fail(t("recipes.validation.daysRequired"));
+    if (Boolean(f.start_time) !== Boolean(f.end_time)) return fail(t("recipes.validation.invalidTime"));
+    const cooldown = Number(f.cooldown_seconds);
+    if (!Number.isInteger(cooldown) || cooldown < 0 || cooldown > 3600) {
+      return fail(t("recipes.issues.invalid_cooldown_seconds"));
+    }
+    const record = {
+      id: this._dialog.id ?? uuid(),
+      name: f.name.trim(),
+      enabled: f.enabled !== false,
+      alarm_action: f.alarm_action || null,
+      arm_action: f.alarm_action === "switch" ? f.arm_action : null,
+      actions,
+      second_actions: secondActions,
+      start_home_assistant: f.start_home_assistant === true,
+      notify_admins: f.notify_admins === true,
+      who: this._tagWho(f),
+      user_ids: f.user_ids,
+      device_ids: f.device_ids,
+      reader_ids: f.reader_ids,
+      days: f.days,
+      time_window: f.start_time ? { start: f.start_time, end: f.end_time } : null,
+      mode_filter: f.mode_filter,
+      end_date: f.end_date || null,
+      cooldown_seconds: cooldown,
+    };
+    const link = f.link === "rubise" ? { type: "rubise" }
+      : f.link.startsWith("ha:") ? { type: "home_assistant", tag_id: f.link.slice(3) } : null;
+    this._saveRecipeRecord("action_tags", record, {
+      values: link ? { link } : {},
+      // Its new code still has to get onto a sticker or a label.
+      onSaved: () => {
+        if (record.start_home_assistant) void addMissingHomeAssistantTags(this.hass);
+        if (f.link === "rubise" && !this._dialog) this._openTagLabel(record);
+      },
+    });
+  }
+
+  async _openTagLabel(tag) {
+    const generation = this._viewGeneration;
+    this._error = null;
+    try {
+      const label = await loadTagLabel(this.hass, tag.id);
+      if (this._viewRequestIsCurrent(generation)) this._tagLabel = label;
+    } catch (error) {
+      this._error = this._saveErrorMessage(error);
+    }
+  }
+
+  _renderTags() {
+    const t = this.t || ((key) => key);
+    const tags = this.config?.sensor_manager?.recipes?.action_tags ?? [];
+    return html`
+      <ha-card>
+        <div class="section-title">${t("recipes.tabs.tags")}</div>
+        <div class="section-description">${t("recipes.tags.help")}</div>
+        <div class="section-description">${t("recipes.tags.personalNote")}
+          <button type="button" class="text-link" @click=${() => this.dispatchEvent(new CustomEvent("navigate-tab", {
+            bubbles: true, composed: true, detail: { tab: "credential_manager", innerTab: "credentials" },
+          }))}>${t("recipes.tags.openCredentialManager")}</button>
+        </div>
+        ${tags.length === 0 ? html`<div class="empty-row">${t("recipes.tags.empty")}</div>` : ""}
+        ${tags.map(tag => {
+          const busy = this._recipeBusy("action_tags", tag.id);
+          const does = tagDoes(tag, this._textView());
+          return html`
+          <div class="item-row">
+            <ha-icon icon="mdi:tag-outline" style="color:var(--rubise-text-2);--mdc-icon-size:28px"></ha-icon>
+            <div class="item-info">
+              <div class="item-label">${tag.name}</div>
+              <div class="item-meta">
+                ${this._renderOperationalState(tag)}
+                ${does.join(" · ")}
+                <br>${this._tagLastUsed(tag)}
+              </div>
+            </div>
+            <div class="actions">
+              ${tag.link?.type === "rubise" ? html`<rubise-button outlined @click=${() => this._openTagLabel(tag)}>${t("recipes.tags.label")}</rubise-button>` : ""}
+              <ha-switch ?disabled=${busy} .checked=${tag.enabled !== false} @change=${() => this._setRecipeEnabled("action_tags", tag)}></ha-switch>
+              <rubise-button outlined ?disabled=${busy} @click=${() => this._duplicateRecipeRecord("action_tags", tag)}>${t("common.duplicate")}</rubise-button>
+              <rubise-button outlined ?disabled=${busy} @click=${() => this._openEditTag(tag)}>${t("common.edit")}</rubise-button>
+              <rubise-button outlined ?disabled=${busy} class="danger-btn" @click=${() => this._deleteRecipeRecord("action_tags", tag)}>${t("common.delete")}</rubise-button>
+            </div>
+          </div>`;
+        })}
+        <div class="add-row">
+          <rubise-button raised @click=${this._openAddTag}>${t("recipes.tags.add")}</rubise-button>
+        </div>
+      </ha-card>
+    `;
+  }
+
+  /** Names to choose from. One that no longer exists stays, because it still counts. */
+  _renderTagChoices(label, key, choices) {
+    const t = this.t || ((k) => k);
+    const selected = this._form[key] || [];
+    const gone = selected.filter(id => !choices.some(choice => choice.id === id)).map(id => ({ id, name: t("common.unavailable") }));
+    const toggle = id => this._patchForm({
+      [key]: selected.includes(id) ? selected.filter(item => item !== id) : [...selected, id],
+    });
+    return html`
+      <div>
+        <div class="param-label">${label}</div>
+        <div class="days-row">
+          ${[...choices, ...(this._tagOptions ? gone : [])].map(({ id, name }) => html`
+            <button type="button" class="state-chip ${selected.includes(id) ? "active" : ""}"
+              aria-pressed=${String(selected.includes(id))} @click=${() => toggle(id)}>${name}</button>
+          `)}
+        </div>
+      </div>
+    `;
+  }
+
+  _renderTagLinkField(f, tag) {
+    const t = this.t || ((key) => key);
+    const homeAssistantTags = this._tagOptions?.home_assistant_tags ?? [];
+    const homeAssistantName = id => t("recipes.tags.linkHomeAssistant", {
+      name: homeAssistantTags.find(item => item.tag_id === id)?.name || id,
+    });
+    const current = tag?.link;
+    const currentText = current?.type === "home_assistant" ? homeAssistantName(current.tag_id)
+      : t(current?.type === "scan" ? "recipes.tags.linkScanned" : "recipes.tags.linkRubise");
+    return html`
+      <div>
+        <div class="param-label">${t("recipes.tags.link")}</div>
+        <select class="ha-select" @change=${e => this._patchForm({ link: e.target.value })}>
+          ${tag ? html`<option value="" ?selected=${!f.link}>${currentText}</option>` : ""}
+          <option value="rubise" ?selected=${f.link === "rubise"}>${t(
+            !tag ? "recipes.tags.linkRubise" : current?.type === "rubise" ? "recipes.tags.replace" : "recipes.tags.linkRubise",
+          )}</option>
+          ${homeAssistantTags.filter(item => item.tag_id !== current?.tag_id && (!item.used_as || f.link === `ha:${item.tag_id}`)).map(item => html`
+            <option value=${`ha:${item.tag_id}`} ?selected=${f.link === `ha:${item.tag_id}`}>${homeAssistantName(item.tag_id)}</option>
+          `)}
+        </select>
+        ${tag && f.link && current?.type === "rubise" ? html`<div class="sub-note">${t("recipes.tags.replaceBody")}</div>` : ""}
+      </div>
+    `;
+  }
+
+  _renderTagDialog() {
+    const isAdd = this._dialog?.mode === "tag_add";
+    if (!isAdd && this._dialog?.mode !== "tag_edit") return html``;
+    const f = this._form;
+    const t = this.t || ((key) => key);
+    const tag = isAdd ? null : (this.config?.sensor_manager?.recipes?.action_tags || []).find(item => item.id === this._dialog.id);
+    const who = this._tagWho(f);
+    const checked = (event, fallback) => this._switchCheckedFromEvent(event, fallback);
+    return html`
+      <rubise-dialog open icon="mdi:tag-outline" heading=${isAdd ? t("recipes.tags.add") : tag?.name || f.name} @closed=${this._closeDialog}>
+        <div class="dialog-form">
+          ${this._error ? html`<ha-alert alert-type="error">${this._error}</ha-alert>` : ""}
+          ${isAdd && this._tagOptions?.ready_made?.length ? html`
+            <div>
+              <div class="param-label">${t("recipes.tags.start.title")}</div>
+              <div class="days-row">
+                ${this._tagOptions.ready_made.map(start => html`
+                  <button type="button" class="state-chip" @click=${() => this._useReadyMadeTag(start)}>${t(`recipes.tags.start.${start.id}`)}</button>
+                `)}
+              </div>
+            </div>` : ""}
+          <rubise-textfield label=${t("users.name")} autofocus maxlength="80"
+            .value=${f.name ?? ""}
+            @input=${e => this._patchForm({ name: e.target.value })}></rubise-textfield>
+          ${this._renderSwitchRow(t("recipes.vacation.enabled"), "", f.enabled !== false,
+            e => this._patchForm({ enabled: checked(e, f.enabled !== false) }))}
+
+          <div class="dialog-grid">
+            <div>
+              <div class="param-label">${t("common.alarm")}</div>
+              <select class="ha-select" @change=${e => this._patchForm({ alarm_action: e.target.value })}>
+                <option value="" ?selected=${!f.alarm_action}>${t("recipes.tags.alarmNone")}</option>
+                ${ALARM_SCHEDULE_ACTIONS.map(item => html`
+                  <option value=${item.value} ?selected=${f.alarm_action === item.value}>${t(item.labelKey)}</option>
+                `)}
+                <option value="switch" ?selected=${f.alarm_action === "switch"}>${t("recipes.tags.alarmSwitch")}</option>
+              </select>
+            </div>
+            ${f.alarm_action === "switch" ? html`
+              <div>
+                <div class="param-label">${t("recipes.tags.alarmMode")}</div>
+                <select class="ha-select" @change=${e => this._patchForm({ arm_action: e.target.value })}>
+                  ${SMART_ARM_ACTIONS.map(item => html`
+                    <option value=${item.value} ?selected=${f.arm_action === item.value}>${t(item.labelKey)}</option>
+                  `)}
+                </select>
+              </div>
+            ` : ""}
+          </div>
+
+          ${this._renderActionsSection({
+            title: t("common.actions"),
+            help: f.alarm_action ? t("recipes.tags.actionsAfterAlarm") : "",
+          })}
+          ${!f.alarm_action || f.alarm_action === "switch" ? html`
+            <div class="actions-divider"></div>
+            ${this._renderActionsSection({
+              listKey: "second_actions",
+              title: t(f.alarm_action ? "recipes.tags.whenDisarming" : "recipes.tags.nextScan"),
+              help: t(f.alarm_action ? "recipes.tags.whenDisarmingHelp" : "recipes.tags.nextScanHelp"),
+            })}
+            <div class="actions-divider"></div>` : ""}
+          ${this._renderSwitchRow(t("recipes.tags.homeAssistant"), t("recipes.tags.homeAssistantHelp"), f.start_home_assistant === true,
+            e => this._patchForm({ start_home_assistant: checked(e, f.start_home_assistant === true) }))}
+          ${this._renderSwitchRow(t("recipes.tags.notify"), t("recipes.tags.notifyHelp"), f.notify_admins === true,
+            e => this._patchForm({ notify_admins: checked(e, f.notify_admins === true) }))}
+
+          <div class="actions-divider"></div>
+          <div class="actions-header">${t("recipes.tags.who")}</div>
+          <div>
+            <div class="param-label">${t("recipes.tags.onPanel")}</div>
+            <select class="ha-select" @change=${e => this._patchForm({ who: e.target.value })}>
+              <option value="identity" ?selected=${who === "identity"}>${t("recipes.tags.ask")}</option>
+              <option value="anyone" ?selected=${who === "anyone"}>${t("recipes.tags.anyone")}</option>
+            </select>
+            <div class="sub-note">${t("recipes.tags.onPanelHelp")}</div>
+          </div>
+          ${who === "anyone" && !f.alarm_action && this._tagNeedsCare(f) ? html`
+            <ha-alert alert-type="warning">${t("recipes.tags.anyoneWarning")}</ha-alert>` : ""}
+          ${this._renderTagChoices(t("recipes.tags.people"), "user_ids", this._tagOptions?.people ?? [])}
+          ${this._tagOptions?.devices?.length || f.device_ids?.length
+            ? this._renderTagChoices(t("recipes.tags.devices"), "device_ids", this._tagOptions?.devices ?? []) : ""}
+          <div class="sub-note">${t("recipes.tags.noneIsAll")}</div>
+          ${this._tagOptions?.readers?.length || f.reader_ids?.length ? html`
+            ${this._renderTagChoices(t("recipes.tags.readers"), "reader_ids", this._tagOptions?.readers ?? [])}
+            <div class="sub-note">${t("recipes.tags.readersHelp")}</div>` : ""}
+
+          <div class="actions-divider"></div>
+          <div class="actions-header">${t("recipes.tags.when")}</div>
+          <div class="days-row">
+            ${DAY_IDS.map((day, i) => html`
+              <button type="button" class="day-chip ${f.days.includes(day) ? "active" : ""}"
+                aria-pressed=${String(f.days.includes(day))} @click=${() => this._toggleDay(i)}>${this._weekdayLabel(day)}</button>
+            `)}
+          </div>
+          ${this._renderSwitchRow(t("recipes.tags.onlyBetween"), "", Boolean(f.start_time || f.end_time),
+            e => this._patchForm(checked(e, Boolean(f.start_time)) ? { start_time: "07:00", end_time: "22:00" } : { start_time: "", end_time: "" }))}
+          ${f.start_time || f.end_time ? html`
+            <div class="dialog-grid">
+              <rubise-textfield label=${t("recipes.vacation.startTime")} type="time" .value=${f.start_time}
+                @input=${e => this._patchForm({ start_time: e.target.value })}></rubise-textfield>
+              <rubise-textfield label=${t("recipes.vacation.endTime")} type="time" .value=${f.end_time}
+                @input=${e => this._patchForm({ end_time: e.target.value })}></rubise-textfield>
+            </div>` : ""}
+          <div>
+            <div class="param-label">${t("recipes.actionSchedules.modeFilter")}</div>
+            <select class="ha-select" @change=${e => this._patchForm({ mode_filter: { mode: e.target.value, modes: [] } })}>
+              ${MODE_FILTER_OPTIONS.map(option => html`
+                <option value=${option.value} ?selected=${(f.mode_filter?.mode || "always") === option.value}>${t(option.labelKey)}</option>
+              `)}
+            </select>
+          </div>
+          ${this._renderSwitchRow(t("recipes.tags.ends"), "", Boolean(f.end_date),
+            e => this._patchForm({ end_date: checked(e, Boolean(f.end_date)) ? this._currentDateKey() : "" }))}
+          ${f.end_date ? html`
+            <rubise-textfield label=${t("recipes.tags.lastDay")} type="date" .value=${f.end_date}
+              @input=${e => { if (e.target.value) this._patchForm({ end_date: e.target.value }); }}></rubise-textfield>` : ""}
+          <rubise-textfield label=${t("recipes.tags.pause")} type="number" min="0" max="3600"
+            .value=${String(f.cooldown_seconds ?? 3)}
+            @input=${e => this._patchForm({ cooldown_seconds: e.target.value })}></rubise-textfield>
+
+          <div class="actions-divider"></div>
+          ${this._renderTagLinkField(f, tag)}
+        </div>
+        <rubise-button slot="secondaryAction" @click=${this._closeDialog}>${t("common.cancel")}</rubise-button>
+        <rubise-button slot="primaryAction" raised ?disabled=${this._saving} @click=${this._saveTag}>
+          ${this._saving ? t("common.saving") : isAdd ? t("common.add") : t("common.save")}
+        </rubise-button>
+      </rubise-dialog>
+    `;
+  }
+
+  _renderTagLabelDialog() {
+    if (!this._tagLabel) return html``;
+    return renderTagLabel(this._tagLabel, {
+      html, t: this.t || ((key) => key), onClose: () => { this._tagLabel = null; },
+    });
+  }
+
   render() {
     if (!this.config) return html``;
     const t = this.t || ((key) => key);
-    const validSections = ["alarm_scheduler", "smart_arm", "reactions", "action_schedules", "vacation_schedules"];
-    const activeSection = validSections.includes(this._section) ? this._section : "alarm_scheduler";
+    const activeSection = SECTIONS.includes(this._section) ? this._section : "alarm_scheduler";
     const dependencyIssues = Object.values(this.config?.notifications?.devices || {}).reduce((count, device) => {
       if (device?.lifecycle_state !== "excluded") return count;
       const bindings = Array.isArray(device?.exclusion_recovery?.bindings) ? device.exclusion_recovery.bindings : [];
@@ -6784,6 +7176,8 @@ class HomeAlarmRecipes extends LitElement {
             @click=${() => { this._section = "action_schedules"; }}>${t("recipes.tabs.actionSchedules")}</button>
           <button class="seg-btn ${activeSection === "vacation_schedules" ? "active" : ""}" role="tab" aria-selected=${String(activeSection === "vacation_schedules")}
             @click=${() => { this._section = "vacation_schedules"; }}>${t("recipes.tabs.vacationSchedules")}</button>
+          <button class="seg-btn ${activeSection === "tags" ? "active" : ""}" role="tab" aria-selected=${String(activeSection === "tags")}
+            @click=${() => { this._section = "tags"; }}>${t("recipes.tabs.tags")}</button>
         </div>
       </div>
       ${activeSection === "alarm_scheduler" ? this._renderAlarmScheduler() : ""}
@@ -6791,6 +7185,7 @@ class HomeAlarmRecipes extends LitElement {
       ${activeSection === "reactions" ? this._renderReactions() : ""}
       ${activeSection === "action_schedules" ? this._renderActionSchedules() : ""}
       ${activeSection === "vacation_schedules" ? this._renderSchedules() : ""}
+      ${activeSection === "tags" ? this._renderTags() : ""}
       ${this._renderSmartArmDialog()}
       ${this._renderLocationAwareSetupDialog()}
       ${this._renderLocationMapUnavailableDialog()}
@@ -6801,6 +7196,8 @@ class HomeAlarmRecipes extends LitElement {
       ${this._renderScheduleDialog()}
       ${this._renderActionScheduleDialog()}
       ${this._renderAlarmScheduleDialog()}
+      ${this._renderTagDialog()}
+      ${this._renderTagLabelDialog()}
       ${this._helpOpen ? html`
         <rubise-context-help-dialog
           section="recipes"

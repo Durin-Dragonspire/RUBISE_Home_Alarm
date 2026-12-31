@@ -41,6 +41,8 @@ OLD_GATEWAY_RETRY_SECONDS = 3600
 VISIBLE_CONTENT_FEATURE = "visible_content_v1"
 RESOLVE_CONTENT_FEATURE = "content_resolve_v1"
 CATCHUP_FEATURE = "notification_catchup_v1"
+# The app can also check in as an Alarm Panel, where nobody is signed in.
+PANEL_CATCHUP_FEATURE = "panel_notification_catchup_v1"
 # The app collects routine alerts itself whenever it talks to Home Assistant.
 NATURAL_DELIVERY_FEATURE = "natural_delivery_v1"
 # The app answers a location request carried in a high-priority push at once,
@@ -48,7 +50,7 @@ NATURAL_DELIVERY_FEATURE = "natural_delivery_v1"
 LOCATION_CONTENT_FEATURE = "location_content_v1"
 DELIVERY_FEATURES = frozenset({
     VISIBLE_CONTENT_FEATURE, RESOLVE_CONTENT_FEATURE, CATCHUP_FEATURE, NATURAL_DELIVERY_FEATURE,
-    LOCATION_CONTENT_FEATURE,
+    LOCATION_CONTENT_FEATURE, PANEL_CATCHUP_FEATURE,
 })
 # Gateway answers that mean nothing reached Firebase, so a wake may still go.
 CLOUD_NOT_SENT = frozenset({
@@ -591,13 +593,19 @@ class DirectFirstDelivery:
         task = asyncio.create_task(self._persist_and_run(pending))
         pending.task = task
         def finished(completed):
-            self.pending.pop(key, None)
+            self._forget(pending)
             if not completed.cancelled():
                 error = completed.exception()
                 if error is not None:
                     _LOGGER.warning("Native notification delivery task failed (%s); no automatic cloud replay", type(error).__name__)
         task.add_done_callback(finished)
         return {"accepted": True, "status": "queued"}
+
+    def _forget(self, pending) -> None:
+        """Stop accepting confirmations, unless the same alert was sent again since."""
+        key = (pending.item.profile, pending.item.device, pending.item.delivery)
+        if self.pending.get(key) is pending:
+            del self.pending[key]
 
     def acknowledge(self, *, profile, device, notification, delivery, revision, generation,
                     suppressed=False) -> bool:
@@ -816,10 +824,8 @@ class DirectFirstDelivery:
                 await self._observe(pending, "direct", "persistence_failed")
             pending.persisted = True
         await self._run(pending)
-        channel = "device" if pending.receipt_confirmed else "direct"
-        await self._observe(pending, channel, "superseded" if pending.superseded
-                            else "device_suppressed" if pending.device_suppressed
-                            else "handled" if pending.acknowledged.is_set() else "unconfirmed")
+        answered = pending.acknowledged.is_set()
+        await self._observe_outcome(pending)
         if pending.queued_for_collection:
             if self.discard_collected is not None and (pending.acknowledged.is_set() or pending.superseded):
                 try:
@@ -842,6 +848,28 @@ class DirectFirstDelivery:
                 await self.outbox.remove(pending.item)
             except Exception:
                 _LOGGER.warning("RUBISE notification outbox cleanup failed; the entry expires on its own")
+        if not answered and pending.acknowledged.is_set() and not pending.superseded:
+            await self._answered_late(pending)
+        # Nothing may wait between that check and this line: a confirmation
+        # accepted in between would be lost and the alert sent again.
+        self._forget(pending)
+
+    async def _observe_outcome(self, pending):
+        channel = "device" if pending.receipt_confirmed else "direct"
+        await self._observe(pending, channel, "superseded" if pending.superseded
+                            else "device_suppressed" if pending.device_suppressed
+                            else "handled" if pending.acknowledged.is_set() else "unconfirmed")
+
+    async def _answered_late(self, pending):
+        """The phone answered while its alert was being recorded as unconfirmed."""
+        await self._mark_recovered(pending)
+        await self._observe_outcome(pending)
+        # A blocked alert was still missed and stays available for a check-in.
+        if self.discard_collected is not None and not pending.device_suppressed:
+            try:
+                await self.discard_collected(pending.item)
+            except Exception:
+                _LOGGER.warning("RUBISE could not clear a confirmed notification from the missed list")
 
     async def _run(self, pending):
         item = pending.item

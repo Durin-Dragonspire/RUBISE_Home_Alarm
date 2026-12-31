@@ -511,6 +511,7 @@ def export_section(data: dict, section: str, options: dict | None = None) -> Any
             "action_schedules": recipes.get("action_schedules", []),
             "vacation_schedules": recipes.get("vacation_schedules", []),
             "alarm_schedules": recipes.get("alarm_schedules", []),
+            "action_tags": recipes.get("action_tags", []),
             "action_targets": sensor_manager.get("action_targets", []),
         }, include_hashed_credentials=include_hashed)
     if section == "device_capabilities":
@@ -671,7 +672,7 @@ def summarize_sections(sections: dict) -> dict:
         "notification_rules": len(notifications.get("rules", {}) if isinstance(notifications.get("rules"), dict) else {}),
         "notification_templates": sum(len(v) for v in templates.get("language_overrides", templates.get("overrides", {})).values() if isinstance(v, dict)) if isinstance(templates, dict) else 0,
         "escalation_enabled": int(bool((escalation.get("alarm") or {}).get("enabled"))) + int(bool((escalation.get("sos") or {}).get("enabled"))) if isinstance(escalation, dict) else 0,
-        "recipes": sum(len(recipes.get(key, [])) for key in ("alarm_reactions", "action_schedules", "vacation_schedules", "alarm_schedules") if isinstance(recipes.get(key, []), list)),
+        "recipes": sum(len(recipes.get(key, [])) for key in ("alarm_reactions", "action_schedules", "vacation_schedules", "alarm_schedules", "action_tags") if isinstance(recipes.get(key, []), list)),
         "sos_sources": len(sos.get("trigger_sources", []) if isinstance(sos.get("trigger_sources"), list) else []),
         "esphome_devices": len((esphome.get("esphome_manager", {}) or {}).get("devices", {}) if isinstance((esphome.get("esphome_manager", {}) or {}).get("devices", {}), dict) else {}),
         "audit_entries": len(audit_log.get("entries", []) if isinstance(audit_log.get("entries"), list) else []),
@@ -1368,7 +1369,7 @@ def _restore_section(data: dict, section: str, incoming: Any, *, mode: str, warn
     elif section == "escalation" and isinstance(incoming, dict):
         data["escalation"] = _merge_restore_value(data.get("escalation", {}), incoming) if merge else incoming
     elif section == "recipes" and isinstance(incoming, dict):
-        for key in ("alarm_reactions", "input_adapters", "action_schedules", "vacation_schedules", "alarm_schedules"):
+        for key in ("alarm_reactions", "input_adapters", "action_schedules", "vacation_schedules", "alarm_schedules", "action_tags"):
             value = incoming.get(key, recipes.get(key, []))
             recipes[key] = _merge_restore_value(recipes.get(key, []), value) if merge else value
         if "action_targets" in incoming:

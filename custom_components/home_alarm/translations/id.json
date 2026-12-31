@@ -559,6 +559,14 @@
       "title": "{device} berhenti melakukan pengecekan",
       "description": "{device} belum melakukan pengecekan ke Home Assistant lebih lama dari yang diperkirakan, sehingga mungkin mati, offline, atau dibatasi oleh Android. Peringatan instan mungkin masih sampai ke perangkat ini. Buka aplikasi RUBISE di ponsel tersebut dan periksa Kesiapan perangkat. Pemberitahuan ini hilang saat ponsel berikutnya melakukan pengecekan."
     },
+    "native_phone_replaced": {
+      "title": "{device} mungkin memiliki pendaftaran lama",
+      "description": "RUBISE memiliki dua pendaftaran untuk {device}. Salah satunya tidak ada kabar sejak {last_seen}, sebelum yang lebih baru ditambahkan, jadi mungkin tersisa dari pemasangan ulang aplikasi. RUBISE tetap mengirim alarm ke keduanya. Jika itu ponsel yang sama, buka Perangkat > Perangkat Notifikasi > Pendaftaran aplikasi di RUBISE lalu pilih Cabut untuk yang lebih lama. Jika itu dua ponsel, buka aplikasi RUBISE di ponsel yang tidak ada kabarnya."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} tidak memiliki pengiriman cadangan untuk peringatan alarm",
+      "description": "{device} tidak mengonfirmasi beberapa peringatan alarm terakhir. Pengiriman cadangan tidak aktif di ponsel ini, sehingga peringatan hanya sampai saat aplikasi RUBISE terhubung ke Home Assistant. Buka aplikasi RUBISE di ponsel tersebut dan pilih layanan push di Pengaturan > Lanjutan > Kesiapan pengiriman > Layanan push. Pemberitahuan ini hilang saat pengiriman cadangan aktif, atau saat ponsel berikutnya mengonfirmasi notifikasi RUBISE."
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} tidak mengonfirmasi peringatan alarm",
       "description": "{device} tidak mengonfirmasi beberapa peringatan alarm terakhir, sehingga mungkin tidak menerimanya. Buka aplikasi RUBISE di ponsel tersebut dan pastikan sudah masuk dan terhubung. Jika ponsel diganti atau aplikasi diinstal ulang, selesaikan kembali penyiapannya. Pemberitahuan ini hilang saat ponsel berikutnya mengonfirmasi notifikasi RUBISE."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm tidak dimuat."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} perlu firmware baru",
+      "description": "Firmware perangkat ini terlalu lama untuk versi RUBISE ini, jadi tidak ada yang dikirimnya sampai. Buka Pengelola ESPHome di panel RUBISE, buat ulang berkas perangkat, lalu flash. Sampai saat itu, papan tombol atau pembaca tidak dapat mengaktifkan atau menonaktifkan alarm, dan relai tidak meneruskan sensor 433 MHz-nya. Pemberitahuan ini hilang saat perangkat terhubung kembali dengan firmware baru."
     }
   },
   "selector": {

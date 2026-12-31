@@ -1851,6 +1851,7 @@ def validate_canonical_storage(
         "action_schedules",
         "vacation_schedules",
         "alarm_schedules",
+        "action_tags",
     )
     if isinstance(recipes, dict):
         for collection in recipe_collections:
@@ -1965,7 +1966,7 @@ def safe_storage_diagnostics(
     )
     recipe_records = [
         record
-        for collection in ("alarm_reactions", "action_schedules", "vacation_schedules", "alarm_schedules")
+        for collection in ("alarm_reactions", "action_schedules", "vacation_schedules", "alarm_schedules", "action_tags")
         for record in (recipes.get(collection, []) if isinstance(recipes, dict) and isinstance(recipes.get(collection), list) else [])
         if isinstance(record, dict)
     ]

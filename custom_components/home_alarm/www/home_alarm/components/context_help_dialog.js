@@ -23,7 +23,7 @@ const HELP_SECTIONS = {
     "overview", "haAutomations", "actions", "scheduleConcepts", "alarmScheduler",
     "smartArm", "phoneDeparture", "alarmReactions", "actionSchedules", "vacationSchedules",
     "tests", "statusResults", "examples", "connections", "edgeCases", "safeTesting",
-    "troubleshooting", "limits",
+    "troubleshooting", "limits", "tags",
   ],
   devices: [
     "overview", "discovery", "compatibility", "alarmSensors", "alarmActions",
@@ -71,6 +71,7 @@ const RELATED_TABS = {
     { local: "reactions", label: "help.recipes.related.alarmReactions" },
     { local: "action_schedules", label: "help.recipes.related.actionSchedules" },
     { local: "vacation_schedules", label: "help.recipes.related.vacationSchedules" },
+    { local: "tags", label: "help.recipes.related.tags" },
     { tab: "modes", label: "help.recipes.related.modes" },
     { tab: "sensors", label: "help.recipes.related.sensors" },
     { tab: "notifications", section: "history", label: "help.recipes.related.notificationHistory" },

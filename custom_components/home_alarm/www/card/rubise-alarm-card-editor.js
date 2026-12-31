@@ -1,9 +1,9 @@
 import { DEFAULT_CONFIG, normalizeCardSize, sanitizeConfig } from "./rubise-alarm-card-helpers.js?v=19";
-import { CARD_LANGUAGE_AUTO, cardLanguageOptions } from "./rubise-alarm-card-i18n.js?v=62";
+import { CARD_LANGUAGE_AUTO, cardLanguageOptions } from "./rubise-alarm-card-i18n.js?v=67";
 import {
   createTranslator,
   normalizePanelLanguage,
-} from "../home_alarm/i18n/index.js?v=260";
+} from "../home_alarm/i18n/index.js?v=265";
 
 const SIZE_PRESETS = [50, 75, 90, 100, 110, 120, 150, 200, 250];
 const LAYOUT_OPTIONS = ["auto", "compact", "standard", "wall", "monitor"];

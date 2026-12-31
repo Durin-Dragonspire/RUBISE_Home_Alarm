@@ -4,7 +4,7 @@ import { rubiseConfirm } from "./confirm_dialog.js?v=6";
 import "./rubise_button.js?v=5";
 import "./form_controls.js?v=12";
 import "./context_help_button.js?v=6";
-import "./context_help_dialog.js?v=15";
+import "./context_help_dialog.js?v=16";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
 
 import {
@@ -536,7 +536,7 @@ class HomeAlarmSensors extends LitElement {
 
   async openGuidedTest(view = "setup") {
     try {
-      const module = await import("./guided_test_dialog.js?v=16");
+      const module = await import("./guided_test_dialog.js?v=17");
       await module.openGuidedTestDialog({ hass: this.hass, t: this.t, language: this.language, clockFormat: this.clockFormat, view });
     } catch (error) {
       this._error = formatApiError(error, (this.t || ((key) => key))("errors.actionFailed"));

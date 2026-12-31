@@ -173,6 +173,46 @@ def withhold_duress_from_node(sos_config: Any, data: Any) -> Callable[[dict], bo
     return _node_firmware_ignores_sos
 
 
+def is_duress_sensor(sos_config: Any, managed_sensors: Any, data: dict) -> bool:
+    """Whether a sensor event comes from a button that calls for help under duress.
+
+    A keypad or display would show its name to whoever is standing there.
+    """
+    if not isinstance(sos_config, dict) or not sos_config.get("enabled") or details_are_public(sos_config):
+        return False
+    sensor_id = str(data.get("sensor_id") or "").strip()
+    if not sensor_id:
+        return False
+    defaults = sos_config.get("source_defaults")
+    default = defaults.get("sos_behavior") if isinstance(defaults, dict) else None
+    for source in sos_config.get("trigger_sources") or ():
+        if not isinstance(source, dict) or source.get("enabled", True) is False:
+            continue
+        if not is_duress_payload({
+            "profile": source.get("profile"), "behavior": source.get("behavior") or default,
+        }):
+            continue
+        config = source.get("config") if isinstance(source.get("config"), dict) else {}
+        if sensor_id in (config.get("managed_sensor_id"), source.get("managed_sensor_id")):
+            return True
+        if source.get("kind") == "rf_bridge_event":
+            wanted, variant = config.get("sensor_id"), config.get("variant")
+            if (wanted or variant) and wanted in (None, "", sensor_id) and variant in (
+                None, "", data.get("variant"),
+            ):
+                return True
+        elif source.get("kind") == "ha_entity_state" and config.get("entity_id"):
+            sensor = managed_sensors.get(sensor_id) if isinstance(managed_sensors, dict) else None
+            bindings = sensor.get("bindings") if isinstance(sensor, dict) else None
+            if any(
+                isinstance(binding, dict) and isinstance(binding.get("config"), dict)
+                and binding["config"].get("entity_id") == config["entity_id"]
+                for binding in bindings or ()
+            ):
+                return True
+    return False
+
+
 def payload_reveals_duress(payload: Any) -> bool:
     """Whether a stored MQTT event message states that duress was used."""
     if isinstance(payload, (bytes, bytearray)):

@@ -28,6 +28,7 @@ import time
 from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
 
+from .action_tag_links import used_by_action_tag
 from .const import DOMAIN
 from .mobile_admin_access import admin_access_for
 from .storage_compat import restore_mapping_roots_in_place, snapshot_mapping_roots
@@ -362,6 +363,9 @@ class MobileCredentialRegistrationService:
         value_hash = storage.credential_value_hash(kind, value_format, value, normalization)
         if not value_hash:
             raise CredentialRegistrationError("credential_registry_unavailable")
+        if used_by_action_tag(storage, kind, value_format, value_hash, normalization) is not None:
+            # A sticker on the wall must never pass for a person.
+            raise CredentialRegistrationError("credential_used_by_action_tag")
         masked = storage.mask_credential_value(value, normalization)
         existing, known_alias = storage.find_credential_alias_by_hash(kind, value_format, value_hash, normalization)
         # Linking a revoked tag to its own credential makes it work again.

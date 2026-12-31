@@ -559,6 +559,14 @@
       "title": "{device} nu se mai verifică",
       "description": "{device} nu s-a verificat în Home Assistant de mai mult timp decât era de așteptat, deci poate fi oprit, offline sau restricționat de Android. Alertele instant ar putea totuși să ajungă la el. Deschide aplicația RUBISE pe acel telefon și verifică Disponibilitate dispozitiv. Această notificare dispare când telefonul se verifică din nou."
     },
+    "native_phone_replaced": {
+      "title": "{device} poate avea o înregistrare veche",
+      "description": "RUBISE are două înregistrări pentru {device}. Una nu a mai dat niciun semn din {last_seen}, înainte să fie adăugată cea mai nouă, deci probabil a rămas de la o reinstalare a aplicației. RUBISE trimite în continuare alarmele către ambele. Dacă este același telefon, deschide Dispozitive > Dispozitive de notificare > Înregistrări ale aplicației în RUBISE și alege Revocă pentru cea mai veche. Dacă sunt două telefoane, deschide aplicația RUBISE pe cel care nu mai dă semne."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} nu are livrare de rezervă pentru alertele de alarmă",
+      "description": "{device} nu a confirmat ultimele alerte de alarmă. Livrarea de rezervă nu este activată pe acest telefon, așa că alertele ajung doar cât timp aplicația RUBISE este conectată la Home Assistant. Deschide aplicația RUBISE pe acel telefon și alege un serviciu push în Setări > Avansate > Pregătirea livrării > Serviciu push. Această notificare dispare când livrarea de rezervă este activată sau când telefonul confirmă următoarea notificare RUBISE."
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} nu confirmă alertele de alarmă",
       "description": "{device} nu a confirmat ultimele alerte de alarmă, deci este posibil să nu le primească. Deschide aplicația RUBISE pe acel telefon și verifică dacă este autentificată și conectată. Dacă telefonul a fost înlocuit sau aplicația reinstalată, finalizează din nou configurarea acestuia. Această notificare dispare când telefonul confirmă următoarea notificare RUBISE."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm nu este încărcat."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} are nevoie de firmware nou",
+      "description": "Firmware-ul acestui dispozitiv este prea vechi pentru această versiune RUBISE, așa că nimic din ce trimite nu ajunge. Deschide ESPHome Manager în panoul RUBISE, generează din nou fișierul dispozitivului și scrie-l pe dispozitiv. Până atunci, o tastatură sau un cititor nu poate arma sau dezarma, iar un releu nu transmite senzorii săi de 433 MHz. Această notificare dispare când dispozitivul se reconectează cu firmware-ul nou."
     }
   },
   "selector": {

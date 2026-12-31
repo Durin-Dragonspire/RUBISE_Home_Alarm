@@ -159,6 +159,10 @@ PHONE_DEPARTURE_PLACEHOLDERS = {
 # is the whole "until ..." phrase in the device language, or an open-ended one.
 ABSENCE_NOTICE_PLACEHOLDERS = {"absence_until_text", "user_name", "source", "time", "date"}
 
+# Tells administrators that someone used a tag. {tag_source} is the person and
+# the place, as far as they are known.
+TAG_NOTICE_PLACEHOLDERS = {"tag_name", "tag_source", "user_name", "device_name", "time", "date"}
+
 _DEPARTURE_ACTOR_FALLBACKS = {
     "en": "the tracked device",
     "fr": "l'appareil suivi",
@@ -782,6 +786,13 @@ EVENT_DEFINITIONS: dict[str, dict[str, Any]] = {
         "required": [],
         "optional": sorted(ABSENCE_NOTICE_PLACEHOLDERS - {"absence_until_text"}),
     },
+    "tag_used": {
+        "label_key": "notifications.messageEvents.tagUsed",
+        "base_event": "tag_used",
+        "active": True,
+        "required": [],
+        "optional": sorted(TAG_NOTICE_PLACEHOLDERS),
+    },
 }
 
 for _definition in EVENT_DEFINITIONS.values():
@@ -889,6 +900,7 @@ _EXPLICIT_DELIVERY_DEFAULTS: dict[str, str] = {
     # About the person's own status, never an alarm.
     "user_absence_started": "info",
     "user_absence_ended": "info",
+    "tag_used": "info",
 }
 
 
@@ -959,6 +971,7 @@ HARD_CODED_FALLBACKS = {
     "arm_request_already_armed": {"title": "RUBISE Home Alarm", "message": "Alarm is already armed"},
     "user_absence_started": {"title": "RUBISE Home Alarm", "message": "Alarm alerts are paused. SOS alerts still reach you."},
     "user_absence_ended": {"title": "RUBISE Home Alarm", "message": "Alarm alerts are on again."},
+    "tag_used": {"title": "RUBISE Home Alarm", "message": "A tag was used"},
     "default": {"title": "RUBISE Home Alarm", "message": "Alarm notification"},
 }
 
@@ -1617,6 +1630,8 @@ def template_context(event_type: str, context: dict | None = None, *, language: 
             clock_format=source.get("clock_format"),
             now=now,
         ),
+        "tag_name": source.get("tag_name") or "",
+        "tag_source": source.get("tag_source") or "",
     }
     return {
         key: _safe_template_value(value)
@@ -1672,6 +1687,8 @@ def placeholder_groups(event_type: str) -> dict[str, list[str]]:
         "device_name",
         "rule_name",
         "schedule_name",
+        "tag_name",
+        "tag_source",
         "incident_id",
         "trigger",
     } & allowed)
@@ -2429,6 +2446,8 @@ def sample_context(event_type: str, language: str = "en") -> dict[str, Any]:
         "current_mode": "Home",
         "mode_label": "Away",
         "absence_until": "2026-06-02T18:00:00+00:00",
+        "tag_name": "Lights",
+        "tag_source": "Admin · Hall",
     }
 
 

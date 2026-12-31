@@ -16,6 +16,7 @@ from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from .action_tag_links import used_by_action_tag
 from .durable_store import DurableStore as Store
 from homeassistant.util.dt import utcnow, parse_datetime
 
@@ -59,7 +60,7 @@ from .pin_checks import async_prime_pin
 from .notification_history import normalize_notification_history_schema
 from .notification_device_lifecycle import (
     normalize_notification_device_lifecycle,
-    notification_target_id_is_valid,
+    drop_invalid_notification_targets,
 )
 from .notification_targets import (
     TARGET_EVENT_OUTPUT,
@@ -2206,6 +2207,7 @@ class AlarmStorage:
                     ),
                     delay_seconds=0.0,
                 )
+            drop_invalid_notification_targets(self.data.get("notifications"))
             ensure_resource_lifecycle(self.data)
             # Lifecycle projection is idempotent and remains in the canonical
             # in-memory snapshot immediately. Do not start an independent
@@ -2632,18 +2634,7 @@ class AlarmStorage:
             "max_repeats": 0, "mode_override": None,
         }
         devices = notif.get("devices", {})
-        for dev_id in list(devices):
-            if not notification_target_id_is_valid(dev_id):
-                devices.pop(dev_id, None)
-        # A browser event once saved as a member ("[object PointerEvent]")
-        # must not stay in a group or rule after its device record is gone.
-        for members in notif["groups"].values():
-            if isinstance(members, list):
-                members[:] = [m for m in members if notification_target_id_is_valid(m)]
-        for rule in rules.values():
-            target = rule.get("target") if isinstance(rule, dict) else None
-            if isinstance(target, dict) and isinstance(target.get("devices"), list):
-                target["devices"] = [d for d in target["devices"] if notification_target_id_is_valid(d)]
+        drop_invalid_notification_targets(notif)
         for dev_id, dev in devices.items():
             ensure_target_schema(str(dev_id), dev)
             normalize_notification_device_lifecycle(dev)
@@ -7733,6 +7724,7 @@ class AlarmStorage:
             "completed_at": runtime.get("completed_at"),
             "last_error": runtime.get("last_error"),
             "last_error_reader": copy.deepcopy(runtime.get("last_error_reader")),
+            "last_error_tag_id": runtime.get("last_error_tag_id"),
         }
 
     def get_credential_audit_log(self) -> list[dict]:
@@ -9777,6 +9769,8 @@ class AlarmStorage:
                     and hmac.compare_digest(str(alias.get("value_hash") or ""), value_hash)
                 ):
                     raise ValueError("Credential alias is already assigned")
+        if used_by_action_tag(self, kind, value_format, value_hash, normalization) is not None:
+            raise ValueError("credential_used_by_action_tag")
         identity = next(
             (
                 row
@@ -9839,6 +9833,8 @@ class AlarmStorage:
                     and hmac.compare_digest(str(alias.get("value_hash") or ""), value_hash)
                 ):
                     raise ValueError("Credential alias is already assigned")
+        if used_by_action_tag(self, kind, value_format, value_hash, normalization) is not None:
+            raise ValueError("credential_used_by_action_tag")
         identity = self.get_credential_identity_by_id(credential_id)
         if not identity:
             raise KeyError("Credential identity not found")

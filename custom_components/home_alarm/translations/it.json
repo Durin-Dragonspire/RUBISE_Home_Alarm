@@ -559,6 +559,14 @@
       "title": "{device} non effettua più il controllo",
       "description": "{device} non ha effettuato il controllo con Home Assistant da più tempo del previsto, quindi potrebbe essere spento, offline o limitato da Android. Gli avvisi immediati potrebbero comunque raggiungerlo. Apri l'app RUBISE su quel telefono e controlla Stato del dispositivo. Questo avviso scompare al prossimo controllo del telefono."
     },
+    "native_phone_replaced": {
+      "title": "{device} potrebbe avere una vecchia registrazione",
+      "description": "RUBISE ha due registrazioni per {device}. Una non dà segni dal {last_seen}, prima che venisse aggiunta la più recente, quindi probabilmente è rimasta da una reinstallazione dell'app. RUBISE invia ancora gli allarmi a entrambe. Se è lo stesso telefono, apri Dispositivi > Dispositivi di notifica > Registrazioni dell'app in RUBISE e scegli Revoca per la più vecchia. Se sono due telefoni, apri l'app RUBISE su quello che non dà segni."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} non ha l'invio di riserva per gli avvisi di allarme",
+      "description": "{device} non ha confermato gli ultimi avvisi di allarme. L'invio di riserva non è attivo su questo telefono, quindi gli avvisi arrivano solo mentre l'app RUBISE è connessa a Home Assistant. Apri l'app RUBISE su quel telefono e scegli un servizio push in Impostazioni > Avanzate > Prontezza dell’invio > Servizio push. Questo avviso scompare quando l'invio di riserva è attivo o quando il telefono confermerà la prossima notifica RUBISE."
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} non conferma gli avvisi di allarme",
       "description": "{device} non ha confermato gli ultimi avvisi di allarme, quindi potrebbe non riceverli. Apri l'app RUBISE su quel telefono e verifica che sia connessa con il tuo account. Se il telefono è stato sostituito o l'app è stata reinstallata, completa di nuovo la configurazione. Questo avviso scompare quando il telefono confermerà la prossima notifica RUBISE."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm non è caricato."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} ha bisogno di un nuovo firmware",
+      "description": "Il firmware di questo dispositivo è troppo vecchio per questa versione di RUBISE, quindi nulla di ciò che invia arriva. Apri Gestione ESPHome nel pannello RUBISE, genera di nuovo il file del dispositivo e installalo. Fino ad allora una tastiera o un lettore non può inserire né disinserire l'allarme, e un relè non trasmette i suoi sensori a 433 MHz. Questo avviso scompare quando il dispositivo si ricollega con il nuovo firmware."
     }
   },
   "selector": {

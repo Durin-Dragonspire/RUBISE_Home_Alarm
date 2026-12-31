@@ -559,6 +559,14 @@
       "title": "{device} has stopped checking in",
       "description": "{device} has not checked in with Home Assistant for longer than expected, so it may be off, offline, or restricted by Android. Instant alerts may still reach it. Open the RUBISE app on that phone and check Device readiness. This notice clears when the phone next checks in."
     },
+    "native_phone_replaced": {
+      "title": "{device} may have an old registration",
+      "description": "RUBISE has two registrations for {device}. One of them has been silent since {last_seen}, before the newer one was added, so it is probably left over from reinstalling the app. RUBISE still sends alarms to both. If they are the same phone, open Devices > Notification Devices > App registrations in RUBISE and choose Revoke for the older one. If they are two phones, open the RUBISE app on the silent one."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} has no backup delivery for alarm alerts",
+      "description": "{device} did not confirm the last few alarm alerts. Backup delivery is not on for this phone, so alerts only reach it while the RUBISE app is connected to Home Assistant. Open the RUBISE app on that phone and choose a push service in Settings > Advanced > Delivery readiness > Push service. This notice clears when backup delivery is on, or when the phone next confirms a RUBISE notification."
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} is not confirming alarm alerts",
       "description": "{device} did not confirm the last few alarm alerts, so it may not be receiving them. Open the RUBISE app on that phone and check that it is signed in and connected. If the phone was replaced or reinstalled, finish its setup again. This notice clears when the phone next confirms a RUBISE notification."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm is not loaded."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} needs new firmware",
+      "description": "The firmware on this device is too old for this version of RUBISE, so nothing it sends arrives. Open ESPHome Manager in the RUBISE panel, generate the device's file again and flash it. Until then, a keypad or reader can't arm or disarm, and a relay doesn't pass on its 433 MHz sensors. This notice clears when the device reconnects with the new firmware."
     }
   },
   "selector": {

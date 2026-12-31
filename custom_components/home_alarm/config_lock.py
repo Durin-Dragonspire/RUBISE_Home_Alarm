@@ -25,6 +25,7 @@ from .storage_compat import (
     snapshot_mapping_roots,
 )
 from . import panel_operations
+from .runtime_deadline import finish_requests
 from .storage_layout import apply_history_payload, configuration_snapshot, history_payload
 from .storage_transaction import current_config_transaction, storage_config_transaction
 
@@ -1439,6 +1440,9 @@ def wrap_config_lock_view_class(view_cls: type, *, protect: bool = True) -> type
             transaction_flag = CONFIG_LOCK_TRANSACTION_FLAG
             if storage is None or request.get(transaction_flag):
                 return await authorize_and_invoke()
+            # Read the body before waiting for the lock: once the sender has
+            # left, a body that was not read yet is gone.
+            await _request_json(request)
             async with storage_config_transaction(storage):
                 request[transaction_flag] = True
                 try:
@@ -1460,6 +1464,8 @@ def register_config_lock_view(hass, view_or_cls: Any, *, protect: bool = True) -
 
     view_cls = view_or_cls if isinstance(view_or_cls, type) else type(view_or_cls)
     wrap_config_lock_view_class(view_cls, protect=protect)
-    # Outermost: in-app panel access is decided before Config Lock runs.
+    # In-app panel access is decided before Config Lock runs.
     wrap_app_panel_access_view_class(view_cls)
+    # Outermost: a change that arrived is completed even if its sender leaves.
+    finish_requests(view_cls)
     hass.http.register_view(view_or_cls)

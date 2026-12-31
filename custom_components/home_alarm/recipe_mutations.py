@@ -12,6 +12,8 @@ from datetime import date
 
 from homeassistant.util.dt import utcnow
 
+from .action_tag_links import COLLECTION as ACTION_TAGS, new_link, resolve_link
+from .action_tags import action_tag_storage_payload, project_action_tag
 from .recipe_engine import (
     alarm_reaction_storage_payload,
     alarm_schedule_approval_fingerprint,
@@ -181,6 +183,7 @@ _RECIPE_MUTATION_COLLECTIONS = {
     "action_schedules",
     "vacation_schedules",
     "alarm_schedules",
+    ACTION_TAGS,
 }
 
 
@@ -205,6 +208,8 @@ def _recipe_record_payload(collection: str, record: dict) -> dict:
         return _storage_vacation_schedule_payload(validate_vacation_schedule(record))
     if collection == "alarm_schedules":
         return _storage_alarm_schedule_payload(validate_alarm_schedule(record))
+    if collection == ACTION_TAGS:
+        return action_tag_storage_payload(record)
     raise ValueError("invalid_recipe_collection")
 
 
@@ -222,6 +227,8 @@ def _inspect_record(collection: str, record: dict) -> dict:
         return inspect_action_schedule(record)
     if collection == "vacation_schedules":
         return inspect_vacation_schedule(record)
+    if collection == ACTION_TAGS:
+        return project_action_tag(record)
     return inspect_alarm_schedule(record)
 
 
@@ -309,8 +316,17 @@ def _apply_recipe_mutation(
         # administrator PIN) may create. An edit that turns a completed recipe
         # back on re-arms it; otherwise the completion is kept.
         for key in ("completed_at", "last_run_at", "last_result", "started_date", "skip_next",
-                    "dependency_suspension", "authorization"):
+                    "dependency_suspension", "authorization", "link"):
             candidate.pop(key, None)
+        if collection == ACTION_TAGS:
+            # Which real tag this is comes from a scan or a choice, never from
+            # the record itself. A new tag gets its own code.
+            if data.get("link") is not None:
+                candidate["link"] = resolve_link(
+                    storage, data["link"], record_id=record_id, hass=getattr(engine, "_hass", None),
+                )
+            else:
+                candidate["link"] = copy.deepcopy((current or {}).get("link")) or new_link()
         if current:
             candidate["last_run_at"] = current.get("last_run_at")
             candidate["started_date"] = current.get("started_date")
@@ -360,15 +376,7 @@ def _apply_recipe_mutation(
         enabled = data.get("enabled")
         if not isinstance(enabled, bool):
             raise ValueError("enabled_must_be_boolean")
-        inspected = (
-            project_alarm_reaction(candidate)
-            if collection == "alarm_reactions"
-            else inspect_action_schedule(candidate)
-            if collection == "action_schedules"
-            else inspect_vacation_schedule(candidate)
-            if collection == "vacation_schedules"
-            else inspect_alarm_schedule(candidate)
-        )
+        inspected = _inspect_record(collection, candidate)
         if enabled and inspected.get("operational_state") != "active":
             raise RuntimeError("recipe_not_operational")
         candidate["enabled"] = enabled
@@ -388,6 +396,8 @@ def _apply_recipe_mutation(
         candidate["end_actions"] = build_recipe_end_actions(candidate.get("start_actions") or [])
         candidate["end_actions_origin"] = "generated"
     elif operation == "rearm":
+        if collection == ACTION_TAGS:
+            raise ValueError("rearm_not_supported")
         inspected = _inspect_record(collection, candidate)
         if inspected.get("operational_state") != "active":
             raise RuntimeError("recipe_not_operational")

@@ -179,6 +179,7 @@ async def _async_teardown_runtime(
         ("system_backup_manager", "async_unload"),
         ("guided_test_manager", "async_unload"),
         ("absence_manager", "async_unload"),
+        ("mobile_camera_media", "async_teardown"),
         ("camera_manager", "async_teardown"),
         ("credential_manager", "async_teardown"),
         ("esphome_manager", "async_teardown"),

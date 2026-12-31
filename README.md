@@ -607,6 +607,8 @@ The [website](https://rubise.eu/about/) shows the panel in April beside today's.
 I made RUBISE for my own personal use, and it will be maintained because I use
 it myself. I wouldn't call it feature complete yet, but it's close, and I listen
 to [feedback](https://github.com/Durin-Dragonspire/RUBISE_Home_Alarm/issues).
+If you want to change something yourself, start with [Contributing](CONTRIBUTING.md).
+The tests and the [guides](docs/README.md) are in this repository too.
 
 If RUBISE is useful to you and you'd like to support my work, you can buy me a
 coffee:

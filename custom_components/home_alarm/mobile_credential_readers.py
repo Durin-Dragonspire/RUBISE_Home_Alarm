@@ -39,6 +39,7 @@ _PURPOSES = {
     "alias_link",
     "ndef_write_verify",
     "personal_request_scan",
+    "tag_run",
 }
 _CAPABILITY_STATES = {
     "hardware": {"present", "absent", "unknown"},
@@ -475,25 +476,20 @@ class MobileCredentialReaderService:
             "expires_at": _iso(expires_at),
         }
 
-    async def present(
+    def _verified_presentation(
         self,
-        profile_id: str,
-        ha_user_id: str,
+        record: dict,
+        session: dict,
         *,
-        session_id: str,
         presentation_id: str,
         credential_format: str,
         credential_value: str,
         challenge_id: str,
         signature: str,
-        requested_action: str | None = None,
-        pending_action_id: str | None = None,
-    ) -> dict:
-        record, session = self._session(profile_id, ha_user_id, session_id)
-        presentation_key = f"{record.get('device_id')}:{presentation_id}"
-        existing = self._presentations.get(presentation_key)
-        if existing:
-            return dict(existing)
+        requested_action: str | None,
+        pending_action_id: str | None,
+    ) -> tuple[dict, dict[str, Any]]:
+        """Check that this panel signed this scan; return its reader and the scan."""
         value = str(credential_value or "").strip()
         if not value or len(value) > 2048:
             raise MobileCredentialReaderError("credential_format_unsupported")
@@ -508,7 +504,7 @@ class MobileCredentialReaderService:
             raise MobileCredentialReaderError("presentation_challenge_mismatch")
         expected = dict(challenge.get("payload") or {})
         comparisons = {
-            "reader_session_id": session_id,
+            "reader_session_id": session.get("session_id"),
             "presentation_id": str(presentation_id or ""),
             "credential_format": str(credential_format or ""),
             "evidence_digest": digest,
@@ -529,9 +525,87 @@ class MobileCredentialReaderService:
             raise MobileCredentialReaderError("reader_not_approved")
         if not self._reader_projection(record, reader).get("server_authorized"):
             raise MobileCredentialReaderError("reader_not_trusted")
-        if (requested_action or pending_action_id) and session.get("purpose") != "runtime":
-            raise MobileCredentialReaderError("reader_session_purpose_invalid")
         alias_kind, alias_format, normalized = self._decode_credential(credential_format, value)
+        return reader, {
+            "reader": reader,
+            "reader_id": reader.get("reader_id"),
+            "reader_channel": (reader.get("source_binding") or {}).get("channel"),
+            "source_type": "companion_app",
+            "source": "mobile_alarm_panel",
+            "source_device_id": record.get("device_id"),
+            "alias_kind": alias_kind,
+            "alias_format": alias_format,
+            "normalization": "raw" if alias_format != "nfc_uid" else "upper_hex",
+            "value": normalized,
+            "event_id": str(presentation_id),
+            "scan_nonce": str(presentation_id),
+            "scan_contract_version": 1,
+            "expires_at": expected.get("expires_at"),
+        }
+
+    async def identify(
+        self,
+        profile_id: str,
+        ha_user_id: str,
+        *,
+        run_id: str,
+        session_id: str,
+        presentation_id: str,
+        credential_format: str,
+        credential_value: str,
+        challenge_id: str,
+        signature: str,
+    ) -> tuple[dict | None, str | None]:
+        """Say who holds a personal tag, for one tag run, without acting on it."""
+        record, session = self._session(profile_id, ha_user_id, session_id)
+        if session.get("purpose") != "tag_run":
+            raise MobileCredentialReaderError("reader_session_purpose_invalid")
+        _reader, presentation = self._verified_presentation(
+            record,
+            session,
+            presentation_id=presentation_id,
+            credential_format=credential_format,
+            credential_value=credential_value,
+            challenge_id=challenge_id,
+            signature=signature,
+            requested_action=None,
+            pending_action_id=run_id,
+        )
+        return await self._credential_manager().async_identify_tag_holder(presentation)
+
+    async def present(
+        self,
+        profile_id: str,
+        ha_user_id: str,
+        *,
+        session_id: str,
+        presentation_id: str,
+        credential_format: str,
+        credential_value: str,
+        challenge_id: str,
+        signature: str,
+        requested_action: str | None = None,
+        pending_action_id: str | None = None,
+    ) -> dict:
+        record, session = self._session(profile_id, ha_user_id, session_id)
+        presentation_key = f"{record.get('device_id')}:{presentation_id}"
+        existing = self._presentations.get(presentation_key)
+        if existing:
+            return dict(existing)
+        reader, presentation = self._verified_presentation(
+            record,
+            session,
+            presentation_id=presentation_id,
+            credential_format=credential_format,
+            credential_value=credential_value,
+            challenge_id=challenge_id,
+            signature=signature,
+            requested_action=requested_action,
+            pending_action_id=pending_action_id,
+        )
+        purpose = session.get("purpose")
+        if purpose == "tag_run" or ((requested_action or pending_action_id) and purpose != "runtime"):
+            raise MobileCredentialReaderError("reader_session_purpose_invalid")
         manager = self._credential_manager()
         feedback_before = manager.credential_feedback_public_payload() or {}
         expected_device = {
@@ -570,22 +644,9 @@ class MobileCredentialReaderService:
             return None
 
         await manager.async_process_credential_presentation({
-            "reader": reader,
-            "reader_id": reader.get("reader_id"),
-            "reader_channel": (reader.get("source_binding") or {}).get("channel"),
-            "source_type": "companion_app",
-            "source": "mobile_alarm_panel",
-            "source_device_id": record.get("device_id"),
-            "alias_kind": alias_kind,
-            "alias_format": alias_format,
-            "normalization": "raw" if alias_format != "nfc_uid" else "upper_hex",
-            "value": normalized,
+            **presentation,
             "requested_action": requested_action,
             "pending_action_id": pending_action_id,
-            "event_id": str(presentation_id),
-            "scan_nonce": str(presentation_id),
-            "scan_contract_version": 1,
-            "expires_at": expected.get("expires_at"),
             "authority_guard": mobile_authority_guard,
         })
         consume_feedback = getattr(manager, "consume_reader_feedback", None)

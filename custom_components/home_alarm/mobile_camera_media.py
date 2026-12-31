@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 import secrets
 import time
@@ -15,16 +16,100 @@ from .const import DOMAIN
 from .mobile_camera import _allowed
 from .mobile_protocol import MobileProtocolError
 
+_LOGGER = logging.getLogger(__name__)
 MAX_SESSIONS = 16
 MAX_SESSIONS_PER_CAMERA = 4
 SESSION_LIFETIME_SECONDS = 900
 MAX_WEBRTC_MESSAGES = 128
 
 
+class _SharedStream:
+    """The one stream RUBISE keeps for a camera, and the sessions watching it.
+
+    Home Assistant keeps every stream it creates until it stops, so RUBISE reuses
+    this one instead of creating another for each viewer.
+    """
+
+    def __init__(self):
+        self.lock = asyncio.Lock()
+        self.stream = None
+        self.viewers: set[str] = set()
+
+
 class MobileCameraMedia:
     def __init__(self, hass):
         self.hass = hass
         self.sessions: dict[str, dict] = {}
+        self._shared: dict[str, _SharedStream] = {}
+        self._releases: set[asyncio.Task] = set()
+
+    async def _open_shared(self, session_id: str, camera_id: str, source_for) -> object:
+        """Start the camera's stream for one more viewer."""
+        shared = self._shared.setdefault(camera_id, _SharedStream())
+        # Counted before the lock: a release that is already waiting must see
+        # this viewer and leave the stream running.
+        shared.viewers.add(session_id)
+        try:
+            async with shared.lock:
+                source = await source_for()
+                if session_id not in shared.viewers:
+                    # Closed or revoked while the camera was answering.
+                    raise MobileProtocolError("camera_session_unavailable")
+                if shared.stream is None:
+                    from homeassistant.components.camera import DynamicStreamSettings
+                    from homeassistant.components.stream import create_stream
+                    shared.stream = create_stream(
+                        self.hass, source, options={},
+                        dynamic_stream_settings=DynamicStreamSettings(),
+                        stream_label="rubise_mobile_camera")
+                elif not shared.stream.outputs() or (shared.stream.source != source and (
+                    shared.viewers == {session_id} or not shared.stream.available
+                )):
+                    # Home Assistant stops a stream that nobody has watched for
+                    # a while, even if its phones still count as viewers. Some
+                    # cameras give a new address every time, so a new viewer
+                    # must not restart a picture that others are watching.
+                    #
+                    # Not update_source: in Home Assistant 2026.10 it leaves a
+                    # stream that isn't playing in a state where the next stop
+                    # never returns. This also waits for a stop under way.
+                    await shared.stream.stop()
+                    shared.stream.source = source
+                shared.stream.add_provider("hls")
+                await shared.stream.start()
+                return shared.stream
+        except BaseException:
+            self._release_shared(session_id, camera_id)
+            raise
+
+    def _release_shared(self, session_id: str, camera_id: str) -> None:
+        """Take one viewer away, and stop the stream after the last one."""
+        shared = self._shared.get(camera_id)
+        if shared is None or session_id not in shared.viewers:
+            return
+        shared.viewers.discard(session_id)
+        if shared.viewers:
+            return
+        task = asyncio.get_running_loop().create_task(self._stop_unwatched(shared))
+        self._releases.add(task)
+        task.add_done_callback(self._releases.discard)
+
+    @staticmethod
+    async def _stop_unwatched(shared: _SharedStream) -> None:
+        async with shared.lock:
+            if shared.stream is None or shared.viewers:
+                return
+            try:
+                await shared.stream.stop()
+            except Exception:  # noqa: BLE001 - the next viewer starts it again
+                _LOGGER.warning("home_alarm: a camera stream did not stop cleanly", exc_info=True)
+
+    async def async_teardown(self) -> None:
+        """End every session before RUBISE is unloaded."""
+        for session_id in list(self.sessions):
+            self._remove(session_id, notify=True)
+        if self._releases:
+            await asyncio.wait(tuple(self._releases), timeout=10)
 
     def _reserve(self, session_id: str, session: dict) -> None:
         session["expires"] = time.monotonic() + SESSION_LIFETIME_SECONDS
@@ -58,14 +143,8 @@ class MobileCameraMedia:
                 session["camera"].close_webrtc_session(session["webrtc_id"])
             except Exception:
                 pass
-        if session and session.get("owned_stream"):
-            stream = session["stream"]
-            asyncio.create_task(stream.stop())
-            try:
-                from homeassistant.components.stream.const import ATTR_STREAMS
-                self.hass.data["stream"][ATTR_STREAMS].remove(stream)
-            except (KeyError, ValueError):
-                pass
+        if session:
+            self._release_shared(session_id, session["camera_id"])
 
     def _prune(self):
         now = time.monotonic()
@@ -130,7 +209,6 @@ class MobileCameraMedia:
         from homeassistant.components.camera.webrtc import CameraWebRTCProvider
         _, camera = _allowed(self.hass, connection, profile_id, camera_id)
         entity_id = camera.get("camera_entity_id")
-        owned_stream = False
         if not entity_id:
             raise MobileProtocolError("camera_webrtc_unavailable")
         entity = get_camera_from_entity_id(self.hass, entity_id)
@@ -213,48 +291,34 @@ class MobileCameraMedia:
             "camera_id": camera_id, "profile_id": profile_id,
             "ha_user_id": connection.user.id, "connection": connection,
         })
-        owned_stream = False
-        stream = None
         try:
             entity_id = camera.get("camera_entity_id")
             if entity_id:
                 from homeassistant.components.camera import get_camera_from_entity_id
                 entity = get_camera_from_entity_id(self.hass, entity_id)
                 stream = await entity.async_create_stream()
+                if stream is None:
+                    raise MobileProtocolError("camera_media_unavailable")
+                stream.add_provider("hls")
+                await stream.start()
             elif camera.get("source_kind") == "onvif":
-                from homeassistant.components.stream import create_stream
-                from homeassistant.components.camera import DynamicStreamSettings
                 from .camera_onvif import stream_uri
                 entry = self.hass.data.get(DOMAIN, {}).get("config_entry")
                 credentials = getattr(entry, "options", {}).get("camera_onvif_credentials", {}).get(camera_id)
                 profiles = camera.get("onvif_profiles", [])
                 if not isinstance(credentials, dict) or not profiles:
                     raise MobileProtocolError("camera_media_unavailable")
-                source = await stream_uri(self.hass, camera["onvif_endpoint"], credentials,
-                                          profiles[0]["token"])
-                stream = create_stream(self.hass, source, options={},
-                                       dynamic_stream_settings=DynamicStreamSettings(),
-                                       stream_label="rubise_mobile_camera")
-                owned_stream = True
-            if stream is None:
+                stream = await self._open_shared(session_id, camera_id, lambda: stream_uri(
+                    self.hass, camera["onvif_endpoint"], credentials, profiles[0]["token"]))
+            else:
                 raise MobileProtocolError("camera_media_unavailable")
-            stream.add_provider("hls")
-            await stream.start()
             _allowed(self.hass, connection, profile_id, camera_id)
             if session_id not in self.sessions:
                 raise MobileProtocolError("camera_session_unavailable")
         except BaseException:
             self._remove(session_id)
-            if owned_stream and stream is not None:
-                await stream.stop()
-                try:
-                    from homeassistant.components.stream.const import ATTR_STREAMS
-                    self.hass.data["stream"][ATTR_STREAMS].remove(stream)
-                except (KeyError, ValueError):
-                    pass
             raise
-        self.sessions[session_id].update({"stream": stream, "owned_stream": owned_stream,
-                                          "requests": set()})
+        self.sessions[session_id].update({"stream": stream, "requests": set()})
         return {"path": f"/api/home_alarm/mobile/camera_media/{session_id}/master_playlist.m3u8",
                 "session_id": session_id, "expires_in": SESSION_LIFETIME_SECONDS}
 

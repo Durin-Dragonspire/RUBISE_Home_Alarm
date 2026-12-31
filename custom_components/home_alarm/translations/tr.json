@@ -559,6 +559,14 @@
       "title": "{device} kontrol etmeyi bıraktı",
       "description": "{device}, Home Assistant ile beklenenden uzun süredir kontrol etmedi; kapalı, çevrimdışı ya da Android tarafından kısıtlanmış olabilir. Anlık uyarılar yine de ona ulaşabilir. O telefondaki RUBISE uygulamasını açıp Cihaz hazırlığı bölümünü kontrol edin. Telefon bir sonraki kontrolünü yaptığında bu bildirim kaybolur."
     },
+    "native_phone_replaced": {
+      "title": "{device} için eski bir kayıt kalmış olabilir",
+      "description": "RUBISE'de {device} için iki kayıt var. Bunlardan biri, yenisi eklenmeden önce, {last_seen} tarihinden beri sessiz; bu yüzden büyük olasılıkla uygulamanın yeniden yüklenmesinden kaldı. RUBISE alarmları hâlâ ikisine de gönderiyor. Aynı telefonsa RUBISE'de Cihazlar > Bildirim Cihazları > Uygulama kayıtları bölümünü açın ve eski kayıt için İptal et seçeneğini kullanın. İki ayrı telefonsa sessiz olanda RUBISE uygulamasını açın."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} için alarm uyarılarında yedek iletim yok",
+      "description": "{device}, son birkaç alarm uyarısını onaylamadı. Bu telefonda yedek iletim açık değil; bu yüzden uyarılar yalnızca RUBISE uygulaması Home Assistant'a bağlıyken ulaşır. O telefonda RUBISE uygulamasını açın ve Ayarlar > Gelişmiş > Teslimat hazırlığı > Push hizmeti bölümünden bir push hizmeti seçin. Yedek iletim açıldığında veya telefon bir sonraki RUBISE bildirimini onayladığında bu bildirim kaybolur."
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} alarm uyarılarını onaylamıyor",
       "description": "{device}, son birkaç alarm uyarısını onaylamadı; bu yüzden onları almıyor olabilir. O telefondaki RUBISE uygulamasını açıp oturumun açık ve bağlantının kurulu olduğunu kontrol edin. Telefon değiştirildiyse veya uygulama yeniden yüklendiyse kurulumunu yeniden tamamlayın. Telefon bir sonraki RUBISE bildirimini onayladığında bu bildirim kaybolur."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm yüklü değil."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} için yeni ürün yazılımı gerekiyor",
+      "description": "Bu cihazın ürün yazılımı RUBISE'nin bu sürümü için çok eski, bu yüzden gönderdiği hiçbir şey ulaşmıyor. RUBISE panelinde ESPHome Manager bölümünü açın, cihazın dosyasını yeniden oluşturun ve cihaza yazın. O zamana kadar bir tuş takımı veya okuyucu alarmı kuramaz ya da devre dışı bırakamaz; bir röle de 433 MHz sensörlerini iletmez. Cihaz yeni ürün yazılımıyla yeniden bağlandığında bu bildirim kaybolur."
     }
   },
   "selector": {

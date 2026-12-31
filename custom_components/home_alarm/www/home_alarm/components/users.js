@@ -4,18 +4,22 @@ import { rubiseConfirm } from "./confirm_dialog.js?v=6";
 import "./rubise_button.js?v=5";
 import "./form_controls.js?v=12";
 import "./context_help_button.js?v=6";
-import "./context_help_dialog.js?v=15";
+import "./context_help_dialog.js?v=16";
 import { submitDialogMutation, pendingFor } from "./dialog_commit.js?v=4";
 import { sameValue } from "./config_mutation_helpers.js?v=3";
+import { addMissingHomeAssistantTags, loadTagLabel, renderTagLabel, tagDoes, tagLastUsed } from "./action_tag_view.js?v=2";
 
 import { formatDateTime, formatLocalizedApiError, formatNotificationGroupLabel, formatUserRole, getLit } from "../utils.js?v=34";
-import { getFormattingLocale } from "../i18n/index.js?v=260";
+import { getFormattingLocale } from "../i18n/index.js?v=265";
 import { rubiseStyles } from "./ui_theme.js?v=7";
 import "./rubise_dialog.js?v=6";
 
 const { LitElement, html, css } = getLit();
 
 const ROLES = ["admin", "user", "guest"];
+// Groups below the people in the Credential Manager. No person's ID looks like this.
+const ACTION_TAGS = "#action-tags";
+const HOME_ASSISTANT_TAGS = "#home-assistant-tags";
 
 class HomeAlarmUsers extends LitElement {
   static properties = {
@@ -65,6 +69,8 @@ class HomeAlarmUsers extends LitElement {
     _credentialReaderOperations: { state: true },
     _newCredentialBinding: { state: true },
     _expandedCredentialUsers: { state: true },
+    _homeAssistantTags: { state: true },
+    _tagLabel: { state: true },
     _credentialUtilityDialog: { state: true },
     _credentialMenuKey: { state: true },
     _credentialConfirmAction: { state: true },
@@ -148,6 +154,7 @@ class HomeAlarmUsers extends LitElement {
       border: 1px solid var(--rubise-border); border-radius: var(--rubise-radius-lg); overflow: hidden;
       background: var(--rubise-surface); box-shadow: var(--rubise-shadow-sm);
     }
+    .credential-summary { grid-template-columns: repeat(7, minmax(0, 1fr)); }
     .summary-item { padding: var(--rubise-space-3) var(--rubise-space-4); border-right: 1px solid var(--rubise-border); min-width: 0; }
     .summary-item:last-child { border-right: 0; }
     .summary-value { display: block; font-size: 22px; font-weight: 700; line-height: 1.1; color: var(--rubise-text); font-variant-numeric: tabular-nums; }
@@ -395,7 +402,15 @@ class HomeAlarmUsers extends LitElement {
     .credential-wizard-body { overflow: auto; padding: 2px 2px 18px; display: grid; align-content: start; gap: var(--rubise-space-3); }
     .credential-wizard-footer { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding-top: var(--rubise-space-3); border-top: 1px solid var(--rubise-border); background: var(--rubise-surface); }
     .credential-type-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .tag-purpose { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .tag-purpose .credential-type-choice { padding-block: var(--rubise-space-3); }
+    .tag-group-note { padding-top: var(--rubise-space-3); }
+    .tag-label { display: grid; justify-items: center; gap: var(--rubise-space-2); padding: var(--rubise-space-3); border-radius: var(--rubise-radius-md); background: #fff; color: #000; }
+    .tag-label .tag-code { display: block; width: 100%; max-width: 260px; }
+    .tag-label strong { overflow-wrap: anywhere; text-align: center; }
     .credential-type-choice { min-height: 106px; white-space: normal; flex-direction: column; text-align: center; }
+    .credential-type-choice .credential-action-copy { display: grid; gap: 2px; }
+    .credential-type-choice small { font: var(--rubise-font-body); }
     .credential-type-choice[aria-pressed="true"] { border-color: var(--rubise-accent); background: var(--rubise-accent-tint); color: var(--rubise-accent-text); }
 
     /* ── Readers / policies ───────────────────────────────────── */
@@ -551,6 +566,9 @@ class HomeAlarmUsers extends LitElement {
     @media (max-width: 900px) {
       .summary-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .summary-item:nth-child(3) { border-right: 0; }
+      .credential-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .credential-summary .summary-item:nth-child(3) { border-right: 1px solid var(--rubise-border); }
+      .credential-summary .summary-item:nth-child(4) { border-right: 0; }
       .user-tools { grid-template-columns: 1fr; }
       .credential-toolbar { grid-template-columns: 1fr 1fr; }
       .credential-toolbar rubise-textfield { grid-column: 1 / -1; }
@@ -561,6 +579,8 @@ class HomeAlarmUsers extends LitElement {
       .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .summary-item { border-right: 1px solid var(--rubise-border); }
       .summary-item:nth-child(even) { border-right: 0; }
+      .credential-summary .summary-item:nth-child(odd) { border-right: 1px solid var(--rubise-border); }
+      .credential-summary .summary-item:nth-child(even), .credential-summary .summary-item:last-child { border-right: 0; }
       .modern-user-head { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: var(--rubise-space-4); }
       .card-actions { grid-column: 1 / -1; justify-content: flex-start; }
       .user-detail-grid { grid-template-columns: 1fr; }
@@ -586,6 +606,8 @@ class HomeAlarmUsers extends LitElement {
       .fingerprint-protection-card { grid-template-columns: 1fr; }
       .credential-user-head, .reader-compact-head { grid-template-columns: auto minmax(0, 1fr); }
       .credential-user-head .card-actions, .reader-compact-head .card-actions { grid-column: 1 / -1; justify-content: flex-start; }
+      .credential-user-head.tag-group { grid-template-columns: auto minmax(0, 1fr) auto; }
+      .credential-user-head.tag-group .card-actions { grid-column: auto; }
       .reader-card-actions .credential-action { flex: 1 1 180px; }
     }
     @media (max-width: 640px) {
@@ -651,7 +673,9 @@ class HomeAlarmUsers extends LitElement {
     this._credentialPolicyBusy = false;
     this._credentialReaderOperations = {};
     this._newCredentialBinding = { credential_id: "", reader_id: "" };
-    this._expandedCredentialUsers = new Set();
+    this._expandedCredentialUsers = new Set([ACTION_TAGS]);
+    this._homeAssistantTags = undefined;
+    this._tagLabel = null;
     this._credentialUtilityDialog = null;
     this._credentialScanTest = null;
     this._credentialMenuKey = null;
@@ -750,6 +774,7 @@ class HomeAlarmUsers extends LitElement {
       this._registrationPanelsLoading = true;
       void this._loadRegistrationPanels().finally(() => { this._registrationPanelsLoading = false; });
     }
+    if (this.credentialManagerMode && this.hass && changedProps.has("config")) void this._loadHomeAssistantTags();
     if (changedProps.has("hass")) {
       const previousHass = changedProps.get("hass");
       if (previousHass && previousHass.connected !== false && this.hass?.connected === false) {
@@ -1574,14 +1599,14 @@ class HomeAlarmUsers extends LitElement {
       || null;
   }
 
-  _openTagEnrollmentDialog(user, identity = null, { preferPanel = false } = {}) {
+  _openTagEnrollmentDialog(user, identity = null, { preferPanel = false, label = "" } = {}) {
     const reader = this._defaultTagReaderForUser();
     const sourceType = reader?.source_type || "home_assistant_tag";
     const format = this._credentialReaderEnrollmentFormat(reader) || "ha_tag_id";
     this._credentialDialog = { mode: "enrollment_wizard", step: 2, user, identity, type: "tag", phase: "details" };
     this._credentialForm = {
       admin_pin: "",
-      label: identity?.label || "",
+      label: identity?.label || label,
       reader_id: reader?.reader_id || "",
       source_type: sourceType,
       alias_kind: this._credentialReaderAliasKind(format),
@@ -3018,6 +3043,155 @@ class HomeAlarmUsers extends LitElement {
     ].some(value => String(value || "").toLocaleLowerCase(getFormattingLocale(this.language)).includes(search));
   }
 
+  // ── Tags that run actions, and Home Assistant's own ─────────────
+
+  _actionTags() {
+    return this.config?.sensor_manager?.recipes?.action_tags ?? [];
+  }
+
+  _actionTagStatus(tag) {
+    if (tag.enabled === false) return "disabled";
+    if (tag.operational_state && tag.operational_state !== "active") return "needs_attention";
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: this.hass?.config?.time_zone || undefined }).format(new Date());
+    return tag.end_date && tag.end_date < today ? "expired" : "active";
+  }
+
+  _searchMatches(...values) {
+    const locale = getFormattingLocale(this.language);
+    const search = String(this._credentialSearch || "").trim().toLocaleLowerCase(locale);
+    return !search || values.some(value => String(value || "").toLocaleLowerCase(locale).includes(search));
+  }
+
+  _actionTagMatches(tag) {
+    const filter = this._credentialFilter || "all";
+    const status = this._actionTagStatus(tag);
+    if (!["all", "action_tag", status].includes(filter)) return false;
+    if (this._credentialUserFilter !== "all" && !tag.user_ids?.includes(this._credentialUserFilter)) return false;
+    if (this._credentialReaderFilter !== "all" && !tag.reader_ids?.includes(this._credentialReaderFilter)) return false;
+    if (this._credentialSourceFilter !== "all") return false;
+    if (this._credentialAttentionOnly && status !== "needs_attention") return false;
+    return this._searchMatches(tag.name);
+  }
+
+  /** Home Assistant's tags that RUBISE uses for nothing yet. */
+  _freeHomeAssistantTags() {
+    const filtered = [
+      this._credentialFilter, this._credentialUserFilter, this._credentialReaderFilter, this._credentialSourceFilter,
+    ].some(value => value && value !== "all") || this._credentialAttentionOnly;
+    return filtered ? [] : (this._homeAssistantTags || []).filter(tag => !tag.used_as && this._searchMatches(tag.name, tag.tag_id));
+  }
+
+  async _loadHomeAssistantTags() {
+    if (this._homeAssistantTagsLoading) return;
+    this._homeAssistantTagsLoading = true;
+    try {
+      const options = await this.hass.callApi("GET", "home_alarm/action_tags");
+      this._homeAssistantTags = options?.home_assistant_tags || [];
+      void addMissingHomeAssistantTags(this.hass, options);
+    } catch (error) {
+      console.warn("home_alarm: Home Assistant tags could not be loaded", error);
+      // Say so: an empty group would look like there are none.
+      this._homeAssistantTags = null;
+    } finally {
+      this._homeAssistantTagsLoading = false;
+    }
+  }
+
+  _openRecipesTag(tag) {
+    this._closeCredentialDialog();
+    this.dispatchEvent(new CustomEvent("navigate-tab", {
+      bubbles: true, composed: true, detail: { tab: "recipes", section: "tags", tag },
+    }));
+  }
+
+  async _openActionTagLabel(tag) {
+    const token = this._beginCredentialOperation("tag-label");
+    this._credentialError = null;
+    try {
+      const label = await loadTagLabel(this.hass, tag.id);
+      if (this._credentialOperationIsCurrent(token)) this._tagLabel = label;
+    } catch (error) {
+      if (this._credentialOperationIsCurrent(token)) {
+        this._credentialNoticeType = "error";
+        this._credentialNotice = this._credentialApiErrorLabel(error, "credentialManager.actionTags.labelFailed");
+      }
+    } finally {
+      this._finishCredentialOperation(token);
+    }
+  }
+
+  _makeTagPersonal(tag) {
+    this._openAddCredentialPicker();
+    this._credentialForm = { ...this._credentialForm, label: tag.name || "" };
+  }
+
+  _renderTagGroup(id, icon, title, summary, body) {
+    const t = this.t || ((key) => key);
+    const expanded = this._expandedCredentialUsers?.has(id) === true;
+    const bodyId = `credential-group-${id.slice(1)}`;
+    return html`<ha-card class="credential-user-group">
+      <div class="credential-user-head tag-group">
+        <div class="user-symbol" aria-hidden="true"><ha-icon icon=${icon}></ha-icon></div>
+        <div class="user-heading"><div class="user-title-line"><h2>${title}</h2></div><div class="user-summary">${summary}</div></div>
+        <div class="card-actions">
+          <button class="expand-button" type="button" aria-expanded=${String(expanded)} aria-controls=${bodyId}
+            aria-label=${t(expanded ? "users.modern.collapseUser" : "users.modern.expandUser", { name: title })}
+            @click=${() => this._toggleCredentialUserExpanded(id)}><ha-icon icon=${expanded ? "mdi:chevron-up" : "mdi:chevron-down"}></ha-icon></button>
+        </div>
+      </div>
+      ${expanded ? html`<div id=${bodyId} class="credential-user-body">${body()}</div>` : ""}
+    </ha-card>`;
+  }
+
+  _renderTagRow({ status = "", icon, name, badges = [], lines = [], actions = [] }) {
+    return html`<ha-card class="canonical-credential ${status}"><div class="canonical-head">
+      <div class="credential-symbol" aria-hidden="true"><ha-icon icon=${icon}></ha-icon></div>
+      <div class="user-heading">
+        <div class="user-title-line"><h2 dir="auto">${name}</h2>${badges}</div>
+        ${lines.filter(Boolean).map(line => html`<div class="user-summary">${line}</div>`)}
+      </div>
+      <div class="card-actions">${actions.filter(Boolean).map(action => this._renderCredentialAction(action))}</div>
+    </div></ha-card>`;
+  }
+
+  _renderActionTagGroup(tags) {
+    const t = this.t || ((key) => key);
+    const view = { t, hass: this.hass, config: this.config };
+    return this._renderTagGroup(ACTION_TAGS, "mdi:gesture-tap-button", t("credentialManager.actionTags.title"),
+      t("credentialManager.actionTags.count", { count: tags.length }),
+      () => tags.map(tag => {
+        const status = this._actionTagStatus(tag);
+        return this._renderTagRow({
+          status, icon: "mdi:tag-outline", name: tag.name,
+          badges: html`<span class="status-badge ${status}">${this._credentialStatusLabel(status)}</span>`,
+          lines: [
+            tagDoes(tag, view).join(" · "),
+            tagLastUsed(tag, { t, when: tag.last_run_at ? this._formatTs(tag.last_run_at) : "" }),
+          ],
+          actions: [
+            { label: t("credentialManager.actionTags.edit"), icon: "mdi:pencil-outline", variant: "primary", onClick: () => this._openRecipesTag({ id: tag.id }) },
+            tag.link?.type === "rubise" && { label: t("recipes.tags.label"), icon: "mdi:qrcode", onClick: () => this._openActionTagLabel(tag) },
+          ],
+        });
+      }));
+  }
+
+  _renderHomeAssistantTagGroup(tags) {
+    const t = this.t || ((key) => key);
+    const failed = this._homeAssistantTags === null;
+    return this._renderTagGroup(HOME_ASSISTANT_TAGS, "mdi:home-assistant", t("credentialManager.actionTags.homeAssistantTitle"),
+      failed ? t("credentialManager.actionTags.loadFailed") : t("credentialManager.actionTags.count", { count: tags.length }),
+      () => html`
+        <div class="muted tag-group-note">${t(`credentialManager.actionTags.${failed ? "loadFailed" : "homeAssistantHelp"}`)}</div>
+        ${tags.map(tag => this._renderTagRow({
+          icon: "mdi:tag-outline", name: tag.name || tag.tag_id, lines: [tag.name && tag.tag_id],
+          actions: [
+            { label: t("credentialManager.actionTags.giveActions"), icon: "mdi:gesture-tap-button", onClick: () => this._openRecipesTag({ homeAssistantTag: { id: tag.tag_id, name: tag.name } }) },
+            { label: t("credentialManager.actionTags.makePersonal"), icon: "mdi:account-key", onClick: () => this._makeTagPersonal(tag) },
+          ],
+        }))}`);
+  }
+
   _toggleCredentialUserExpanded(userId) {
     const next = new Set(this._expandedCredentialUsers || []);
     if (next.has(userId)) next.delete(userId);
@@ -3198,6 +3372,13 @@ class HomeAlarmUsers extends LitElement {
       credential_value_missing: "tagContent",
       invalid_uid: "tagContent",
       invalid_rfid_uid: "tagContent",
+      tag_not_for_this_reader: "tagReader",
+      tag_needs_attention: "tagLimits",
+      tag_paused: "tagLimits",
+      tag_unavailable: "tagLimits",
+      tag_expired: "tagLimits",
+      tag_outside_schedule: "tagLimits",
+      tag_wrong_mode: "tagLimits",
     }[code]
       || (code.startsWith("temporary_access") ? "access" : "")
       || (code.startsWith("reader_") ? "reader" : "")
@@ -3307,6 +3488,12 @@ class HomeAlarmUsers extends LitElement {
     }
   }
 
+  /** The page's own add button: a tag can also run actions instead. */
+  _openAddTagPicker() {
+    this._openAddCredentialPicker();
+    this._credentialDialog = { ...this._credentialDialog, asksPurpose: true };
+  }
+
   _openAddCredentialPicker() {
     const firstUserId = this._credentialUserFilter !== "all"
       ? this._credentialUserFilter
@@ -3323,13 +3510,19 @@ class HomeAlarmUsers extends LitElement {
   }
 
   _continueCredentialAdd() {
+    if (this._credentialForm?.runs_actions) {
+      this._openRecipesTag({});
+      return;
+    }
     const user = (this.config?.users || []).find(row => row.id === this._credentialForm?.user_id);
     if (!user) {
       this._credentialError = (this.t || (key => key))("users.credentialsManager.chooseUserError");
       return;
     }
     const type = this._credentialForm?.credential_type || "tag";
-    if (type === "tag") this._openTagEnrollmentDialog(user, null, { preferPanel: Boolean(this._credentialForm?.prefer_panel) });
+    if (type === "tag") this._openTagEnrollmentDialog(user, null, {
+      preferPanel: Boolean(this._credentialForm?.prefer_panel), label: this._credentialForm?.label || "",
+    });
     else this._openCredentialEnrollDialog(user, type);
   }
 
@@ -3553,15 +3746,25 @@ class HomeAlarmUsers extends LitElement {
   }
 
   /** Who and where. Steps such as "cancelled" have no reader, so none is named. */
+  _filterActivityByCredential(value) {
+    const allActionTags = value === ACTION_TAGS;
+    this._credentialActivityFilters = {
+      ...this._credentialActivityFilters,
+      credential_id: allActionTags ? "" : value,
+      credential_type: allActionTags ? "action_tag" : "",
+    };
+  }
+
   _credentialActivitySubject(entry) {
     const t = this.t || ((key) => key);
+    const actionTag = entry.credential_type === "action_tag" ? entry.credential_label : "";
     const user = entry.user_name
       || (entry.user_id && (this.config?.users ?? []).find(row => row.id === entry.user_id)?.name)
-      || t("credentialManager.labels.unknownUser");
+      || (actionTag ? "" : t("credentialManager.labels.unknownUser"));
     const enrollmentStep = String(entry.action || "").startsWith("credential_enrollment_");
     const reader = entry.reader_name || this._readerLabel(entry.reader_id)
       || (enrollmentStep ? "" : t("credentialManager.labels.unknownReader"));
-    return [user, reader].filter(Boolean).join(" · ");
+    return [actionTag, user, reader].filter(Boolean).join(" · ");
   }
 
   _readerLabel(readerId) {
@@ -5264,7 +5467,7 @@ class HomeAlarmUsers extends LitElement {
     return html`<rubise-dialog open icon="mdi:key-chain" heading=${t("credentialManager.activity.title")} @closed=${this._closeCredentialUtilityDialog}><div class="dialog-form utility-dialog">
       <div class="activity-filters">
         <select class="ha-select" aria-label=${t("credentialManager.labels.allUsers")} @change=${event => { this._credentialActivityFilters = { ...filters, user_id: event.target.value }; }}><option value="">${t("credentialManager.labels.allUsers")}</option>${(this.config?.users || []).map(user => html`<option value=${user.id}>${user.name}</option>`)}</select>
-        <select class="ha-select" aria-label=${t("credentialManager.labels.allCredentials")} @change=${event => { this._credentialActivityFilters = { ...this._credentialActivityFilters, credential_id: event.target.value }; }}><option value="">${t("credentialManager.labels.allCredentials")}</option>${identities.map(identity => html`<option value=${identity.credential_id}>${identity.label}</option>`)}</select>
+        <select class="ha-select" aria-label=${t("credentialManager.labels.allCredentials")} @change=${event => this._filterActivityByCredential(event.target.value)}><option value="">${t("credentialManager.labels.allCredentials")}</option>${identities.map(identity => html`<option value=${identity.credential_id}>${identity.label}</option>`)}<option value=${ACTION_TAGS}>${t("credentialManager.actionTags.title")}</option>${this._actionTags().map(tag => html`<option value=${tag.id}>${tag.name}</option>`)}</select>
         <select class="ha-select" aria-label=${t("credentialManager.labels.allReaders")} @change=${event => { this._credentialActivityFilters = { ...this._credentialActivityFilters, reader_id: event.target.value }; }}><option value="">${t("credentialManager.labels.allReaders")}</option>${(this.config?.credential_identity?.readers || []).map(reader => html`<option value=${reader.reader_id}>${reader.name}</option>`)}</select>
         <rubise-textfield label=${t("credentialManager.labels.event")} .value=${filters.event || ""} @input=${event => { this._credentialActivityFilters = { ...this._credentialActivityFilters, event: event.target.value }; }}></rubise-textfield>
         <rubise-textfield label=${t("credentialManager.labels.result")} .value=${filters.result || ""} @input=${event => { this._credentialActivityFilters = { ...this._credentialActivityFilters, result: event.target.value }; }}></rubise-textfield>
@@ -5482,11 +5685,15 @@ class HomeAlarmUsers extends LitElement {
     const all = this._credentialIdentities();
     const identities = all.filter(identity => this._credentialMatches(identity));
     const summary = this.config?.credential_identity?.summary || {};
-    const filters = ["all", "tag", "rfid", "fingerprint", "active", "disabled", "expired", "needs_attention"];
-    const readers = [...new Set(all.flatMap(identity => [
+    const filters = ["all", "tag", "rfid", "fingerprint", "action_tag", "active", "disabled", "expired", "needs_attention"];
+    const allActionTags = this._actionTags();
+    const actionTags = allActionTags.filter(tag => this._actionTagMatches(tag));
+    const homeAssistantTags = this._freeHomeAssistantTags();
+    const readers = [...new Set([...all.flatMap(identity => [
       ...(identity.aliases || []).map(alias => alias.reader_id),
       ...(identity.bindings || []).flatMap(binding => [binding.reader_id, binding.managed_device_id]),
-    ]).filter(Boolean))].sort();
+    ]), ...allActionTags.flatMap(tag => tag.reader_ids || [])].filter(Boolean))].sort();
+    const usable = allActionTags.filter(tag => tag.enabled !== false).length;
     const sources = [...new Set(all.flatMap(identity => (identity.aliases || []).flatMap(alias => [alias.source, alias.kind]).filter(Boolean)))].sort();
     const usersWithCredentials = (this.config?.users || []).map(user => ({
       user,
@@ -5502,7 +5709,7 @@ class HomeAlarmUsers extends LitElement {
             <p class="feature-subtitle">${t("users.credentialsManager.subtitle")}</p>
           </div>
           <div class="header-actions">
-            ${this._renderCredentialAction({ label: t("credentialManager.actions.enroll"), icon: "mdi:nfc", variant: "primary", onClick: this._openAddCredentialPicker })}
+            ${this._renderCredentialAction({ label: t("credentialManager.actions.addTag"), icon: "mdi:plus", variant: "primary", onClick: this._openAddTagPicker })}
             ${(this._registrationPanels || []).length ? this._renderCredentialAction({ label: t("users.credentialsPanel.panelScanAction"), icon: "mdi:tablet", onClick: () => this._openPanelScanPicker() }) : ""}
             ${this._renderCredentialAction({ label: t("credentialManager.actions.activity"), icon: "mdi:history", onClick: this._openCredentialActivityDialog })}
             ${this._renderCredentialAction({ label: t("credentialManager.actions.test"), icon: "mdi:test-tube", onClick: this._openCredentialTestDialog })}
@@ -5514,14 +5721,15 @@ class HomeAlarmUsers extends LitElement {
 
         ${this._credentialManagerTab === "help" ? this._renderCredentialHelp() : ""}
         ${this._credentialManagerTab === "credentials" ? html`
-          <div class="summary-strip" aria-label=${t("users.credentialsManager.summaryLabel")}>
+          <div class="summary-strip credential-summary" aria-label=${t("users.credentialsManager.summaryLabel")}>
             ${[
-              ["total", summary.total ?? all.length],
-              ["enabled", summary.enabled ?? all.filter(row => row.enabled !== false).length],
-              ["disabled", summary.disabled ?? all.filter(row => row.enabled === false).length],
+              ["total", (summary.total ?? all.length) + allActionTags.length],
+              ["enabled", (summary.enabled ?? all.filter(row => row.enabled !== false).length) + usable],
+              ["disabled", (summary.disabled ?? all.filter(row => row.enabled === false).length) + allActionTags.length - usable],
               ["tag", all.filter(row => row.credential_type === "tag").length],
               ["rfid", all.filter(row => row.credential_type === "rfid").length],
               ["fingerprint", all.filter(row => row.credential_type === "fingerprint").length],
+              ["action_tag", allActionTags.length],
             ].map(([key, value]) => html`<div class="summary-item"><span class="summary-value">${value}</span><span class="summary-label">${t(`users.credentialsManager.summary.${key}`)}</span></div>`)}
           </div>
           <div class="credential-toolbar">
@@ -5545,8 +5753,11 @@ class HomeAlarmUsers extends LitElement {
             <label class="switch-row compact"><span>${t("users.credentialsManager.attentionOnly")}</span><ha-switch .checked=${this._credentialAttentionOnly} @change=${event => { this._credentialAttentionOnly = event.target.checked; }}></ha-switch></label>
           </div>
           ${this._renderCredentialEnrollmentCard()}
-          <div class="credential-list">${usersWithCredentials.map(group => this._renderCredentialUserGroup(group.user, group.identities))}</div>
-          ${identities.length === 0 ? html`
+          <div class="credential-list">${usersWithCredentials.map(group => this._renderCredentialUserGroup(group.user, group.identities))}
+            ${actionTags.length ? this._renderActionTagGroup(actionTags) : ""}
+            ${homeAssistantTags.length || this._homeAssistantTags === null ? this._renderHomeAssistantTagGroup(homeAssistantTags) : ""}</div>
+          ${this._tagLabel ? renderTagLabel(this._tagLabel, { html, t, onClose: () => { this._tagLabel = null; } }) : ""}
+          ${identities.length === 0 && !actionTags.length && !homeAssistantTags.length ? html`
             <div class="credential-empty-state"><strong>${t("users.credentialsManager.empty")}</strong><br>${t("users.credentialsManager.emptyHelp")}</div>
           ` : ""}
         ` : ""}
@@ -6474,6 +6685,15 @@ class HomeAlarmUsers extends LitElement {
             ${this._renderCredentialWizardSteps(1)}
             <div class="credential-wizard-body">
             ${this._credentialError ? html`<ha-alert alert-type="error">${this._credentialError}</ha-alert>` : ""}
+            ${dialog.asksPurpose ? html`
+              <fieldset><legend>${t("credentialManager.actionTags.purpose")}</legend><div class="credential-type-grid tag-purpose">
+                ${[["person", "mdi:account-key", false], ["actions", "mdi:gesture-tap-button", true]].map(([id, icon, runs]) => this._renderCredentialAction({
+                  label: t(`credentialManager.actionTags.${id}`), description: t(`credentialManager.actionTags.${id}Help`), icon,
+                  extraClass: "credential-type-choice", ariaPressed: Boolean(form.runs_actions) === runs,
+                  onClick: () => this._patchCredentialForm({ runs_actions: runs }),
+                }))}
+              </div></fieldset>` : ""}
+            ${form.runs_actions ? "" : html`
             <label>
               <span class="field-label">${t("users.credentialsManager.chooseUser")}</span>
               <select class="ha-select" @change=${event => this._patchCredentialForm({ user_id: event.target.value })}>
@@ -6485,11 +6705,11 @@ class HomeAlarmUsers extends LitElement {
             </label>
             <fieldset><legend>${t("users.credentialsManager.credentialType")}</legend><div class="credential-type-grid">
               ${["tag", "rfid", "fingerprint"].map(type => this._renderCredentialAction({ label: this._credentialTypeLabel(type), icon: this._credentialIcon(type), extraClass: "credential-type-choice", ariaPressed: (form.credential_type || "tag") === type, onClick: () => this._patchCredentialForm({ credential_type: type }) }))}
-            </div></fieldset>
+            </div></fieldset>`}
             </div>
             <div class="credential-wizard-footer">
               ${this._renderCredentialAction({ label: t("common.cancel"), icon: "mdi:close", onClick: this._closeCredentialDialog })}
-              ${this._renderCredentialAction({ label: t("users.credentialsManager.continue"), icon: "mdi:arrow-right", variant: "primary", disabled: !form.user_id, onClick: this._continueCredentialAdd })}
+              ${this._renderCredentialAction({ label: t("users.credentialsManager.continue"), icon: "mdi:arrow-right", variant: "primary", disabled: !form.user_id && !form.runs_actions, onClick: this._continueCredentialAdd })}
             </div>
           </div></div>
         </rubise-dialog>
@@ -6821,6 +7041,10 @@ class HomeAlarmUsers extends LitElement {
                         : t("users.credentialsPanel.fingerprintReady", { total: scanTotal }))
                     : isTag ? this._tagScanProgressText(runtime.scan_count) : t("users.credentialsPanel.enrollHelp", { event: eventLabel })}
             </ha-alert>
+            ${failed && runtime.last_error === "credential_used_by_action_tag" ? html`<div class="card-actions">${this._renderCredentialAction({
+              label: t("credentialManager.actionTags.open"), icon: "mdi:tag-outline",
+              onClick: () => this._openRecipesTag({ id: runtime.last_error_tag_id || "", list: true }),
+            })}</div>` : ""}
             ${adoptAssign ? html`
               <label>
                 <span class="field-label">${t("credentialManager.readers.chooseAdoptUser")}</span>

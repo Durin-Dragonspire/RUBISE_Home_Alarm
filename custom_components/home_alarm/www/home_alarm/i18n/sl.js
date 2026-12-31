@@ -631,7 +631,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} ni na voljo",
-            "description": "RUBISE trenutno ne more potrditi transporta ESPHome te naprave. Trenutna strojna programska oprema uporablja redno sondo zdravja; stanje entitete je le rezervna možnost za starejšo strojno programsko opremo.",
+            "description": "RUBISE ne more potrditi, da ta naprava deluje. Delujoča naprava se oglasi vsaj enkrat na minuto, zadnje čase pa ni prispelo nič. Home Assistant jo lahko še vedno kaže kot dosegljivo.",
             "impact": "Ta plošča ali modul morda ne bo prejemal ali pošiljal posodobitev alarma."
           },
           "sensorAlerts": {
@@ -709,6 +709,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Pravila opozoril brez prejemnika: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} potrebuje novo strojno programsko opremo",
+            "description": "Strojna programska oprema te naprave je prestara za to različico RUBISE, zato nič, kar pošlje, ne prispe. Na plošči RUBISE odprite Upravitelj ESPHome, znova ustvarite datoteko naprave in jo naložite.",
+            "impact": "Do takrat tipkovnica ali čitalnik ne more vklopiti ali izklopiti alarma, rele pa ne posreduje svojih senzorjev 433 MHz."
+          },
+          "esphomeRfSensors": {
+            "title": "Senzorji 433 MHz morda kažejo staro stanje",
+            "description": "Za noben rele ni potrjeno, da deluje, zato RUBISE ne sliši vaših senzorjev 433 MHz ({{count}}). Vsak še naprej kaže svoje zadnje stanje.",
+            "impact": "Odprta vrata so lahko prikazana kot zaprta, ti senzorji pa ne morejo sprožiti alarma."
           }
         },
         "details": "Podrobnosti: {{count}}",
@@ -986,7 +996,8 @@ export default {
           "invalid_slot": "Modul je zavrnil izbrano mesto prstnega odtisa. Osvežite popis shranjenih mest in poskusite znova.",
           "scans_do_not_match": "Dva skena prstnega odtisa se nista ujemala. Nič ni bilo vpisano; poskusite znova z istim prstom in ga med skeni premaknite.",
           "wrong_reader_named": "Sken je prišel z bralnika {{reader}}. Skenirajte na izbranem bralniku ali prekličite in izberite {{reader}}.",
-          "wrong_reader_disabled": "Sken je prišel z bralnika {{reader}}, ki je izklopljen. Prekličite, omogočite {{reader}} v razdelku »Povezave z bralniki« in ga izberite pri novem vpisu."
+          "wrong_reader_disabled": "Sken je prišel z bralnika {{reader}}, ki je izklopljen. Prekličite, omogočite {{reader}} v razdelku »Povezave z bralniki« in ga izberite pri novem vpisu.",
+          "credential_used_by_action_tag": "Ta oznaka že izvaja dejanja, zato ne more biti osebna oznaka."
         },
         "tagVerified": "Značka preverjena – zajeta sta 2 od 2 ujemajočih se skenov.",
         "waitingForConfirmation": "Čakanje na potrditev skrbnika.",
@@ -1037,7 +1048,7 @@ export default {
         "panelScanAction": "Skeniraj na alarmni plošči",
         "panelScannerChoose": "Ali skenirajte s tablico alarmne plošče:",
         "panelScanHold": "{{panel}} zdaj zahteva sken za uporabnika {{user}}. Kodo QR, črtno kodo ali značko NFC približajte njegovi kameri ali bralniku NFC.",
-        "panelScanHelp": "Registrirajte kodo QR, črtno kodo ali značko NFC s kamero ali bralnikom NFC tablice, ki izvaja aplikacijo RUBISE kot alarmno ploščo. Dovolj je en sken. Skrbniki lahko to storijo tudi v sami aplikaciji RUBISE: „Registracija kod in značk“, na plošči pod „Bralniki poverilnic“ ali na telefonu pod „Orodja“.",
+        "panelScanHelp": "Registrirajte kodo QR, črtno kodo ali značko NFC s kamero ali bralnikom NFC tablice, ki izvaja aplikacijo RUBISE kot alarmno ploščo. Dovolj je en sken. Skrbniki lahko to storijo tudi v aplikaciji RUBISE, pod Orodja → Oznake.",
         "panelScanNoPanels": "Nobena alarmna plošča še ni povezana. Tablici dodelite vlogo alarmne plošče v aplikaciji RUBISE, da jo lahko tukaj uporabite za skeniranje."
       },
       "temporaryAccess": {
@@ -1153,7 +1164,8 @@ export default {
           "disabled": "Onemogočene",
           "fingerprint": "Prstni odtisi",
           "tag": "Značke",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Oznake z dejanji"
         },
         "filterBySource": "Filtriraj po viru",
         "filters": {
@@ -1165,12 +1177,14 @@ export default {
           "needs_attention": "Zahtevajo pozornost",
           "all": "Vse poverilnice",
           "tag": "Značke",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Izvaja dejanja"
         },
         "types": {
           "fingerprint": "Prstni odtis",
           "tag": "Značka",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Izvaja dejanja"
         },
         "status": {
           "active": "Aktivna",
@@ -3660,7 +3674,8 @@ export default {
         "actionSchedules": "Urniki dejanj",
         "vacationSchedules": "Urniki dopusta",
         "alarmScheduler": "Načrtovalnik alarma",
-        "smartArmTriggers": "Sprožilci pametnega vklopa"
+        "smartArmTriggers": "Sprožilci pametnega vklopa",
+        "tags": "Oznake"
       },
       "help": {
         "alarmReactions": "Izvajajte dejanja, ko alarm preide v izbrano stanje, na primer sprožen, vklopljen – odsoten ali izklopljen, ali ko se sproži povezano pravilo opozorila senzorja.",
@@ -4850,7 +4865,65 @@ export default {
         "invalid_date_range": "Izberite začetni datum, ki je na ali pred končnim datumom.",
         "scheduler_unavailable": "Načrtovalnik še ne teče. Poskusite znova čez trenutek.",
         "nobody_home_requires_arm": "„Samo ko nikogar ni doma“ je samo za vklop.",
-        "smart_arm_rule_revision_conflict": "To pravilo je bilo spremenjeno drugje, na primer v aplikaciji RUBISE. Znova naložite in poskusite znova."
+        "smart_arm_rule_revision_conflict": "To pravilo je bilo spremenjeno drugje, na primer v aplikaciji RUBISE. Znova naložite in poskusite znova.",
+        "tag_is_personal": "To je osebna oznaka nekoga, zato ne more izvajati dejanj.",
+        "tag_already_used": "Uporablja jo že druga oznaka na tem seznamu.",
+        "tag_not_in_home_assistant": "Home Assistant nima več te oznake.",
+        "alarm_step_not_allowed": "Kaj naredi alarm, izberite pod Alarm, ne kot dejanje."
+      },
+      "tags": {
+        "help": "Oznako uporabite tako, da jo skenirate s telefonom ali ploščo alarma. Oznaka nikoli ne dokazuje, kdo jo je skeniral, zato se izklop preveri enako kot pri gumbu Izklopi.",
+        "empty": "Oznak še ni. Dodajte eno za vhodna vrata, nočno omarico ali garažo.",
+        "add": "Nova oznaka",
+        "neverUsed": "Še ni bila uporabljena",
+        "lastUsed": "Nazadnje uporabljena: {{details}}",
+        "alarmNone": "Pusti, kot je",
+        "alarmSwitch": "Vklopi, ko je izklopljen; izklopi, ko je vklopljen",
+        "alarmMode": "Vklopi v tem načinu",
+        "actionsAfterAlarm": "Neobvezna dejanja, ki se izvedejo, ko alarm sprejme zahtevo.",
+        "homeAssistant": "Zaženi tudi avtomatizacije Home Assistanta",
+        "homeAssistantHelp": "Home Assistant dobi oznako s tem imenom za vaše avtomatizacije.",
+        "who": "Kdo jo lahko uporablja",
+        "onPanel": "Na plošči alarma",
+        "ask": "Vprašaj, kdo je",
+        "anyone": "Kdor koli",
+        "onPanelHelp": "Za vklop in izklop je vedno potreben PIN ali osebna oznaka.",
+        "anyoneWarning": "Kdor koli ob plošči lahko izvede ta dejanja, eno od njih pa nekaj odpre ali zažene skript.",
+        "people": "Samo te osebe",
+        "devices": "Samo v teh napravah",
+        "noneIsAll": "Če ne izberete ničesar, je dovoljeno vse.",
+        "when": "Kdaj deluje",
+        "onlyBetween": "Samo med temi časi",
+        "ends": "Ustavi po določenem datumu",
+        "lastDay": "Zadnji dan",
+        "pause": "Premor med skeniranji (sekunde)",
+        "link": "Oznaka",
+        "linkRubise": "Nalepka ali natisnjena koda RUBISE",
+        "linkScanned": "Nalepka ali koda, ki ste jo že imeli",
+        "linkHomeAssistant": "Oznaka Home Assistanta »{{name}}«",
+        "replace": "Zamenjaj izgubljeno oznako",
+        "replaceBody": "Stara nalepka ali natisnjena koda po shranjevanju ne deluje več. Nato zapišite ali natisnite novo.",
+        "label": "Nalepka in koda",
+        "nothing": "Dodajte dejanje ali izberite, kaj naredi alarm.",
+        "start": {
+          "title": "Začnite z",
+          "good_night": "Lahko noč",
+          "leaving": "Odhod od doma",
+          "home": "Doma sem",
+          "lights": "Luči",
+          "garage": "Garaža"
+        },
+        "nextScan": "Ob naslednjem skeniranju",
+        "nextScanHelp": "Tukaj dodajte dejanja, da se oznaka izmenjuje: eno skeniranje izvede zgornja dejanja, naslednje pa ta.",
+        "whenDisarming": "Ko izklopi alarm",
+        "whenDisarmingHelp": "Pustite prazno, da se izvedejo ista dejanja kot ob vklopu alarma.",
+        "notify": "Obvesti skrbnike, ko se uporabi",
+        "notifyHelp": "Na telefon dobijo opozorilo z imenom oznake, kdo jo je uporabil in kje.",
+        "readers": "Tudi na teh bralnikih",
+        "readersHelp": "Če oznaka vklopi ali izklopi alarm, nekaj odpre ali vpraša, kdo je, oseba takoj zatem na bralniku skenira svojo oznako ali prst.",
+        "labelHelp": "Natisnite to kodo in jo namestite tja, kjer jo boste uporabljali. Če želite raje zapisati nalepko NFC, odprite oznako v aplikaciji v razdelku Orodja > Oznake.",
+        "personalNote": "Oznake, ki pokažejo, kdo je nekdo, so v Upravljanju poverilnic.",
+        "openCredentialManager": "Odpri Upravljanje poverilnic"
       }
     },
     "system": {
@@ -6519,12 +6592,12 @@ export default {
             "ingressCounts": "Sprejem prejet / sprejet / zavrnjen"
           },
           "actions": {
-            "regenerateV3": "Znova ustvari in flashaj v3",
+            "regenerateV3": "Ustvari novo strojno programsko opremo",
             "openBuilder": "Odpri graditelja strojne programske opreme releja"
           },
           "health": {
             "applicationError": "Krog izvornega API deluje, vendar vgrajena pot RF ni na voljo.",
-            "firmwareUpdateRequired": "Strojna programska oprema releja je nezdružljiva ali pa je njen shranjeni artefakt zastarel. Znova ustvarite in flashajte v3."
+            "firmwareUpdateRequired": "Strojna programska oprema te naprave je prestara za to različico RUBISE, zato nič, kar pošlje, ne prispe."
           }
         }
       },
@@ -7071,8 +7144,8 @@ export default {
         "redLed": "Rdeča LED",
         "relayConnectionCaption": "Predogled prikazuje samo fizično priključitev sprejemnika: DATA -> {{pin}}, poleg 3V3 in GND.",
         "relayManagerCompat": "Ustvarjeni izbruhi releja se pošiljajo prek {{burst}}, vozlišče se javi z {{ping}}, rele pa izpostavi {{outgoing}} za sinhronizacijo, ki jo vodi upravljalnik. Trenutni profil vloge releja: dohodni {{incoming}}.",
-        "relayV3SendsRawRf": "Rele v3 pošilja surove izbruhe RF po upravljani poti vgrajenega RF Bridge.",
-        "relayV3WorkflowOpenedRegenerate": "Tok releja v3 je odprt. Znova ustvarite shranjeni artefakt, ga preglejte in rele izrecno naložite.",
+        "relayV3SendsRawRf": "Rele pošilja surove izbruhe RF po upravljani poti vgrajenega RF Bridge.",
+        "relayV3WorkflowOpenedRegenerate": "Datoteka naprave je odprta. Znova jo ustvarite, preglejte in sami naložite na napravo.",
         "relayWiringGuide": "Vodnik za ožičenje releja",
         "relayWiringPreview": "Predogled ožičenja releja",
         "requireConfirmationPinFreeActions": "Zahtevaj potrditev za dejanja brez PIN",
@@ -8214,7 +8287,8 @@ export default {
         "alarmActionSilenceRejected": "Utišanje sirene zavrnjeno",
         "armedWithOpenSensors": "Vklopljeno z odprtimi senzorji",
         "userAbsenceStarted": "Odsotnost začeta",
-        "userAbsenceEnded": "Odsotnost končana"
+        "userAbsenceEnded": "Odsotnost končana",
+        "tagUsed": "Uporabljena oznaka"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Pošlje se, ko alarm preide v sprožen stan.",
@@ -8288,7 +8362,8 @@ export default {
         "alarm_action_silence_rejected": "Pošlje se napravi, ki je izvedla dejanje, ko utišanje sirene iz obvestila ne uspe.",
         "armed_with_open_sensors": "Pošlje se, ko se alarm vklopi, medtem ko so vrata, okno ali kontakt še odprti.",
         "user_absence_started": "Pošlje se lastnim telefonom odsotne osebe, ko se njena odsotnost začne ali se spremeni njen končni čas. Označevalec mesta besedila »do« prebere „do“ ter končni čas ali „do konca odsotnosti, ki jo prekine nekdo drug“.",
-        "user_absence_ended": "Pošlje se lastnim telefonom osebe, ko se njena odsotnost konča ali poteče."
+        "user_absence_ended": "Pošlje se lastnim telefonom osebe, ko se njena odsotnost konča ali poteče.",
+        "tag_used": "Pošlje se skrbnikom, ko nekdo uporabi oznako, ki je nastavljena, da jih obvesti."
       },
       "actionable": {
         "title": "Z dejanji",
@@ -12132,7 +12207,8 @@ export default {
           "smartArm": "Odpri Sprožilce pametnega vklopa",
           "vacationSchedules": "Odpri Urnike dopusta",
           "notificationHistory": "Odpri Zgodovino obvestil",
-          "phoneDeparture": "Odpri nastavitev Odhoda telefona"
+          "phoneDeparture": "Odpri nastavitev Odhoda telefona",
+          "tags": "Odpri Oznake"
         },
         "title": "Pomoč za Recepte",
         "snapshot": {
@@ -12293,6 +12369,15 @@ export default {
             "bullet3": "Izidi in pozivi Odhoda telefona uporabljajo nastavljene naprave in skupine za obvestila.",
             "bullet4": "Zgodovina alarma pojasnjuje prehode stanj; Zgodovina obvestil pojasnjuje poskuse pošiljanja in potrdila o prejemu.",
             "body": "Recepti ponovno uporabljajo obstoječe Načine, Senzorje, Uporabnike, Obvestila, cilje dejanj, zgodovino in kanonični postopek alarma."
+          },
+          "tags": {
+            "title": "19. Oznake",
+            "body": "Oznaka je nalepka ali natisnjena koda, ki vklopi ali izklopi alarm ali izvede dejanja, ko jo nekdo skenira s telefonom ali ploščo alarma.",
+            "bullet1": "Oznaka nikoli ne dokazuje, kdo jo je skeniral. Za vklop in izklop je še vedno potreben PIN, osebna oznaka ali telefon te osebe.",
+            "bullet2": "Za vsako oznako izberite, ali lahko na plošči alarma njena dejanja izvede kdor koli ali pa plošča najprej vpraša, kdo je.",
+            "bullet3": "Če alarm zahtevo zavrne, se tudi druga dejanja oznake ne izvedejo.",
+            "bullet4": "Izgubljeno oznako zamenjajte tukaj. Stara nalepka ali natisnjena koda po shranjevanju ne deluje več.",
+            "warning": "Kdor vidi natisnjeno kodo, jo lahko kopira. Pri ključavnicah, garažnih in dvoriščnih vratih naj plošča vpraša, kdo je."
           }
         },
         "snapshotTabs": {
@@ -12300,7 +12385,8 @@ export default {
           "reactions": "Odzivi alarma",
           "action_schedules": "Urniki dejanj",
           "smart_arm": "Sprožilci pametnega vklopa",
-          "vacation_schedules": "Urniki dopusta"
+          "vacation_schedules": "Urniki dopusta",
+          "tags": "Oznake"
         },
         "openAria": "Odpri pomoč za Recepte",
         "intro": "Razumite urnike in dejanja RUBISE, osredotočene na alarm, izberite pravo orodje in preizkušajte spremembe brez presenečenj.",
@@ -13209,7 +13295,8 @@ export default {
       "configuration_updated": "Konfiguracija posodobljena",
       "configuration_auto_configured": "Senzor samodejno nastavljen",
       "configuration_created": "Konfiguracijski element ustvarjen",
-      "configuration_deleted": "Konfiguracijski element izbrisan"
+      "configuration_deleted": "Konfiguracijski element izbrisan",
+      "tag_run": "Uporabljena oznaka"
     },
     "timeline": {
       "filters": {
@@ -14449,7 +14536,8 @@ export default {
       "enableReader": "Omogoči bralnik",
       "disableReader": "Onemogoči bralnik",
       "restoreReader": "Obnovi bralnik",
-      "configureDefault": "Nastavi privzeto"
+      "configureDefault": "Nastavi privzeto",
+      "addTag": "Dodaj oznako ali prstni odtis"
     },
     "labels": {
       "active": "Aktivna",
@@ -14558,7 +14646,9 @@ export default {
         "reader": "Ta bralnik je onemogočen ali ni dovolj zaupanja vreden.",
         "action": "To dejanje ni dovoljeno ali ni nastavljeno.",
         "tagContent": "Vsebina značke se je spremenila ali je ni mogoče preveriti.",
-        "fingerprintModule": "Modul za prstne odtise ni mogel potrditi tega branja."
+        "fingerprintModule": "Modul za prstne odtise ni mogel potrditi tega branja.",
+        "tagReader": "Ta oznaka ni nastavljena za ta bralnik.",
+        "tagLimits": "Oznake trenutno ni mogoče uporabiti. Preverite njene dni, ure in zadnji dan v Receptih."
       }
     },
     "help": {
@@ -14626,7 +14716,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Preslikava prstnega odtisa odstranjena",
         "fingerprint_delete_requested": "Zahtevano brisanje prstnega odtisa",
         "credential_scan_test_started": "Preizkus branja začet",
-        "credential_scan_test_ended": "Preizkus branja končan"
+        "credential_scan_test_ended": "Preizkus branja končan",
+        "tag_run": "Oznaka uporabljena"
       },
       "results": {
         "success": "Uspeh",
@@ -14956,6 +15047,26 @@ export default {
       "identity_only": "Samo identifikacija",
       "authentication": "Overitev",
       "direct_action": "Neposredno dejanje"
+    },
+    "actionTags": {
+      "title": "Oznake, ki izvajajo dejanja",
+      "count_one": "{{count}} oznaka",
+      "count_two": "{{count}} oznaki",
+      "count_few": "{{count}} oznake",
+      "count": "{{count}} oznak",
+      "edit": "Uredi v Receptih",
+      "purpose": "Čemu je namenjena?",
+      "person": "Pokaže, kdo je nekdo",
+      "personHelp": "Oznaka, kartica ali prst, ki vklopi in izklopi alarm v imenu te osebe.",
+      "actions": "Izvaja dejanja",
+      "actionsHelp": "Nalepka ali koda, ki ugasne luči, vklopi nočni način in še več. Nastavite jo v Receptih.",
+      "homeAssistantTitle": "Oznake Home Assistanta",
+      "homeAssistantHelp": "RUBISE zanje nima nastavitev. Home Assistant jih morda že uporablja v avtomatizaciji.",
+      "giveActions": "Dodeli ji dejanja",
+      "makePersonal": "Naj bo osebna",
+      "open": "Pokaži to oznako",
+      "loadFailed": "Oznak Home Assistanta ni bilo mogoče naložiti.",
+      "labelFailed": "Nalepke ni bilo mogoče odpreti."
     }
   },
   "mqttReliability": {

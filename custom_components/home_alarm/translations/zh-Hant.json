@@ -559,6 +559,14 @@
       "title": "{device} 已停止回報",
       "description": "{device} 與 Home Assistant 的回報時間已超出預期，因此它可能已關機、離線或受到 Android 限制。即時提醒仍可能送達。請在該手機上開啟 RUBISE 應用程式並查看「裝置就緒狀態」。當手機下次回報時，此通知會自動消失。"
     },
+    "native_phone_replaced": {
+      "title": "{device} 可能有一個舊註冊",
+      "description": "RUBISE 中有兩個 {device} 的註冊。其中一個自 {last_seen} 起就沒有動靜，早於較新註冊的新增時間，因此很可能是重新安裝應用程式後留下的。RUBISE 仍會向兩者傳送警報。如果是同一支手機，請在 RUBISE 中開啟「裝置 > 通知裝置 > 應用程式註冊」，並對較舊的註冊選擇「撤銷」。如果是兩支手機，請在沒有動靜的那支上開啟 RUBISE 應用程式。"
+    },
+    "native_notifications_push_off": {
+      "title": "{device} 未開啟警報提醒的備援送達",
+      "description": "{device} 未確認最近幾則警報提醒。此手機未開啟備援送達，因此只有在 RUBISE 應用程式連線到 Home Assistant 時才能收到提醒。請在該手機上開啟 RUBISE 應用程式，並在「設定 > 進階 > 送達就緒狀態 > 推播服務」中選擇推播服務。開啟備援送達後，或當手機下次確認 RUBISE 通知時，此通知會自動消失。"
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} 未確認警報提醒",
       "description": "{device} 未確認最近幾則警報提醒，因此它可能沒有收到。請在該手機上開啟 RUBISE 應用程式，檢查是否已登入並已連線。如果手機已更換或應用程式已重新安裝，請重新完成其設定。當手機下次確認 RUBISE 通知時，此通知會自動消失。"
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm 尚未載入。"
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device}需要新韌體",
+      "description": "此裝置的韌體對目前版本的 RUBISE 來說太舊，因此它傳送的內容都無法送達。請在 RUBISE 面板中開啟「ESPHome 管理器」，重新產生該裝置的檔案並燒錄。在此之前，鍵盤或讀卡機無法設防或解除，繼電器也不會轉送其 433 MHz 感測器的訊號。裝置以新韌體重新連線後，此通知會消失。"
     }
   },
   "selector": {

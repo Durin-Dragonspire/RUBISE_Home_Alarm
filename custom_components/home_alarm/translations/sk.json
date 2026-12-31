@@ -559,6 +559,14 @@
       "title": "Zariadenie {device} sa prestalo hlásiť",
       "description": "Zariadenie {device} sa v Home Assistant nehlásilo dlhšie, než sa očakávalo, takže môže byť vypnuté, offline alebo obmedzené systémom Android. Okamžité upozornenia k nemu môžu stále doraziť. Otvorte aplikáciu RUBISE v tom telefóne a skontrolujte Pripravenosť zariadenia. Toto upozornenie zmizne, keď sa telefón nabudúce ohlási."
     },
+    "native_phone_replaced": {
+      "title": "Zariadenie {device} má možno starú registráciu",
+      "description": "RUBISE má pre {device} dve registrácie. Jedna z nich sa neozvala od {last_seen}, teda ešte pred pridaním tej novšej, takže pravdepodobne zostala po preinštalovaní aplikácie. RUBISE stále posiela alarmy na obe. Ak ide o ten istý telefón, otvorte v RUBISE Zariadenia > Zariadenia na upozornenia > Registrácie aplikácií a pri staršej zvoľte Odvolať. Ak ide o dva telefóny, otvorte aplikáciu RUBISE v tom, ktorý sa neozýva."
+    },
+    "native_notifications_push_off": {
+      "title": "Zariadenie {device} nemá záložné doručovanie upozornení alarmu",
+      "description": "Zariadenie {device} nepotvrdilo posledných niekoľko upozornení alarmu. Záložné doručovanie na tomto telefóne nie je zapnuté, takže upozornenia prídu, len keď je aplikácia RUBISE pripojená k Home Assistantu. Otvorte aplikáciu RUBISE v tom telefóne a vyberte službu push v Nastavenia > Rozšírené > Pripravenosť doručovania > Služba push. Toto upozornenie zmizne, keď bude záložné doručovanie zapnuté alebo keď telefón nabudúce potvrdí upozornenie RUBISE."
+    },
     "native_notifications_unconfirmed": {
       "title": "Zariadenie {device} nepotvrdzuje upozornenia alarmu",
       "description": "Zariadenie {device} nepotvrdilo posledných niekoľko upozornení alarmu, takže ich nemusí dostávať. Otvorte aplikáciu RUBISE v tom telefóne a skontrolujte, či je prihlásená a pripojená. Ak sa telefón vymenil alebo sa aplikácia preinštalovala, dokončite jej nastavenie znova. Toto upozornenie zmizne, keď telefón nabudúce potvrdí upozornenie RUBISE."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm nie je načítaný."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} potrebuje nový firmvér",
+      "description": "Firmvér tohto zariadenia je pre túto verziu RUBISE príliš starý, takže nič z toho, čo odošle, nedorazí. V paneli RUBISE otvorte Správca ESPHome, znova vygenerujte súbor zariadenia a nahrajte ho. Dovtedy klávesnica ani čítačka nemôže alarm zapnúť ani vypnúť a relé neodovzdáva svoje senzory 433 MHz. Toto upozornenie zmizne, keď sa zariadenie znova pripojí s novým firmvérom."
     }
   },
   "selector": {

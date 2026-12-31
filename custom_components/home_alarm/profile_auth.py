@@ -1430,12 +1430,7 @@ class ProfileAuthAuthority:
         binding = self._proof(operation="notification_action", user_id=user_id, **proof)
         identity = {key: binding[key] for key in ("ha_user_id", "device_id", "installation_id", "profile_id")}
         if refresh_token is None:
-            record = self.devices.get_by_profile(binding["profile_id"])
-            if (user_id or record.get("status") != "active"
-                    or record.get("usage_profile") != "shared_alarm_interface"
-                    or record.get("approved_usage_profile") != "shared_alarm_interface"
-                    or (record.get("role_request") or {}).get("status") == "pending_approval"):
-                raise ProfileAuthError("profile_session_invalid")
+            self._require_alarm_panel(binding["profile_id"], user_id)
             return ProfilePrincipal(user_id="", scope="notification_action",
                                     login_method="device", **identity)
         context = {key: binding[key] for key in ("profile_id", "ha_user_id", "installation_id")}
@@ -1444,6 +1439,15 @@ class ProfileAuthAuthority:
             raise ProfileAuthError("profile_session_invalid")
         return ProfilePrincipal(user_id=user_id, scope="notification_action",
                                 login_method=session["login_method"], **identity)
+
+    def _require_alarm_panel(self, profile_id: str, user_id: str) -> None:
+        """An approved Alarm Panel has nobody signed in, so its device proof stands alone."""
+        record = self.devices.get_by_profile(profile_id)
+        if (user_id or not isinstance(record, dict) or record.get("status") != "active"
+                or record.get("usage_profile") != "shared_alarm_interface"
+                or record.get("approved_usage_profile") != "shared_alarm_interface"
+                or (record.get("role_request") or {}).get("status") == "pending_approval"):
+            raise ProfileAuthError("profile_session_invalid")
 
     def _checkin(self, token: str, *, user_id: str, device_id: str, **context) -> dict:
         row = self._ready().get("checkins", {}).get(device_id)
@@ -1462,8 +1466,16 @@ class ProfileAuthAuthority:
         """Prove the device for one check-in, without any command authority.
 
         A live session issues the check-in authority. After that it slides for
-        30 days per use, up to 180 days from the session that issued it.
+        30 days per use, up to 180 days from the session that issued it. An
+        alarm panel has no session, so it proves the device every time instead.
         """
+        if not user_id and checkin_token is None and refresh_token is None:
+            binding = self._proof(operation="notification_catchup", user_id="", **proof)
+            self._require_alarm_panel(binding["profile_id"], user_id)
+            return ProfilePrincipal(
+                user_id="", scope="notification_catchup", login_method="device",
+                **{key: binding[key] for key in ("ha_user_id", "device_id", "installation_id", "profile_id")},
+            ), None
         if (checkin_token is None) == (refresh_token is None):
             raise ProfileAuthError()
         async with self._lock:
@@ -1512,6 +1524,11 @@ class ProfileAuthAuthority:
         if principal.scope != "notification_catchup":
             raise ProfileAuthError("profile_session_invalid")
         context = {key: getattr(principal, key) for key in ("profile_id", "ha_user_id", "installation_id")}
+        if not principal.user_id and checkin_token is None and refresh_token is None:
+            if self._binding(**context)["device_id"] != principal.device_id:
+                raise ProfileAuthError("profile_session_invalid")
+            self._require_alarm_panel(principal.profile_id, principal.user_id)
+            return
         if checkin_token is not None:
             self._checkin(checkin_token, user_id=principal.user_id,
                           device_id=principal.device_id, **context)

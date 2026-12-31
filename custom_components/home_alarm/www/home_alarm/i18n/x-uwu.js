@@ -283,7 +283,8 @@ export default {
       "enableReader": "turn da reader on",
       "disableReader": "let da reader nap",
       "restoreReader": "bring da reader back",
-      "configureDefault": "set da usual"
+      "configureDefault": "set da usual",
+      "addTag": "add a tag or fingerprint"
     },
     "labels": {
       "active": "awake n happy",
@@ -671,7 +672,9 @@ export default {
         "reader": "dis reader is napping or not trusted enough",
         "action": "this action isnt allowed or isnt set up",
         "tagContent": "da tags insides changed or cant be checked",
-        "fingerprintModule": "da fingerprint module couldnt check this boop"
+        "fingerprintModule": "da fingerprint module couldnt check this boop",
+        "tagReader": "this tag isnt set up for dis reader",
+        "tagLimits": "da tag cant be used rn. check its days, times n last day in lil routines pls"
       }
     },
     "add": {
@@ -724,7 +727,8 @@ export default {
         "fingerprint_backend_mapping_removed": "fingerprint mapping removed",
         "fingerprint_delete_requested": "asked to delete a fingerprint",
         "credential_scan_test_started": "scan test started",
-        "credential_scan_test_ended": "scan test all done"
+        "credential_scan_test_ended": "scan test all done",
+        "tag_run": "tag used"
       },
       "results": {
         "success": "yay it worked",
@@ -758,6 +762,24 @@ export default {
       "identity_only": "just see who it is",
       "authentication": "authentication",
       "direct_action": "do it right away"
+    },
+    "actionTags": {
+      "title": "tags that run actions",
+      "count_one": "{{count}} tag",
+      "count": "{{count}} tags",
+      "edit": "edit in lil routines",
+      "purpose": "whats it for?",
+      "person": "show who someone is",
+      "personHelp": "a tag, card or lil finger that arms n disarms as that person",
+      "actions": "run actions",
+      "actionsHelp": "a sticker or code that turns off da lights, arms night n more. u set it up in lil routines",
+      "homeAssistantTitle": "Home Assistant tags",
+      "homeAssistantHelp": "RUBISE has no settings for these. Home Assistant might already use them in an automation",
+      "giveActions": "give it actions",
+      "makePersonal": "make it personal",
+      "open": "show this tag",
+      "loadFailed": "couldnt load Home Assistant's tags, sowwy",
+      "labelFailed": "couldnt open da label, sowwy"
     }
   },
   "panel": {
@@ -1913,7 +1935,8 @@ export default {
           "smart_arm": "Smart Arm Triggers",
           "reactions": "Alarm Reactions",
           "action_schedules": "Action Schedules",
-          "vacation_schedules": "Vacation Schedules"
+          "vacation_schedules": "Vacation Schedules",
+          "tags": "Tags"
         },
         "related": {
           "alarmScheduler": "Open Alarm Scheduler",
@@ -1925,7 +1948,8 @@ export default {
           "modes": "Open Modes",
           "sensors": "Open Sensors",
           "notificationHistory": "Open Notification History",
-          "alarmHistory": "Open Alarm History"
+          "alarmHistory": "Open Alarm History",
+          "tags": "Open Tags"
         },
         "sections": {
           "overview": {
@@ -2077,6 +2101,15 @@ export default {
             "bullet2": "They do not replay missed schedules after downtime.",
             "bullet3": "They do not infer ownership, reverse actions, or bypass alarm authorization and safety checks.",
             "bullet4": "Move advanced logic to Home Assistant automations and keep one clear owner for each routine."
+          },
+          "tags": {
+            "title": "19. Tags",
+            "body": "A tag is a sticker or printed code that arms, disarms or runs actions when someone scans it with a phone or an Alarm Panel.",
+            "bullet1": "A tag never proves who scanned it. Arming and disarming still need a PIN, a personal tag or the person's own phone.",
+            "bullet2": "On an Alarm Panel, choose for each tag whether anyone can run its actions or the panel asks who it is first.",
+            "bullet3": "If the alarm refuses the request, the tag's other actions don't run.",
+            "bullet4": "If a tag is lost, replace it here. The old sticker or label stops working when you save.",
+            "warning": "Anyone who sees a printed code can copy it. For locks, garage doors and gates, let the panel ask who it is."
           }
         }
       },
@@ -2763,7 +2796,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} isnt answering T_T",
-            "description": "RUBISE cant tell if this gadgets ESPHome link works rn. new firmware gets a health check every so often, entity state is just a backup for old firmware",
+            "description": "RUBISE cant tell if this gadget works rn. a working one says hi at least once a minute n nothing came lately. Home Assistant might still say its fine",
             "impact": "this panel or module might not get or send alarm updates!"
           },
           "sensorAlerts": {
@@ -2820,6 +2853,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "alert rules with nobody to tell: {{count}}"
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} needs new firmware >_<",
+            "description": "da firmware on this gadget is too old for this RUBISE, so nothing it sends gets here open ESPHome babies in da RUBISE panel, make da gadgets file again n flash it",
+            "impact": "till then a keypad or reader cant arm or disarm, n a relay wont pass on its 433 MHz sensors"
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz sensors might show an old state",
+            "description": "no relay is known to work rn, so RUBISE cant hear ur 433 MHz sensors ({{count}}). they all keep showing their last state",
+            "impact": "an open door can look closed, n these sensors cant set off da alarm!"
           }
         }
       },
@@ -3897,7 +3940,8 @@ export default {
           "disabled": "napping",
           "tag": "tags",
           "rfid": "RFID",
-          "fingerprint": "fingerprints"
+          "fingerprint": "fingerprints",
+          "action_tag": "action tags"
         },
         "search": "find lil keys",
         "filterByUser": "pick by bestie",
@@ -3917,12 +3961,14 @@ export default {
           "signed_out": "signed out, bye bye",
           "disabled": "napping",
           "expired": "expired",
-          "needs_attention": "needs a hug"
+          "needs_attention": "needs a hug",
+          "action_tag": "runs actions"
         },
         "types": {
           "tag": "tag",
           "rfid": "RFID",
-          "fingerprint": "fingerprint"
+          "fingerprint": "fingerprint",
+          "action_tag": "runs actions"
         },
         "status": {
           "active": "awake n happy",
@@ -4164,7 +4210,8 @@ export default {
           "device_failed": "da fingerprint module couldnt finish T_T",
           "fingerprint_slot_owned": "dis fingerprint already belongs to a RUBISE bestie. nothing changed",
           "wrong_reader_named": "dat scan came from {{reader}}. scan on da reader u picked, or cancel n pick {{reader}} instead",
-          "wrong_reader_disabled": "dat scan came from {{reader}} but its napping. cancel, enable {{reader}} in reader bindings, den add it again n pick it"
+          "wrong_reader_disabled": "dat scan came from {{reader}} but its napping. cancel, enable {{reader}} in reader bindings, den add it again n pick it",
+          "credential_used_by_action_tag": "this tag already runs actions, so it cant be a personal tag"
         },
         "tagReaderChoiceHelp": "pick da reader ur gonna scan on. start enrolling, then scan da tag twice",
         "tagScanFirst": "scan da tag on da reader u picked",
@@ -4188,7 +4235,7 @@ export default {
         "panelScanAction": "scan on alarm panel",
         "panelScannerChoose": "or scan w an alarm panel tablet:",
         "panelScanHold": "{{panel}} is asking to scan for {{user}} now. hold da QR code, barcode or NFC tag to its camera or NFC reader",
-        "panelScanHelp": "save a QR code, barcode or NFC tag with da camera or NFC reader of a tablet that runs da RUBISE app as an alarm panel. just one scan! admins can also do it in da RUBISE app: “Register codes and tags”, on da panel in “Credential readers” or on their phone in “Tools”",
+        "panelScanHelp": "save a QR code, barcode or NFC tag with da camera or NFC reader of a tablet that runs da RUBISE app as an alarm panel. just one scan! admins can also do it in da RUBISE app, under Tools → Tags",
         "panelScanNoPanels": "no alarm panel connected yet. give a tablet da alarm panel role in da RUBISE app n u can scan w it here"
       },
       "absence": {
@@ -7013,7 +7060,11 @@ export default {
         "invalid_cooldown_seconds": "chill time has to be 0 to 1440 mins",
         "invalid_delay_seconds": "da wait has to be 0 to 3600 secs",
         "invalid_time_window": "start n end cant be da same, silly",
-        "scheduler_unavailable": "da scheduler isnt awake yet. try again in a sec"
+        "scheduler_unavailable": "da scheduler isnt awake yet. try again in a sec",
+        "tag_is_personal": "this is someones personal tag, so it cant run actions",
+        "tag_already_used": "another tag in this list already uses it",
+        "tag_not_in_home_assistant": "Home Assistant doesnt have this tag anymore T_T",
+        "alarm_step_not_allowed": "pick what da alarm does under alarm, not as an action"
       },
       "title": "lil routines",
       "description": "lil routines do simple stuff when da alarm changes or when its time. they can play w lights, switches, scenes, scripts or send compat events. they dont replace Home Assistant automations, theyre just cute alarm shortcuts",
@@ -7025,7 +7076,8 @@ export default {
         "actionSchedules": "lil action schedules",
         "vacationSchedules": "vacation schedules",
         "alarmScheduler": "alarm bedtime planner",
-        "smartArmTriggers": "smart arm triggers"
+        "smartArmTriggers": "smart arm triggers",
+        "tags": "tags"
       },
       "help": {
         "alarmReactions": "do stuff when da alarm changes, like triggered, armed away or disarmed, or when a linked sensor alert rule fires",
@@ -8226,6 +8278,60 @@ export default {
         "manualOverrideActive": "u took over by hand",
         "manualOverrideHelp": "makes da on actions go right now, no matter how da alarm is. good for testing",
         "onTimeActions": "stuff to do when it turns on (at off time it turns turn_on -> turn_off by itself):"
+      },
+      "tags": {
+        "help": "scan a tag w a phone or an alarm panel to use it! a tag never proves who scanned it, so disarming gets checked just like da disarm button",
+        "empty": "no tags yet :3 add one for da front door, ur bedside table or da garage",
+        "add": "new tag",
+        "neverUsed": "never used",
+        "lastUsed": "last used: {{details}}",
+        "alarmNone": "leave it as it is",
+        "alarmSwitch": "arm when its off, disarm when its on",
+        "alarmMode": "arm in this mode",
+        "actionsAfterAlarm": "optional stuff that runs after da alarm says yes",
+        "homeAssistant": "start Home Assistant automations too",
+        "homeAssistantHelp": "Home Assistant gets a tag w this name for ur automations",
+        "who": "who can use it",
+        "onPanel": "on an alarm panel",
+        "ask": "ask who it is",
+        "anyone": "anyone",
+        "onPanelHelp": "arming n disarming always need a PIN or a personal tag",
+        "anyoneWarning": "anyone at da panel can run these, n one of them opens something or runs a script!",
+        "people": "only these ppl",
+        "devices": "only on these devices",
+        "noneIsAll": "pick none to allow all",
+        "when": "when it works",
+        "onlyBetween": "only between these times",
+        "ends": "stop after a date",
+        "lastDay": "last day",
+        "pause": "pause between scans (seconds)",
+        "link": "da tag",
+        "linkRubise": "RUBISE sticker or label",
+        "linkScanned": "a sticker or code u already had",
+        "linkHomeAssistant": "Home Assistant tag “{{name}}”",
+        "replace": "replace a lost tag",
+        "replaceBody": "da old sticker or label stops working when u save. write or print a new one after that pls",
+        "label": "sticker n label",
+        "nothing": "add an action or pick what da alarm does pls",
+        "start": {
+          "title": "start with",
+          "good_night": "nini",
+          "leaving": "heading out",
+          "home": "im home!!",
+          "lights": "lights",
+          "garage": "garage"
+        },
+        "nextScan": "on da next scan",
+        "nextScanHelp": "add actions here n da tag takes turns! one scan does da stuff above, da next one does these",
+        "whenDisarming": "when it disarms",
+        "whenDisarmingHelp": "leave it empty to do da same stuff as when it arms",
+        "notify": "tell admins when its used",
+        "notifyHelp": "they get a lil alert on their phone w da tag name, who used it n where",
+        "readers": "also at these readers",
+        "readersHelp": "if da tag arms, disarms, opens something or asks who it is, that person scans their own tag or finger at da reader right after",
+        "labelHelp": "print this code n put it where ull use it! wanna write an NFC sticker instead? open da tag in da app under Tools > Tags",
+        "personalNote": "tags that show who someone is live in keys n secrets",
+        "openCredentialManager": "open keys n secrets"
       }
     },
     "configLock": {
@@ -10477,12 +10583,12 @@ export default {
         },
         "relay": {
           "health": {
-            "firmwareUpdateRequired": "da relay firmware doesnt fit or da saved one is old. make it again n flash v3",
+            "firmwareUpdateRequired": "da firmware on this gadget is too old for this RUBISE, so nothing it sends gets here",
             "applicationError": "native API works both ways, but i cant reach da built in RF route"
           },
           "actions": {
             "openBuilder": "see relay firmware builder",
-            "regenerateV3": "make it again n flash v3"
+            "regenerateV3": "make new firmware"
           },
           "labels": {
             "connection": "connection i use",
@@ -10876,8 +10982,8 @@ export default {
         "redLed": "red LED",
         "relayConnectionCaption": "only shows da real receiver wires: DATA -> {{pin}}, plus 3V3 n GND",
         "relayManagerCompat": "relay bursts go out thru {{burst}}, da node says haii w {{ping}}, n da relay has {{outgoing}} so da manager can sync. role profile rn: coming in {{incoming}}",
-        "relayV3SendsRawRf": "relay v3 sends raw RF bursts thru da built in RF Bridge",
-        "relayV3WorkflowOpenedRegenerate": "opened relay v3. make da saved one again, look at it n flash da relay urself",
+        "relayV3SendsRawRf": "relay sends raw RF bursts thru da built in RF Bridge",
+        "relayV3WorkflowOpenedRegenerate": "da gadgets file is open. make it again, look at it n flash da gadget urself",
         "relayWiringGuide": "how to wire da relay",
         "relayWiringPreview": "relay wiring preview",
         "requireConfirmationPinFreeActions": "ask first for stuff w/o a PIN",
@@ -12273,7 +12379,8 @@ export default {
         "alarmActionSilenceRejected": "siren silence rejected",
         "armedWithOpenSensors": "armed w open sensors",
         "userAbsenceStarted": "someone went away",
-        "userAbsenceEnded": "someones back yay"
+        "userAbsenceEnded": "someones back yay",
+        "tagUsed": "tag booped"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "when da alarm gets triggered",
@@ -12347,7 +12454,8 @@ export default {
         "alarm_action_silence_rejected": "goes to da gadget that pressed it when silencing da siren from a notif fails",
         "armed_with_open_sensors": "when da alarm gets armed while a door, window or contact is still open",
         "user_absence_started": "goes to da away persons own phones when they go away or da end time changes. da until-text placeholder says \"until\" plus da end time, or \"until someone ends your absence\"",
-        "user_absence_ended": "goes to da persons own phones when theyre back or da time is up"
+        "user_absence_ended": "goes to da persons own phones when theyre back or da time is up",
+        "tag_used": "goes to admins when someone uses a tag thats set to tell them"
       },
       "actionable": {
         "title": "has buttons",
@@ -13619,7 +13727,8 @@ export default {
       "configuration_updated": "settings changed",
       "configuration_auto_configured": "sensor set itself up",
       "configuration_created": "made a setting",
-      "configuration_deleted": "deleted a setting"
+      "configuration_deleted": "deleted a setting",
+      "tag_run": "tag booped"
     },
     "timeline": {
       "filters": {

@@ -575,7 +575,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} est indisponible",
-            "description": "RUBISE ne peut pas confirmer actuellement la liaison ESPHome de cet appareil. Le micrologiciel actuel utilise sa vérification périodique ; l'état de l'entité ne sert qu'en secours pour les micrologiciels plus anciens.",
+            "description": "RUBISE ne peut pas confirmer que cet appareil fonctionne. Un appareil en état de marche contacte RUBISE au moins une fois par minute, et aucun appel n'est arrivé récemment. Home Assistant peut encore l'afficher comme disponible.",
             "impact": "Ce panneau ou ce module risque de ne pas recevoir ou envoyer les mises à jour de l'alarme."
           },
           "sensorAlerts": {
@@ -641,6 +641,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Règles d'alerte sans personne à prévenir : {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} a besoin d'un nouveau micrologiciel",
+            "description": "Le micrologiciel de cet appareil est trop ancien pour cette version de RUBISE : rien de ce qu'il envoie n'arrive. Ouvrez Gestionnaire ESPHome dans le panneau RUBISE, générez à nouveau le fichier de l'appareil et programmez-le.",
+            "impact": "D'ici là, un clavier ou un lecteur ne peut ni armer ni désarmer, et un relais ne transmet pas ses capteurs 433 MHz."
+          },
+          "esphomeRfSensors": {
+            "title": "Les capteurs 433 MHz peuvent afficher un ancien état",
+            "description": "Aucun relais n'est confirmé en état de marche : RUBISE ne reçoit rien de vos capteurs 433 MHz ({{count}}). Chacun continue d'afficher son dernier état.",
+            "impact": "Une porte ouverte peut apparaître fermée, et ces capteurs ne peuvent pas déclencher l'alarme."
           }
         },
         "details": "Détails ({{count}})",
@@ -910,7 +920,8 @@ export default {
           "invalid_slot": "Le module a refusé l'emplacement d'empreinte choisi. Actualisez la liste des emplacements enregistrés et réessayez.",
           "scans_do_not_match": "Les deux lectures d'empreinte ne correspondent pas. Rien n'a été enrôlé ; réessayez avec le même doigt en le repositionnant entre les lectures.",
           "wrong_reader_named": "Cette lecture vient de {{reader}}. Présentez le badge sur le lecteur choisi, ou annulez et choisissez {{reader}}.",
-          "wrong_reader_disabled": "Cette lecture vient de {{reader}}, qui est désactivé. Annulez, activez {{reader}} dans « Liaisons aux lecteurs », puis choisissez-le en relançant l'enrôlement."
+          "wrong_reader_disabled": "Cette lecture vient de {{reader}}, qui est désactivé. Annulez, activez {{reader}} dans « Liaisons aux lecteurs », puis choisissez-le en relançant l'enrôlement.",
+          "credential_used_by_action_tag": "Ce badge exécute déjà des actions : il ne peut pas être un badge personnel."
         },
         "tagVerified": "Badge vérifié : 2 lectures concordantes sur 2.",
         "waitingForConfirmation": "En attente de la confirmation d'un administrateur.",
@@ -961,7 +972,7 @@ export default {
         "panelScanAction": "Lire sur le panneau d'alarme",
         "panelScannerChoose": "Ou faites la lecture avec une tablette utilisée comme panneau d'alarme :",
         "panelScanHold": "{{panel}} demande maintenant une lecture pour {{user}}. Présentez le code QR, le code-barres ou le badge NFC devant sa caméra ou son lecteur NFC.",
-        "panelScanHelp": "Enregistrez un code QR, un code-barres ou un badge NFC avec la caméra ou le lecteur NFC d'une tablette qui exécute l'application RUBISE en tant que panneau d'alarme. Une seule lecture suffit. Les administrateurs peuvent aussi le faire dans l'application RUBISE elle-même : « Enregistrer des codes et badges », sur le panneau sous « Lecteurs d'identifiants », ou sur leur téléphone sous « Outils ».",
+        "panelScanHelp": "Enregistrez un code QR, un code-barres ou un badge NFC avec la caméra ou le lecteur NFC d'une tablette qui exécute l'application RUBISE en tant que panneau d'alarme. Une seule lecture suffit. Les administrateurs peuvent aussi le faire dans l'application RUBISE, sous Outils → Badges.",
         "panelScanNoPanels": "Aucun panneau d'alarme n'est encore connecté. Attribuez le rôle Panneau d'alarme à une tablette dans l'application RUBISE pour l'utiliser ici comme lecteur."
       },
       "temporaryAccess": {
@@ -1073,7 +1084,8 @@ export default {
           "disabled": "Désactivés",
           "fingerprint": "Empreintes",
           "tag": "Badges",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Badges d'action"
         },
         "filterBySource": "Filtrer par source",
         "filters": {
@@ -1085,12 +1097,14 @@ export default {
           "needs_attention": "À vérifier",
           "tag": "Badges",
           "rfid": "RFID",
-          "all": "Tous les identifiants"
+          "all": "Tous les identifiants",
+          "action_tag": "Exécute des actions"
         },
         "types": {
           "fingerprint": "Empreinte",
           "rfid": "RFID",
-          "tag": "Badge"
+          "tag": "Badge",
+          "action_tag": "Exécute des actions"
         },
         "status": {
           "active": "Actif",
@@ -3506,7 +3520,8 @@ export default {
         "actionSchedules": "Actions planifiées",
         "vacationSchedules": "Plannings de vacances",
         "alarmScheduler": "Planification de l'alarme",
-        "smartArmTriggers": "Déclencheurs d'armement intelligent"
+        "smartArmTriggers": "Déclencheurs d'armement intelligent",
+        "tags": "Badges"
       },
       "help": {
         "alarmReactions": "Exécuter des actions quand l'alarme passe dans un état choisi, par exemple déclenchée, armée (absence) ou désarmée, ou quand une règle d'alerte de capteur liée se déclenche.",
@@ -4694,7 +4709,65 @@ export default {
         "invalid_date_range": "Choisissez une date de début antérieure ou égale à la date de fin.",
         "scheduler_unavailable": "Le planificateur n'est pas encore démarré. Réessayez dans un instant.",
         "nobody_home_requires_arm": "« Seulement si personne n'est à la maison » ne sert qu'à l'armement.",
-        "smart_arm_rule_revision_conflict": "Cette règle a été modifiée ailleurs, par exemple dans l'application RUBISE. Rechargez et réessayez."
+        "smart_arm_rule_revision_conflict": "Cette règle a été modifiée ailleurs, par exemple dans l'application RUBISE. Rechargez et réessayez.",
+        "tag_is_personal": "C'est le badge personnel de quelqu'un : il ne peut pas exécuter d'actions.",
+        "tag_already_used": "Un autre badge de cette liste l'utilise déjà.",
+        "tag_not_in_home_assistant": "Home Assistant n'a plus ce badge.",
+        "alarm_step_not_allowed": "Choisissez ce que fait l'alarme sous Alarme, pas comme une action."
+      },
+      "tags": {
+        "help": "Scannez un badge avec un téléphone ou une centrale d'alarme pour l'utiliser. Un badge ne prouve jamais qui l'a scanné : le désarmement est donc vérifié comme avec le bouton Désarmer.",
+        "empty": "Aucun badge pour l'instant. Ajoutez-en un pour la porte d'entrée, la table de chevet ou le garage.",
+        "add": "Nouveau badge",
+        "neverUsed": "Jamais utilisé",
+        "lastUsed": "Dernière utilisation : {{details}}",
+        "alarmNone": "Ne rien changer",
+        "alarmSwitch": "Armer si elle est désarmée, désarmer si elle est armée",
+        "alarmMode": "Armer dans ce mode",
+        "actionsAfterAlarm": "Actions facultatives exécutées une fois que l'alarme a accepté la demande.",
+        "homeAssistant": "Lancer aussi des automatisations Home Assistant",
+        "homeAssistantHelp": "Home Assistant reçoit un badge (tag) portant ce nom pour vos automatisations.",
+        "who": "Qui peut l'utiliser",
+        "onPanel": "Sur une centrale d'alarme",
+        "ask": "Demander qui c'est",
+        "anyone": "Tout le monde",
+        "onPanelHelp": "L'armement et le désarmement demandent toujours un code PIN ou un badge personnel.",
+        "anyoneWarning": "Toute personne devant la centrale peut exécuter ces actions, et l'une d'elles ouvre quelque chose ou exécute un script.",
+        "people": "Seulement ces personnes",
+        "devices": "Seulement sur ces appareils",
+        "noneIsAll": "Ne choisissez rien pour tout autoriser.",
+        "when": "Quand il fonctionne",
+        "onlyBetween": "Seulement entre ces heures",
+        "ends": "Arrêter après une date",
+        "lastDay": "Dernier jour",
+        "pause": "Pause entre deux scans (secondes)",
+        "link": "Le badge",
+        "linkRubise": "Autocollant ou étiquette RUBISE",
+        "linkScanned": "Un autocollant ou un code que vous aviez déjà",
+        "linkHomeAssistant": "Tag Home Assistant « {{name}} »",
+        "replace": "Remplacer un badge perdu",
+        "replaceBody": "L'ancien autocollant ou l'ancienne étiquette cesse de fonctionner dès que vous enregistrez. Écrivez ou imprimez-en un nouveau ensuite.",
+        "label": "Autocollant et étiquette",
+        "nothing": "Ajoutez une action ou choisissez ce que fait l'alarme.",
+        "start": {
+          "title": "Commencer avec",
+          "good_night": "Bonne nuit",
+          "leaving": "Je pars",
+          "home": "Je suis là",
+          "lights": "Lumières",
+          "garage": "Garage"
+        },
+        "nextScan": "Au scan suivant",
+        "nextScanHelp": "Ajoutez des actions ici pour que le badge alterne : un scan lance les actions ci-dessus, le suivant lance celles-ci.",
+        "whenDisarming": "Quand il désarme",
+        "whenDisarmingHelp": "Laissez vide pour lancer les mêmes actions que lorsqu'il arme.",
+        "notify": "Prévenir les administrateurs quand il sert",
+        "notifyHelp": "Ils reçoivent une alerte sur leur téléphone avec le nom du badge, qui l'a utilisé et où.",
+        "readers": "Aussi sur ces lecteurs",
+        "readersHelp": "Si le badge arme, désarme, ouvre quelque chose ou demande qui c'est, la personne scanne juste après son propre badge ou son doigt sur le lecteur.",
+        "labelHelp": "Imprimez ce code et placez-le là où vous l'utiliserez. Pour écrire plutôt un autocollant NFC, ouvrez le badge dans l'application, sous Outils > Badges.",
+        "personalNote": "Les badges qui identifient une personne se trouvent dans le Gestionnaire d'identifiants.",
+        "openCredentialManager": "Ouvrir le Gestionnaire d'identifiants"
       }
     },
     "system": {
@@ -6343,12 +6416,12 @@ export default {
             "ingressCounts": "Réceptions : reçues / acceptées / rejetées"
           },
           "actions": {
-            "regenerateV3": "Régénérer et programmer la v3",
+            "regenerateV3": "Générer un nouveau micrologiciel",
             "openBuilder": "Ouvrir le générateur de micrologiciel du relais"
           },
           "health": {
             "applicationError": "L'aller-retour par l'API native fonctionne, mais la route RF intégrée est indisponible.",
-            "firmwareUpdateRequired": "Le micrologiciel du relais est incompatible ou son fichier enregistré est périmé. Régénérez-le et programmez la v3."
+            "firmwareUpdateRequired": "Le micrologiciel de cet appareil est trop ancien pour cette version de RUBISE : rien de ce qu'il envoie n'arrive."
           }
         }
       },
@@ -6891,8 +6964,8 @@ export default {
         "redLed": "LED rouge",
         "relayConnectionCaption": "L'aperçu ne montre que la connexion physique du récepteur : DATA -> {{pin}}, plus 3V3 et GND.",
         "relayManagerCompat": "Les salves de relais générées sont envoyées via {{burst}}, le nœud s'annonce avec {{ping}} et le relais expose {{outgoing}} pour la synchronisation pilotée par le gestionnaire. Profil de rôle du relais actuel : entrant {{incoming}}.",
-        "relayV3SendsRawRf": "Le relais v3 envoie des salves RF brutes via la route RF Bridge intégrée et gérée.",
-        "relayV3WorkflowOpenedRegenerate": "Flux du relais v3 ouvert. Régénérez l'artefact enregistré, relisez-le et flashez le relais explicitement.",
+        "relayV3SendsRawRf": "Le relais envoie des salves RF brutes via la route RF Bridge intégrée et gérée.",
+        "relayV3WorkflowOpenedRegenerate": "Le fichier de l'appareil est ouvert. Générez-le à nouveau, vérifiez-le et programmez l'appareil.",
         "relayWiringGuide": "Guide de câblage du relais",
         "relayWiringPreview": "Aperçu du câblage du relais",
         "requireConfirmationPinFreeActions": "Exiger une confirmation pour les actions sans code PIN",
@@ -8028,7 +8101,8 @@ export default {
         "alarmActionSilenceRejected": "Coupure de la sirène refusée",
         "armedWithOpenSensors": "Armée avec des capteurs ouverts",
         "userAbsenceStarted": "Début d'absence",
-        "userAbsenceEnded": "Fin d'absence"
+        "userAbsenceEnded": "Fin d'absence",
+        "tagUsed": "Badge utilisé"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Envoyée quand l'alarme passe à l'état déclenché.",
@@ -8102,7 +8176,8 @@ export default {
         "alarm_action_silence_rejected": "Envoyée à l'appareil à l'origine de l'action quand la coupure de la sirène depuis une notification échoue.",
         "armed_with_open_sensors": "Envoyée quand l'alarme s'arme alors qu'une porte, une fenêtre ou un contact est encore ouvert.",
         "user_absence_started": "Envoyée aux téléphones de la personne absente quand son absence commence ou que son heure de fin change. La variable de fin indique « jusqu'à » suivi de l'heure de fin, ou « jusqu'à ce que quelqu'un mette fin à votre absence ».",
-        "user_absence_ended": "Envoyée aux téléphones de la personne quand son absence se termine ou expire."
+        "user_absence_ended": "Envoyée aux téléphones de la personne quand son absence se termine ou expire.",
+        "tag_used": "Envoyé aux administrateurs quand quelqu'un utilise un badge réglé pour les prévenir."
       },
       "actionable": {
         "title": "Interactives",
@@ -11890,7 +11965,8 @@ export default {
           "smartArm": "Ouvrir Déclencheurs d'armement intelligent",
           "vacationSchedules": "Ouvrir Plannings de vacances",
           "notificationHistory": "Ouvrir l'historique des notifications",
-          "phoneDeparture": "Ouvrir l'armement au départ du téléphone"
+          "phoneDeparture": "Ouvrir l'armement au départ du téléphone",
+          "tags": "Ouvrir Badges"
         },
         "title": "Aide des recettes",
         "snapshot": {
@@ -12051,6 +12127,15 @@ export default {
             "bullet2": "Armement bloqué : vérifiez l'état actuel de l'alarme, la disponibilité du mode, la règle de code PIN, les capteurs et les conditions.",
             "body": "Quand une recette ne s'exécute pas, vérifiez dans cet ordre son activation enregistrée, son planning ou son déclencheur, les garde-fous d'exécution, la détermination des cibles et le dernier résultat.",
             "title": "17. Dépannage"
+          },
+          "tags": {
+            "title": "19. Badges",
+            "body": "Un badge est un autocollant ou un code imprimé qui arme, désarme ou exécute des actions quand quelqu'un le scanne avec un téléphone ou une centrale d'alarme.",
+            "bullet1": "Un badge ne prouve jamais qui l'a scanné. Pour armer et désarmer, il faut toujours un code PIN, un badge personnel ou le téléphone de la personne.",
+            "bullet2": "Pour chaque badge, choisissez si tout le monde peut exécuter ses actions sur une centrale d'alarme ou si la centrale demande d'abord qui c'est.",
+            "bullet3": "Si l'alarme refuse la demande, les autres actions du badge ne sont pas exécutées.",
+            "bullet4": "Si un badge est perdu, remplacez-le ici. L'ancien autocollant ou l'ancienne étiquette cesse de fonctionner dès que vous enregistrez.",
+            "warning": "Quiconque voit un code imprimé peut le copier. Pour les serrures, les portes de garage et les portails, laissez la centrale demander qui c'est."
           }
         },
         "snapshotTabs": {
@@ -12058,7 +12143,8 @@ export default {
           "reactions": "Réactions de l'alarme",
           "action_schedules": "Actions planifiées",
           "smart_arm": "Déclencheurs d'armement intelligent",
-          "vacation_schedules": "Plannings de vacances"
+          "vacation_schedules": "Plannings de vacances",
+          "tags": "Badges"
         },
         "openAria": "Ouvrir l'aide des recettes",
         "intro": "Comprenez les plannings et les actions de RUBISE centrés sur l'alarme, choisissez le bon outil et testez les changements sans mauvaise surprise.",
@@ -12939,7 +13025,8 @@ export default {
       "configuration_updated": "Configuration modifiée",
       "configuration_auto_configured": "Capteur configuré automatiquement",
       "configuration_created": "Élément de configuration créé",
-      "configuration_deleted": "Élément de configuration supprimé"
+      "configuration_deleted": "Élément de configuration supprimé",
+      "tag_run": "Badge utilisé"
     },
     "timeline": {
       "filters": {
@@ -14147,7 +14234,8 @@ export default {
       "enableReader": "Activer le lecteur",
       "disableReader": "Désactiver le lecteur",
       "restoreReader": "Restaurer le lecteur",
-      "configureDefault": "Configurer le réglage par défaut"
+      "configureDefault": "Configurer le réglage par défaut",
+      "addTag": "Ajouter un badge ou une empreinte"
     },
     "labels": {
       "active": "Actif",
@@ -14256,7 +14344,9 @@ export default {
         "reader": "Ce lecteur est désactivé ou n'est pas assez fiable.",
         "action": "Cette action n'est pas autorisée ou n'est pas configurée.",
         "tagContent": "Le contenu du badge a changé ou ne peut pas être vérifié.",
-        "fingerprintModule": "Le module d'empreintes n'a pas pu vérifier cette lecture."
+        "fingerprintModule": "Le module d'empreintes n'a pas pu vérifier cette lecture.",
+        "tagReader": "Ce badge n'est pas configuré pour ce lecteur.",
+        "tagLimits": "Ce badge ne peut pas être utilisé maintenant. Vérifiez ses jours, ses heures et son dernier jour dans Recettes."
       }
     },
     "help": {
@@ -14322,7 +14412,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Correspondance d'empreinte retirée",
         "fingerprint_delete_requested": "Suppression d'empreinte demandée",
         "credential_scan_test_started": "Test de lecture commencé",
-        "credential_scan_test_ended": "Test de lecture terminé"
+        "credential_scan_test_ended": "Test de lecture terminé",
+        "tag_run": "Badge utilisé"
       },
       "results": {
         "success": "Réussite",
@@ -14646,6 +14737,24 @@ export default {
       "identity_only": "Identifier seulement",
       "authentication": "Authentification",
       "direct_action": "Action directe"
+    },
+    "actionTags": {
+      "title": "Badges qui exécutent des actions",
+      "count_one": "{{count}} badge",
+      "count": "{{count}} badges",
+      "edit": "Modifier dans Recettes",
+      "purpose": "À quoi sert-il ?",
+      "person": "Identifier une personne",
+      "personHelp": "Un badge, une carte ou un doigt qui arme et désarme au nom de cette personne.",
+      "actions": "Exécuter des actions",
+      "actionsHelp": "Un autocollant ou un code qui éteint les lumières, arme le mode Nuit et plus encore. Vous le configurez dans Recettes.",
+      "homeAssistantTitle": "Tags Home Assistant",
+      "homeAssistantHelp": "RUBISE n'a aucun réglage pour ceux-ci. Home Assistant les utilise peut-être déjà dans une automatisation.",
+      "giveActions": "Lui donner des actions",
+      "makePersonal": "En faire un badge personnel",
+      "open": "Afficher ce badge",
+      "loadFailed": "Impossible de charger les tags de Home Assistant.",
+      "labelFailed": "Impossible d'ouvrir l'étiquette."
     }
   },
   "mqttReliability": {

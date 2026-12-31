@@ -363,6 +363,7 @@ class MobileProtocolManager:
                 "notification_sync_authority_v1": True,
                 "notification_delivery_features_v1": True,
                 "notification_catchup_v1": True,
+                "panel_notification_catchup_v1": True,
                 "incident_cause_sensor_only_v1": True,
                 "device_settings_patch_v1": True,
                 "device_subscriptions_v1": True,
@@ -395,6 +396,8 @@ class MobileProtocolManager:
                 "mobile_credential_enrollment_v1": True,
                 "mobile_credential_registration_v1": True,
                 "mobile_panel_approval_v1": True,
+                "tags_v1": True,
+                "action_tags_v1": True,
                 "panel_access_v1": True,
                 "panel_silence_verify_v1": True,
                 # Per phone: whether it may clear, never whether anything is live.
@@ -3236,6 +3239,10 @@ class MobileProtocolManager:
     def _handle_alarm_update(self, _event: Any) -> None:
         event_payload = getattr(_event, "data", _event)
         event_payload = event_payload if isinstance(event_payload, dict) else {}
+        if event_payload.get("reason") == "lockout_cleared":
+            # Sent for every correct PIN. The alarm itself didn't change, so the
+            # arm request that this PIN is for must not become out of date.
+            return
         activity_invalidated = event_payload.get("reason") in {
             "sensor_activity",
             "state_changed",
@@ -3510,6 +3517,11 @@ class MobileProtocolManager:
                                 connection.send_event(
                                     subscription_id, copy.deepcopy(event)
                                 )
+                            except MobileProtocolError as error:
+                                # The person was signed out, which the app was told, or is
+                                # just changing a key. Neither is a fault.
+                                _LOGGER.debug("RUBISE left a phone out of a feed update: %s", error)
+                                break
                             except Exception:  # noqa: BLE001 - payload is not logged
                                 _LOGGER.warning(
                                     "RUBISE mobile feed invalidation delivery failed for subscription %s",

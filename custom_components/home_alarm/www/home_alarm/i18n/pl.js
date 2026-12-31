@@ -631,7 +631,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} jest niedostępne",
-            "description": "RUBISE nie może obecnie potwierdzić transportu ESPHome tego urządzenia. Aktualne oprogramowanie sprzętowe korzysta z okresowej sondy stanu; stan encji to tylko rozwiązanie zapasowe dla starszego oprogramowania.",
+            "description": "RUBISE nie może potwierdzić, że to urządzenie działa. Działające urządzenie zgłasza się co najmniej raz na minutę, a ostatnio nic nie dotarło. Home Assistant może nadal pokazywać je jako dostępne.",
             "impact": "Ten panel lub moduł może nie odbierać ani nie wysyłać aktualizacji alarmu."
           },
           "sensorAlerts": {
@@ -709,6 +709,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Reguły alertów bez nikogo do powiadomienia: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} wymaga nowego oprogramowania",
+            "description": "Oprogramowanie tego urządzenia jest za stare dla tej wersji RUBISE, więc nic, co ono wysyła, nie dociera. W panelu RUBISE otwórz ESPHome Manager, wygeneruj ponownie plik urządzenia i wgraj go.",
+            "impact": "Do tego czasu klawiatura ani czytnik nie może uzbroić ani rozbroić alarmu, a przekaźnik nie przekazuje sygnałów swoich czujników 433 MHz."
+          },
+          "esphomeRfSensors": {
+            "title": "Czujniki 433 MHz mogą pokazywać stary stan",
+            "description": "Dla żadnego przekaźnika nie ma potwierdzenia, że działa, więc RUBISE nie odbiera nic z Twoich czujników 433 MHz ({{count}}). Każdy nadal pokazuje swój ostatni stan.",
+            "impact": "Otwarte drzwi mogą być widoczne jako zamknięte, a te czujniki nie mogą wywołać alarmu."
           }
         },
         "details": "Szczegóły ({{count}})",
@@ -986,7 +996,8 @@ export default {
           "invalid_slot": "Moduł odrzucił wybrane miejsce na odcisk palca. Odśwież spis zapisanych miejsc i spróbuj ponownie.",
           "scans_do_not_match": "Dwa skany odcisku palca nie zgadzają się. Nic nie zarejestrowano; spróbuj ponownie tym samym palcem i ułóż go inaczej między skanami.",
           "wrong_reader_named": "Ten skan pochodzi z czytnika {{reader}}. Zeskanuj na wybranym czytniku albo anuluj i wybierz {{reader}}.",
-          "wrong_reader_disabled": "Ten skan pochodzi z czytnika {{reader}}, który jest wyłączony. Anuluj, włącz {{reader}} w sekcji „Powiązania czytników”, a potem wybierz go przy ponownej rejestracji."
+          "wrong_reader_disabled": "Ten skan pochodzi z czytnika {{reader}}, który jest wyłączony. Anuluj, włącz {{reader}} w sekcji „Powiązania czytników”, a potem wybierz go przy ponownej rejestracji.",
+          "credential_used_by_action_tag": "Ten tag uruchamia już działania, więc nie może być osobistym tagiem."
         },
         "tagVerified": "Tag zweryfikowany - zarejestrowano 2 z 2 zgodnych skanów.",
         "waitingForConfirmation": "Oczekiwanie na potwierdzenie administratora.",
@@ -1037,7 +1048,7 @@ export default {
         "panelScanAction": "Zeskanuj na panelu alarmowym",
         "panelScannerChoose": "Lub zeskanuj tabletem z panelem alarmowym:",
         "panelScanHold": "{{panel}} prosi teraz o skan dla: {{user}}. Przytrzymaj kod QR, kod kreskowy lub tag NFC przy jego kamerze lub czytniku NFC.",
-        "panelScanHelp": "Zarejestruj kod QR, kod kreskowy lub tag NFC za pomocą kamery lub czytnika NFC tabletu z RUBISE App pracującego jako Panel alarmowy. Wystarczy jeden skan. Administratorzy mogą to zrobić także w samej RUBISE App: „Rejestruj kody i tagi”, na panelu w sekcji „Czytniki poświadczeń” lub na telefonie w sekcji „Narzędzia”.",
+        "panelScanHelp": "Zarejestruj kod QR, kod kreskowy lub tag NFC za pomocą kamery lub czytnika NFC tabletu z RUBISE App pracującego jako Panel alarmowy. Wystarczy jeden skan. Administratorzy mogą to zrobić także w RUBISE App, w sekcji Narzędzia → Tagi.",
         "panelScanNoPanels": "Nie połączono jeszcze żadnego Panelu alarmowego. Nadaj tabletowi rolę Panelu alarmowego w RUBISE App, aby skanować nim tutaj."
       },
       "temporaryAccess": {
@@ -1153,7 +1164,8 @@ export default {
           "disabled": "Wyłączone",
           "fingerprint": "Odciski palców",
           "rfid": "RFID",
-          "tag": "Tagi"
+          "tag": "Tagi",
+          "action_tag": "Tagi działań"
         },
         "filterBySource": "Filtruj według źródła",
         "filters": {
@@ -1165,12 +1177,14 @@ export default {
           "needs_attention": "Wymagają uwagi",
           "rfid": "RFID",
           "all": "Wszystkie poświadczenia",
-          "tag": "Tagi"
+          "tag": "Tagi",
+          "action_tag": "Uruchamia działania"
         },
         "types": {
           "fingerprint": "Odcisk palca",
           "rfid": "RFID",
-          "tag": "Tag"
+          "tag": "Tag",
+          "action_tag": "Uruchamia działania"
         },
         "status": {
           "active": "Aktywne",
@@ -3660,7 +3674,8 @@ export default {
         "actionSchedules": "Harmonogramy akcji",
         "vacationSchedules": "Harmonogramy urlopu",
         "alarmScheduler": "Harmonogram alarmu",
-        "smartArmTriggers": "Wyzwalacze Inteligentnego uzbrajania"
+        "smartArmTriggers": "Wyzwalacze Inteligentnego uzbrajania",
+        "tags": "Tagi"
       },
       "help": {
         "alarmReactions": "Uruchamiaj akcje, gdy alarm przechodzi do wybranego stanu, np. wyzwolony, uzbrojony poza domem lub rozbrojony, albo gdy zadziała powiązana reguła Alertu czujnika.",
@@ -4850,7 +4865,65 @@ export default {
         "invalid_date_range": "Wybierz datę początkową nie późniejszą niż data końcowa.",
         "scheduler_unavailable": "Harmonogram jeszcze nie działa. Spróbuj ponownie za chwilę.",
         "nobody_home_requires_arm": "„Tylko gdy nikogo nie ma w domu” dotyczy wyłącznie uzbrajania.",
-        "smart_arm_rule_revision_conflict": "Ta reguła została zmieniona gdzie indziej, na przykład w aplikacji RUBISE. Wczytaj ponownie i spróbuj jeszcze raz."
+        "smart_arm_rule_revision_conflict": "Ta reguła została zmieniona gdzie indziej, na przykład w aplikacji RUBISE. Wczytaj ponownie i spróbuj jeszcze raz.",
+        "tag_is_personal": "To czyjś osobisty tag, więc nie może uruchamiać działań.",
+        "tag_already_used": "Używa go już inny tag z tej listy.",
+        "tag_not_in_home_assistant": "Home Assistant nie ma już tego tagu.",
+        "alarm_step_not_allowed": "Wybierz, co robi alarm, w polu Alarm, a nie jako działanie."
+      },
+      "tags": {
+        "help": "Aby użyć tagu, zeskanuj go telefonem lub centralką alarmową. Tag nigdy nie dowodzi, kto go zeskanował, dlatego rozbrojenie jest sprawdzane tak samo jak przy przycisku Rozbrój.",
+        "empty": "Nie ma jeszcze tagów. Dodaj jeden do drzwi wejściowych, na szafkę nocną lub do garażu.",
+        "add": "Nowy tag",
+        "neverUsed": "Jeszcze nieużywany",
+        "lastUsed": "Ostatnio użyty: {{details}}",
+        "alarmNone": "Pozostaw bez zmian",
+        "alarmSwitch": "Uzbrój, gdy rozbrojony; rozbrój, gdy uzbrojony",
+        "alarmMode": "Uzbrój w tym trybie",
+        "actionsAfterAlarm": "Opcjonalne działania uruchamiane po przyjęciu żądania przez alarm.",
+        "homeAssistant": "Uruchamiaj też automatyzacje Home Assistant",
+        "homeAssistantHelp": "Home Assistant otrzyma tag o tej nazwie do Twoich automatyzacji.",
+        "who": "Kto może go używać",
+        "onPanel": "Na centralce alarmowej",
+        "ask": "Pytaj, kto to",
+        "anyone": "Każdy",
+        "onPanelHelp": "Uzbrojenie i rozbrojenie zawsze wymagają kodu PIN lub osobistego tagu.",
+        "anyoneWarning": "Każdy, kto stoi przy centralce, może uruchomić te działania, a jedno z nich coś otwiera lub uruchamia skrypt.",
+        "people": "Tylko te osoby",
+        "devices": "Tylko na tych urządzeniach",
+        "noneIsAll": "Nie wybieraj niczego, aby zezwolić na wszystko.",
+        "when": "Kiedy działa",
+        "onlyBetween": "Tylko w tych godzinach",
+        "ends": "Zakończ po określonej dacie",
+        "lastDay": "Ostatni dzień",
+        "pause": "Przerwa między skanami (sekundy)",
+        "link": "Tag",
+        "linkRubise": "Naklejka lub etykieta RUBISE",
+        "linkScanned": "Naklejka lub kod, które już były",
+        "linkHomeAssistant": "Tag Home Assistant „{{name}}”",
+        "replace": "Zastąp zgubiony tag",
+        "replaceBody": "Stara naklejka lub etykieta przestanie działać po zapisaniu. Potem nagraj lub wydrukuj nową.",
+        "label": "Naklejka i etykieta",
+        "nothing": "Dodaj działanie lub wybierz, co robi alarm.",
+        "start": {
+          "title": "Zacznij od",
+          "good_night": "Dobranoc",
+          "leaving": "Wychodzę z domu",
+          "home": "Jestem w domu",
+          "lights": "Światła",
+          "garage": "Garaż"
+        },
+        "nextScan": "Przy następnym skanie",
+        "nextScanHelp": "Dodaj tu działania, aby tag działał na zmianę: jeden skan uruchamia działania powyżej, następny te.",
+        "whenDisarming": "Gdy rozbraja",
+        "whenDisarmingHelp": "Zostaw puste, aby uruchamiać te same działania co przy uzbrajaniu.",
+        "notify": "Powiadamiaj administratorów o użyciu",
+        "notifyHelp": "Dostają na telefon alert z nazwą tagu oraz informacją, kto go użył i gdzie.",
+        "readers": "Także na tych czytnikach",
+        "readersHelp": "Jeśli tag uzbraja, rozbraja, coś otwiera lub pyta, kto to, ta osoba zaraz potem skanuje na czytniku własny tag albo palec.",
+        "labelHelp": "Wydrukuj ten kod i umieść go tam, gdzie będzie używany. Jeśli wolisz nagrać naklejkę NFC, otwórz tag w aplikacji w sekcji Narzędzia > Tagi.",
+        "personalNote": "Tagi pokazujące, kim ktoś jest, znajdziesz w Menedżerze poświadczeń.",
+        "openCredentialManager": "Otwórz Menedżera poświadczeń"
       }
     },
     "system": {
@@ -6519,12 +6592,12 @@ export default {
             "ingressCounts": "Odbiór otrzymano / zaakceptowano / odrzucono"
           },
           "actions": {
-            "regenerateV3": "Wygeneruj ponownie i wgraj v3",
+            "regenerateV3": "Wygeneruj nowe oprogramowanie",
             "openBuilder": "Otwórz kreator oprogramowania przekaźnika"
           },
           "health": {
             "applicationError": "Obieg natywnego API działa, ale zintegrowana trasa RF jest niedostępna.",
-            "firmwareUpdateRequired": "Oprogramowanie przekaźnika jest niezgodne lub jego zapisany artefakt jest nieaktualny. Wygeneruj ponownie i wgraj v3."
+            "firmwareUpdateRequired": "Oprogramowanie tego urządzenia jest za stare dla tej wersji RUBISE, więc nic, co ono wysyła, nie dociera."
           }
         }
       },
@@ -7071,8 +7144,8 @@ export default {
         "redLed": "Czerwona dioda LED",
         "relayConnectionCaption": "Podgląd pokazuje tylko fizyczne podłączenie odbiornika: DATA -> {{pin}}, a także 3V3 i GND.",
         "relayManagerCompat": "Wygenerowane serie przekaźnika są wysyłane przez {{burst}}, węzeł zgłasza się przez {{ping}}, a przekaźnik udostępnia {{outgoing}} do synchronizacji sterowanej przez menedżera. Bieżący profil roli przekaźnika: przychodzące {{incoming}}.",
-        "relayV3SendsRawRf": "Przekaźnik v3 wysyła surowe serie RF zarządzaną ścieżką wbudowanego RF Bridge.",
-        "relayV3WorkflowOpenedRegenerate": "Otwarto przepływ przekaźnika v3. Wygeneruj ponownie zapisany artefakt, przejrzyj go i jawnie wgraj oprogramowanie na przekaźnik.",
+        "relayV3SendsRawRf": "Przekaźnik wysyła surowe serie RF zarządzaną ścieżką wbudowanego RF Bridge.",
+        "relayV3WorkflowOpenedRegenerate": "Plik urządzenia jest otwarty. Wygeneruj go ponownie, sprawdź i samodzielnie wgraj do urządzenia.",
         "relayWiringGuide": "Instrukcja okablowania przekaźnika",
         "relayWiringPreview": "Podgląd okablowania przekaźnika",
         "requireConfirmationPinFreeActions": "Wymagaj potwierdzenia dla akcji bez kodu PIN",
@@ -8214,7 +8287,8 @@ export default {
         "alarmActionSilenceRejected": "Odrzucono wyciszenie syreny",
         "armedWithOpenSensors": "Uzbrojono przy otwartych czujnikach",
         "userAbsenceStarted": "Rozpoczęto nieobecność",
-        "userAbsenceEnded": "Zakończono nieobecność"
+        "userAbsenceEnded": "Zakończono nieobecność",
+        "tagUsed": "Użyto tagu"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Wysyłane, gdy alarm przechodzi w stan wyzwolony.",
@@ -8288,7 +8362,8 @@ export default {
         "alarm_action_silence_rejected": "Wysyłane do urządzenia, które wykonało akcję, gdy wyciszenie syreny z powiadomienia się nie powiedzie.",
         "armed_with_open_sensors": "Wysyłane, gdy alarm zostaje uzbrojony, a drzwi, okno lub styk są nadal otwarte.",
         "user_absence_started": "Wysyłane na własne telefony nieobecnej osoby, gdy jej nieobecność się zaczyna lub zmienia się czas jej zakończenia. Symbol zastępczy tekstu „do” zawiera słowo „do” i czas zakończenia albo „do czasu, aż ktoś zakończy Twoją nieobecność”.",
-        "user_absence_ended": "Wysyłane na własne telefony osoby, gdy jej nieobecność się kończy lub wygasa."
+        "user_absence_ended": "Wysyłane na własne telefony osoby, gdy jej nieobecność się kończy lub wygasa.",
+        "tag_used": "Wysyłane do administratorów, gdy ktoś użyje tagu, który ma ich o tym powiadamiać."
       },
       "actionable": {
         "title": "Z akcjami",
@@ -12132,7 +12207,8 @@ export default {
           "actionSchedules": "Otwórz Harmonogramy akcji",
           "smartArm": "Otwórz Wyzwalacze Inteligentnego uzbrajania",
           "vacationSchedules": "Otwórz Harmonogramy urlopu",
-          "phoneDeparture": "Otwórz konfigurację uzbrajania po wyjściu telefonu"
+          "phoneDeparture": "Otwórz konfigurację uzbrajania po wyjściu telefonu",
+          "tags": "Otwórz Tagi"
         },
         "title": "Pomoc: Przepisy",
         "snapshot": {
@@ -12293,6 +12369,15 @@ export default {
             "bullet1": "Każdy wpis określają: nazwa, stan włączenia, akcja, godzina, dni tygodnia, zasada kodu PIN, przerwa między uruchomieniami i opcjonalne akcje po sukcesie.",
             "body": "Harmonogram alarmu wysyła przez zwykły tor obsługi alarmu żądanie Uzbrój (w domu), Uzbrój (poza domem), Uzbrój (noc), Uzbrój (urlop), Uzbrój (niestandardowe pominięcie) albo wyraźnie dozwolone Rozbrój.",
             "title": "5. Harmonogram alarmu"
+          },
+          "tags": {
+            "title": "19. Tagi",
+            "body": "Tag to naklejka lub wydrukowany kod, który uzbraja, rozbraja lub uruchamia działania, gdy ktoś zeskanuje go telefonem lub centralką alarmową.",
+            "bullet1": "Tag nigdy nie dowodzi, kto go zeskanował. Uzbrojenie i rozbrojenie nadal wymagają kodu PIN, osobistego tagu lub własnego telefonu danej osoby.",
+            "bullet2": "Dla każdego tagu wybierz, czy na centralce alarmowej każdy może uruchomić jego działania, czy centralka najpierw pyta, kto to.",
+            "bullet3": "Jeśli alarm odrzuci żądanie, pozostałe działania tagu też nie zostaną uruchomione.",
+            "bullet4": "Zgubiony tag zastąpisz tutaj. Stara naklejka lub etykieta przestanie działać po zapisaniu.",
+            "warning": "Każdy, kto zobaczy wydrukowany kod, może go skopiować. Przy zamkach i bramach, także garażowych, niech centralka pyta, kto to."
           }
         },
         "snapshotTabs": {
@@ -12300,7 +12385,8 @@ export default {
           "vacation_schedules": "Harmonogramy urlopu",
           "alarm_scheduler": "Harmonogram alarmu",
           "reactions": "Reakcje alarmu",
-          "smart_arm": "Wyzwalacze Inteligentnego uzbrajania"
+          "smart_arm": "Wyzwalacze Inteligentnego uzbrajania",
+          "tags": "Tagi"
         },
         "openAria": "Otwórz pomoc Przepisów",
         "intro": "Poznaj alarmowe harmonogramy i akcje RUBISE, wybierz właściwe narzędzie i testuj zmiany bez niespodzianek.",
@@ -13209,7 +13295,8 @@ export default {
       "configuration_updated": "Zaktualizowano konfigurację",
       "configuration_auto_configured": "Czujnik skonfigurowany automatycznie",
       "configuration_created": "Utworzono element konfiguracji",
-      "configuration_deleted": "Usunięto element konfiguracji"
+      "configuration_deleted": "Usunięto element konfiguracji",
+      "tag_run": "Użyto tagu"
     },
     "timeline": {
       "filters": {
@@ -14449,7 +14536,8 @@ export default {
       "enableReader": "Włącz czytnik",
       "disableReader": "Wyłącz czytnik",
       "restoreReader": "Przywróć czytnik",
-      "configureDefault": "Skonfiguruj ustawienie domyślne"
+      "configureDefault": "Skonfiguruj ustawienie domyślne",
+      "addTag": "Dodaj tag lub odcisk palca"
     },
     "labels": {
       "active": "Aktywne",
@@ -14558,7 +14646,9 @@ export default {
         "reader": "Ten czytnik jest wyłączony lub nie jest wystarczająco zaufany.",
         "action": "Ta akcja nie jest dozwolona lub nie została ustawiona.",
         "tagContent": "Zawartość tagu się zmieniła lub nie można jej sprawdzić.",
-        "fingerprintModule": "Moduł odcisków palców nie mógł zweryfikować tego skanu."
+        "fingerprintModule": "Moduł odcisków palców nie mógł zweryfikować tego skanu.",
+        "tagReader": "Ten tag nie jest skonfigurowany dla tego czytnika.",
+        "tagLimits": "Tego tagu nie można teraz użyć. Sprawdź jego dni, godziny i ostatni dzień w Przepisach."
       }
     },
     "help": {
@@ -14626,7 +14716,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Mapowanie odcisku palca usunięte",
         "fingerprint_delete_requested": "Zażądano usunięcia odcisku palca",
         "credential_scan_test_started": "Rozpoczęto test skanowania",
-        "credential_scan_test_ended": "Zakończono test skanowania"
+        "credential_scan_test_ended": "Zakończono test skanowania",
+        "tag_run": "Użyto tagu"
       },
       "results": {
         "success": "Sukces",
@@ -14956,6 +15047,26 @@ export default {
       "identity_only": "Tylko identyfikacja",
       "authentication": "Uwierzytelnienie",
       "direct_action": "Akcja bezpośrednia"
+    },
+    "actionTags": {
+      "title": "Tagi uruchamiające działania",
+      "count_one": "{{count}} tag",
+      "count_few": "{{count}} tagi",
+      "count_many": "{{count}} tagów",
+      "count": "{{count}} tagu",
+      "edit": "Edytuj w Przepisach",
+      "purpose": "Do czego służy?",
+      "person": "Pokazuje, kim ktoś jest",
+      "personHelp": "Tag, karta lub palec, które uzbrajają i rozbrajają w imieniu tej osoby.",
+      "actions": "Uruchamia działania",
+      "actionsHelp": "Naklejka lub kod, które gaszą światła, uzbrajają na noc i nie tylko. Ustawisz to w Przepisach.",
+      "homeAssistantTitle": "Tagi Home Assistant",
+      "homeAssistantHelp": "RUBISE nie ma dla nich ustawień. Home Assistant może już używać ich w automatyzacji.",
+      "giveActions": "Przypisz działania",
+      "makePersonal": "Zmień w osobisty",
+      "open": "Pokaż ten tag",
+      "loadFailed": "Nie udało się wczytać tagów Home Assistant.",
+      "labelFailed": "Nie udało się otworzyć etykiety."
     }
   },
   "mqttReliability": {

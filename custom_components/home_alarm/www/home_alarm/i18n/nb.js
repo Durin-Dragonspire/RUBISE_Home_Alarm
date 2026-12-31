@@ -575,7 +575,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} er utilgjengelig",
-            "description": "RUBISE kan for øyeblikket ikke bekrefte ESPHome-transporten til denne enheten. Gjeldende firmware bruker sin periodiske helsesjekk; entitetstilstanden er bare en kompatibilitetsreserve for eldre firmware.",
+            "description": "RUBISE kan ikke bekrefte at denne enheten virker. En enhet som virker, kontakter RUBISE minst én gang i minuttet, og det har ikke kommet noe i det siste. Home Assistant kan fortsatt vise den som tilgjengelig.",
             "impact": "Dette panelet eller denne modulen mottar eller sender kanskje ikke alarmoppdateringer."
           },
           "sensorAlerts": {
@@ -641,6 +641,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Varselregler uten noen å gi beskjed til: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} trenger ny firmware",
+            "description": "Firmwaren på denne enheten er for gammel for denne versjonen av RUBISE, så ingenting den sender, kommer fram. Åpne ESPHome-behandler i RUBISE-panelet, generer enhetens fil på nytt og flash den.",
+            "impact": "Inntil da kan ikke et tastatur eller en leser slå alarmen på eller av, og et relé sender ikke 433 MHz-sensorene sine videre."
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz-sensorer kan vise en gammel tilstand",
+            "description": "Ingen relé er bekreftet som fungerende, så RUBISE hører ikke fra 433 MHz-sensorene dine ({{count}}). Hver sensor viser fortsatt sin siste tilstand.",
+            "impact": "En åpen dør kan vises som lukket, og disse sensorene kan ikke utløse alarmen."
           }
         },
         "details": "Detaljer ({{count}})",
@@ -910,7 +920,8 @@ export default {
           "invalid_slot": "Modulen avviste det valgte fingeravtrykksporet. Oppdater oversikten over lagrede spor og prøv igjen.",
           "scans_do_not_match": "De to fingeravtrykkskanningene samsvarte ikke. Ingenting ble registrert; prøv igjen med samme finger og plasser den på nytt mellom skanningene.",
           "wrong_reader_named": "Skanningen kom fra {{reader}}. Skann på den valgte leseren, eller avbryt og velg {{reader}} i stedet.",
-          "wrong_reader_disabled": "Skanningen kom fra {{reader}}, som er slått av. Avbryt, aktiver {{reader}} under Leserkoblinger, og velg den når du registrerer på nytt."
+          "wrong_reader_disabled": "Skanningen kom fra {{reader}}, som er slått av. Avbryt, aktiver {{reader}} under Leserkoblinger, og velg den når du registrerer på nytt.",
+          "credential_used_by_action_tag": "Denne brikken kjører allerede handlinger, så den kan ikke være en personlig brikke."
         },
         "tagVerified": "Brikken er verifisert – 2 av 2 samsvarende skanninger er registrert.",
         "waitingForConfirmation": "Venter på bekreftelse fra administrator.",
@@ -961,7 +972,7 @@ export default {
         "panelScanAction": "Skann på alarmpanel",
         "panelScannerChoose": "Eller skann med et nettbrett som alarmpanel:",
         "panelScanHold": "{{panel}} ber nå om en skanning for {{user}}. Hold QR-koden, strekkoden eller NFC-brikken mot kameraet eller NFC-leseren.",
-        "panelScanHelp": "Registrer en QR-kode, strekkode eller NFC-brikke med kameraet eller NFC-leseren på et nettbrett som kjører RUBISE-appen som Alarmpanel. Én skanning er nok. Administratorer kan også gjøre det i selve RUBISE-appen: «Registrer koder og brikker», på panelet under «Legitimasjonslesere», eller på telefonen under «Verktøy».",
+        "panelScanHelp": "Registrer en QR-kode, strekkode eller NFC-brikke med kameraet eller NFC-leseren på et nettbrett som kjører RUBISE-appen som Alarmpanel. Én skanning er nok. Administratorer kan også gjøre det i RUBISE-appen, under Verktøy → Brikker.",
         "panelScanNoPanels": "Ingen Alarmpanel er tilkoblet ennå. Gi et nettbrett Alarmpanel-rollen i RUBISE-appen for å skanne med det her."
       },
       "temporaryAccess": {
@@ -1073,7 +1084,8 @@ export default {
           "disabled": "Deaktiverte",
           "fingerprint": "Fingeravtrykk",
           "tag": "Brikker",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Handlingsbrikker"
         },
         "filterBySource": "Filtrer etter kilde",
         "filters": {
@@ -1085,12 +1097,14 @@ export default {
           "needs_attention": "Krever oppmerksomhet",
           "all": "All legitimasjon",
           "tag": "Brikker",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Kjører handlinger"
         },
         "types": {
           "fingerprint": "Fingeravtrykk",
           "tag": "Brikke",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Kjører handlinger"
         },
         "status": {
           "active": "Aktiv",
@@ -3506,7 +3520,8 @@ export default {
         "actionSchedules": "Handlingsplaner",
         "vacationSchedules": "Ferieplaner",
         "alarmScheduler": "Alarmplanlegger",
-        "smartArmTriggers": "Smarte aktiveringsutløsere"
+        "smartArmTriggers": "Smarte aktiveringsutløsere",
+        "tags": "Brikker"
       },
       "help": {
         "alarmReactions": "Kjør handlinger når alarmen går inn i en valgt tilstand, for eksempel utløst, aktivert borte eller deaktivert, eller når en tilknyttet regel for sensorvarsler utløses.",
@@ -4694,7 +4709,65 @@ export default {
         "invalid_date_range": "Velg en startdato som er lik eller før sluttdatoen.",
         "scheduler_unavailable": "Planleggeren kjører ikke ennå. Prøv igjen om et øyeblikk.",
         "nobody_home_requires_arm": "«Bare når ingen er hjemme» gjelder bare aktivering.",
-        "smart_arm_rule_revision_conflict": "Denne regelen ble endret et annet sted, for eksempel i RUBISE-appen. Last inn på nytt og prøv igjen."
+        "smart_arm_rule_revision_conflict": "Denne regelen ble endret et annet sted, for eksempel i RUBISE-appen. Last inn på nytt og prøv igjen.",
+        "tag_is_personal": "Dette er noens personlige brikke, så den kan ikke kjøre handlinger.",
+        "tag_already_used": "En annen brikke i listen bruker den allerede.",
+        "tag_not_in_home_assistant": "Home Assistant har ikke denne brikken lenger.",
+        "alarm_step_not_allowed": "Velg hva alarmen gjør, under Alarm, ikke som en handling."
+      },
+      "tags": {
+        "help": "Skann en brikke med en telefon eller et alarmpanel for å bruke den. En brikke beviser aldri hvem som skannet den, så deaktivering kontrolleres på samme måte som med Deaktiver-knappen.",
+        "empty": "Ingen brikker ennå. Legg til en for inngangsdøren, nattbordet eller garasjen.",
+        "add": "Ny brikke",
+        "neverUsed": "Aldri brukt",
+        "lastUsed": "Sist brukt: {{details}}",
+        "alarmNone": "La den være som den er",
+        "alarmSwitch": "Aktiver når den er av, deaktiver når den er på",
+        "alarmMode": "Aktiver i denne modusen",
+        "actionsAfterAlarm": "Valgfrie handlinger som kjører etter at alarmen godtar forespørselen.",
+        "homeAssistant": "Start også automasjoner i Home Assistant",
+        "homeAssistantHelp": "Home Assistant får en brikke med dette navnet til automasjonene dine.",
+        "who": "Hvem som kan bruke den",
+        "onPanel": "På et alarmpanel",
+        "ask": "Spør hvem det er",
+        "anyone": "Alle",
+        "onPanelHelp": "Aktivering og deaktivering krever alltid en PIN-kode eller en personlig brikke.",
+        "anyoneWarning": "Alle som står ved panelet, kan kjøre disse handlingene, og en av dem åpner noe eller kjører et skript.",
+        "people": "Bare disse personene",
+        "devices": "Bare på disse enhetene",
+        "noneIsAll": "Velg ingen for å tillate alle.",
+        "when": "Når den virker",
+        "onlyBetween": "Bare mellom disse tidspunktene",
+        "ends": "Stopp etter en dato",
+        "lastDay": "Siste dag",
+        "pause": "Pause mellom skanninger (sekunder)",
+        "link": "Brikken",
+        "linkRubise": "RUBISE-klistremerke eller -etikett",
+        "linkScanned": "Et klistremerke eller en kode du allerede hadde",
+        "linkHomeAssistant": "Home Assistant-brikken «{{name}}»",
+        "replace": "Erstatt en mistet brikke",
+        "replaceBody": "Det gamle klistremerket eller den gamle etiketten slutter å virke når du lagrer. Skriv eller skriv ut en ny etterpå.",
+        "label": "Klistremerke og etikett",
+        "nothing": "Legg til en handling, eller velg hva alarmen gjør.",
+        "start": {
+          "title": "Start med",
+          "good_night": "God natt",
+          "leaving": "Drar hjemmefra",
+          "home": "Jeg er hjemme",
+          "lights": "Lys",
+          "garage": "Garasje"
+        },
+        "nextScan": "Ved neste skanning",
+        "nextScanHelp": "Legg til handlinger her for at brikken skal veksle: én skanning kjører handlingene over, den neste kjører disse.",
+        "whenDisarming": "Når den deaktiverer",
+        "whenDisarmingHelp": "La stå tomt for å kjøre de samme handlingene som når den aktiverer.",
+        "notify": "Si fra til administratorer når den brukes",
+        "notifyHelp": "De får et varsel på telefonen med navnet på brikken, hvem som brukte den, og hvor.",
+        "readers": "Også ved disse leserne",
+        "readersHelp": "Hvis brikken aktiverer, deaktiverer, åpner noe eller spør hvem det er, skanner personen sin egen brikke eller finger ved leseren rett etterpå.",
+        "labelHelp": "Skriv ut koden og sett den der du vil bruke den. Vil du heller skrive et NFC-klistremerke, åpner du brikken i appen under Verktøy > Brikker.",
+        "personalNote": "Brikker som viser hvem noen er, finner du i Legitimasjonsbehandleren.",
+        "openCredentialManager": "Åpne Legitimasjonsbehandleren"
       }
     },
     "system": {
@@ -6343,12 +6416,12 @@ export default {
             "ingressCounts": "RF-inntak mottatt / godkjent / avvist"
           },
           "actions": {
-            "regenerateV3": "Generer på nytt og flash v3",
+            "regenerateV3": "Generer ny firmware",
             "openBuilder": "Åpne relé-firmwarebygger"
           },
           "health": {
             "applicationError": "Rundturen via Native API fungerer, men den integrerte RF-ruten er utilgjengelig.",
-            "firmwareUpdateRequired": "Relé-firmwaren er inkompatibel, eller dens lagrede artefakt er utdatert. Generer på nytt og flash v3."
+            "firmwareUpdateRequired": "Firmwaren på denne enheten er for gammel for denne versjonen av RUBISE, så ingenting den sender, kommer fram."
           }
         }
       },
@@ -6891,8 +6964,8 @@ export default {
         "redLed": "Rød LED",
         "relayConnectionCaption": "Forhåndsvisningen viser bare mottakerens fysiske tilkobling: DATA -> {{pin}}, pluss 3V3 og GND.",
         "relayManagerCompat": "Genererte relé-byger sendes via {{burst}}, noden melder seg med {{ping}}, og releet eksponerer {{outgoing}} for den behandlerstyrte synkroniseringen. Gjeldende rolleprofil for releet: innkommende {{incoming}}.",
-        "relayV3SendsRawRf": "Relé v3 sender rå RF-byger via den administrerte veien i den innebygde RF Bridge.",
-        "relayV3WorkflowOpenedRegenerate": "Relé v3-flyten er åpnet. Generer den lagrede artefakten på nytt, se over den og flash releet uttrykkelig.",
+        "relayV3SendsRawRf": "Releet sender rå RF-byger via den administrerte veien i den innebygde RF Bridge.",
+        "relayV3WorkflowOpenedRegenerate": "Enhetens fil er åpen. Generer den på nytt, se over den og flash enheten selv.",
         "relayWiringGuide": "Koblingsveiledning for releet",
         "relayWiringPreview": "Forhåndsvisning av reléets kobling",
         "requireConfirmationPinFreeActions": "Krev bekreftelse for handlinger uten PIN",
@@ -8028,7 +8101,8 @@ export default {
         "alarmActionSilenceRejected": "Demping av sirene avvist",
         "armedWithOpenSensors": "Aktivert med åpne sensorer",
         "userAbsenceStarted": "Fravær startet",
-        "userAbsenceEnded": "Fravær avsluttet"
+        "userAbsenceEnded": "Fravær avsluttet",
+        "tagUsed": "Brikke brukt"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Sendes når alarmen går inn i utløst tilstand.",
@@ -8102,7 +8176,8 @@ export default {
         "alarm_action_silence_rejected": "Sendes til enheten som utførte handlingen når demping av sirenen fra et varsel mislykkes.",
         "armed_with_open_sensors": "Sendes når alarmen blir aktivert mens en dør, et vindu eller en kontakt fortsatt er åpen.",
         "user_absence_started": "Sendes til den fraværende personens egne telefoner når fraværet starter eller sluttidspunktet endres. Plassholderen for «til»-teksten leser «til» pluss sluttidspunktet, eller «til noen avslutter fraværet ditt».",
-        "user_absence_ended": "Sendes til personens egne telefoner når fraværet avsluttes eller utløper."
+        "user_absence_ended": "Sendes til personens egne telefoner når fraværet avsluttes eller utløper.",
+        "tag_used": "Sendes til administratorer når noen bruker en brikke som er satt til å si fra til dem."
       },
       "actionable": {
         "title": "Med handlinger",
@@ -11890,7 +11965,8 @@ export default {
           "smartArm": "Åpne Smarte aktiveringsutløsere",
           "vacationSchedules": "Åpne Ferieplaner",
           "notificationHistory": "Åpne Varslingshistorikk",
-          "phoneDeparture": "Åpne oppsett for Telefonavreise"
+          "phoneDeparture": "Åpne oppsett for Telefonavreise",
+          "tags": "Åpne Brikker"
         },
         "snapshot": {
           "current": "Gjeldende visning",
@@ -12050,6 +12126,15 @@ export default {
             "bullet3": "En reaksjon endrer ikke alarmtilstanden direkte med mindre den konfigurerte handlingen uttrykkelig kaller en alarmtjeneste.",
             "body": "Alarmreaksjoner kjører sin handlingsliste når alarmen går inn i en av de valgte livssyklustilstandene, inkludert aktivert, deaktivert, utløst, venter eller konfigurerte SOS-tilstander.",
             "title": "8. Alarmreaksjoner"
+          },
+          "tags": {
+            "title": "19. Brikker",
+            "body": "En brikke er et klistremerke eller en utskrevet kode som aktiverer, deaktiverer eller kjører handlinger når noen skanner den med en telefon eller et alarmpanel.",
+            "bullet1": "En brikke beviser aldri hvem som skannet den. Aktivering og deaktivering krever fortsatt en PIN-kode, en personlig brikke eller personens egen telefon.",
+            "bullet2": "Velg for hver brikke om alle kan kjøre handlingene på et alarmpanel, eller om panelet først skal spørre hvem det er.",
+            "bullet3": "Hvis alarmen avviser forespørselen, kjøres heller ikke de andre handlingene til brikken.",
+            "bullet4": "Erstatt en mistet brikke her. Det gamle klistremerket eller den gamle etiketten slutter å virke når du lagrer.",
+            "warning": "Alle som ser en utskrevet kode, kan kopiere den. La panelet spørre hvem det er når det gjelder låser, garasjeporter og porter."
           }
         },
         "snapshotTabs": {
@@ -12057,7 +12142,8 @@ export default {
           "action_schedules": "Handlingsplaner",
           "vacation_schedules": "Ferieplaner",
           "reactions": "Alarmreaksjoner",
-          "smart_arm": "Smarte aktiveringsutløsere"
+          "smart_arm": "Smarte aktiveringsutløsere",
+          "tags": "Brikker"
         },
         "openAria": "Åpne hjelp for Oppskrifter",
         "intro": "Forstå RUBISEs alarmfokuserte tidsplaner og handlinger, velg riktig verktøy og test endringer uten overraskelser.",
@@ -12939,7 +13025,8 @@ export default {
       "configuration_updated": "Konfigurasjon oppdatert",
       "configuration_auto_configured": "Sensor satt opp automatisk",
       "configuration_created": "Konfigurasjonselement opprettet",
-      "configuration_deleted": "Konfigurasjonselement slettet"
+      "configuration_deleted": "Konfigurasjonselement slettet",
+      "tag_run": "Brikke brukt"
     },
     "timeline": {
       "filters": {
@@ -14147,7 +14234,8 @@ export default {
       "enableReader": "Aktiver leser",
       "disableReader": "Deaktiver leser",
       "restoreReader": "Gjenopprett leser",
-      "configureDefault": "Konfigurer standard"
+      "configureDefault": "Konfigurer standard",
+      "addTag": "Legg til brikke eller fingeravtrykk"
     },
     "labels": {
       "active": "Aktiv",
@@ -14256,7 +14344,9 @@ export default {
         "reader": "Denne leseren er slått av eller ikke pålitelig nok.",
         "action": "Denne handlingen er ikke tillatt eller ikke satt opp.",
         "tagContent": "Innholdet på brikken er endret eller kan ikke kontrolleres.",
-        "fingerprintModule": "Fingeravtrykkmodulen kunne ikke bekrefte denne skanningen."
+        "fingerprintModule": "Fingeravtrykkmodulen kunne ikke bekrefte denne skanningen.",
+        "tagReader": "Denne brikken er ikke satt opp for denne leseren.",
+        "tagLimits": "Brikken kan ikke brukes nå. Sjekk dagene, tidene og siste dag under Oppskrifter."
       }
     },
     "help": {
@@ -14322,7 +14412,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Fingeravtrykktilordning fjernet",
         "fingerprint_delete_requested": "Sletting av fingeravtrykk forespurt",
         "credential_scan_test_started": "Skannetest startet",
-        "credential_scan_test_ended": "Skannetest avsluttet"
+        "credential_scan_test_ended": "Skannetest avsluttet",
+        "tag_run": "Brikke brukt"
       },
       "results": {
         "success": "Vellykket",
@@ -14646,6 +14737,24 @@ export default {
       "identity_only": "Bare identifiser",
       "authentication": "Autentisering",
       "direct_action": "Direktehandling"
+    },
+    "actionTags": {
+      "title": "Brikker som kjører handlinger",
+      "count_one": "{{count}} brikke",
+      "count": "{{count}} brikker",
+      "edit": "Rediger i Oppskrifter",
+      "purpose": "Hva skal den brukes til?",
+      "person": "Vise hvem noen er",
+      "personHelp": "En brikke, et kort eller en finger som slår alarmen på og av som den personen.",
+      "actions": "Kjøre handlinger",
+      "actionsHelp": "Et klistremerke eller en kode som slår av lys, aktiverer nattmodus og mer. Du setter den opp under Oppskrifter.",
+      "homeAssistantTitle": "Brikker i Home Assistant",
+      "homeAssistantHelp": "RUBISE har ingen innstillinger for disse. Home Assistant bruker dem kanskje allerede i en automasjon.",
+      "giveActions": "Gi den handlinger",
+      "makePersonal": "Gjør den personlig",
+      "open": "Vis denne brikken",
+      "loadFailed": "Brikkene i Home Assistant kunne ikke lastes inn.",
+      "labelFailed": "Etiketten kunne ikke åpnes."
     }
   },
   "mqttReliability": {

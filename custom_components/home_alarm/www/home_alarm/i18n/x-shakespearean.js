@@ -283,7 +283,8 @@ export default {
       "enableReader": "Enable reader",
       "disableReader": "Disable reader",
       "restoreReader": "Restore reader",
-      "configureDefault": "Configure default"
+      "configureDefault": "Configure default",
+      "addTag": "Add tag or fingerprint"
     },
     "labels": {
       "active": "Active",
@@ -671,7 +672,9 @@ export default {
         "reader": "This reader is disabled, or trusted too little.",
         "action": "This deed is not permitted, or was never set.",
         "tagContent": "The tag's content hath changed or cannot be proved.",
-        "fingerprintModule": "The fingerprint module could not vouch for this scan."
+        "fingerprintModule": "The fingerprint module could not vouch for this scan.",
+        "tagReader": "This tag is not set for this reader.",
+        "tagLimits": "The tag may not be used now. Look to its days, hours and last day in Plots and Cues."
       }
     },
     "add": {
@@ -724,7 +727,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Fingerprint mapping removed",
         "fingerprint_delete_requested": "Fingerprint deletion requested",
         "credential_scan_test_started": "Scan trial begun",
-        "credential_scan_test_ended": "Scan trial ended"
+        "credential_scan_test_ended": "Scan trial ended",
+        "tag_run": "Tag used"
       },
       "results": {
         "success": "Success",
@@ -758,6 +762,24 @@ export default {
       "identity_only": "Identify only",
       "authentication": "Authentication",
       "direct_action": "Direct action"
+    },
+    "actionTags": {
+      "title": "Tags that play deeds",
+      "count_one": "{{count}} tag",
+      "count": "{{count}} tags",
+      "edit": "Amend in Plots and Cues",
+      "purpose": "Wherefore is it?",
+      "person": "Show who one is",
+      "personHelp": "A tag, card or finger that armeth and disarmeth as that person.",
+      "actions": "Play deeds",
+      "actionsHelp": "A sticker or code that putteth out the lights, armeth Night and more. Thou settest it in Plots and Cues.",
+      "homeAssistantTitle": "Home Assistant tags",
+      "homeAssistantHelp": "RUBISE hath no settings for these. Home Assistant may already use them in an automation.",
+      "giveActions": "Give it deeds",
+      "makePersonal": "Make it personal",
+      "open": "Show this tag",
+      "loadFailed": "Home Assistant's tags could not be fetched.",
+      "labelFailed": "The label could not be opened."
     }
   },
   "panel": {
@@ -1913,7 +1935,8 @@ export default {
           "smart_arm": "Smart Arm Triggers",
           "reactions": "Alarm Reactions",
           "action_schedules": "Action Schedules",
-          "vacation_schedules": "Vacation Schedules"
+          "vacation_schedules": "Vacation Schedules",
+          "tags": "Tags"
         },
         "related": {
           "alarmScheduler": "Open Alarm Scheduler",
@@ -1925,7 +1948,8 @@ export default {
           "modes": "Open Modes",
           "sensors": "Open Sensors",
           "notificationHistory": "Open Notification History",
-          "alarmHistory": "Open Alarm History"
+          "alarmHistory": "Open Alarm History",
+          "tags": "Open Tags"
         },
         "sections": {
           "overview": {
@@ -2077,6 +2101,15 @@ export default {
             "bullet2": "They do not replay missed schedules after downtime.",
             "bullet3": "They do not infer ownership, reverse actions, or bypass alarm authorization and safety checks.",
             "bullet4": "Move advanced logic to Home Assistant automations and keep one clear owner for each routine."
+          },
+          "tags": {
+            "title": "19. Tags",
+            "body": "A tag is a sticker or printed code that arms, disarms or runs actions when someone scans it with a phone or an Alarm Panel.",
+            "bullet1": "A tag never proves who scanned it. Arming and disarming still need a PIN, a personal tag or the person's own phone.",
+            "bullet2": "On an Alarm Panel, choose for each tag whether anyone can run its actions or the panel asks who it is first.",
+            "bullet3": "If the alarm refuses the request, the tag's other actions don't run.",
+            "bullet4": "If a tag is lost, replace it here. The old sticker or label stops working when you save.",
+            "warning": "Anyone who sees a printed code can copy it. For locks, garage doors and gates, let the panel ask who it is."
           }
         }
       },
@@ -2763,7 +2796,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} is unavailable",
-            "description": "RUBISE cannot presently confirm this device's ESPHome transport. Current firmware useth its periodic health probe; entity state is but a fallback for older firmware.",
+            "description": "RUBISE cannot confirm that this device doth work. A working device calleth at least once each minute, and of late no call hath come. Home Assistant may yet show it as available.",
             "impact": "This panel or module may not receive or send alarm tidings."
           },
           "sensorAlerts": {
@@ -2820,6 +2853,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Alert rules with none to tell: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} hath need of new firmware",
+            "description": "The firmware of this device is too old for this version of RUBISE, and naught it sendeth doth arrive. Open ESPHome Manager within the RUBISE panel, make the device's file anew, and flash it.",
+            "impact": "Till then no keypad nor reader may arm or disarm, and a relay passeth on none of its 433 MHz sensors."
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz sensors may show a state long past",
+            "description": "No relay is proven to work, and RUBISE heareth naught from thy 433 MHz sensors ({{count}}). Each still showeth its last state.",
+            "impact": "An open door may seem closed, and these sensors cannot raise the alarm."
           }
         }
       },
@@ -3897,7 +3940,8 @@ export default {
           "disabled": "Disabled",
           "tag": "Tags",
           "rfid": "RFID",
-          "fingerprint": "Fingerprints"
+          "fingerprint": "Fingerprints",
+          "action_tag": "Deed tags"
         },
         "search": "Search credentials",
         "filterByUser": "Filter by user",
@@ -3917,12 +3961,14 @@ export default {
           "signed_out": "Signed out",
           "disabled": "Disabled",
           "expired": "Expired",
-          "needs_attention": "Craveth thy heed"
+          "needs_attention": "Craveth thy heed",
+          "action_tag": "Playeth deeds"
         },
         "types": {
           "tag": "Tag",
           "rfid": "RFID",
-          "fingerprint": "Fingerprint"
+          "fingerprint": "Fingerprint",
+          "action_tag": "Playeth deeds"
         },
         "status": {
           "active": "Active",
@@ -4164,7 +4210,8 @@ export default {
           "device_failed": "The fingerprint module could not finish the enrolment.",
           "fingerprint_slot_owned": "This fingerprint is already given to a RUBISE user. Naught was changed.",
           "wrong_reader_named": "That scan came from {{reader}}. Scan upon the chosen reader, or cancel and choose {{reader}} in its stead.",
-          "wrong_reader_disabled": "That scan came from {{reader}}, which doth stand disabled. Cancel, enable {{reader}} under Reader bindings, then enroll anew and choose it."
+          "wrong_reader_disabled": "That scan came from {{reader}}, which doth stand disabled. Cancel, enable {{reader}} under Reader bindings, then enroll anew and choose it.",
+          "credential_used_by_action_tag": "This tag already playeth deeds, and so cannot be a personal tag."
         },
         "tagReaderChoiceHelp": "Choose the reader upon which thou shalt scan the tag. Once enrolment beginneth, scan the tag twice.",
         "tagScanFirst": "Scan thou the tag upon the chosen reader.",
@@ -4188,7 +4235,7 @@ export default {
         "panelScanAction": "Scan on alarm panel",
         "panelScannerChoose": "Or scan with an alarm panel tablet of thine:",
         "panelScanHold": "{{panel}} now asketh to scan for {{user}}. Hold the QR code, barcode or NFC tag to its camera or NFC reader.",
-        "panelScanHelp": "Register a QR code, barcode or NFC tag with the camera or NFC reader of a tablet running the RUBISE app as an Alarm Panel. One scan sufficeth. Administrators may also do it in the RUBISE app itself: “Register codes and tags”, on the panel under “Credential readers”, or on their phone under “Tools”.",
+        "panelScanHelp": "Register a QR code, barcode or NFC tag with the camera or NFC reader of a tablet running the RUBISE app as an Alarm Panel. One scan sufficeth. Administrators may also do it in the RUBISE app, under Tools → Tags.",
         "panelScanNoPanels": "No Alarm Panel is yet connected. Give a tablet the Alarm Panel role in the RUBISE app, to scan with it here."
       },
       "absence": {
@@ -7013,7 +7060,11 @@ export default {
         "invalid_cooldown_seconds": "The cooldown must be 0 to 1440 minutes, good friend.",
         "invalid_delay_seconds": "The delay must be 0 to 3600 seconds, good friend.",
         "invalid_time_window": "Choose thou different hours to start and end.",
-        "scheduler_unavailable": "The scheduler doth not yet play. Try again anon."
+        "scheduler_unavailable": "The scheduler doth not yet play. Try again anon.",
+        "tag_is_personal": "This is another's personal tag, and so it cannot play deeds.",
+        "tag_already_used": "Another tag in this list already useth it.",
+        "tag_not_in_home_assistant": "Home Assistant hath this tag no more.",
+        "alarm_step_not_allowed": "Choose what the alarm doth under Alarm, not as a deed."
       },
       "title": "Recipes",
       "description": "Recipes perform simple deeds when the alarm changeth state or a schedule's hour cometh. They may govern lights, switches, scenes, scripts, or send compatibility events. Recipes do not replace Home Assistant automations; they give swift alarm-minded shortcuts.",
@@ -7025,7 +7076,8 @@ export default {
         "actionSchedules": "Action Schedules",
         "vacationSchedules": "Vacation Schedules",
         "alarmScheduler": "Alarm Scheduler",
-        "smartArmTriggers": "Smart Arm Triggers"
+        "smartArmTriggers": "Smart Arm Triggers",
+        "tags": "Tags"
       },
       "help": {
         "alarmReactions": "Play deeds when the alarm entereth a chosen state, as triggered, armed away, or disarmed, or when a tied Sensor Alert rule soundeth.",
@@ -8226,6 +8278,60 @@ export default {
         "manualOverrideActive": "Manual override active",
         "manualOverrideHelp": "Forceth on-deeds to play forthwith, whatsoever the alarm state. Good for rehearsing.",
         "onTimeActions": "On-time deeds (off-time doth reverse turn_on -> turn_off of itself):"
+      },
+      "tags": {
+        "help": "Scan a tag with a phone or an Alarm Panel to use it. A tag never proveth who scanned it, so disarming is tested as with the Disarm button.",
+        "empty": "No tags as yet. Add one for the front door, the bedside table or the garage.",
+        "add": "New tag",
+        "neverUsed": "Never used",
+        "lastUsed": "Last used: {{details}}",
+        "alarmNone": "Leave it as it is",
+        "alarmSwitch": "Arm when off, disarm when on",
+        "alarmMode": "Arm in this mode",
+        "actionsAfterAlarm": "Deeds that play after the alarm accepteth the request, if thou wilt.",
+        "homeAssistant": "Start Home Assistant automations too",
+        "homeAssistantHelp": "Home Assistant receiveth a tag of this name for thine automations.",
+        "who": "Who may use it",
+        "onPanel": "On an Alarm Panel",
+        "ask": "Ask who goeth there",
+        "anyone": "Anyone",
+        "onPanelHelp": "Arming and disarming ever ask for a PIN or personal tag.",
+        "anyoneWarning": "Any soul that standeth at the panel may play these deeds, and one of them openeth something or runneth a script.",
+        "people": "Only these persons",
+        "devices": "Only on these devices",
+        "noneIsAll": "Choose none to allow all.",
+        "when": "When it worketh",
+        "onlyBetween": "Only betwixt these hours",
+        "ends": "Cease after a date",
+        "lastDay": "Last day",
+        "pause": "Pause betwixt scans (seconds)",
+        "link": "The tag",
+        "linkRubise": "RUBISE sticker or label",
+        "linkScanned": "A sticker or code thou hadst already",
+        "linkHomeAssistant": "Home Assistant tag “{{name}}”",
+        "replace": "Replace a lost tag",
+        "replaceBody": "The old sticker or label ceaseth to work when thou savest. Write or print a new one thereafter.",
+        "label": "Sticker and label",
+        "nothing": "Add a deed, or choose what the alarm doth.",
+        "start": {
+          "title": "Begin with",
+          "good_night": "Good night",
+          "leaving": "Leaving home",
+          "home": "I am home",
+          "lights": "Lights",
+          "garage": "Garage"
+        },
+        "nextScan": "Upon the next scan",
+        "nextScanHelp": "Add deeds here that the tag may take turns: one scan playeth the deeds above, the next scan playeth these.",
+        "whenDisarming": "When it disarmeth",
+        "whenDisarmingHelp": "Leave this empty to play the same deeds as when it armeth.",
+        "notify": "Tell administrators when it is used",
+        "notifyHelp": "They receive an alert upon their phones with the tag's name, who used it and where.",
+        "readers": "Also at these tag readers",
+        "readersHelp": "If the tag armeth, disarmeth, openeth something or asketh who goeth there, that person scanneth their own tag or finger at the reader straight after.",
+        "labelHelp": "Print this code and place it where thou wilt use it. Wouldst thou write an NFC sticker instead, open the tag in the app under Tools > Tags.",
+        "personalNote": "Tags that show who one is dwell in the Credential Manager.",
+        "openCredentialManager": "Open Credential Manager"
       }
     },
     "configLock": {
@@ -10477,12 +10583,12 @@ export default {
         },
         "relay": {
           "health": {
-            "firmwareUpdateRequired": "Relay firmware is incompatible or its saved artifact is stale. Regenerate and flash v3.",
+            "firmwareUpdateRequired": "The firmware of this device is too old for this version of RUBISE, and naught it sendeth doth arrive.",
             "applicationError": "The Native API round trip works, but the integrated RF route is unavailable."
           },
           "actions": {
             "openBuilder": "Open relay firmware builder",
-            "regenerateV3": "Regenerate and flash v3"
+            "regenerateV3": "Make new firmware"
           },
           "labels": {
             "connection": "Resolved connection",
@@ -10876,8 +10982,8 @@ export default {
         "redLed": "Red LED",
         "relayConnectionCaption": "The preview showeth only the receiver's bodily tie: DATA -> {{pin}}, with 3V3 and GND.",
         "relayManagerCompat": "Wrought relay bursts go through {{burst}}, the node announceth itself with {{ping}}, and the relay offereth {{outgoing}} for manager-driven sync. Present relay role profile: incoming {{incoming}}.",
-        "relayV3SendsRawRf": "Relay v3 sendeth raw RF bursts by the tended integrated RF Bridge road.",
-        "relayV3WorkflowOpenedRegenerate": "The Relay v3 passage is open. Make the saved artifact anew, ponder it, and flash the relay outright.",
+        "relayV3SendsRawRf": "Relay sendeth raw RF bursts by the tended integrated RF Bridge road.",
+        "relayV3WorkflowOpenedRegenerate": "The device's file lieth open. Make it anew, ponder it, and flash the device thyself.",
         "relayWiringGuide": "Relay wiring guide",
         "relayWiringPreview": "Relay wiring preview",
         "requireConfirmationPinFreeActions": "Require confirmation for deeds done without PIN",
@@ -12273,7 +12379,8 @@ export default {
         "alarmActionSilenceRejected": "Siren silence rejected",
         "armedWithOpenSensors": "Armed with open sensors",
         "userAbsenceStarted": "Absence started",
-        "userAbsenceEnded": "Absence ended"
+        "userAbsenceEnded": "Absence ended",
+        "tagUsed": "Tag employed"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "A herald crieth when the alarm entereth the triggered state.",
@@ -12347,7 +12454,8 @@ export default {
         "alarm_action_silence_rejected": "A herald telleth the acting device when the hushing of the siren from a notice hath failed.",
         "armed_with_open_sensors": "Sent when the alarm is armed whilst a door, window, or contact yet standeth open.",
         "user_absence_started": "Sent to the absent one's own phones when the absence beginneth or its end changeth. The until-text placeholder readeth \"until\" and the end time, or \"until someone ends your absence\".",
-        "user_absence_ended": "Sent to the person's own phones when their absence endeth or lapseth."
+        "user_absence_ended": "Sent to the person's own phones when their absence endeth or lapseth.",
+        "tag_used": "Sent to administrators when someone useth a tag that is set to tell them."
       },
       "actionable": {
         "title": "Actionable",
@@ -13619,7 +13727,8 @@ export default {
       "configuration_updated": "Configuration updated",
       "configuration_auto_configured": "Sensor set up automatically",
       "configuration_created": "Configuration item created",
-      "configuration_deleted": "Configuration item deleted"
+      "configuration_deleted": "Configuration item deleted",
+      "tag_run": "Tag employed"
     },
     "timeline": {
       "filters": {

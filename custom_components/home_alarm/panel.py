@@ -13,7 +13,7 @@ PANEL_ICON    = "rubise:heartguard"
 # Used when that icon set could not be added, so the sidebar never shows a
 # blank icon.
 PANEL_FALLBACK_ICON = "mdi:shield-home"
-MODULE_URL    = "/home_alarm_static/home_alarm/panel.js?v=487"
+MODULE_URL    = "/home_alarm_static/home_alarm/panel.js?v=493"
 ELEMENT_NAME  = "home-alarm-panel"
 BRAND_ICONS_URL = "/home_alarm_static/home_alarm/rubise_icons.js?v=2"
 

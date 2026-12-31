@@ -550,7 +550,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}}は利用できません",
-            "description": "RUBISE は現在、このデバイスの ESPHome の通信を確認できません。現行のファームウェアは定期的なヘルスプローブを使います。エンティティの状態は、古いファームウェア向けの互換用の代替手段にすぎません。",
+            "description": "RUBISE は、このデバイスが動作していることを確認できません。動作中のデバイスは少なくとも 1 分に 1 回 RUBISE を呼び出しますが、最近は届いていません。Home Assistant では利用可能と表示されることがあります。",
             "impact": "このパネルまたはモジュールは、アラームの更新を受信または送信できない可能性があります。"
           },
           "sensorAlerts": {
@@ -612,6 +612,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "通知する相手がいないアラートルール: {{count}}件"
+          },
+          "esphomeFirmware": {
+            "title": "{{name}}には新しいファームウェアが必要です",
+            "description": "このデバイスのファームウェアは、このバージョンの RUBISE には古すぎるため、送信した内容がまったく届きません。RUBISE パネルで「ESPHome マネージャー」を開き、デバイスのファイルを再生成して書き込んでください。",
+            "impact": "それまでは、キーパッドやリーダーで警戒の開始や解除ができず、リレーは 433 MHz センサーの信号を伝えません。"
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz センサーが古い状態を表示している可能性があります",
+            "description": "動作を確認できたリレーがないため、RUBISE は 433 MHz センサー（{{count}}）から何も受信していません。各センサーは最後の状態を表示し続けます。",
+            "impact": "開いているドアが閉まっていると表示されることがあり、これらのセンサーはアラームを作動させられません。"
           }
         },
         "details": "詳細({{count}})",
@@ -877,7 +887,8 @@ export default {
           "invalid_slot": "モジュールが、選択した指紋スロットを拒否しました。保存済みスロットの一覧を更新して、もう一度お試しください。",
           "scans_do_not_match": "2回の指紋スキャンが一致しませんでした。何も登録されていません。同じ指で、スキャンの間に置き直して、もう一度お試しください。",
           "wrong_reader_named": "このスキャンは「{{reader}}」からのものです。選択したリーダーでスキャンするか、キャンセルして「{{reader}}」を選んでください。",
-          "wrong_reader_disabled": "このスキャンは、無効になっている「{{reader}}」からのものです。キャンセルし、「リーダーのバインディング」で「{{reader}}」を有効にしてから、もう一度登録して選択してください。"
+          "wrong_reader_disabled": "このスキャンは、無効になっている「{{reader}}」からのものです。キャンセルし、「リーダーのバインディング」で「{{reader}}」を有効にしてから、もう一度登録して選択してください。",
+          "credential_used_by_action_tag": "このタグはすでにアクションを実行するため、個人用タグにはできません。"
         },
         "tagVerified": "タグを確認しました - 一致するスキャンを2回中2回読み取りました。",
         "waitingForConfirmation": "管理者の確認を待っています。",
@@ -928,7 +939,7 @@ export default {
         "panelScanAction": "アラームパネルでスキャン",
         "panelScannerChoose": "または、アラームパネルのタブレットでスキャンします:",
         "panelScanHold": "{{panel}}が、{{user}}のスキャンを待っています。QRコード、バーコード、NFCタグを、カメラまたはNFCリーダーにかざしてください。",
-        "panelScanHelp": "アラームパネルとして RUBISE アプリを実行しているタブレットのカメラまたはNFCリーダーで、QRコード、バーコード、NFCタグを登録します。スキャンは1回で十分です。管理者は RUBISE アプリ自体からも登録できます。パネルでは「認証情報リーダー」の「コードとタグを登録」、スマートフォンでは「ツール」から行います。",
+        "panelScanHelp": "アラームパネルとして RUBISE アプリを実行しているタブレットのカメラまたはNFCリーダーで、QRコード、バーコード、NFCタグを登録します。スキャンは1回で十分です。管理者は RUBISE アプリの「ツール」→「タグ」からも登録できます。",
         "panelScanNoPanels": "アラームパネルがまだ接続されていません。ここでスキャンに使うには、RUBISE アプリでタブレットに「アラームパネル」のロールを設定してください。"
       },
       "temporaryAccess": {
@@ -1039,7 +1050,8 @@ export default {
           "disabled": "無効",
           "fingerprint": "指紋",
           "tag": "タグ",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "アクション用タグ"
         },
         "filterBySource": "ソースで絞り込み",
         "filters": {
@@ -1051,12 +1063,14 @@ export default {
           "needs_attention": "要確認",
           "tag": "タグ",
           "rfid": "RFID",
-          "all": "すべての認証情報"
+          "all": "すべての認証情報",
+          "action_tag": "アクションを実行"
         },
         "types": {
           "fingerprint": "指紋",
           "tag": "タグ",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "アクションを実行"
         },
         "status": {
           "active": "アクティブ",
@@ -3452,7 +3466,8 @@ export default {
         "actionSchedules": "アクションスケジュール",
         "vacationSchedules": "休暇スケジュール",
         "alarmScheduler": "アラームスケジューラー",
-        "smartArmTriggers": "スマートアームトリガー"
+        "smartArmTriggers": "スマートアームトリガー",
+        "tags": "タグ"
       },
       "help": {
         "alarmReactions": "アラームが作動、外出警戒、解除などの選択した状態になったとき、またはリンクされたセンサーアラートのルールが発動したときに、アクションを実行します。",
@@ -4639,7 +4654,65 @@ export default {
         "invalid_date_range": "開始日は終了日以前の日付を選択してください。",
         "scheduler_unavailable": "スケジューラーはまだ起動していません。しばらくしてからもう一度お試しください。",
         "nobody_home_requires_arm": "「誰も在宅していないときのみ」は、警戒専用です。",
-        "smart_arm_rule_revision_conflict": "このルールは、RUBISE アプリなど別の場所で変更されました。再読み込みして、もう一度お試しください。"
+        "smart_arm_rule_revision_conflict": "このルールは、RUBISE アプリなど別の場所で変更されました。再読み込みして、もう一度お試しください。",
+        "tag_is_personal": "これは誰かの個人用タグなので、アクションは実行できません。",
+        "tag_already_used": "この一覧の別のタグがすでに使用しています。",
+        "tag_not_in_home_assistant": "このタグはHome Assistantにもうありません。",
+        "alarm_step_not_allowed": "アラームの動作は、アクションではなく「アラーム」で選んでください。"
+      },
+      "tags": {
+        "help": "スマートフォンかアラームパネルでタグをスキャンして使います。タグでは誰がスキャンしたかを証明できないため、警戒解除のときは「警戒解除」ボタンと同じ確認を行います。",
+        "empty": "タグはまだありません。玄関、ベッドサイド、ガレージ用に追加してみましょう。",
+        "add": "新しいタグ",
+        "neverUsed": "未使用",
+        "lastUsed": "最終使用：{{details}}",
+        "alarmNone": "そのままにする",
+        "alarmSwitch": "オフなら警戒、オンなら警戒解除",
+        "alarmMode": "このモードで警戒",
+        "actionsAfterAlarm": "アラームがリクエストを受け付けた後に実行される、任意のアクションです。",
+        "homeAssistant": "Home Assistantのオートメーションも開始",
+        "homeAssistantHelp": "オートメーションで使えるように、この名前のタグがHome Assistantに追加されます。",
+        "who": "使える人",
+        "onPanel": "アラームパネルでは",
+        "ask": "誰かを確認する",
+        "anyone": "誰でも",
+        "onPanelHelp": "警戒と警戒解除には、必ずPINか個人用タグが必要です。",
+        "anyoneWarning": "パネルの前にいる人なら誰でもこれらのアクションを実行できます。その中には、何かを開けるものやスクリプトを実行するものがあります。",
+        "people": "この人のみ",
+        "devices": "このデバイスのみ",
+        "noneIsAll": "何も選ばなければ、すべて許可されます。",
+        "when": "使える時間",
+        "onlyBetween": "この時間帯のみ",
+        "ends": "指定日の後に停止",
+        "lastDay": "最終日",
+        "pause": "スキャンの間隔（秒）",
+        "link": "タグ",
+        "linkRubise": "RUBISEのシールまたはラベル",
+        "linkScanned": "すでに持っていたシールまたはコード",
+        "linkHomeAssistant": "Home Assistantのタグ「{{name}}」",
+        "replace": "なくしたタグを交換",
+        "replaceBody": "保存すると、古いシールやラベルは使えなくなります。その後、新しいものを書き込むか印刷してください。",
+        "label": "シールとラベル",
+        "nothing": "アクションを追加するか、アラームの動作を選んでください。",
+        "start": {
+          "title": "ひな形から始める",
+          "good_night": "おやすみ",
+          "leaving": "外出",
+          "home": "ただいま",
+          "lights": "照明",
+          "garage": "ガレージ"
+        },
+        "nextScan": "次のスキャン",
+        "nextScanHelp": "ここにアクションを追加すると、タグの動作が交互に切り替わります。1回目のスキャンで上のアクション、次のスキャンでこちらを実行します。",
+        "whenDisarming": "警戒解除のとき",
+        "whenDisarmingHelp": "空のままにすると、警戒するときと同じアクションを実行します。",
+        "notify": "使用時に管理者へ知らせる",
+        "notifyHelp": "タグの名前、使った人、場所が管理者のスマートフォンに通知されます。",
+        "readers": "次のリーダーでも使う",
+        "readersHelp": "警戒、警戒解除、何かを開ける操作、または本人確認を行うタグの場合は、続けて同じリーダーで本人のタグまたは指をスキャンします。",
+        "labelHelp": "このコードを印刷して、使う場所に貼ってください。NFCシールに書き込む場合は、アプリの「ツール」>「タグ」でタグを開いてください。",
+        "personalNote": "誰なのかを示すタグは、認証情報マネージャーにあります。",
+        "openCredentialManager": "認証情報マネージャーを開く"
       }
     },
     "system": {
@@ -6280,12 +6353,12 @@ export default {
             "ingressCounts": "取り込み 受信 / 受理 / 拒否"
           },
           "actions": {
-            "regenerateV3": "v3 を再生成して書き込む",
+            "regenerateV3": "新しいファームウェアを生成",
             "openBuilder": "リレーのファームウェアビルダーを開く"
           },
           "health": {
             "applicationError": "Native API の往復は動作していますが、統合 RF のルートを利用できません。",
-            "firmwareUpdateRequired": "リレーのファームウェアが互換性がないか、保存されたアーティファクトが古くなっています。v3 を再生成して書き込んでください。"
+            "firmwareUpdateRequired": "このデバイスのファームウェアは、このバージョンの RUBISE には古すぎるため、送信した内容がまったく届きません。"
           }
         }
       },
@@ -6826,8 +6899,8 @@ export default {
         "redLed": "赤 LED",
         "relayConnectionCaption": "プレビューには、受信機の物理的な接続のみが表示されます: DATA -> {{pin}}、および 3V3 と GND。",
         "relayManagerCompat": "生成されたリレーのバーストは {{burst}} 経由で送信され、ノードは {{ping}} で自身を通知し、リレーはマネージャー主導の同期用に {{outgoing}} を公開します。現在のリレーのロールプロファイル: 受信 {{incoming}}。",
-        "relayV3SendsRawRf": "リレー v3 は、管理対象の統合 RF Bridge 経路を通じて、未加工の RF バーストを送信します。",
-        "relayV3WorkflowOpenedRegenerate": "リレー v3 のワークフローを開きました。保存済みの成果物を再生成して確認し、リレーに明示的に書き込んでください。",
+        "relayV3SendsRawRf": "リレーは、管理対象の統合 RF Bridge 経路を通じて、未加工の RF バーストを送信します。",
+        "relayV3WorkflowOpenedRegenerate": "デバイスのファイルを開きました。再生成して内容を確認し、ご自身でデバイスに書き込んでください。",
         "relayWiringGuide": "リレーの配線ガイド",
         "relayWiringPreview": "リレーの配線プレビュー",
         "requireConfirmationPinFreeActions": "PIN なしの操作に確認を要求する",
@@ -7961,7 +8034,8 @@ export default {
         "alarmActionSilenceRejected": "サイレンの停止を拒否",
         "armedWithOpenSensors": "開いているセンサーがある状態で警戒",
         "userAbsenceStarted": "不在の開始",
-        "userAbsenceEnded": "不在の終了"
+        "userAbsenceEnded": "不在の終了",
+        "tagUsed": "タグの使用"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "アラームが作動状態になったときに送信されます。",
@@ -8035,7 +8109,8 @@ export default {
         "alarm_action_silence_rejected": "通知からのサイレンの停止が失敗したときに、操作したデバイスに送信されます。",
         "armed_with_open_sensors": "ドア、窓、接点がまだ開いている状態で、アラームが警戒されたときに送信されます。",
         "user_absence_started": "不在の人本人のスマートフォンに、不在が始まったとき、または終了時刻が変更されたときに送信されます。「まで」のプレースホルダーには、「まで」と終了時刻、または「誰かがあなたの不在を終了するまで」が入ります。",
-        "user_absence_ended": "その人本人のスマートフォンに、不在が終了したとき、または期限が切れたときに送信されます。"
+        "user_absence_ended": "その人本人のスマートフォンに、不在が終了したとき、または期限が切れたときに送信されます。",
+        "tag_used": "通知するよう設定されたタグを誰かが使ったときに、管理者へ送信されます。"
       },
       "actionable": {
         "title": "アクション付き",
@@ -11805,7 +11880,8 @@ export default {
           "smartArm": "スマートアームトリガーを開く",
           "vacationSchedules": "休暇スケジュールを開く",
           "notificationHistory": "通知履歴を開く",
-          "phoneDeparture": "スマートフォンの外出検知の設定を開く"
+          "phoneDeparture": "スマートフォンの外出検知の設定を開く",
+          "tags": "タグを開く"
         },
         "title": "レシピのヘルプ",
         "snapshot": {
@@ -11966,6 +12042,15 @@ export default {
             "bullet3": "スマートフォンの外出検知の結果とプロンプトは、設定された通知デバイスとグループを使います。",
             "bullet4": "アラーム履歴は状態の遷移を説明し、通知履歴は送信の試行と受信確認を説明します。",
             "body": "レシピは、既存のモード、センサー、ユーザー、通知、アクションの対象、履歴、そして標準のアラームの処理経路を再利用します。"
+          },
+          "tags": {
+            "title": "19. タグ",
+            "body": "タグは、シールや印刷したコードです。誰かがスマートフォンかアラームパネルでスキャンすると、警戒、警戒解除、アクションの実行ができます。",
+            "bullet1": "タグでは誰がスキャンしたかを証明できません。警戒と警戒解除には、これまでどおりPIN、個人用タグ、または本人のスマートフォンが必要です。",
+            "bullet2": "アラームパネルで誰でもアクションを実行できるか、パネルが先に誰かを確認するかを、タグごとに選んでください。",
+            "bullet3": "アラームがリクエストを拒否した場合、タグのほかのアクションも実行されません。",
+            "bullet4": "タグをなくしたら、ここで交換してください。保存すると、古いシールやラベルは使えなくなります。",
+            "warning": "印刷したコードは、見た人なら誰でもコピーできます。鍵、ガレージのドア、門には、パネルで誰かを確認するようにしてください。"
           }
         },
         "snapshotTabs": {
@@ -11973,7 +12058,8 @@ export default {
           "reactions": "アラームリアクション",
           "action_schedules": "アクションスケジュール",
           "smart_arm": "スマートアームトリガー",
-          "vacation_schedules": "休暇スケジュール"
+          "vacation_schedules": "休暇スケジュール",
+          "tags": "タグ"
         },
         "openAria": "レシピのヘルプを開く",
         "intro": "RUBISEのアラーム向けスケジュールとアクションを理解し、適切なツールを選んで、思わぬ動作なしに変更をテストします。",
@@ -12842,7 +12928,8 @@ export default {
       "configuration_updated": "設定を更新",
       "configuration_auto_configured": "センサーを自動でセットアップ",
       "configuration_created": "設定項目を作成",
-      "configuration_deleted": "設定項目を削除"
+      "configuration_deleted": "設定項目を削除",
+      "tag_run": "タグを使用"
     },
     "timeline": {
       "filters": {
@@ -14034,7 +14121,8 @@ export default {
       "enableReader": "リーダーを有効にする",
       "disableReader": "リーダーを無効にする",
       "restoreReader": "リーダーを復元",
-      "configureDefault": "既定を設定"
+      "configureDefault": "既定を設定",
+      "addTag": "タグまたは指紋を追加"
     },
     "labels": {
       "active": "アクティブ",
@@ -14143,7 +14231,9 @@ export default {
         "reader": "このリーダーは無効か、信頼レベルが足りません。",
         "action": "この操作は許可されていないか、設定されていません。",
         "tagContent": "タグの内容が変更されたか、確認できません。",
-        "fingerprintModule": "指紋モジュールがこのスキャンを検証できませんでした。"
+        "fingerprintModule": "指紋モジュールがこのスキャンを検証できませんでした。",
+        "tagReader": "このタグは、このリーダー用に設定されていません。",
+        "tagLimits": "このタグは今は使えません。レシピで曜日、時間、最終日を確認してください。"
       }
     },
     "help": {
@@ -14208,7 +14298,8 @@ export default {
         "fingerprint_backend_mapping_removed": "指紋のマッピングを削除しました",
         "fingerprint_delete_requested": "指紋の削除をリクエストしました",
         "credential_scan_test_started": "スキャンテストを開始しました",
-        "credential_scan_test_ended": "スキャンテストを終了しました"
+        "credential_scan_test_ended": "スキャンテストを終了しました",
+        "tag_run": "タグを使用"
       },
       "results": {
         "success": "成功",
@@ -14529,6 +14620,24 @@ export default {
       "identity_only": "識別のみ",
       "authentication": "認証",
       "direct_action": "直接実行"
+    },
+    "actionTags": {
+      "title": "アクションを実行するタグ",
+      "count_one": "{{count}}個のタグ",
+      "count": "{{count}}個のタグ",
+      "edit": "レシピで編集",
+      "purpose": "何に使いますか？",
+      "person": "誰なのかを示す",
+      "personHelp": "その人として警戒と解除を行うタグ、カード、または指です。",
+      "actions": "アクションを実行",
+      "actionsHelp": "照明を消したり、夜間警戒を始めたりするシールやコードです。レシピで設定します。",
+      "homeAssistantTitle": "Home Assistantのタグ",
+      "homeAssistantHelp": "RUBISEにはこれらの設定がありません。Home Assistantのオートメーションですでに使われている可能性があります。",
+      "giveActions": "アクションを設定",
+      "makePersonal": "個人用にする",
+      "open": "このタグを表示",
+      "loadFailed": "Home Assistantのタグを読み込めませんでした。",
+      "labelFailed": "ラベルを開けませんでした。"
     }
   },
   "mqttReliability": {

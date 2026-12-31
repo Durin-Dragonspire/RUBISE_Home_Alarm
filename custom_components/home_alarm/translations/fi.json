@@ -559,6 +559,14 @@
       "title": "Laite {device} on lakannut ilmoittautumasta",
       "description": "Laite {device} ei ole ilmoittautunut Home Assistantille odotettua pidempään, joten se voi olla sammutettu, offline-tilassa tai Androidin rajoittama. Välittömät hälytykset voivat silti tavoittaa sen. Avaa RUBISE-sovellus kyseisessä puhelimessa ja tarkista Laitteen valmius. Tämä ilmoitus poistuu, kun puhelin seuraavan kerran ilmoittautuu."
     },
+    "native_phone_replaced": {
+      "title": "Laitteella {device} voi olla vanha rekisteröinti",
+      "description": "RUBISElla on kaksi rekisteröintiä laitteelle {device}. Toisesta ei ole kuulunut mitään {last_seen} jälkeen, eli jo ennen uudemman lisäämistä, joten se on luultavasti jäänyt sovelluksen uudelleenasennuksesta. RUBISE lähettää hälytykset yhä molempiin. Jos kyseessä on sama puhelin, avaa RUBISEssa Laitteet > Ilmoituslaitteet > Sovelluksen rekisteröinnit ja valitse vanhemmalle Mitätöi. Jos puhelimia on kaksi, avaa RUBISE-sovellus siinä, josta ei kuulu mitään."
+    },
+    "native_notifications_push_off": {
+      "title": "Laitteella {device} ei ole varatoimitusta hälytyksille",
+      "description": "Laite {device} ei vahvistanut viimeisiä hälytyksiä. Varatoimitus ei ole käytössä tässä puhelimessa, joten hälytykset saapuvat vain, kun RUBISE-sovellus on yhteydessä Home Assistantiin. Avaa RUBISE-sovellus kyseisessä puhelimessa ja valitse push-palvelu kohdassa Asetukset > Lisäasetukset > Toimitusvalmius > Push-palvelu. Tämä ilmoitus poistuu, kun varatoimitus on käytössä tai kun puhelin seuraavan kerran vahvistaa RUBISE-ilmoituksen."
+    },
     "native_notifications_unconfirmed": {
       "title": "Laite {device} ei vahvista hälytyksiä",
       "description": "Laite {device} ei vahvistanut viimeisiä hälytyksiä, joten se ei ehkä vastaanota niitä. Avaa RUBISE-sovellus kyseisessä puhelimessa ja tarkista, että se on kirjautunut sisään ja yhdistetty. Jos puhelin on vaihdettu tai sovellus asennettu uudelleen, suorita sen määritys loppuun uudelleen. Tämä ilmoitus poistuu, kun puhelin seuraavan kerran vahvistaa RUBISE-ilmoituksen."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarmia ei ole ladattu."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} tarvitsee uuden laiteohjelmiston",
+      "description": "Tämän laitteen laiteohjelmisto on liian vanha tälle RUBISE-versiolle, joten mikään sen lähettämä ei tule perille. Avaa RUBISE-paneelissa ESPHome-hallinta, luo laitteen tiedosto uudelleen ja flashaa se. Siihen asti näppäimistö tai lukija ei voi virittää hälytystä eikä poistaa viritystä, eikä rele välitä 433 MHz:n antureitaan. Ilmoitus poistuu, kun laite yhdistää uudelleen uudella laiteohjelmistolla."
     }
   },
   "selector": {

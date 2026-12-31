@@ -559,6 +559,14 @@
       "title": "{device} meldt zich niet meer",
       "description": "{device} heeft zich langer dan verwacht niet gemeld bij Home Assistant. Mogelijk staat de telefoon uit, is die offline of door Android beperkt. Directe meldingen kunnen de telefoon nog wel bereiken. Open de RUBISE-app op die telefoon en controleer Apparaatgereedheid. Deze mededeling verdwijnt zodra de telefoon zich weer meldt."
     },
+    "native_phone_replaced": {
+      "title": "{device} heeft mogelijk een oude registratie",
+      "description": "RUBISE heeft twee registraties voor {device}. Eén daarvan heeft sinds {last_seen} niets meer laten horen, nog voordat de nieuwere werd toegevoegd. Waarschijnlijk is die overgebleven na een herinstallatie van de app. RUBISE stuurt alarmen nog steeds naar beide. Is het dezelfde telefoon, open dan Apparaten > Meldingsapparaten > App-registraties in RUBISE en kies Intrekken bij de oudste. Zijn het twee telefoons, open dan de RUBISE-app op de telefoon die niets laat horen."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} heeft geen reserveverzending voor alarmmeldingen",
+      "description": "{device} heeft de laatste alarmmeldingen niet bevestigd. Reserveverzending staat niet aan voor deze telefoon, dus meldingen komen alleen aan zolang de RUBISE-app met Home Assistant is verbonden. Open de RUBISE-app op die telefoon en kies een pushdienst in Instellingen > Geavanceerd > Gereedheid voor verzending > Pushdienst. Deze mededeling verdwijnt zodra reserveverzending aanstaat of de telefoon de volgende RUBISE-melding bevestigt."
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} bevestigt geen alarmmeldingen",
       "description": "{device} heeft de laatste alarmmeldingen niet bevestigd en ontvangt ze mogelijk niet. Open de RUBISE-app op die telefoon en controleer of die is aangemeld en verbonden. Als de telefoon is vervangen of de app opnieuw is geïnstalleerd, rond dan de installatie opnieuw af. Deze mededeling verdwijnt zodra de telefoon de volgende RUBISE-melding bevestigt."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm is niet geladen."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} heeft nieuwe firmware nodig",
+      "description": "De firmware van dit apparaat is te oud voor deze versie van RUBISE, dus niets van wat het verstuurt komt aan. Open ESPHome Manager in het RUBISE-paneel, genereer het bestand van het apparaat opnieuw en flash het. Tot dan kan een toetsenpaneel of lezer niet in- of uitschakelen, en geeft een relais zijn 433MHz-sensoren niet door. Deze melding verdwijnt zodra het apparaat met de nieuwe firmware opnieuw verbinding maakt."
     }
   },
   "selector": {

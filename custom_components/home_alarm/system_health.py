@@ -702,7 +702,7 @@ class RfHealthProvider(HealthProvider):
 class EspHomeHealthProvider(HealthProvider):
     health_id = "esphome"
     category = "communications"
-    dependencies = frozenset({"esphome_manager"})
+    dependencies = frozenset({"esphome_manager", "rf_bridge"})
 
     def watched_entity_ids(self, context: HealthContext) -> set[str]:
         devices = _dict(_dict(context.data.get("esphome_manager")).get("devices"))
@@ -754,7 +754,11 @@ class EspHomeHealthProvider(HealthProvider):
 
     @staticmethod
     def _legacy_availability(context: HealthContext, device: dict) -> tuple[str, str]:
-        """Compatibility fallback for managers without v3 connection results."""
+        """Fallback while the ESPHome manager can't report connection results.
+
+        It can find an outage, but never proves that a device works: a reboot
+        button answers on a device whose calls to RUBISE all fail.
+        """
         entity_ids, _registry_resolved = EspHomeHealthProvider._current_entity_ids(context, device)
         states = [_state_value(context.hass, entity_id) for entity_id in entity_ids]
         observable = [state for state in states if state is not None]
@@ -777,12 +781,8 @@ class EspHomeHealthProvider(HealthProvider):
             for row in rows
         ):
             return "unavailable", "outgoing_action_failure"
-        if any(state not in {"unknown", "unavailable"} for state in observable):
-            return "available", "available_entity"
         if observable and all(state == "unavailable" for state in observable):
             return "unavailable", "unavailable_entity"
-        if any(row.get("available") is True or row.get("last_success_at") for row in rows):
-            return "available", "legacy_action_success"
         return "unknown", "no_transport_observation"
 
     def get_health(self, context: HealthContext) -> dict:
@@ -795,7 +795,9 @@ class EspHomeHealthProvider(HealthProvider):
         except Exception:  # noqa: BLE001 - retain legacy health during reloads
             connection_rows = {}
         unavailable = []
+        outdated = []
         unknown = []
+        relay_states = []
         for managed_id, device in enabled:
             connection = _dict(connection_rows.get(str(managed_id)))
             if connection:
@@ -803,7 +805,11 @@ class EspHomeHealthProvider(HealthProvider):
                 evidence = str(connection.get("connection_evidence") or "transport_probe")
             else:
                 availability, evidence = self._legacy_availability(context, device)
-            if availability == "unavailable":
+            if str(device.get("role") or "") == "relay":
+                relay_states.append(availability)
+            if connection.get("connection_state") == "firmware_outdated":
+                outdated.append(str(managed_id))
+            elif availability == "unavailable":
                 unavailable.append((str(managed_id), evidence))
             elif availability == "unknown":
                 unknown.append(str(managed_id))
@@ -817,12 +823,35 @@ class EspHomeHealthProvider(HealthProvider):
                 "esphome_manager", target_id=managed_id, args={"name": name},
                 requires_confirmation=True, evidence_source=evidence,
             ))
+        for managed_id in outdated:
+            device = _dict(devices.get(managed_id))
+            name = str(device.get("label") or device.get("esphome_node_name") or managed_id)
+            issues.append(_issue(
+                f"esphome:firmware_outdated:{managed_id}", "warning",
+                "overview.registry.issues.esphomeFirmware.title",
+                "overview.registry.issues.esphomeFirmware.description",
+                "overview.registry.issues.esphomeFirmware.impact",
+                "esphome_manager", target_id=managed_id, args={"name": name},
+                evidence_source="firmware_version",
+            ))
+        rf_sensors = _dict(_dict(context.data.get("rf_bridge")).get("paired_sensors"))
+        if rf_sensors and relay_states and all(value == "unavailable" for value in relay_states):
+            # Nothing hears these sensors now, so each one keeps its last state.
+            issues.append(_issue(
+                "esphome:rf_sensors_unheard", "warning",
+                "overview.registry.issues.esphomeRfSensors.title",
+                "overview.registry.issues.esphomeRfSensors.description",
+                "overview.registry.issues.esphomeRfSensors.impact",
+                "esphome_manager", args={"count": len(rf_sensors)},
+                requires_confirmation=True, evidence_source="relay_connection",
+            ))
+        unavailable_count = len(unavailable) + len(outdated)
         state = "degraded" if issues else ("informational" if unknown else ("healthy" if enabled else "not_configured"))
         return _result(
             self.health_id, self.category, state, "overview.registry.summary.esphome",
             relevant=bool(enabled) or bool(issues), enabled=bool(enabled),
-            summary_args={"enabled": len(enabled), "unavailable": len(unavailable), "unknown": len(unknown)},
-            metrics=(("enabled", len(enabled)), ("unavailable", len(unavailable)), ("unknown", len(unknown))), issues=issues,
+            summary_args={"enabled": len(enabled), "unavailable": unavailable_count, "unknown": len(unknown)},
+            metrics=(("enabled", len(enabled)), ("unavailable", unavailable_count), ("unknown", len(unknown))), issues=issues,
             action={"panel": "esphome_manager"}, icon="mdi:chip",
         )
 
@@ -834,7 +863,7 @@ class AutomationHealthProvider(HealthProvider):
 
     def get_health(self, context: HealthContext) -> dict:
         recipes = _dict(_dict(context.data.get("sensor_manager")).get("recipes"))
-        collections = ("alarm_reactions", "action_schedules", "vacation_schedules", "alarm_schedules")
+        collections = ("alarm_reactions", "action_schedules", "vacation_schedules", "alarm_schedules", "action_tags")
         active = sum(sum(1 for item in _list(recipes.get(key)) if _dict(item).get("enabled", True) is not False) for key in collections)
         invalid = []
         for key in ("action_scheduler", "vacation_scheduler", "alarm_scheduler"):

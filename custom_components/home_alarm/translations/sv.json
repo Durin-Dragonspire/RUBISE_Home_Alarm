@@ -559,6 +559,14 @@
       "title": "{device} har slutat checka in",
       "description": "{device} har inte checkat in hos Home Assistant på längre tid än väntat, så den kan vara avstängd, offline eller begränsad av Android. Direktaviseringar kan fortfarande nå den. Öppna RUBISE-appen på telefonen och kontrollera Enhetsberedskap. Den här aviseringen försvinner när telefonen nästa gång checkar in."
     },
+    "native_phone_replaced": {
+      "title": "{device} kan ha en gammal registrering",
+      "description": "RUBISE har två registreringar för {device}. Den ena har varit tyst sedan {last_seen}, innan den nyare lades till, så den är troligen kvar från en ominstallation av appen. RUBISE skickar fortfarande larm till båda. Om det är samma telefon öppnar du Enheter > Aviseringsenheter > Appregistreringar i RUBISE och väljer Återkalla för den äldre. Om det är två telefoner öppnar du RUBISE-appen på den som är tyst."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} har ingen reservleverans för larmaviseringar",
+      "description": "{device} bekräftade inte de senaste larmaviseringarna. Reservleverans är inte på för den här telefonen, så aviseringar når den bara när RUBISE-appen är ansluten till Home Assistant. Öppna RUBISE-appen på telefonen och välj en pushtjänst i Inställningar > Avancerat > Leveransberedskap > Pushtjänst. Den här aviseringen försvinner när reservleverans är på, eller när telefonen nästa gång bekräftar en RUBISE-avisering."
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} bekräftar inte larmaviseringar",
       "description": "{device} bekräftade inte de senaste larmaviseringarna, så den kanske inte tar emot dem. Öppna RUBISE-appen på telefonen och kontrollera att den är inloggad och ansluten. Om telefonen har bytts ut eller appen installerats om, slutför konfigurationen igen. Den här aviseringen försvinner när telefonen nästa gång bekräftar en RUBISE-avisering."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm är inte laddat."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} behöver ny firmware",
+      "description": "Firmwaren på den här enheten är för gammal för den här versionen av RUBISE, så inget den skickar kommer fram. Öppna ESPHome-hanterare i RUBISE-panelen, generera enhetens fil igen och flasha den. Till dess kan en knappsats eller läsare inte larma på eller av, och ett relä skickar inte vidare sina 433 MHz-sensorer. Meddelandet försvinner när enheten ansluter igen med den nya firmwaren."
     }
   },
   "selector": {

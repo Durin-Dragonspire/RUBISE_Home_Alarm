@@ -575,7 +575,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} kullanılamıyor",
-            "description": "RUBISE şu anda bu cihazın ESPHome aktarımını doğrulayamıyor. Geçerli bellenim düzenli durum yoklamasını kullanır; varlık durumu yalnızca eski bellenim için bir uyumluluk yedeğidir.",
+            "description": "RUBISE bu cihazın çalıştığını doğrulayamıyor. Çalışan bir cihaz RUBISE'yi dakikada en az bir kez çağırır ve son zamanlarda hiç çağrı gelmedi. Home Assistant onu yine de kullanılabilir gösterebilir.",
             "impact": "Bu panel veya modül alarm güncellemelerini alamayabilir ya da gönderemeyebilir."
           },
           "sensorAlerts": {
@@ -641,6 +641,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Haber verecek kimsesi olmayan uyarı kuralı sayısı: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} için yeni ürün yazılımı gerekiyor",
+            "description": "Bu cihazın ürün yazılımı RUBISE'nin bu sürümü için çok eski, bu yüzden gönderdiği hiçbir şey ulaşmıyor. RUBISE panelinde ESPHome Manager bölümünü açın, cihazın dosyasını yeniden oluşturun ve cihaza yazın.",
+            "impact": "O zamana kadar bir tuş takımı veya okuyucu alarmı kuramaz ya da devre dışı bırakamaz; bir röle de 433 MHz sensörlerini iletmez."
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz sensörleri eski bir durumu gösteriyor olabilir",
+            "description": "Hiçbir rölenin çalıştığı doğrulanmadı, bu yüzden RUBISE 433 MHz sensörlerinizden ({{count}}) haber almıyor. Her biri son durumunu göstermeye devam ediyor.",
+            "impact": "Açık bir kapı kapalı görünebilir ve bu sensörler alarmı tetikleyemez."
           }
         },
         "details": "Ayrıntılar ({{count}})",
@@ -910,7 +920,8 @@ export default {
           "invalid_slot": "Modül seçilen parmak izi yuvasını reddetti. Kayıtlı yuva envanterini yenileyin ve tekrar deneyin.",
           "scans_do_not_match": "İki parmak izi taraması eşleşmedi. Hiçbir şey kaydedilmedi; aynı parmakla tekrar deneyin ve taramalar arasında yeniden konumlandırın.",
           "wrong_reader_named": "Bu tarama {{reader}} okuyucusundan geldi. Seçilen okuyucuda tarayın ya da iptal edip {{reader}} okuyucusunu seçin.",
-          "wrong_reader_disabled": "Bu tarama, kapalı olan {{reader}} okuyucusundan geldi. İptal edin, Okuyucu bağlamaları bölümünde {{reader}} okuyucusunu etkinleştirin ve yeniden kaydederken onu seçin."
+          "wrong_reader_disabled": "Bu tarama, kapalı olan {{reader}} okuyucusundan geldi. İptal edin, Okuyucu bağlamaları bölümünde {{reader}} okuyucusunu etkinleştirin ve yeniden kaydederken onu seçin.",
+          "credential_used_by_action_tag": "Bu etiket zaten eylem çalıştırıyor; bu yüzden kişisel etiket olamaz."
         },
         "tagVerified": "Etiket doğrulandı - eşleşen 2 taramanın 2'si yakalandı.",
         "waitingForConfirmation": "Yönetici onayı bekleniyor.",
@@ -961,7 +972,7 @@ export default {
         "panelScanAction": "Alarm panelinde tara",
         "panelScannerChoose": "Veya bir alarm paneli tableti ile tarayın:",
         "panelScanHold": "{{panel}} şimdi {{user}} için tarama istiyor. QR kodunu, barkodu veya NFC etiketini kamerasına veya NFC okuyucusuna tutun.",
-        "panelScanHelp": "RUBISE uygulamasını Alarm Paneli olarak çalıştıran bir tabletin kamerası veya NFC okuyucusuyla bir QR kodu, barkod veya NFC etiketi kaydedin. Tek tarama yeterlidir. Yöneticiler bunu RUBISE uygulamasının kendisinde de yapabilir: panelde “Kimlik bilgisi okuyucuları” altındaki “Kod ve etiket kaydet” ile ya da telefonda “Araçlar” altında.",
+        "panelScanHelp": "RUBISE uygulamasını Alarm Paneli olarak çalıştıran bir tabletin kamerası veya NFC okuyucusuyla bir QR kodu, barkod veya NFC etiketi kaydedin. Tek tarama yeterlidir. Yöneticiler bunu RUBISE uygulamasında da yapabilir: Araçlar → Etiketler.",
         "panelScanNoPanels": "Henüz bağlı bir Alarm Paneli yok. Burada onunla tarama yapmak için RUBISE uygulamasında bir tablete Alarm Paneli rolü verin."
       },
       "temporaryAccess": {
@@ -1073,7 +1084,8 @@ export default {
           "disabled": "Devre dışı",
           "fingerprint": "Parmak izleri",
           "tag": "Etiketler",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Eylem etiketleri"
         },
         "filterBySource": "Kaynağa göre filtrele",
         "filters": {
@@ -1085,12 +1097,14 @@ export default {
           "needs_attention": "Dikkat gerekiyor",
           "tag": "Etiketler",
           "rfid": "RFID",
-          "all": "Tüm kimlik bilgileri"
+          "all": "Tüm kimlik bilgileri",
+          "action_tag": "Eylem çalıştırır"
         },
         "types": {
           "fingerprint": "Parmak izi",
           "rfid": "RFID",
-          "tag": "Etiket"
+          "tag": "Etiket",
+          "action_tag": "Eylem çalıştırır"
         },
         "status": {
           "active": "Etkin",
@@ -3506,7 +3520,8 @@ export default {
         "actionSchedules": "Eylem Zamanlamaları",
         "vacationSchedules": "Tatil Zamanlamaları",
         "alarmScheduler": "Alarm Zamanlayıcı",
-        "smartArmTriggers": "Akıllı Kurma Tetikleyicileri"
+        "smartArmTriggers": "Akıllı Kurma Tetikleyicileri",
+        "tags": "Etiketler"
       },
       "help": {
         "alarmReactions": "Alarm tetiklendi, dışarıda kuruldu veya devre dışı bırakıldı gibi seçilen bir duruma girdiğinde ya da bağlı bir Sensör Uyarısı kuralı tetiklendiğinde eylemler çalıştırın.",
@@ -4694,7 +4709,65 @@ export default {
         "invalid_date_range": "Bitiş tarihinden önce veya aynı gün bir başlangıç tarihi seçin.",
         "scheduler_unavailable": "Zamanlayıcı henüz çalışmıyor. Biraz sonra yeniden deneyin.",
         "nobody_home_requires_arm": "\"Yalnızca kimse evde değilken\" yalnızca kurma içindir.",
-        "smart_arm_rule_revision_conflict": "Bu kural başka bir yerde, örneğin RUBISE uygulamasında değiştirildi. Yeniden yükleyip tekrar deneyin."
+        "smart_arm_rule_revision_conflict": "Bu kural başka bir yerde, örneğin RUBISE uygulamasında değiştirildi. Yeniden yükleyip tekrar deneyin.",
+        "tag_is_personal": "Bu, birinin kişisel etiketi; bu yüzden eylem çalıştıramaz.",
+        "tag_already_used": "Bu listedeki başka bir etiket onu zaten kullanıyor.",
+        "tag_not_in_home_assistant": "Bu etiket artık Home Assistant'ta yok.",
+        "alarm_step_not_allowed": "Alarmın ne yapacağını eylem olarak değil, Alarm alanında seçin."
+      },
+      "tags": {
+        "help": "Kullanmak için etiketi bir telefonla veya alarm paneliyle tarayın. Etiket, onu kimin taradığını asla kanıtlamaz; bu yüzden devre dışı bırakma, Devre dışı bırak düğmesindeki gibi denetlenir.",
+        "empty": "Henüz etiket yok. Giriş kapısı, komodin veya garaj için bir tane ekleyin.",
+        "add": "Yeni etiket",
+        "neverUsed": "Hiç kullanılmadı",
+        "lastUsed": "Son kullanım: {{details}}",
+        "alarmNone": "Olduğu gibi bırak",
+        "alarmSwitch": "Kapalıysa kur, kuruluysa devre dışı bırak",
+        "alarmMode": "Bu modda kur",
+        "actionsAfterAlarm": "Alarm isteği kabul ettikten sonra çalışan isteğe bağlı eylemler.",
+        "homeAssistant": "Home Assistant otomasyonlarını da başlat",
+        "homeAssistantHelp": "Home Assistant, otomasyonlarınız için bu adda bir etiket alır.",
+        "who": "Kimler kullanabilir",
+        "onPanel": "Alarm panelinde",
+        "ask": "Kim olduğunu sor",
+        "anyone": "Herkes",
+        "onPanelHelp": "Kurmak ve devre dışı bırakmak için her zaman PIN veya kişisel etiket istenir.",
+        "anyoneWarning": "Panelin başındaki herkes bu eylemleri çalıştırabilir ve bunlardan biri bir şey açıyor veya betik çalıştırıyor.",
+        "people": "Yalnızca bu kişiler",
+        "devices": "Yalnızca bu cihazlarda",
+        "noneIsAll": "Tümüne izin vermek için hiçbirini seçmeyin.",
+        "when": "Ne zaman çalışır",
+        "onlyBetween": "Yalnızca bu saatler arasında",
+        "ends": "Bir tarihten sonra durdur",
+        "lastDay": "Son gün",
+        "pause": "Taramalar arasında bekleme (saniye)",
+        "link": "Etiket",
+        "linkRubise": "RUBISE çıkartması veya basılı kodu",
+        "linkScanned": "Zaten sahip olduğunuz bir çıkartma veya kod",
+        "linkHomeAssistant": "Home Assistant etiketi “{{name}}”",
+        "replace": "Kayıp etiketi değiştir",
+        "replaceBody": "Kaydettiğinizde eski çıkartma veya basılı kod artık çalışmaz. Ardından yenisini yazın veya yazdırın.",
+        "label": "Çıkartma ve kod",
+        "nothing": "Bir eylem ekleyin veya alarmın ne yapacağını seçin.",
+        "start": {
+          "title": "Şununla başla",
+          "good_night": "İyi geceler",
+          "leaving": "Evden çıkış",
+          "home": "Evdeyim",
+          "lights": "Işıklar",
+          "garage": "Garaj"
+        },
+        "nextScan": "Sonraki taramada",
+        "nextScanHelp": "Etiketin sırayla çalışması için buraya eylem ekleyin: bir tarama yukarıdaki eylemleri, sonraki tarama bunları çalıştırır.",
+        "whenDisarming": "Devre dışı bırakırken",
+        "whenDisarmingHelp": "Kurarkenki eylemlerin aynısı çalışsın istiyorsanız boş bırakın.",
+        "notify": "Kullanıldığında yöneticilere haber ver",
+        "notifyHelp": "Telefonlarına etiketin adını, kimin nerede kullandığını bildiren bir uyarı gelir.",
+        "readers": "Bu okuyucularda da",
+        "readersHelp": "Etiket alarmı kuruyor, devre dışı bırakıyor, bir şey açıyor veya kim olduğunu soruyorsa o kişi hemen ardından okuyucuda kendi etiketini veya parmağını okutur.",
+        "labelHelp": "Bu kodu yazdırın ve kullanacağınız yere koyun. Bunun yerine NFC çıkartmasına yazmak isterseniz etiketi uygulamada Araçlar > Etiketler bölümünden açın.",
+        "personalNote": "Birinin kim olduğunu gösteren etiketler Kimlik Bilgisi Yöneticisi'ndedir.",
+        "openCredentialManager": "Kimlik Bilgisi Yöneticisi'ni aç"
       }
     },
     "system": {
@@ -6343,12 +6416,12 @@ export default {
             "ingressCounts": "Giriş alınan / kabul edilen / reddedilen"
           },
           "actions": {
-            "regenerateV3": "Yeniden oluştur ve v3'ü yaz",
+            "regenerateV3": "Yeni ürün yazılımı oluştur",
             "openBuilder": "Röle donanım yazılımı oluşturucusunu aç"
           },
           "health": {
             "applicationError": "Yerel API gidiş-dönüşü çalışıyor, ancak tümleşik RF rotası kullanılamıyor.",
-            "firmwareUpdateRequired": "Röle donanım yazılımı uyumsuz veya kayıtlı yapıtı eski. Yeniden oluşturun ve v3'ü yazın."
+            "firmwareUpdateRequired": "Bu cihazın ürün yazılımı RUBISE'nin bu sürümü için çok eski, bu yüzden gönderdiği hiçbir şey ulaşmıyor."
           }
         }
       },
@@ -6891,8 +6964,8 @@ export default {
         "redLed": "Kırmızı LED",
         "relayConnectionCaption": "Önizleme yalnızca alıcının fiziksel bağlantısını gösterir: DATA -> {{pin}}, artı 3V3 ve GND.",
         "relayManagerCompat": "Oluşturulan röle patlamaları {{burst}} üzerinden gönderilir, düğüm kendini {{ping}} ile duyurur ve röle, yönetici tarafından yürütülen eşitleme için {{outgoing}} sunar. Mevcut röle rol profili: gelen {{incoming}}.",
-        "relayV3SendsRawRf": "Röle v3, ham RF patlamalarını yerleşik RF Bridge'in yönetilen yolu üzerinden gönderir.",
-        "relayV3WorkflowOpenedRegenerate": "Röle v3 akışı açıldı. Kaydedilen yapıtı yeniden oluşturun, inceleyin ve röleyi açıkça flaşlayın.",
+        "relayV3SendsRawRf": "Röle, ham RF patlamalarını yerleşik RF Bridge'in yönetilen yolu üzerinden gönderir.",
+        "relayV3WorkflowOpenedRegenerate": "Cihazın dosyası açık. Yeniden oluşturun, kontrol edin ve cihaza kendiniz yazın.",
         "relayWiringGuide": "Röle kablolama kılavuzu",
         "relayWiringPreview": "Röle kablolama önizlemesi",
         "requireConfirmationPinFreeActions": "PIN'siz eylemler için onay iste",
@@ -8028,7 +8101,8 @@ export default {
         "alarmActionSilenceRejected": "Siren susturma reddedildi",
         "armedWithOpenSensors": "Açık sensörlerle kuruldu",
         "userAbsenceStarted": "Yokluk başladı",
-        "userAbsenceEnded": "Yokluk bitti"
+        "userAbsenceEnded": "Yokluk bitti",
+        "tagUsed": "Etiket kullanıldı"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Alarm tetiklenmiş duruma geçtiğinde gönderilir.",
@@ -8102,7 +8176,8 @@ export default {
         "alarm_action_silence_rejected": "Bildirimden sireni susturma başarısız olduğunda eylemi yapan cihaza gönderilir.",
         "armed_with_open_sensors": "Bir kapı, pencere veya kontak hâlâ açıkken alarm kurulduğunda gönderilir.",
         "user_absence_started": "Yok olan kişinin kendi telefonlarına, yokluğu başladığında veya bitiş saati değiştiğinde gönderilir. Until-text yer tutucusu “kadar” artı bitiş saatini veya “biri yokluğunuzu bitirene kadar” ifadesini okur.",
-        "user_absence_ended": "Kişinin yokluğu bittiğinde veya süresi dolduğunda kişinin kendi telefonlarına gönderilir."
+        "user_absence_ended": "Kişinin yokluğu bittiğinde veya süresi dolduğunda kişinin kendi telefonlarına gönderilir.",
+        "tag_used": "Yöneticilere haber verecek şekilde ayarlanmış bir etiket kullanıldığında yöneticilere gönderilir."
       },
       "actionable": {
         "title": "Eylemli",
@@ -11890,7 +11965,8 @@ export default {
           "smartArm": "Akıllı Kurma Tetikleyicilerini aç",
           "vacationSchedules": "Tatil Zamanlamalarını aç",
           "notificationHistory": "Bildirim Geçmişi'ni aç",
-          "phoneDeparture": "Telefonla Ayrılma kurulumunu aç"
+          "phoneDeparture": "Telefonla Ayrılma kurulumunu aç",
+          "tags": "Etiketler'i aç"
         },
         "title": "Tarifler yardımı",
         "snapshot": {
@@ -12051,6 +12127,15 @@ export default {
             "bullet2": "Akıllı Kurma Tetikleyicileri, bir sensör veya varlık kuralı güvenlik önlemlerini geçtikten sonra kurma ister.",
             "body": "Tarifler, her rutin için ayrı bir Home Assistant otomasyonu gerektirmeden yaygın alarm odaklı orkestrasyon sağlar.",
             "title": "1. Tarifler ne yapar"
+          },
+          "tags": {
+            "title": "19. Etiketler",
+            "body": "Etiket, biri onu telefonla veya alarm paneliyle taradığında alarmı kuran, devre dışı bırakan veya eylem çalıştıran bir çıkartma ya da basılı koddur.",
+            "bullet1": "Etiket, onu kimin taradığını asla kanıtlamaz. Kurmak ve devre dışı bırakmak için yine PIN, kişisel etiket veya kişinin kendi telefonu gerekir.",
+            "bullet2": "Her etiket için, alarm panelinde eylemlerini herkesin mi çalıştırabileceğini yoksa panelin önce kim olduğunu mu soracağını seçin.",
+            "bullet3": "Alarm isteği reddederse etiketin diğer eylemleri de çalışmaz.",
+            "bullet4": "Kaybolan etiketi buradan değiştirin. Kaydettiğinizde eski çıkartma veya basılı kod artık çalışmaz.",
+            "warning": "Basılı bir kodu gören herkes onu kopyalayabilir. Kilitler, garaj kapıları ve bahçe kapıları için panelin kim olduğunu sormasını sağlayın."
           }
         },
         "snapshotTabs": {
@@ -12058,7 +12143,8 @@ export default {
           "action_schedules": "Eylem Zamanlamaları",
           "smart_arm": "Akıllı Kurma Tetikleyicileri",
           "vacation_schedules": "Tatil Zamanlamaları",
-          "reactions": "Alarm Tepkileri"
+          "reactions": "Alarm Tepkileri",
+          "tags": "Etiketler"
         },
         "openAria": "Tarifler yardımını aç",
         "intro": "RUBISE'ın alarm odaklı zamanlamalarını ve eylemlerini anlayın, doğru aracı seçin ve değişiklikleri sürprizsiz test edin.",
@@ -12939,7 +13025,8 @@ export default {
       "configuration_updated": "Yapılandırma güncellendi",
       "configuration_auto_configured": "Sensör otomatik kuruldu",
       "configuration_created": "Yapılandırma öğesi oluşturuldu",
-      "configuration_deleted": "Yapılandırma öğesi silindi"
+      "configuration_deleted": "Yapılandırma öğesi silindi",
+      "tag_run": "Etiket kullanıldı"
     },
     "timeline": {
       "filters": {
@@ -14147,7 +14234,8 @@ export default {
       "enableReader": "Okuyucuyu etkinleştir",
       "disableReader": "Okuyucuyu devre dışı bırak",
       "restoreReader": "Okuyucuyu geri yükle",
-      "configureDefault": "Varsayılanı yapılandır"
+      "configureDefault": "Varsayılanı yapılandır",
+      "addTag": "Etiket veya parmak izi ekle"
     },
     "labels": {
       "active": "Etkin",
@@ -14256,7 +14344,9 @@ export default {
         "reader": "Bu okuyucu kapalı veya yeterince güvenilir değil.",
         "action": "Bu eyleme izin verilmiyor veya eylem ayarlanmamış.",
         "tagContent": "Etiketin içeriği değişmiş veya denetlenemiyor.",
-        "fingerprintModule": "Parmak izi modülü bu okutmayı doğrulayamadı."
+        "fingerprintModule": "Parmak izi modülü bu okutmayı doğrulayamadı.",
+        "tagReader": "Bu etiket bu okuyucu için ayarlanmamış.",
+        "tagLimits": "Etiket şu anda kullanılamaz. Tarifler'de günlerini, saatlerini ve son gününü kontrol edin."
       }
     },
     "help": {
@@ -14322,7 +14412,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Parmak izi eşlemesi kaldırıldı",
         "fingerprint_delete_requested": "Parmak izi silme istendi",
         "credential_scan_test_started": "Okutma testi başladı",
-        "credential_scan_test_ended": "Okutma testi sona erdi"
+        "credential_scan_test_ended": "Okutma testi sona erdi",
+        "tag_run": "Etiket kullanıldı"
       },
       "results": {
         "success": "Başarılı",
@@ -14646,6 +14737,24 @@ export default {
       "identity_only": "Yalnızca tanımla",
       "authentication": "Kimlik doğrulama",
       "direct_action": "Doğrudan eylem"
+    },
+    "actionTags": {
+      "title": "Eylem çalıştıran etiketler",
+      "count_one": "{{count}} etiket",
+      "count": "{{count}} etiket",
+      "edit": "Tarifler'de düzenle",
+      "purpose": "Ne için?",
+      "person": "Birinin kim olduğunu göster",
+      "personHelp": "O kişi adına alarmı kuran ve kapatan bir etiket, kart veya parmak.",
+      "actions": "Eylem çalıştır",
+      "actionsHelp": "Işıkları kapatan, gece modunu kuran ve daha fazlasını yapan bir çıkartma veya kod. Tarifler'de ayarlarsınız.",
+      "homeAssistantTitle": "Home Assistant etiketleri",
+      "homeAssistantHelp": "RUBISE'de bunlar için ayar yok. Home Assistant bunları bir otomasyonda zaten kullanıyor olabilir.",
+      "giveActions": "Eylem ver",
+      "makePersonal": "Kişisel yap",
+      "open": "Bu etiketi göster",
+      "loadFailed": "Home Assistant etiketleri yüklenemedi.",
+      "labelFailed": "Yazdırılacak etiket açılamadı."
     }
   },
   "mqttReliability": {

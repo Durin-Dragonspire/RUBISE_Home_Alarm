@@ -12,7 +12,7 @@ import time
 from .mobile_cloud_diagnostics import CloudTestLedger, CloudTestLimitError
 from .mobile_delivery import (
     CATCHUP_FEATURE, CRITICAL_EVENTS, DELIVERY_FEATURES, ENTRY_DELAY_EVENTS, NATURAL_DELIVERY_FEATURE,
-    PUSH_FALLBACK_LEVELS, VISIBLE_CONTENT_FEATURE,
+    PANEL_CATCHUP_FEATURE, PUSH_FALLBACK_LEVELS, VISIBLE_CONTENT_FEATURE,
     _native_envelope, classify_delivery, collects_routine_alerts, is_urgent_visible,
     DeliveryLedger, DirectFirstDelivery, NotificationDelivery, opaque_key,
     NOTIFICATION_TEST_TITLE as TEST_TITLE, NOTIFICATION_TEST_BODY as TEST_BODY,
@@ -28,6 +28,13 @@ _LOGGER = logging.getLogger(__name__)
 TEST_MODES = frozenset({"wake_recovery", "critical_content", "offline_guard"})
 # Consecutive alarm alerts a phone leaves unconfirmed before the admin is told.
 UNCONFIRMED_ALERT_THRESHOLD = 3
+# A phone's clock may differ a little from Home Assistant's.
+RECEIPT_CLOCK_GRACE_SECONDS = 60
+# Repair notices about one phone; each ends in the phone's opaque key.
+PHONE_NOTICES = (
+    "native_notifications_unconfirmed_", "native_phone_check_in_overdue_", "native_phone_replaced_",
+    "native_notifications_blocked_", "native_alarm_channel_blocked_", "native_location_approximate_",
+)
 
 
 CHECK_IN_WATCH_SECONDS = 300
@@ -68,6 +75,26 @@ def _is_resolve_payload(payload) -> bool:
             and envelope.get("event_type") == "incident_resolved")
 
 
+def _parsed(value) -> datetime | None:
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else None
+
+
+def _replaces(newer, older) -> bool:
+    """Whether one person's phone came back as ``newer`` and ``older`` went silent before that."""
+    if newer is older or older.get("usage_profile") != "personal" or not older.get("assigned_user_id"):
+        return False
+    if any(newer.get(field) != older.get(field) for field in (
+            "device_name", "platform", "usage_profile", "assigned_user_id", "ha_user_id")):
+        return False
+    silent_since, added, seen = (
+        _parsed(older.get("last_seen_at")), _parsed(newer.get("created_at")), _parsed(newer.get("last_seen_at")))
+    return bool(silent_since and added and seen and silent_since < added <= seen)
+
+
 class NativeDeliveryBridge:
     def __init__(self, manager):
         self.manager = manager
@@ -89,7 +116,12 @@ class NativeDeliveryBridge:
         self.activity_recorded: dict[tuple[str, str], float] = {}
         self.test_grants = {}
         self.ready_sequence = 0
-        self.unconfirmed_alerts: dict[tuple[str, str], int] = {}
+        # Alarm alerts in a row that ended unconfirmed, and when each expired.
+        self.unconfirmed_alerts: dict[tuple[str, str], dict[str, float]] = {}
+        self.unconfirmed_notices: dict[tuple[str, str], str] = {}
+        # A notice can outlive a reload of RUBISE, but this memory doesn't.
+        self.confirmed_phones: set[tuple[str, str]] = set()
+        self.replaced_phones: set[tuple[str, str]] = set()
         # The newest unconfirmed alarm per phone and incident. Only a phone
         # that was sent the incident has an entry, so a reconnect cannot widen
         # who receives it.
@@ -223,8 +255,12 @@ class NativeDeliveryBridge:
                 or stored.get("app_version") != record.get("app_version"):
             return frozenset()
         features = stored.get("features")
-        return frozenset(value for value in features if value in DELIVERY_FEATURES) \
+        features = frozenset(value for value in features if value in DELIVERY_FEATURES) \
             if isinstance(features, list) else frozenset()
+        if record.get("usage_profile") == "shared_alarm_interface" and PANEL_CATCHUP_FEATURE not in features:
+            # Older apps announce check-ins on an Alarm Panel too, but can't do them there.
+            return features - {CATCHUP_FEATURE, NATURAL_DELIVERY_FEATURE}
+        return features
 
     def delivery_features(self, item) -> frozenset:
         features = self.features_for(item.profile, item.device)
@@ -362,7 +398,9 @@ class NativeDeliveryBridge:
             await asyncio.sleep(CHECK_IN_WATCH_SECONDS)
             await self._prune_missed()
             try:
+                self.refresh_phone_notices()
                 self.refresh_check_in_issues()
+                self._drop_stale_notices()
             except Exception:  # noqa: BLE001 - a repair notice never affects delivery
                 _LOGGER.debug("RUBISE could not review phone check-ins")
             try:
@@ -516,6 +554,8 @@ class NativeDeliveryBridge:
             if not isinstance(record, dict) or record.get("status") != "active":
                 continue
             profile, device = record.get("profile_id"), record.get("device_id")
+            if (profile, device) in self.replaced_phones:
+                continue
             if (profile and device and CATCHUP_FEATURE in self.features_for(profile, device)
                     and self.catchup_store.is_overdue(profile, device)):
                 current.add((profile, device))
@@ -773,8 +813,9 @@ class NativeDeliveryBridge:
         silenced = native_incident_replacement_id("alarm_triggered", incident)
         return [silenced] if silenced and silenced in visible else []
 
-    def confirm_receipt(self, profile, device, notification, delivery) -> bool:
+    def confirm_receipt(self, profile, device, notification, delivery, displayed_at=None) -> bool:
         """The phone displayed the alert via a route it did not identify."""
+        self._forgive_late_receipt((profile, device), delivery, displayed_at)
         if self.coordinator is None:
             return False
         return self.coordinator.confirm_receipt(
@@ -1139,31 +1180,139 @@ class NativeDeliveryBridge:
             return
         key = (item.profile, item.device)
         if status == "handled":
-            if self.unconfirmed_alerts.pop(key, 0) >= UNCONFIRMED_ALERT_THRESHOLD:
-                self._report_unconfirmed_alerts(item, False)
+            self.unconfirmed_alerts.pop(key, None)
+            if key in self.unconfirmed_notices or key not in self.confirmed_phones:
+                self._report_unconfirmed_alerts(key, None)
+            self.confirmed_phones.add(key)
         elif status == "unconfirmed" and item.critical:
-            count = self.unconfirmed_alerts.get(key, 0) + 1
-            self.unconfirmed_alerts[key] = count
-            if count == UNCONFIRMED_ALERT_THRESHOLD:
-                self._report_unconfirmed_alerts(item, True)
+            missed = self.unconfirmed_alerts.setdefault(key, {})
+            missed[item.delivery] = item.expires_at
+            while len(missed) > UNCONFIRMED_ALERT_THRESHOLD:
+                del missed[next(iter(missed))]
+            if len(missed) == UNCONFIRMED_ALERT_THRESHOLD and key not in self.unconfirmed_notices:
+                self._review_replaced_phones()
+                if key not in self.replaced_phones:
+                    self._report_unconfirmed_alerts(key, self._unconfirmed_reason(key))
 
-    def _report_unconfirmed_alerts(self, item, active):
-        issue_id = "native_notifications_unconfirmed_" + opaque_key(item.device)[:16]
+    def _forgive_late_receipt(self, key, delivery, displayed_at) -> None:
+        """An alert shown in time counts, even when its receipt came late.
+
+        One that was only shown afterwards stays counted: the person did miss it.
+        """
+        missed = self.unconfirmed_alerts.get(key)
+        if not missed or delivery not in missed or displayed_at is None:
+            return
+        if displayed_at > missed[delivery] + RECEIPT_CLOCK_GRACE_SECONDS:
+            return
+        del missed[delivery]
+        if key in self.unconfirmed_notices:
+            self._report_unconfirmed_alerts(key, None)
+
+    def _push_is_off(self, key) -> bool:
+        state = getattr(self.cloud, "state", None)
+        return state is not None and state.policy(*key)[0] is not True
+
+    def _unconfirmed_reason(self, key) -> str:
+        return "native_notifications_push_off" if self._push_is_off(key) else "native_notifications_unconfirmed"
+
+    def _report_unconfirmed_alerts(self, key, reason):
+        """Show why this phone doesn't confirm alarms, or clear that with ``None``."""
+        profile, device = key
+        issue_id = "native_notifications_unconfirmed_" + opaque_key(device)[:16]
+        if reason:
+            self.unconfirmed_notices[key] = reason
+        else:
+            self.unconfirmed_notices.pop(key, None)
         try:
             from homeassistant.helpers import issue_registry as ir
 
-            if active:
-                record = self.manager.devices.get_by_profile(item.profile) or {}
+            if reason:
+                record = self.manager.devices.get_by_profile(profile) or {}
                 ir.async_create_issue(
                     self.manager.hass, "home_alarm", issue_id,
                     is_fixable=False, severity=ir.IssueSeverity.WARNING,
-                    translation_key="native_notifications_unconfirmed",
+                    translation_key=reason,
                     translation_placeholders={"device": str(record.get("device_name") or "RUBISE app")[:80]},
                 )
             else:
                 ir.async_delete_issue(self.manager.hass, "home_alarm", issue_id)
         except Exception:
             _LOGGER.debug("RUBISE could not update the unconfirmed-alerts repair notice")
+
+    def _active_records(self) -> dict[tuple[str, str], dict]:
+        return {(record.get("profile_id"), record.get("device_id")): record
+                for record in self.manager.devices.data.get("devices", {}).values()
+                if isinstance(record, dict) and record.get("status") == "active"
+                and record.get("profile_id") and record.get("device_id")}
+
+    def refresh_phone_notices(self) -> None:
+        """Drop notices that no longer apply, and explain an old registration."""
+        active = self._active_records()
+        for key in self.unconfirmed_alerts.keys() - active.keys():
+            del self.unconfirmed_alerts[key]
+        self.confirmed_phones &= active.keys()
+        self._review_replaced_phones(active)
+        for key, reason in tuple(self.unconfirmed_notices.items()):
+            if key not in active or key in self.replaced_phones:
+                self._report_unconfirmed_alerts(key, None)
+            elif reason not in ("native_notifications_unconfirmed", self._unconfirmed_reason(key)):
+                # Its push service or role was changed, so start counting again.
+                self.unconfirmed_alerts.pop(key, None)
+                self._report_unconfirmed_alerts(key, None)
+
+    def _drop_stale_notices(self) -> None:
+        """Remove notices left by a removed phone, or from before a reload of RUBISE."""
+        from homeassistant.helpers import issue_registry as ir
+
+        active = set(self._active_records())
+        valid = dict.fromkeys(PHONE_NOTICES, active)
+        valid["native_notifications_unconfirmed_"] = active - self.replaced_phones
+        valid["native_phone_replaced_"] = self.replaced_phones
+        if self.catchup_store is not None:
+            valid["native_phone_check_in_overdue_"] = self.overdue_phones
+        current = {prefix + opaque_key(device)[:16] for prefix, keys in valid.items() for _profile, device in keys}
+        for domain, issue_id in tuple(ir.async_get(self.manager.hass).issues):
+            if domain == "home_alarm" and issue_id.startswith(PHONE_NOTICES) and issue_id not in current:
+                ir.async_delete_issue(self.manager.hass, "home_alarm", issue_id)
+
+    def _review_replaced_phones(self, active=None) -> None:
+        """Find registrations left behind when the app was installed again.
+
+        RUBISE keeps sending alarms to both, because it can't be sure: a person
+        may own two phones of the same model. So it only says what to check.
+        """
+        if active is None:
+            active = self._active_records()
+        current = {key: record for key, record in active.items()
+                   if any(_replaces(other, record) for other in active.values())}
+        for key in self.replaced_phones - current.keys():
+            self._report_replaced_phone(key, None)
+        for key in current.keys() - self.replaced_phones:
+            self._report_replaced_phone(key, current[key])
+        self.replaced_phones = set(current)
+
+    def _report_replaced_phone(self, key, record) -> None:
+        issue_id = "native_phone_replaced_" + opaque_key(key[1])[:16]
+        try:
+            from homeassistant.helpers import issue_registry as ir
+            from homeassistant.util import dt as dt_util
+
+            if record:
+                ir.async_create_issue(
+                    self.manager.hass, "home_alarm", issue_id,
+                    is_fixable=False, severity=ir.IssueSeverity.WARNING,
+                    translation_key="native_phone_replaced",
+                    translation_placeholders={
+                        "device": str(record.get("device_name") or "RUBISE app")[:80],
+                        "last_seen": dt_util.as_local(_parsed(record.get("last_seen_at"))).date().isoformat(),
+                    },
+                )
+                ir.async_delete_issue(
+                    self.manager.hass, "home_alarm", "native_phone_check_in_overdue_" + opaque_key(key[1])[:16])
+            else:
+                ir.async_delete_issue(self.manager.hass, "home_alarm", issue_id)
+        except Exception:  # noqa: BLE001 - a repair notice never affects delivery
+            _LOGGER.debug("RUBISE could not update the old-registration repair notice")
 
     async def reserve_cloud_test(self, profile, device, mode):
         if mode not in TEST_MODES:

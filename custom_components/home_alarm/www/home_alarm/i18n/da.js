@@ -575,7 +575,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} er utilgængelig",
-            "description": "RUBISE kan i øjeblikket ikke bekræfte denne enheds ESPHome-transport. Den nuværende firmware bruger sin periodiske tilstandskontrol; entitetens tilstand er kun en kompatibilitetsreserve til ældre firmware.",
+            "description": "RUBISE kan ikke bekræfte, at denne enhed virker. En enhed, der virker, kontakter RUBISE mindst én gang i minuttet, og der er ikke kommet noget for nylig. Home Assistant viser den måske stadig som tilgængelig.",
             "impact": "Dette panel eller modul modtager eller sender muligvis ikke alarmopdateringer."
           },
           "sensorAlerts": {
@@ -641,6 +641,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Advarselsregler uden nogen at give besked: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} har brug for ny firmware",
+            "description": "Firmwaren på denne enhed er for gammel til denne version af RUBISE, så intet af det, den sender, når frem. Åbn ESPHome-styring i RUBISE-panelet, generér enhedens fil igen, og flash den.",
+            "impact": "Indtil da kan et tastatur eller en læser hverken til- eller frakoble, og et relæ sender ikke sine 433 MHz-sensorer videre."
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz-sensorer viser måske en gammel tilstand",
+            "description": "Intet relæ er bekræftet som fungerende, så RUBISE hører ikke fra dine 433 MHz-sensorer ({{count}}). Hver sensor viser fortsat sin seneste tilstand.",
+            "impact": "En åben dør kan blive vist som lukket, og disse sensorer kan ikke udløse alarmen."
           }
         },
         "details": "Detaljer ({{count}})",
@@ -910,7 +920,8 @@ export default {
           "invalid_slot": "Modulet afviste den valgte fingeraftryksplads. Opdater oversigten over gemte pladser, og prøv igen.",
           "scans_do_not_match": "De to fingeraftryksscanninger matchede ikke. Intet blev registreret; prøv igen med den samme finger, og placér den igen mellem scanningerne.",
           "wrong_reader_named": "Scanningen kom fra {{reader}}. Scan på den valgte læser, eller annuller og vælg {{reader}} i stedet.",
-          "wrong_reader_disabled": "Scanningen kom fra {{reader}}, som er slået fra. Annuller, aktivér {{reader}} under Læserbindinger, og vælg den, når du registrerer igen."
+          "wrong_reader_disabled": "Scanningen kom fra {{reader}}, som er slået fra. Annuller, aktivér {{reader}} under Læserbindinger, og vælg den, når du registrerer igen.",
+          "credential_used_by_action_tag": "Dette tag kører allerede handlinger, så det kan ikke være et personligt tag."
         },
         "tagVerified": "Brik verificeret - 2 af 2 matchende scanninger registreret.",
         "waitingForConfirmation": "Venter på bekræftelse fra administrator.",
@@ -961,7 +972,7 @@ export default {
         "panelScanAction": "Scan på alarmpanel",
         "panelScannerChoose": "Eller scan med en alarmpanel-tablet:",
         "panelScanHold": "{{panel}} beder nu om en scanning for {{user}}. Hold QR-koden, stregkoden eller NFC-brikken hen til dens kamera eller NFC-læser.",
-        "panelScanHelp": "Registrér en QR-kode, stregkode eller NFC-brik med kameraet eller NFC-læseren på en tablet, der kører RUBISE-appen som Alarmpanel. Én scanning er nok. Administratorer kan også gøre det i selve RUBISE-appen: »Registrer koder og brikker« på panelet under »Læsere af legitimationsoplysninger« eller på deres telefon under »Værktøjer«.",
+        "panelScanHelp": "Registrér en QR-kode, stregkode eller NFC-brik med kameraet eller NFC-læseren på en tablet, der kører RUBISE-appen som Alarmpanel. Én scanning er nok. Administratorer kan også gøre det i RUBISE-appen under Værktøjer → Tags.",
         "panelScanNoPanels": "Intet Alarmpanel er forbundet endnu. Giv en tablet rollen Alarmpanel i RUBISE-appen for at scanne med den her."
       },
       "temporaryAccess": {
@@ -1073,7 +1084,8 @@ export default {
           "disabled": "Deaktiveret",
           "fingerprint": "Fingeraftryk",
           "tag": "Brikker",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Handlingstags"
         },
         "filterBySource": "Filtrer efter kilde",
         "filters": {
@@ -1085,12 +1097,14 @@ export default {
           "needs_attention": "Kræver opmærksomhed",
           "all": "Alle legitimationsoplysninger",
           "tag": "Brikker",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Kører handlinger"
         },
         "types": {
           "fingerprint": "Fingeraftryk",
           "tag": "Brik",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Kører handlinger"
         },
         "status": {
           "active": "Aktiv",
@@ -3506,7 +3520,8 @@ export default {
         "actionSchedules": "Handlingsplaner",
         "vacationSchedules": "Ferieplaner",
         "alarmScheduler": "Alarmplanlægger",
-        "smartArmTriggers": "Smarte tilkoblingsudløsere"
+        "smartArmTriggers": "Smarte tilkoblingsudløsere",
+        "tags": "Tags"
       },
       "help": {
         "alarmReactions": "Kør handlinger, når alarmen går i en valgt tilstand, f.eks. udløst, tilkoblet ude eller frakoblet, eller når en tilknyttet regel for Sensoradvarsler udløses.",
@@ -4694,7 +4709,65 @@ export default {
         "invalid_date_range": "Vælg en startdato på eller før slutdatoen.",
         "scheduler_unavailable": "Planlæggeren kører ikke endnu. Prøv igen om et øjeblik.",
         "nobody_home_requires_arm": "»Kun når ingen er hjemme« gælder kun for tilkobling.",
-        "smart_arm_rule_revision_conflict": "Denne regel blev ændret et andet sted, f.eks. i RUBISE-appen. Genindlæs, og prøv igen."
+        "smart_arm_rule_revision_conflict": "Denne regel blev ændret et andet sted, f.eks. i RUBISE-appen. Genindlæs, og prøv igen.",
+        "tag_is_personal": "Dette er en persons personlige tag, så det kan ikke køre handlinger.",
+        "tag_already_used": "Et andet tag på listen bruger det allerede.",
+        "tag_not_in_home_assistant": "Home Assistant har ikke længere dette tag.",
+        "alarm_step_not_allowed": "Vælg, hvad alarmen gør, under Alarm og ikke som en handling."
+      },
+      "tags": {
+        "help": "Scan et tag med en telefon eller et alarmpanel for at bruge det. Et tag beviser aldrig, hvem der scannede det, så frakobling kontrolleres på samme måde som med knappen Frakobl.",
+        "empty": "Ingen tags endnu. Tilføj et til hoveddøren, natbordet eller garagen.",
+        "add": "Nyt tag",
+        "neverUsed": "Aldrig brugt",
+        "lastUsed": "Sidst brugt: {{details}}",
+        "alarmNone": "Lad den være, som den er",
+        "alarmSwitch": "Tilkobl, når den er fra, og frakobl, når den er til",
+        "alarmMode": "Tilkobl i denne tilstand",
+        "actionsAfterAlarm": "Valgfrie handlinger, der kører, når alarmen har accepteret anmodningen.",
+        "homeAssistant": "Start også automatiseringer i Home Assistant",
+        "homeAssistantHelp": "Home Assistant får et tag med dette navn til dine automatiseringer.",
+        "who": "Hvem der kan bruge det",
+        "onPanel": "På et alarmpanel",
+        "ask": "Spørg, hvem det er",
+        "anyone": "Alle",
+        "onPanelHelp": "Til- og frakobling kræver altid en PIN-kode eller et personligt tag.",
+        "anyoneWarning": "Alle, der står ved panelet, kan køre disse handlinger, og en af dem åbner noget eller kører et script.",
+        "people": "Kun disse personer",
+        "devices": "Kun på disse enheder",
+        "noneIsAll": "Vælg ingen for at tillade alle.",
+        "when": "Hvornår det virker",
+        "onlyBetween": "Kun mellem disse tidspunkter",
+        "ends": "Stop efter en dato",
+        "lastDay": "Sidste dag",
+        "pause": "Pause mellem scanninger (sekunder)",
+        "link": "Tagget",
+        "linkRubise": "RUBISE-klistermærke eller -etiket",
+        "linkScanned": "Et klistermærke eller en kode, du allerede havde",
+        "linkHomeAssistant": "Home Assistant-tagget “{{name}}”",
+        "replace": "Erstat et mistet tag",
+        "replaceBody": "Det gamle klistermærke eller den gamle etiket holder op med at virke, når du gemmer. Skriv eller udskriv et nyt bagefter.",
+        "label": "Klistermærke og etiket",
+        "nothing": "Tilføj en handling, eller vælg, hvad alarmen gør.",
+        "start": {
+          "title": "Start med",
+          "good_night": "Godnat",
+          "leaving": "Tager hjemmefra",
+          "home": "Jeg er hjemme",
+          "lights": "Lys",
+          "garage": "Garage"
+        },
+        "nextScan": "Ved næste scanning",
+        "nextScanHelp": "Tilføj handlinger her, så tagget skifter: Én scanning kører handlingerne ovenfor, den næste kører disse.",
+        "whenDisarming": "Når det frakobler",
+        "whenDisarmingHelp": "Lad feltet være tomt for at køre de samme handlinger, som når det tilkobler.",
+        "notify": "Giv administratorer besked, når det bruges",
+        "notifyHelp": "De får en besked på telefonen med taggets navn, hvem der brugte det, og hvor.",
+        "readers": "Også ved disse læsere",
+        "readersHelp": "Hvis tagget tilkobler, frakobler, åbner noget eller spørger, hvem det er, scanner personen sit eget tag eller sin finger ved læseren lige bagefter.",
+        "labelHelp": "Udskriv denne kode, og sæt den, hvor du vil bruge den. Vil du hellere skrive et NFC-klistermærke, så åbn tagget i appen under Værktøjer > Tags.",
+        "personalNote": "Tags, der viser, hvem nogen er, findes i Legitimationsstyring.",
+        "openCredentialManager": "Åbn Legitimationsstyring"
       }
     },
     "system": {
@@ -6343,12 +6416,12 @@ export default {
             "ingressCounts": "Indgang modtaget / accepteret / afvist"
           },
           "actions": {
-            "regenerateV3": "Generér igen, og flash v3",
+            "regenerateV3": "Generér ny firmware",
             "openBuilder": "Åbn firmwarebuilder til relæ"
           },
           "health": {
             "applicationError": "Native API-rundturen virker, men den integrerede RF-rute er utilgængelig.",
-            "firmwareUpdateRequired": "Relæfirmwaren er inkompatibel, eller dens gemte artefakt er forældet. Generér igen, og flash v3."
+            "firmwareUpdateRequired": "Firmwaren på denne enhed er for gammel til denne version af RUBISE, så intet af det, den sender, når frem."
           }
         }
       },
@@ -6891,8 +6964,8 @@ export default {
         "redLed": "Rød LED",
         "relayConnectionCaption": "Forhåndsvisningen viser kun modtagerens fysiske tilslutning: DATA -> {{pin}}, plus 3V3 og GND.",
         "relayManagerCompat": "Genererede relæ-bursts sendes via {{burst}}, noden melder sig med {{ping}}, og relæet udstiller {{outgoing}} til den manager-styrede synkronisering. Aktuel rolleprofil for relæet: indgående {{incoming}}.",
-        "relayV3SendsRawRf": "Relæ v3 sender rå RF-bursts via den administrerede vej i den indbyggede RF Bridge.",
-        "relayV3WorkflowOpenedRegenerate": "Relæ v3-flowet er åbnet. Generér den gemte artefakt igen, gennemgå den, og flash relæet udtrykkeligt.",
+        "relayV3SendsRawRf": "Relæet sender rå RF-bursts via den administrerede vej i den indbyggede RF Bridge.",
+        "relayV3WorkflowOpenedRegenerate": "Enhedens fil er åben. Generér den igen, gennemgå den, og flash selv enheden.",
         "relayWiringGuide": "Ledningsføringsguide til relæet",
         "relayWiringPreview": "Forhåndsvisning af relæets ledningsføring",
         "requireConfirmationPinFreeActions": "Kræv bekræftelse for handlinger uden PIN",
@@ -8028,7 +8101,8 @@ export default {
         "alarmActionSilenceRejected": "Dæmpning af sirene afvist",
         "armedWithOpenSensors": "Tilkoblet med åbne sensorer",
         "userAbsenceStarted": "Fravær startet",
-        "userAbsenceEnded": "Fravær afsluttet"
+        "userAbsenceEnded": "Fravær afsluttet",
+        "tagUsed": "Tag brugt"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Sendes, når alarmen går i udløst tilstand.",
@@ -8102,7 +8176,8 @@ export default {
         "alarm_action_silence_rejected": "Sendes til den handlende enhed, når dæmpning af sirenen fra en underretning mislykkes.",
         "armed_with_open_sensors": "Sendes, når alarmen tilkobles, mens en dør, et vindue eller en kontakt stadig er åben.",
         "user_absence_started": "Sendes til den fraværende persons egne telefoner, når vedkommendes fravær starter, eller sluttidspunktet ændres. Pladsholderen for »indtil«-teksten læses som »indtil« plus sluttidspunktet eller »indtil nogen afslutter dit fravær«.",
-        "user_absence_ended": "Sendes til personens egne telefoner, når vedkommendes fravær slutter eller udløber."
+        "user_absence_ended": "Sendes til personens egne telefoner, når vedkommendes fravær slutter eller udløber.",
+        "tag_used": "Sendes til administratorer, når nogen bruger et tag, der er indstillet til at give dem besked."
       },
       "actionable": {
         "title": "Med handlinger",
@@ -11890,7 +11965,8 @@ export default {
           "actionSchedules": "Åbn Handlingsplaner",
           "smartArm": "Åbn Smarte tilkoblingsudløsere",
           "vacationSchedules": "Åbn Ferieplaner",
-          "phoneDeparture": "Åbn opsætning af Telefonafgang"
+          "phoneDeparture": "Åbn opsætning af Telefonafgang",
+          "tags": "Åbn Tags"
         },
         "snapshot": {
           "current": "Nuværende visning",
@@ -12050,6 +12126,15 @@ export default {
             "bullet1": "Navn, aktiveret tilstand, handling, tidspunkt, ugedage, PIN-politik, ventetid og valgfrie handlinger ved succes definerer hver post.",
             "body": "Alarmplanlægger sender en anmodning om Tilkobl hjemme, ude, nat, ferie, brugerdefineret omgåelse eller en udtrykkeligt tilladt Frakobl gennem det normale alarmforløb.",
             "title": "5. Alarmplanlægger"
+          },
+          "tags": {
+            "title": "19. Tags",
+            "body": "Et tag er et klistermærke eller en udskrevet kode, der tilkobler, frakobler eller kører handlinger, når nogen scanner det med en telefon eller et alarmpanel.",
+            "bullet1": "Et tag beviser aldrig, hvem der scannede det. Til- og frakobling kræver stadig en PIN-kode, et personligt tag eller personens egen telefon.",
+            "bullet2": "Vælg for hvert tag, om alle må køre dets handlinger på et alarmpanel, eller om panelet først skal spørge, hvem det er.",
+            "bullet3": "Hvis alarmen afviser anmodningen, køres taggets andre handlinger heller ikke.",
+            "bullet4": "Hvis et tag bliver væk, kan du erstatte det her. Det gamle klistermærke eller den gamle etiket holder op med at virke, når du gemmer.",
+            "warning": "Alle, der ser en udskrevet kode, kan kopiere den. Lad panelet spørge, hvem det er, når det gælder låse, garageporte og porte."
           }
         },
         "snapshotTabs": {
@@ -12057,7 +12142,8 @@ export default {
           "vacation_schedules": "Ferieplaner",
           "alarm_scheduler": "Alarmplanlægger",
           "reactions": "Alarmreaktioner",
-          "smart_arm": "Smarte tilkoblingsudløsere"
+          "smart_arm": "Smarte tilkoblingsudløsere",
+          "tags": "Tags"
         },
         "openAria": "Åbn hjælp til Opskrifter",
         "intro": "Forstå RUBISEs alarmfokuserede tidsplaner og handlinger, vælg det rigtige værktøj, og test ændringer uden overraskelser.",
@@ -12939,7 +13025,8 @@ export default {
       "configuration_updated": "Konfiguration opdateret",
       "configuration_auto_configured": "Sensor sat op automatisk",
       "configuration_created": "Konfigurationselement oprettet",
-      "configuration_deleted": "Konfigurationselement slettet"
+      "configuration_deleted": "Konfigurationselement slettet",
+      "tag_run": "Tag brugt"
     },
     "timeline": {
       "filters": {
@@ -14147,7 +14234,8 @@ export default {
       "enableReader": "Aktivér læser",
       "disableReader": "Deaktivér læser",
       "configureDefault": "Konfigurer standard",
-      "restoreReader": "Gendan læser"
+      "restoreReader": "Gendan læser",
+      "addTag": "Tilføj tag eller fingeraftryk"
     },
     "labels": {
       "active": "Aktiv",
@@ -14256,7 +14344,9 @@ export default {
         "reader": "Denne læser er deaktiveret eller ikke betroet nok.",
         "action": "Denne handling er ikke tilladt eller ikke konfigureret.",
         "tagContent": "Nøglebrikkens indhold er ændret eller kan ikke kontrolleres.",
-        "fingerprintModule": "Fingeraftryksmodulet kunne ikke bekræfte denne scanning."
+        "fingerprintModule": "Fingeraftryksmodulet kunne ikke bekræfte denne scanning.",
+        "tagReader": "Dette tag er ikke sat op til denne læser.",
+        "tagLimits": "Tagget kan ikke bruges nu. Tjek dets dage, tidspunkter og sidste dag under Opskrifter."
       }
     },
     "help": {
@@ -14322,7 +14412,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Fingeraftryksknytning fjernet",
         "fingerprint_delete_requested": "Sletning af fingeraftryk anmodet",
         "credential_scan_test_started": "Scanningstest startet",
-        "credential_scan_test_ended": "Scanningstest afsluttet"
+        "credential_scan_test_ended": "Scanningstest afsluttet",
+        "tag_run": "Tag brugt"
       },
       "results": {
         "success": "Lykkedes",
@@ -14646,6 +14737,24 @@ export default {
       "identity_only": "Kun identificér",
       "authentication": "Godkendelse",
       "direct_action": "Direkte handling"
+    },
+    "actionTags": {
+      "title": "Tags, der kører handlinger",
+      "count_one": "{{count}} tag",
+      "count": "{{count}} tags",
+      "edit": "Rediger i Opskrifter",
+      "purpose": "Hvad skal det bruges til?",
+      "person": "Vise, hvem nogen er",
+      "personHelp": "Et tag, et kort eller en finger, der slår alarmen til og fra som den person.",
+      "actions": "Køre handlinger",
+      "actionsHelp": "Et klistermærke eller en kode, der slukker lyset, tilkobler nattilstand og mere. Du sætter det op under Opskrifter.",
+      "homeAssistantTitle": "Tags i Home Assistant",
+      "homeAssistantHelp": "RUBISE har ingen indstillinger for disse. Home Assistant bruger dem måske allerede i en automatisering.",
+      "giveActions": "Giv det handlinger",
+      "makePersonal": "Gør det personligt",
+      "open": "Vis dette tag",
+      "loadFailed": "Tags i Home Assistant kunne ikke indlæses.",
+      "labelFailed": "Etiketten kunne ikke åbnes."
     }
   },
   "mqttReliability": {

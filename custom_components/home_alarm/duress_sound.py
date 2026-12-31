@@ -31,7 +31,9 @@ _SILENT_DOMAINS = frozenset({
     "notify", "persistent_notification", "rest_command",
 })
 _SOUNDER_WORDS = frozenset({"siren", "sirene", "sirena", "syrena", "buzzer", "sounder", "klaxon"})
-_ACTION_LIST_KEYS = ("action", "actions", "start_actions", "end_actions", "success_actions")
+_ACTION_LIST_KEYS = (
+    "action", "actions", "start_actions", "end_actions", "success_actions", "second_actions",
+)
 
 
 def _words(value) -> set[str]:
@@ -167,7 +169,7 @@ def unclassified_sound_actions(data, get_state=None) -> dict:
     recipes = recipes if isinstance(recipes, dict) else {}
     count = 0
     items: list[dict] = []
-    for collection in ("alarm_reactions", "action_schedules", "vacation_schedules", "alarm_schedules"):
+    for collection in ("alarm_reactions", "action_schedules", "vacation_schedules", "alarm_schedules", "action_tags"):
         records = recipes.get(collection)
         for record in records if isinstance(records, list) else ():
             if not isinstance(record, dict) or record.get("enabled", True) is False:

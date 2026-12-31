@@ -603,7 +603,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} není dostupné",
-            "description": "RUBISE momentálně nemůže potvrdit přenos ESPHome tohoto zařízení. Aktuální firmware používá pravidelnou kontrolu stavu; stav entity je jen záložní řešení pro starší firmware.",
+            "description": "RUBISE nemůže potvrdit, že toto zařízení funguje. Funkční zařízení se ozve alespoň jednou za minutu a v poslední době nic nepřišlo. Home Assistant je přesto může ukazovat jako dostupné.",
             "impact": "Tento panel nebo modul nemusí přijímat ani odesílat aktualizace alarmu."
           },
           "sensorAlerts": {
@@ -675,6 +675,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Pravidla upozornění, u kterých není komu dát vědět: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} potřebuje nový firmware",
+            "description": "Firmware tohoto zařízení je pro tuto verzi RUBISE příliš starý, takže nic z toho, co odešle, nedorazí. V panelu RUBISE otevřete Správce ESPHome, znovu vygenerujte soubor zařízení a nahrajte jej.",
+            "impact": "Do té doby klávesnice ani čtečka nemůže alarm zapnout ani vypnout a relé nepředává své senzory 433 MHz."
+          },
+          "esphomeRfSensors": {
+            "title": "Senzory 433 MHz mohou ukazovat starý stav",
+            "description": "U žádného relé není potvrzeno, že funguje, takže RUBISE od vašich senzorů 433 MHz ({{count}}) nic nedostává. Každý dál ukazuje svůj poslední stav.",
+            "impact": "Otevřené dveře se mohou zobrazovat jako zavřené a tyto senzory nemohou spustit alarm."
           }
         },
         "details": "Podrobnosti ({{count}})",
@@ -948,7 +958,8 @@ export default {
           "invalid_slot": "Modul odmítl vybranou pozici otisku prstu. Obnovte soupis uložených pozic a zkuste to znovu.",
           "scans_do_not_match": "Dvě načtení otisku prstu se neshodovala. Nic nebylo zaregistrováno; zkuste to znovu se stejným prstem a mezi načteními jej znovu umístěte.",
           "wrong_reader_named": "Štítek načetla čtečka {{reader}}. Načtěte ho na vybrané čtečce, nebo registraci zrušte a zvolte {{reader}}.",
-          "wrong_reader_disabled": "Štítek načetla čtečka {{reader}}, která je vypnutá. Zrušte registraci, zapněte {{reader}} v části Vazby na čtečky a při nové registraci ji vyberte."
+          "wrong_reader_disabled": "Štítek načetla čtečka {{reader}}, která je vypnutá. Zrušte registraci, zapněte {{reader}} v části Vazby na čtečky a při nové registraci ji vyberte.",
+          "credential_used_by_action_tag": "Tento štítek už spouští akce, proto nemůže být osobní."
         },
         "tagVerified": "Štítek ověřen – zachyceno 2 ze 2 shodných načtení.",
         "waitingForConfirmation": "Čeká se na potvrzení správcem.",
@@ -999,7 +1010,7 @@ export default {
         "panelScanAction": "Načíst na panelu alarmu",
         "panelScannerChoose": "Nebo načtěte tabletem panelu alarmu:",
         "panelScanHold": "{{panel}} nyní žádá o načtení pro uživatele {{user}}. Přidržte QR kód, čárový kód nebo štítek NFC u jeho kamery nebo čtečky NFC.",
-        "panelScanHelp": "Zaregistrujte QR kód, čárový kód nebo štítek NFC pomocí kamery nebo čtečky NFC tabletu, na kterém běží aplikace RUBISE jako Panel alarmu. Stačí jedno načtení. Správci to mohou udělat také přímo v aplikaci RUBISE: „Registrace kódů a štítků“, na panelu v části „Čtečky přístupových údajů“ nebo v telefonu v části „Nástroje“.",
+        "panelScanHelp": "Zaregistrujte QR kód, čárový kód nebo štítek NFC pomocí kamery nebo čtečky NFC tabletu, na kterém běží aplikace RUBISE jako Panel alarmu. Stačí jedno načtení. Správci to mohou udělat také v aplikaci RUBISE, v části Nástroje → Štítky.",
         "panelScanNoPanels": "Zatím není připojen žádný Panel alarmu. Dejte tabletu v aplikaci RUBISE roli Panelu alarmu, abyste s ním mohli zde načítat."
       },
       "temporaryAccess": {
@@ -1113,7 +1124,8 @@ export default {
           "disabled": "Vypnuto",
           "fingerprint": "Otisky prstů",
           "tag": "Štítky",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Akční štítky"
         },
         "filterBySource": "Filtrovat podle zdroje",
         "filters": {
@@ -1125,12 +1137,14 @@ export default {
           "needs_attention": "Vyžaduje pozornost",
           "all": "Všechny přístupové údaje",
           "tag": "Štítky",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Spouští akce"
         },
         "types": {
           "fingerprint": "Otisk prstu",
           "tag": "Štítek",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Spouští akce"
         },
         "status": {
           "active": "Aktivní",
@@ -3583,7 +3597,8 @@ export default {
         "actionSchedules": "Plány akcí",
         "vacationSchedules": "Plány pro dovolenou",
         "alarmScheduler": "Plánovač alarmu",
-        "smartArmTriggers": "Chytré spouštěče zastřežení"
+        "smartArmTriggers": "Chytré spouštěče zastřežení",
+        "tags": "Štítky"
       },
       "help": {
         "alarmReactions": "Provádějte akce, když alarm přejde do vybraného stavu, například spuštěn, zastřeženo (pryč) nebo odstřeženo, nebo když se spustí propojené pravidlo Upozornění senzoru.",
@@ -4772,7 +4787,65 @@ export default {
         "invalid_date_range": "Vyberte počáteční datum, které je shodné s koncovým datem nebo před ním.",
         "scheduler_unavailable": "Plánovač zatím neběží. Zkuste to za chvíli znovu.",
         "nobody_home_requires_arm": "„Jen když není nikdo doma“ je určeno pouze pro zastřežení.",
-        "smart_arm_rule_revision_conflict": "Toto pravidlo bylo změněno jinde, například v aplikaci RUBISE. Načtěte stránku znovu a zkuste to znovu."
+        "smart_arm_rule_revision_conflict": "Toto pravidlo bylo změněno jinde, například v aplikaci RUBISE. Načtěte stránku znovu a zkuste to znovu.",
+        "tag_is_personal": "Toto je něčí osobní štítek, proto nemůže spouštět akce.",
+        "tag_already_used": "Už ho používá jiný štítek v tomto seznamu.",
+        "tag_not_in_home_assistant": "Home Assistant už tento štítek nemá.",
+        "alarm_step_not_allowed": "Co má alarm udělat, vyberte v části Alarm, ne jako akci."
+      },
+      "tags": {
+        "help": "Štítek použijete tak, že ho naskenujete telefonem nebo panelem alarmu. Štítek nikdy neprokazuje, kdo ho naskenoval, proto se odstřežení ověřuje stejně jako u tlačítka Odstřežit.",
+        "empty": "Zatím žádné štítky. Přidejte si jeden ke vchodovým dveřím, na noční stolek nebo do garáže.",
+        "add": "Nový štítek",
+        "neverUsed": "Zatím nepoužito",
+        "lastUsed": "Naposledy použito: {{details}}",
+        "alarmNone": "Nechat beze změny",
+        "alarmSwitch": "Zastřežit, když je vypnutý; odstřežit, když je zapnutý",
+        "alarmMode": "Zastřežit v tomto režimu",
+        "actionsAfterAlarm": "Volitelné akce, které se spustí poté, co alarm přijme požadavek.",
+        "homeAssistant": "Spustit i automatizace Home Assistantu",
+        "homeAssistantHelp": "Home Assistant dostane štítek s tímto názvem pro vaše automatizace.",
+        "who": "Kdo ho může použít",
+        "onPanel": "Na panelu alarmu",
+        "ask": "Zeptat se, kdo to je",
+        "anyone": "Kdokoli",
+        "onPanelHelp": "Zastřežení a odstřežení vždy vyžadují PIN nebo osobní štítek.",
+        "anyoneWarning": "Tyto akce může spustit kdokoli, kdo stojí u panelu, a jedna z nich něco otevře nebo spustí skript.",
+        "people": "Pouze tyto osoby",
+        "devices": "Pouze na těchto zařízeních",
+        "noneIsAll": "Pokud nic nevyberete, je povoleno vše.",
+        "when": "Kdy funguje",
+        "onlyBetween": "Pouze mezi těmito časy",
+        "ends": "Ukončit po určitém datu",
+        "lastDay": "Poslední den",
+        "pause": "Pauza mezi skenováními (sekundy)",
+        "link": "Štítek",
+        "linkRubise": "Samolepka nebo vytištěný kód RUBISE",
+        "linkScanned": "Samolepka nebo kód, který jste už měli",
+        "linkHomeAssistant": "Štítek Home Assistantu „{{name}}“",
+        "replace": "Nahradit ztracený štítek",
+        "replaceBody": "Stará samolepka nebo vytištěný kód přestane po uložení fungovat. Potom zapište nebo vytiskněte nový.",
+        "label": "Samolepka a kód",
+        "nothing": "Přidejte akci nebo vyberte, co má alarm udělat.",
+        "start": {
+          "title": "Začít s",
+          "good_night": "Dobrou noc",
+          "leaving": "Odchod z domu",
+          "home": "Jsem doma",
+          "lights": "Světla",
+          "garage": "Garáž"
+        },
+        "nextScan": "Při dalším skenu",
+        "nextScanHelp": "Přidejte sem akce a štítek se bude střídat: jeden sken spustí akce výše, další sken tyto.",
+        "whenDisarming": "Při odstřežení",
+        "whenDisarmingHelp": "Nechte prázdné, pokud se mají spustit stejné akce jako při zastřežení.",
+        "notify": "Dát vědět správcům, když se použije",
+        "notifyHelp": "Na telefon jim přijde upozornění s názvem štítku, kdo ho použil a kde.",
+        "readers": "Také na těchto čtečkách",
+        "readersHelp": "Pokud štítek zastřeží, odstřeží, něco otevře nebo se ptá, kdo to je, daná osoba hned poté na čtečce naskenuje svůj vlastní štítek nebo prst.",
+        "labelHelp": "Vytiskněte tento kód a umístěte ho tam, kde ho budete používat. Chcete-li raději zapsat NFC samolepku, otevřete štítek v aplikaci v části Nástroje > Štítky.",
+        "personalNote": "Štítky, které ukazují, kdo to je, najdete ve Správci přístupových údajů.",
+        "openCredentialManager": "Otevřít Správce přístupových údajů"
       }
     },
     "system": {
@@ -6431,12 +6504,12 @@ export default {
             "ingressCounts": "Příjem přijatý / akceptovaný / odmítnutý"
           },
           "actions": {
-            "regenerateV3": "Vygenerovat znovu a nahrát v3",
+            "regenerateV3": "Vygenerovat nový firmware",
             "openBuilder": "Otevřít generátor firmwaru relé"
           },
           "health": {
             "applicationError": "Okruh přes Native API funguje, ale integrovaná trasa RF není k dispozici.",
-            "firmwareUpdateRequired": "Firmware relé je nekompatibilní nebo je jeho uložený artefakt zastaralý. Vygenerujte jej znovu a nahrajte v3."
+            "firmwareUpdateRequired": "Firmware tohoto zařízení je pro tuto verzi RUBISE příliš starý, takže nic z toho, co odešle, nedorazí."
           }
         }
       },
@@ -6981,8 +7054,8 @@ export default {
         "redLed": "Červená LED",
         "relayConnectionCaption": "Náhled ukazuje jen fyzické připojení přijímače: DATA -> {{pin}}, plus 3V3 a GND.",
         "relayManagerCompat": "Vygenerované dávky relé se odesílají přes {{burst}}, uzel se hlásí přes {{ping}} a relé zpřístupňuje {{outgoing}} pro synchronizaci řízenou správcem. Aktuální profil role relé: příchozí {{incoming}}.",
-        "relayV3SendsRawRf": "Relé v3 odesílá surové RF dávky spravovanou cestou vestavěného RF Bridge.",
-        "relayV3WorkflowOpenedRegenerate": "Otevřen průběh relé v3. Znovu vygenerujte uložený artefakt, zkontrolujte jej a výslovně nahrajte firmware do relé.",
+        "relayV3SendsRawRf": "Relé odesílá surové RF dávky spravovanou cestou vestavěného RF Bridge.",
+        "relayV3WorkflowOpenedRegenerate": "Soubor zařízení je otevřený. Vygenerujte jej znovu, zkontrolujte a sami nahrajte do zařízení.",
         "relayWiringGuide": "Průvodce zapojením relé",
         "relayWiringPreview": "Náhled zapojení relé",
         "requireConfirmationPinFreeActions": "Vyžadovat potvrzení u akcí bez PIN",
@@ -8121,7 +8194,8 @@ export default {
         "alarmActionSilenceRejected": "Ztlumení sirény odmítnuto",
         "armedWithOpenSensors": "Zastřeženo s otevřenými senzory",
         "userAbsenceStarted": "Nepřítomnost zahájena",
-        "userAbsenceEnded": "Nepřítomnost skončila"
+        "userAbsenceEnded": "Nepřítomnost skončila",
+        "tagUsed": "Použitý štítek"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Odesílá se, když alarm přejde do spuštěného stavu.",
@@ -8195,7 +8269,8 @@ export default {
         "alarm_action_silence_rejected": "Odesílá se zařízení, které akci provedlo, když ztlumení sirény z oznámení selže.",
         "armed_with_open_sensors": "Odesílá se, když se alarm zastřeží, zatímco jsou dveře, okno nebo kontakt stále otevřené.",
         "user_absence_started": "Odesílá se vlastním telefonům nepřítomné osoby, když její nepřítomnost začne nebo se změní čas konce. Proměnná s textem „do“ obsahuje „do“ a čas konce, nebo „dokud někdo vaši nepřítomnost neukončí“.",
-        "user_absence_ended": "Odesílá se vlastním telefonům osoby, když její nepřítomnost skončí nebo vyprší."
+        "user_absence_ended": "Odesílá se vlastním telefonům osoby, když její nepřítomnost skončí nebo vyprší.",
+        "tag_used": "Odesílá se správcům, když někdo použije štítek, u kterého je to zapnuté."
       },
       "actionable": {
         "title": "Interaktivní",
@@ -12011,7 +12086,8 @@ export default {
           "actionSchedules": "Otevřít Plány akcí",
           "smartArm": "Otevřít Chytré spouštěče zastřežení",
           "vacationSchedules": "Otevřít Plány pro dovolenou",
-          "phoneDeparture": "Otevřít nastavení Odchodu telefonu"
+          "phoneDeparture": "Otevřít nastavení Odchodu telefonu",
+          "tags": "Otevřít Štítky"
         },
         "title": "Nápověda k Receptům",
         "snapshot": {
@@ -12172,6 +12248,15 @@ export default {
             "bullet4": "Zkušební vyhodnocení je nanečisto a oznamuje, zda by pravidlo požádalo o zastřežení.",
             "body": "Chytré zastřežení sleduje nastavený spravovaný senzor a může požádat o jeden režim zastřežení, když projdou jeho spouštěč, zpoždění, plán, politika PIN, podmínky a prodleva.",
             "title": "6. Chytré spouštěče zastřežení"
+          },
+          "tags": {
+            "title": "19. Štítky",
+            "body": "Štítek je samolepka nebo vytištěný kód, který zastřeží, odstřeží nebo spustí akce, když ho někdo naskenuje telefonem nebo panelem alarmu.",
+            "bullet1": "Štítek nikdy neprokazuje, kdo ho naskenoval. K zastřežení a odstřežení je dál potřeba PIN, osobní štítek nebo vlastní telefon dané osoby.",
+            "bullet2": "U každého štítku vyberte, zda jeho akce může na panelu alarmu spustit kdokoli, nebo zda se panel nejprve zeptá, kdo to je.",
+            "bullet3": "Pokud alarm požadavek odmítne, nespustí se ani ostatní akce štítku.",
+            "bullet4": "Ztracený štítek nahraďte tady. Stará samolepka nebo vytištěný kód přestane po uložení fungovat.",
+            "warning": "Kdo vytištěný kód uvidí, může si ho zkopírovat. U zámků, garážových vrat a bran nechte panel zeptat se, kdo to je."
           }
         },
         "snapshotTabs": {
@@ -12179,7 +12264,8 @@ export default {
           "reactions": "Reakce alarmu",
           "action_schedules": "Plány akcí",
           "vacation_schedules": "Plány pro dovolenou",
-          "smart_arm": "Chytré spouštěče zastřežení"
+          "smart_arm": "Chytré spouštěče zastřežení",
+          "tags": "Štítky"
         },
         "intro": "Seznamte se s plány a akcemi RUBISE zaměřenými na alarm, vyberte správný nástroj a zkoušejte změny bez překvapení.",
         "safetyNote": "Některé zkoušky Receptů provádějí skutečné akce a zkoušky Plánovače alarmu mohou změnit stav alarmu. Před použitím Vyzkoušet si přečtěte část o zkouškách.",
@@ -13074,7 +13160,8 @@ export default {
       "configuration_updated": "Konfigurace aktualizována",
       "configuration_auto_configured": "Senzor nastaven automaticky",
       "configuration_created": "Položka konfigurace vytvořena",
-      "configuration_deleted": "Položka konfigurace smazána"
+      "configuration_deleted": "Položka konfigurace smazána",
+      "tag_run": "Použit štítek"
     },
     "timeline": {
       "filters": {
@@ -14298,7 +14385,8 @@ export default {
       "enableReader": "Zapnout čtečku",
       "disableReader": "Vypnout čtečku",
       "restoreReader": "Obnovit čtečku",
-      "configureDefault": "Nastavit výchozí"
+      "configureDefault": "Nastavit výchozí",
+      "addTag": "Přidat štítek nebo otisk prstu"
     },
     "labels": {
       "active": "Aktivní",
@@ -14407,7 +14495,9 @@ export default {
         "reader": "Tato čtečka je vypnutá nebo není dostatečně důvěryhodná.",
         "action": "Tato akce není povolena nebo není nastavena.",
         "tagContent": "Obsah štítku se změnil nebo ho nelze ověřit.",
-        "fingerprintModule": "Modul otisků prstů nemohl toto načtení ověřit."
+        "fingerprintModule": "Modul otisků prstů nemohl toto načtení ověřit.",
+        "tagReader": "Tento štítek není pro tuto čtečku nastavený.",
+        "tagLimits": "Štítek teď nelze použít. Zkontrolujte jeho dny, časy a poslední den v Receptech."
       }
     },
     "help": {
@@ -14474,7 +14564,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Mapování otisku prstu odebráno",
         "fingerprint_delete_requested": "Vyžádáno smazání otisku prstu",
         "credential_scan_test_started": "Test načtení zahájen",
-        "credential_scan_test_ended": "Test načtení ukončen"
+        "credential_scan_test_ended": "Test načtení ukončen",
+        "tag_run": "Štítek použit"
       },
       "results": {
         "success": "Úspěch",
@@ -14801,6 +14892,26 @@ export default {
       "identity_only": "Pouze identifikovat",
       "authentication": "Ověření",
       "direct_action": "Přímá akce"
+    },
+    "actionTags": {
+      "title": "Štítky, které spouštějí akce",
+      "count_one": "{{count}} štítek",
+      "count_few": "{{count}} štítky",
+      "count_many": "{{count}} štítku",
+      "count": "{{count}} štítků",
+      "edit": "Upravit v Receptech",
+      "purpose": "K čemu slouží?",
+      "person": "Ukázat, kdo to je",
+      "personHelp": "Štítek, karta nebo prst, který zastřežuje a odstřežuje jménem této osoby.",
+      "actions": "Spouštět akce",
+      "actionsHelp": "Samolepka nebo kód, který zhasne světla, zastřeží na noc a další. Nastavíte ho v Receptech.",
+      "homeAssistantTitle": "Štítky Home Assistantu",
+      "homeAssistantHelp": "RUBISE pro ně nemá žádné nastavení. Home Assistant je už možná používá v automatizaci.",
+      "giveActions": "Přiřadit akce",
+      "makePersonal": "Změnit na osobní",
+      "open": "Zobrazit tento štítek",
+      "loadFailed": "Štítky Home Assistantu se nepodařilo načíst.",
+      "labelFailed": "Štítek k tisku se nepodařilo otevřít."
     }
   },
   "mqttReliability": {

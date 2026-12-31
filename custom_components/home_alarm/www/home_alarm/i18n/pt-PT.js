@@ -587,7 +587,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} está indisponível",
-            "description": "O RUBISE não consegue atualmente confirmar o transporte ESPHome deste dispositivo. O firmware atual usa a sua sondagem periódica de estado; o estado da entidade serve apenas de alternativa de compatibilidade para firmware mais antigo.",
+            "description": "O RUBISE não consegue confirmar que este dispositivo funciona. Um dispositivo a funcionar contacta o RUBISE pelo menos uma vez por minuto, e ultimamente não chegou nenhum contacto. O Home Assistant pode continuar a mostrá-lo como disponível.",
             "impact": "Este painel ou módulo pode não receber nem enviar atualizações do alarme."
           },
           "sensorAlerts": {
@@ -653,6 +653,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Regras de alerta sem ninguém para avisar: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} precisa de firmware novo",
+            "description": "O firmware deste dispositivo é demasiado antigo para esta versão do RUBISE, por isso nada do que ele envia chega. Abra o Gestor ESPHome no painel do RUBISE, gere de novo o ficheiro do dispositivo e grave-o.",
+            "impact": "Até lá, um teclado ou leitor não consegue armar nem desarmar, e um relé não transmite os seus sensores de 433 MHz."
+          },
+          "esphomeRfSensors": {
+            "title": "Os sensores de 433 MHz podem mostrar um estado antigo",
+            "description": "Nenhum relé está confirmado como a funcionar, por isso o RUBISE não está a receber nada dos seus sensores de 433 MHz ({{count}}). Cada um continua a mostrar o último estado.",
+            "impact": "Uma porta aberta pode aparecer como fechada, e estes sensores não conseguem disparar o alarme."
           }
         },
         "details": "Detalhes ({{count}})",
@@ -922,7 +932,8 @@ export default {
           "invalid_slot": "O módulo rejeitou a posição de impressão digital selecionada. Atualize o inventário das posições guardadas e tente novamente.",
           "scans_do_not_match": "As duas leituras da impressão digital não coincidiram. Nada foi registado; tente novamente com o mesmo dedo e volte a posicioná-lo entre leituras.",
           "wrong_reader_named": "Essa leitura veio de {{reader}}. Leia no leitor selecionado ou cancele e escolha {{reader}}.",
-          "wrong_reader_disabled": "Essa leitura veio de {{reader}}, que está desativado. Cancele, ative {{reader}} em Associações a leitores e escolha-o ao registar de novo."
+          "wrong_reader_disabled": "Essa leitura veio de {{reader}}, que está desativado. Cancele, ative {{reader}} em Associações a leitores e escolha-o ao registar de novo.",
+          "credential_used_by_action_tag": "Esta etiqueta já executa ações, por isso não pode ser uma etiqueta pessoal."
         },
         "tagVerified": "Etiqueta verificada - 2 de 2 leituras coincidentes capturadas.",
         "waitingForConfirmation": "A aguardar a confirmação do administrador.",
@@ -973,7 +984,7 @@ export default {
         "panelScanAction": "Ler no painel de alarme",
         "panelScannerChoose": "Ou leia com um tablet de painel de alarme:",
         "panelScanHold": "{{panel}} pede agora uma leitura para {{user}}. Aproxime o código QR, o código de barras ou a etiqueta NFC da câmara ou do leitor NFC.",
-        "panelScanHelp": "Registe um código QR, código de barras ou etiqueta NFC com a câmara ou o leitor NFC de um tablet que execute a RUBISE App como Painel de alarme. Basta uma leitura. Os administradores também o podem fazer na própria RUBISE App: “Registar códigos e etiquetas”, no painel em “Leitores de credenciais”, ou no telemóvel em “Ferramentas”.",
+        "panelScanHelp": "Registe um código QR, código de barras ou etiqueta NFC com a câmara ou o leitor NFC de um tablet que execute a RUBISE App como Painel de alarme. Basta uma leitura. Os administradores também o podem fazer na RUBISE App, em Ferramentas → Etiquetas.",
         "panelScanNoPanels": "Ainda não há nenhum Painel de alarme ligado. Atribua a função de Painel de alarme a um tablet na RUBISE App para ler com ele aqui."
       },
       "temporaryAccess": {
@@ -1085,7 +1096,8 @@ export default {
           "disabled": "Desativadas",
           "fingerprint": "Impressões digitais",
           "tag": "Etiquetas",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Etiquetas de ação"
         },
         "filterBySource": "Filtrar por origem",
         "filters": {
@@ -1097,12 +1109,14 @@ export default {
           "needs_attention": "Requerem atenção",
           "tag": "Etiquetas",
           "all": "Todas as credenciais",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Executa ações"
         },
         "types": {
           "fingerprint": "Impressão digital",
           "tag": "Etiqueta",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Executa ações"
         },
         "status": {
           "active": "Ativa",
@@ -3518,7 +3532,8 @@ export default {
         "actionSchedules": "Horários de ações",
         "vacationSchedules": "Horários de férias",
         "alarmScheduler": "Agendador do alarme",
-        "smartArmTriggers": "Disparadores de armar inteligente"
+        "smartArmTriggers": "Disparadores de armar inteligente",
+        "tags": "Etiquetas"
       },
       "help": {
         "alarmReactions": "Executa ações quando o alarme entra num estado selecionado, como disparado, armado (ausente) ou desarmado, ou quando uma regra de Alerta de sensor associada dispara.",
@@ -4706,7 +4721,65 @@ export default {
         "invalid_date_range": "Escolha uma data de início igual ou anterior à data de fim.",
         "scheduler_unavailable": "O agendador ainda não está em execução. Tente de novo dentro de instantes.",
         "nobody_home_requires_arm": "“Só quando não está ninguém em casa” destina-se apenas a armar.",
-        "smart_arm_rule_revision_conflict": "Esta regra foi alterada noutro local, por exemplo na app RUBISE. Recarregue e tente de novo."
+        "smart_arm_rule_revision_conflict": "Esta regra foi alterada noutro local, por exemplo na app RUBISE. Recarregue e tente de novo.",
+        "tag_is_personal": "Esta é a etiqueta pessoal de alguém, por isso não pode executar ações.",
+        "tag_already_used": "Outra etiqueta desta lista já a usa.",
+        "tag_not_in_home_assistant": "O Home Assistant já não tem esta etiqueta.",
+        "alarm_step_not_allowed": "Escolha o que o alarme faz em Alarme, não como ação."
+      },
+      "tags": {
+        "help": "Leia uma etiqueta com um telemóvel ou um painel de alarme para a usar. Uma etiqueta nunca prova quem a leu, por isso desarmar é verificado tal como no botão Desarmar.",
+        "empty": "Ainda não há etiquetas. Adicione uma para a porta de entrada, a mesa de cabeceira ou a garagem.",
+        "add": "Nova etiqueta",
+        "neverUsed": "Nunca usada",
+        "lastUsed": "Última utilização: {{details}}",
+        "alarmNone": "Deixar como está",
+        "alarmSwitch": "Armar se estiver desarmado, desarmar se estiver armado",
+        "alarmMode": "Armar neste modo",
+        "actionsAfterAlarm": "Ações opcionais que são executadas depois de o alarme aceitar o pedido.",
+        "homeAssistant": "Iniciar também automatizações do Home Assistant",
+        "homeAssistantHelp": "O Home Assistant recebe uma etiqueta com este nome para as suas automatizações.",
+        "who": "Quem a pode usar",
+        "onPanel": "Num painel de alarme",
+        "ask": "Perguntar quem é",
+        "anyone": "Qualquer pessoa",
+        "onPanelHelp": "Armar e desarmar pedem sempre um PIN ou uma etiqueta pessoal.",
+        "anyoneWarning": "Qualquer pessoa junto ao painel pode executar estas ações, e uma delas abre algo ou executa um script.",
+        "people": "Só estas pessoas",
+        "devices": "Só nestes dispositivos",
+        "noneIsAll": "Não escolha nada para permitir tudo.",
+        "when": "Quando funciona",
+        "onlyBetween": "Só entre estas horas",
+        "ends": "Parar depois de uma data",
+        "lastDay": "Último dia",
+        "pause": "Pausa entre leituras (segundos)",
+        "link": "A etiqueta",
+        "linkRubise": "Autocolante ou código impresso RUBISE",
+        "linkScanned": "Um autocolante ou código que já tinha",
+        "linkHomeAssistant": "Etiqueta do Home Assistant “{{name}}”",
+        "replace": "Substituir uma etiqueta perdida",
+        "replaceBody": "O autocolante ou código impresso antigo deixa de funcionar quando guardar. Depois disso, grave ou imprima um novo.",
+        "label": "Autocolante e código",
+        "nothing": "Adicione uma ação ou escolha o que o alarme faz.",
+        "start": {
+          "title": "Começar com",
+          "good_night": "Boa noite",
+          "leaving": "Sair de casa",
+          "home": "Estou em casa",
+          "lights": "Luzes",
+          "garage": "Garagem"
+        },
+        "nextScan": "Na leitura seguinte",
+        "nextScanHelp": "Adicione ações aqui para a etiqueta alternar: uma leitura executa as ações acima e a seguinte executa estas.",
+        "whenDisarming": "Ao desarmar",
+        "whenDisarmingHelp": "Deixe vazio para executar as mesmas ações de quando arma.",
+        "notify": "Avisar os administradores quando for usada",
+        "notifyHelp": "Recebem um alerta no telemóvel com o nome da etiqueta, quem a usou e onde.",
+        "readers": "Também nestes leitores",
+        "readersHelp": "Se a etiqueta arma, desarma, abre algo ou pergunta quem é, a pessoa lê logo a seguir a sua própria etiqueta ou o dedo no leitor.",
+        "labelHelp": "Imprima este código e coloque-o onde o vai usar. Se preferir gravar um autocolante NFC, abra a etiqueta na aplicação em Ferramentas > Etiquetas.",
+        "personalNote": "As etiquetas que identificam uma pessoa estão no Gestor de credenciais.",
+        "openCredentialManager": "Abrir o Gestor de credenciais"
       }
     },
     "system": {
@@ -6355,12 +6428,12 @@ export default {
             "ingressCounts": "Entradas recebidas / aceites / rejeitadas"
           },
           "actions": {
-            "regenerateV3": "Gerar de novo e gravar a v3",
+            "regenerateV3": "Gerar firmware novo",
             "openBuilder": "Abrir gerador de firmware do relé"
           },
           "health": {
             "applicationError": "A ida e volta da API nativa funciona, mas a rota RF integrada está indisponível.",
-            "firmwareUpdateRequired": "O firmware do relé é incompatível ou o artefacto guardado está desatualizado. Gere de novo e grave a v3."
+            "firmwareUpdateRequired": "O firmware deste dispositivo é demasiado antigo para esta versão do RUBISE, por isso nada do que ele envia chega."
           }
         }
       },
@@ -6903,8 +6976,8 @@ export default {
         "redLed": "LED vermelho",
         "relayConnectionCaption": "A pré-visualização mostra apenas a ligação física do recetor: DATA -> {{pin}}, mais 3V3 e GND.",
         "relayManagerCompat": "As rajadas de relé geradas são enviadas através de {{burst}}, o nó anuncia-se com {{ping}} e o relé expõe {{outgoing}} para a sincronização conduzida pelo gestor. Perfil de papel do relé atual: entrada {{incoming}}.",
-        "relayV3SendsRawRf": "O relé v3 envia rajadas RF em bruto pela rota gerida do RF Bridge integrado.",
-        "relayV3WorkflowOpenedRegenerate": "Fluxo do relé v3 aberto. Regenere o artefacto guardado, reveja-o e grave o relé de forma explícita.",
+        "relayV3SendsRawRf": "O relé envia rajadas RF em bruto pela rota gerida do RF Bridge integrado.",
+        "relayV3WorkflowOpenedRegenerate": "O ficheiro do dispositivo está aberto. Gere-o de novo, reveja-o e grave o dispositivo.",
         "relayWiringGuide": "Guia de cablagem do relé",
         "relayWiringPreview": "Pré-visualização da cablagem do relé",
         "requireConfirmationPinFreeActions": "Exigir confirmação para ações sem PIN",
@@ -8040,7 +8113,8 @@ export default {
         "alarmActionSilenceRejected": "Silenciamento da sirene rejeitado",
         "armedWithOpenSensors": "Armado com sensores abertos",
         "userAbsenceStarted": "Ausência iniciada",
-        "userAbsenceEnded": "Ausência terminada"
+        "userAbsenceEnded": "Ausência terminada",
+        "tagUsed": "Etiqueta usada"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Enviado quando o alarme passa ao estado disparado.",
@@ -8114,7 +8188,8 @@ export default {
         "alarm_action_silence_rejected": "Enviado ao dispositivo que atuou quando o silenciamento da sirene a partir de uma notificação falha.",
         "armed_with_open_sensors": "Enviado quando o alarme é armado enquanto uma porta, janela ou contacto ainda está aberto.",
         "user_absence_started": "Enviado aos telemóveis da própria pessoa ausente quando a ausência começa ou a hora de fim muda. A variável do texto de prazo lê “até” mais a hora de fim, ou “até alguém terminar a sua ausência”.",
-        "user_absence_ended": "Enviado aos telemóveis da própria pessoa quando a ausência termina ou expira."
+        "user_absence_ended": "Enviado aos telemóveis da própria pessoa quando a ausência termina ou expira.",
+        "tag_used": "Enviado aos administradores quando alguém usa uma etiqueta configurada para os avisar."
       },
       "actionable": {
         "title": "Interativas",
@@ -11902,7 +11977,8 @@ export default {
           "smartArm": "Abrir os Disparadores de armar inteligente",
           "vacationSchedules": "Abrir os Horários de férias",
           "notificationHistory": "Abrir o Histórico de notificações",
-          "phoneDeparture": "Abrir a configuração de Saída do telemóvel"
+          "phoneDeparture": "Abrir a configuração de Saída do telemóvel",
+          "tags": "Abrir Etiquetas"
         },
         "title": "Ajuda de Receitas",
         "snapshot": {
@@ -12063,6 +12139,15 @@ export default {
             "bullet1": "O nome, o estado de ativação, a ação, a hora, os dias da semana, a política de PIN, o intervalo entre execuções e as ações de sucesso opcionais definem cada entrada.",
             "body": "O Agendador do alarme envia um pedido de Armar (casa), Armar (ausente), Armar (noite), Armar (férias), Armar (exclusão personalizada) ou, se explicitamente permitido, de Desarmar pelo processo normal do alarme.",
             "title": "5. Agendador do alarme"
+          },
+          "tags": {
+            "title": "19. Etiquetas",
+            "body": "Uma etiqueta é um autocolante ou código impresso que arma, desarma ou executa ações quando alguém o lê com um telemóvel ou um painel de alarme.",
+            "bullet1": "Uma etiqueta nunca prova quem a leu. Para armar e desarmar continua a ser preciso um PIN, uma etiqueta pessoal ou o telemóvel da própria pessoa.",
+            "bullet2": "Escolha para cada etiqueta se, num painel de alarme, qualquer pessoa pode executar as suas ações ou se o painel pergunta primeiro quem é.",
+            "bullet3": "Se o alarme recusar o pedido, as outras ações da etiqueta também não são executadas.",
+            "bullet4": "Se perder uma etiqueta, substitua-a aqui. O autocolante ou código impresso antigo deixa de funcionar quando guardar.",
+            "warning": "Quem vir um código impresso pode copiá-lo. Para fechaduras, portas de garagem e portões, deixe o painel perguntar quem é."
           }
         },
         "snapshotTabs": {
@@ -12070,7 +12155,8 @@ export default {
           "action_schedules": "Horários de ações",
           "vacation_schedules": "Horários de férias",
           "alarm_scheduler": "Agendador do alarme",
-          "smart_arm": "Disparadores de armar inteligente"
+          "smart_arm": "Disparadores de armar inteligente",
+          "tags": "Etiquetas"
         },
         "openAria": "Abrir a ajuda de Receitas",
         "intro": "Compreenda os horários e as ações do RUBISE centrados no alarme, escolha a ferramenta certa e teste alterações sem surpresas.",
@@ -12951,7 +13037,8 @@ export default {
       "configuration_updated": "Configuração atualizada",
       "configuration_auto_configured": "Sensor configurado automaticamente",
       "configuration_created": "Item de configuração criado",
-      "configuration_deleted": "Item de configuração eliminado"
+      "configuration_deleted": "Item de configuração eliminado",
+      "tag_run": "Etiqueta usada"
     },
     "timeline": {
       "filters": {
@@ -14179,7 +14266,8 @@ export default {
       "enableReader": "Ativar leitor",
       "disableReader": "Desativar leitor",
       "restoreReader": "Restaurar leitor",
-      "configureDefault": "Configurar predefinição"
+      "configureDefault": "Configurar predefinição",
+      "addTag": "Adicionar etiqueta ou impressão digital"
     },
     "labels": {
       "active": "Ativa",
@@ -14288,7 +14376,9 @@ export default {
         "reader": "Este leitor está desativado ou não tem confiança suficiente.",
         "action": "Esta ação não é permitida ou não está configurada.",
         "tagContent": "O conteúdo da etiqueta mudou ou não pode ser verificado.",
-        "fingerprintModule": "O módulo de impressões digitais não conseguiu verificar esta leitura."
+        "fingerprintModule": "O módulo de impressões digitais não conseguiu verificar esta leitura.",
+        "tagReader": "Esta etiqueta não está configurada para este leitor.",
+        "tagLimits": "A etiqueta não pode ser usada agora. Verifique os dias, as horas e o último dia em Receitas."
       }
     },
     "help": {
@@ -14354,7 +14444,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Mapeamento de impressão digital removido",
         "fingerprint_delete_requested": "Eliminação de impressão digital pedida",
         "credential_scan_test_started": "Teste de leitura iniciado",
-        "credential_scan_test_ended": "Teste de leitura terminado"
+        "credential_scan_test_ended": "Teste de leitura terminado",
+        "tag_run": "Etiqueta usada"
       },
       "results": {
         "success": "Com êxito",
@@ -14658,6 +14749,24 @@ export default {
       "identity_only": "Só identificar",
       "authentication": "Autenticação",
       "direct_action": "Ação direta"
+    },
+    "actionTags": {
+      "title": "Etiquetas que executam ações",
+      "count_one": "{{count}} etiqueta",
+      "count": "{{count}} etiquetas",
+      "edit": "Editar em Receitas",
+      "purpose": "Para que serve?",
+      "person": "Identificar uma pessoa",
+      "personHelp": "Uma etiqueta, um cartão ou um dedo que arma e desarma em nome dessa pessoa.",
+      "actions": "Executar ações",
+      "actionsHelp": "Um autocolante ou código que apaga as luzes, arma o modo Noite e muito mais. É configurado em Receitas.",
+      "homeAssistantTitle": "Etiquetas do Home Assistant",
+      "homeAssistantHelp": "O RUBISE não tem definições para estas. O Home Assistant pode já usá-las numa automatização.",
+      "giveActions": "Dar-lhe ações",
+      "makePersonal": "Torná-la pessoal",
+      "open": "Mostrar esta etiqueta",
+      "loadFailed": "Não foi possível carregar as etiquetas do Home Assistant.",
+      "labelFailed": "Não foi possível abrir a etiqueta para imprimir."
     }
   },
   "cameras": {

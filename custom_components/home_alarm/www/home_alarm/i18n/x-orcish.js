@@ -283,7 +283,8 @@ export default {
       "enableReader": "Switch sniffer on",
       "disableReader": "Shut sniffer off",
       "restoreReader": "Bring sniffer back",
-      "configureDefault": "Set up usual"
+      "configureDefault": "Set up usual",
+      "addTag": "Add tag or thumbprint"
     },
     "labels": {
       "active": "Awake",
@@ -671,7 +672,9 @@ export default {
         "reader": "Dis sniffer is shut off or not trusted enough.",
         "action": "Dis job ain't allowed or ain't set up.",
         "tagContent": "Da tag's guts 'ave changed or can't be checked.",
-        "fingerprintModule": "Da thumbprint module couldn't prove dis scan."
+        "fingerprintModule": "Da thumbprint module couldn't prove dis scan.",
+        "tagReader": "Dis tag ain't set up for dis sniffer.",
+        "tagLimits": "Tag can't be used now. Check its days, times an' last day in Cunnin' Plans."
       }
     },
     "add": {
@@ -724,7 +727,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Thumbprint map chucked",
         "fingerprint_delete_requested": "Thumbprint krump asked fer",
         "credential_scan_test_started": "Scan test started, oi",
-        "credential_scan_test_ended": "Scan test done"
+        "credential_scan_test_ended": "Scan test done",
+        "tag_run": "Tag used"
       },
       "results": {
         "success": "Nailed it",
@@ -758,6 +762,24 @@ export default {
       "identity_only": "Just say who",
       "authentication": "Provin' who ya are",
       "direct_action": "Straight doin'"
+    },
+    "actionTags": {
+      "title": "Tags dat run doin's",
+      "count_one": "{{count}} tag",
+      "count": "{{count}} tags",
+      "edit": "Change in Cunnin' Plans",
+      "purpose": "Wot's it for?",
+      "person": "Show who sumwun is",
+      "personHelp": "A tag, card or finger dat guards an' unguards as dat git.",
+      "actions": "Run doin's",
+      "actionsHelp": "A sticker or code dat kills da lights, starts night guard an' more. Ya set it up in Cunnin' Plans.",
+      "homeAssistantTitle": "Home Assistant tags",
+      "homeAssistantHelp": "RUBISE got no settin's for dese. Home Assistant might already use 'em in an automation.",
+      "giveActions": "Give it doin's",
+      "makePersonal": "Make it personal",
+      "open": "Show dis tag",
+      "loadFailed": "Couldn't load Home Assistant's tags.",
+      "labelFailed": "Da label wouldn't open."
     }
   },
   "panel": {
@@ -1913,7 +1935,8 @@ export default {
           "smart_arm": "Smart Arm Triggers",
           "reactions": "Alarm Reactions",
           "action_schedules": "Action Schedules",
-          "vacation_schedules": "Vacation Schedules"
+          "vacation_schedules": "Vacation Schedules",
+          "tags": "Tags"
         },
         "related": {
           "alarmScheduler": "Open Alarm Scheduler",
@@ -1925,7 +1948,8 @@ export default {
           "modes": "Open Modes",
           "sensors": "Open Sensors",
           "notificationHistory": "Open Notification History",
-          "alarmHistory": "Open Alarm History"
+          "alarmHistory": "Open Alarm History",
+          "tags": "Open Tags"
         },
         "sections": {
           "overview": {
@@ -2077,6 +2101,15 @@ export default {
             "bullet2": "They do not replay missed schedules after downtime.",
             "bullet3": "They do not infer ownership, reverse actions, or bypass alarm authorization and safety checks.",
             "bullet4": "Move advanced logic to Home Assistant automations and keep one clear owner for each routine."
+          },
+          "tags": {
+            "title": "19. Tags",
+            "body": "A tag is a sticker or printed code that arms, disarms or runs actions when someone scans it with a phone or an Alarm Panel.",
+            "bullet1": "A tag never proves who scanned it. Arming and disarming still need a PIN, a personal tag or the person's own phone.",
+            "bullet2": "On an Alarm Panel, choose for each tag whether anyone can run its actions or the panel asks who it is first.",
+            "bullet3": "If the alarm refuses the request, the tag's other actions don't run.",
+            "bullet4": "If a tag is lost, replace it here. The old sticker or label stops working when you save.",
+            "warning": "Anyone who sees a printed code can copy it. For locks, garage doors and gates, let the panel ask who it is."
           }
         }
       },
@@ -2763,7 +2796,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} ain't about",
-            "description": "RUBISE can't confirm dis gubbin's ESPHome link right now. New firmware uses its own health poke; entity state is just a backup fer old firmware.",
+            "description": "RUBISE can't tell if dis gubbin works. A workin' one shouts at least once a minute, an' no shout came lately. Home Assistant might still say it's fine.",
             "impact": "Dis panel or module might not get or send alarm updates."
           },
           "sensorAlerts": {
@@ -2820,6 +2853,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Yell rules wiv nobody to tell: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} needs new firmware",
+            "description": "Da firmware on dis gubbin is too old fer dis RUBISE, so nuffin' it sends gets 'ere. Open ESPHome Tinkerin' in da RUBISE panel, rebuild da gubbin's file an' flash it.",
+            "impact": "Till den, a keypad or reader can't arm or disarm, an' a relay don't pass on its 433 MHz sensors."
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz sensors might show an old state",
+            "description": "No relay is known to work, so RUBISE don't 'ear yer 433 MHz sensors ({{count}}). Each one keeps showin' its last state.",
+            "impact": "An open door can look shut, an' dese sensors can't set off da alarm."
           }
         }
       },
@@ -3897,7 +3940,8 @@ export default {
           "disabled": "Shut off",
           "tag": "Tags",
           "rfid": "RFID",
-          "fingerprint": "Thumbprints"
+          "fingerprint": "Thumbprints",
+          "action_tag": "Doin' tags"
         },
         "search": "Sniff out keys",
         "filterByUser": "Sift by mob member",
@@ -3917,12 +3961,14 @@ export default {
           "signed_out": "Signed out",
           "disabled": "Shut off",
           "expired": "Ran out",
-          "needs_attention": "Needs a lookin' at"
+          "needs_attention": "Needs a lookin' at",
+          "action_tag": "Runs doin's"
         },
         "types": {
           "tag": "Tag",
           "rfid": "RFID",
-          "fingerprint": "Thumbprint"
+          "fingerprint": "Thumbprint",
+          "action_tag": "Runs doin's"
         },
         "status": {
           "active": "Awake",
@@ -4164,7 +4210,8 @@ export default {
           "device_failed": "Da thumbprint module couldn't finish sign-up.",
           "fingerprint_slot_owned": "Dis thumbprint already belongs to a RUBISE mob member. Nuffin' changed.",
           "wrong_reader_named": "Dat sniff came from {{reader}}. Sniff on da picked sniffer, or call it off an' pick {{reader}}.",
-          "wrong_reader_disabled": "Dat sniff came from {{reader}}, an' dat one's shut off. Call it off, switch on {{reader}} under Sniffer hook-ups, den sign up again an' pick it."
+          "wrong_reader_disabled": "Dat sniff came from {{reader}}, an' dat one's shut off. Call it off, switch on {{reader}} under Sniffer hook-ups, den sign up again an' pick it.",
+          "credential_used_by_action_tag": "Dis tag already runs doin's, so it can't be a personal tag."
         },
         "tagReaderChoiceHelp": "Pick da sniffer ya sniff da tag on. After startin' sign-up, sniff da tag twice.",
         "tagScanFirst": "Sniff da tag on da picked sniffer.",
@@ -4188,7 +4235,7 @@ export default {
         "panelScanAction": "Sniff on alarm panel",
         "panelScannerChoose": "Or sniff wiv an alarm panel tablet:",
         "panelScanHold": "{{panel}} now asks to sniff fer {{user}}. Hold da QR code, barcode or NFC tag to its camera or NFC sniffer.",
-        "panelScanHelp": "Sign up a QR code, barcode or NFC tag wiv da camera or NFC sniffer of a tablet runnin' da RUBISE app as an Alarm Panel. One sniff's enough. Bosses can also do it in da RUBISE app: “Register codes and tags”, on da panel under “Credential readers”, or on dere phone under “Tools”.",
+        "panelScanHelp": "Sign up a QR code, barcode or NFC tag wiv da camera or NFC sniffer of a tablet runnin' da RUBISE app as an Alarm Panel. One sniff's enough. Bosses can also do it in da RUBISE app, under Tools → Tags.",
         "panelScanNoPanels": "No Alarm Panel hooked yet. Give a tablet da Alarm Panel job in da RUBISE app to sniff wiv it here."
       },
       "absence": {
@@ -7013,7 +7060,11 @@ export default {
         "invalid_cooldown_seconds": "Da cool-off gotta be 0 to 1440 minutes.",
         "invalid_delay_seconds": "Da delay gotta be 0 to 3600 seconds.",
         "invalid_time_window": "Pick diff'rent start an' end times.",
-        "scheduler_unavailable": "Da scheduler ain't runnin' yet. Try again in a tick."
+        "scheduler_unavailable": "Da scheduler ain't runnin' yet. Try again in a tick.",
+        "tag_is_personal": "Dis is somebody's personal tag, so it can't run doin's.",
+        "tag_already_used": "Anuvver tag on dis list already uses it.",
+        "tag_not_in_home_assistant": "Home Assistant ain't got dis tag no more.",
+        "alarm_step_not_allowed": "Pick wot da alarm does under Alarm, not as a doin'."
       },
       "title": "Cunnin' Plans",
       "description": "Cunnin' Plans run simple doin's when da alarm changes state or a schedule hits. Dey can work lights, switches, scenes, scripts, or send compat events. Dey do not take over Home Assistant auto-doin's; dey give quick alarm shortcuts.",
@@ -7025,7 +7076,8 @@ export default {
         "actionSchedules": "Doin' Schedules",
         "vacationSchedules": "Holiday Schedules",
         "alarmScheduler": "Alarm Scheduler",
-        "smartArmTriggers": "Smart Guard Triggers"
+        "smartArmTriggers": "Smart Guard Triggers",
+        "tags": "Tags"
       },
       "help": {
         "alarmReactions": "Run doin's when da alarm goes into a picked state, like triggered, armed away, or disarmed, or when a hooked Snitch Yell rule fires.",
@@ -8226,6 +8278,60 @@ export default {
         "manualOverrideActive": "By-hand override goin'",
         "manualOverrideHelp": "Makes on-doin's fire right away whatever da alarm state. Handy fer testin'.",
         "onTimeActions": "On-time doin's (off-time flips turn_on -> turn_off by itself):"
+      },
+      "tags": {
+        "help": "Scan a tag wiv a phone or an Alarm Panel ta use it. A tag never proves who scanned it, so standin' down gets checked same as da Stand Down button.",
+        "empty": "No tags yet. Bung one in for da front gate, da bunk or da garage.",
+        "add": "New tag",
+        "neverUsed": "Never used",
+        "lastUsed": "Last used: {{details}}",
+        "alarmNone": "Leave it be",
+        "alarmSwitch": "Arm when off, stand down when on",
+        "alarmMode": "Arm in dis guard plan",
+        "actionsAfterAlarm": "Extra doin's dat run after da alarm says yes.",
+        "homeAssistant": "Kick off Home Assistant automations too",
+        "homeAssistantHelp": "Home Assistant gets a tag wiv dis name for yer automations.",
+        "who": "Who can use it",
+        "onPanel": "On an Alarm Panel",
+        "ask": "Ask who it is",
+        "anyone": "Any git",
+        "onPanelHelp": "Armin' an' standin' down always need a PIN or a personal tag.",
+        "anyoneWarning": "Any git at da panel can run dese doin's, an' one of 'em opens summat or runs a script.",
+        "people": "Only dese mob members",
+        "devices": "Only on dis gear",
+        "noneIsAll": "Pick none ta let 'em all in.",
+        "when": "When it works",
+        "onlyBetween": "Only between dese times",
+        "ends": "Stop after a date",
+        "lastDay": "Last day",
+        "pause": "Wait between scans (seconds)",
+        "link": "Da tag",
+        "linkRubise": "RUBISE sticker or label",
+        "linkScanned": "A sticker or code ya already had",
+        "linkHomeAssistant": "Home Assistant tag “{{name}}”",
+        "replace": "Swap a lost tag",
+        "replaceBody": "Da old sticker or label stops workin' when ya save. Write or print a new one after dat.",
+        "label": "Sticker an' label",
+        "nothing": "Bung in a doin', or pick wot da alarm does.",
+        "start": {
+          "title": "Start wiv",
+          "good_night": "Night night",
+          "leaving": "Leavin' da camp",
+          "home": "I'z home",
+          "lights": "Lights",
+          "garage": "Garage"
+        },
+        "nextScan": "On da next scan",
+        "nextScanHelp": "Bung doin's in 'ere an' da tag takes turns: one scan runs da doin's above, da next scan runs dese.",
+        "whenDisarming": "When it stands down",
+        "whenDisarmingHelp": "Leave it empty ta run da same doin's as when it arms.",
+        "notify": "Tell da bosses when it's used",
+        "notifyHelp": "Dere phones get a yell wiv da tag's name, who used it an' where.",
+        "readers": "At dese key sniffers too",
+        "readersHelp": "If da tag arms, stands down, opens summat or asks who it is, dat git scans dere own tag or finger at da sniffer right after.",
+        "labelHelp": "Print dis code an' stick it where ya'll use it. Want an NFC sticker instead? Open da tag in da app under Tools > Tags.",
+        "personalNote": "Tags dat show who sumwun is are in Da Key Hoard.",
+        "openCredentialManager": "Open Da Key Hoard"
       }
     },
     "configLock": {
@@ -10477,12 +10583,12 @@ export default {
         },
         "relay": {
           "health": {
-            "firmwareUpdateRequired": "Relay firmware don't fit or its saved file is stale. Rebuild an' flash v3.",
+            "firmwareUpdateRequired": "Da firmware on dis gubbin is too old fer dis RUBISE, so nuffin' it sends gets 'ere.",
             "applicationError": "Da Native API round trip works, but da built-in RF route ain't about."
           },
           "actions": {
             "openBuilder": "Open relay firmware builder",
-            "regenerateV3": "Rebuild an' flash v3"
+            "regenerateV3": "Build new firmware"
           },
           "labels": {
             "connection": "Sorted link",
@@ -10876,8 +10982,8 @@ export default {
         "redLed": "Red LED",
         "relayConnectionCaption": "Da peek shows da real catcher hook-up only: DATA -> {{pin}}, plus 3V3 an' GND.",
         "relayManagerCompat": "Built relay bursts go through {{burst}}, da node shouts itself wiv {{ping}}, an' da relay shows {{outgoing}} fer manager-run sync. Relay job profile now: comin' in {{incoming}}.",
-        "relayV3SendsRawRf": "Relay v3 sends raw RF bursts through da looked-after built-in RF Bridge route.",
-        "relayV3WorkflowOpenedRegenerate": "Relay v3 job opened. Rebuild da saved file, eyeball it, an' flash da relay on purpose.",
+        "relayV3SendsRawRf": "Relay sends raw RF bursts through da looked-after built-in RF Bridge route.",
+        "relayV3WorkflowOpenedRegenerate": "Da gubbin's file is open. Rebuild it, eyeball it an' flash da gubbin yerself.",
         "relayWiringGuide": "Relay wirin' guide",
         "relayWiringPreview": "Relay wirin' peek",
         "requireConfirmationPinFreeActions": "Need confirm fer PIN-free doin's",
@@ -12273,7 +12379,8 @@ export default {
         "alarmActionSilenceRejected": "Siren hush refused",
         "armedWithOpenSensors": "Guardin' wiv open snitches",
         "userAbsenceStarted": "Time away started",
-        "userAbsenceEnded": "Time away ended"
+        "userAbsenceEnded": "Time away ended",
+        "tagUsed": "Tag used"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Sent when da alarm goes triggered.",
@@ -12347,7 +12454,8 @@ export default {
         "alarm_action_silence_rejected": "Sent to da doin' gubbin when hushin' da siren from a shout fails.",
         "armed_with_open_sensors": "Sent when da alarm goes on guard while a door, winda, or contact is still open.",
         "user_absence_started": "Sent to da away folk's own phones when dere time away starts or its end time changes. Da until-text placeholder reads \"until\" plus da end time, or \"until someone ends your absence\".",
-        "user_absence_ended": "Sent to da folk's own phones when dere time away ends or runs out."
+        "user_absence_ended": "Sent to da folk's own phones when dere time away ends or runs out.",
+        "tag_used": "Sent to da bosses when some git uses a tag wot's set ta tell 'em."
       },
       "actionable": {
         "title": "Has buttons",
@@ -13619,7 +13727,8 @@ export default {
       "configuration_updated": "Setup updated",
       "configuration_auto_configured": "Snitch set up by itself",
       "configuration_created": "Setup bit made",
-      "configuration_deleted": "Setup bit krumped"
+      "configuration_deleted": "Setup bit krumped",
+      "tag_run": "Tag used"
     },
     "timeline": {
       "filters": {

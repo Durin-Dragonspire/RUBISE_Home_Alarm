@@ -559,6 +559,14 @@
       "title": "{device} meldet sich nicht mehr",
       "description": "{device} hat sich länger als erwartet nicht bei Home Assistant gemeldet. Es ist möglicherweise ausgeschaltet, offline oder von Android eingeschränkt. Sofortwarnungen können das Telefon trotzdem erreichen. Öffne die RUBISE-App auf diesem Telefon und prüfe die Gerätebereitschaft. Dieser Hinweis verschwindet, sobald sich das Telefon das nächste Mal meldet."
     },
+    "native_phone_replaced": {
+      "title": "{device} hat möglicherweise eine alte Registrierung",
+      "description": "RUBISE hat zwei Registrierungen für {device}. Eine davon hat sich seit dem {last_seen} nicht mehr gemeldet, also schon bevor die neuere hinzukam. Wahrscheinlich ist sie nach einer Neuinstallation der App übrig geblieben. RUBISE sendet Alarme weiterhin an beide. Wenn es dasselbe Telefon ist, öffne in RUBISE Geräte > Benachrichtigungsgeräte > App-Registrierungen und wähle bei der älteren Widerrufen. Wenn es zwei Telefone sind, öffne die RUBISE-App auf dem, das sich nicht meldet."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} hat keine Ersatzzustellung für Alarmwarnungen",
+      "description": "{device} hat die letzten Alarmwarnungen nicht bestätigt. Die Ersatzzustellung ist für dieses Telefon nicht eingeschaltet. Warnungen erreichen es deshalb nur, solange die RUBISE-App mit Home Assistant verbunden ist. Öffne die RUBISE-App auf diesem Telefon und wähle unter Einstellungen > Erweitert > Zustellungsbereitschaft > Push-Dienst einen Push-Dienst. Dieser Hinweis verschwindet, wenn die Ersatzzustellung eingeschaltet ist oder das Telefon das nächste Mal eine RUBISE-Benachrichtigung bestätigt."
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} bestätigt keine Alarmwarnungen",
       "description": "{device} hat die letzten Alarmwarnungen nicht bestätigt und empfängt sie deshalb möglicherweise nicht. Öffne die RUBISE-App auf diesem Telefon und prüfe, ob sie angemeldet und verbunden ist. Wenn das Telefon ersetzt oder die App neu installiert wurde, schließe die Einrichtung erneut ab. Dieser Hinweis verschwindet, sobald das Telefon das nächste Mal eine RUBISE-Benachrichtigung bestätigt."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm ist nicht geladen."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} braucht neue Firmware",
+      "description": "Die Firmware dieses Geräts ist zu alt für diese RUBISE-Version, deshalb kommt nichts an, was es sendet. Öffne ESPHome-Manager im RUBISE-Panel, erzeuge die Datei des Geräts neu und flashe sie. Bis dahin kann ein Tastenfeld oder Leser nicht scharf oder unscharf schalten, und ein Relais leitet seine 433-MHz-Sensoren nicht weiter. Dieser Hinweis verschwindet, sobald sich das Gerät mit der neuen Firmware wieder verbindet."
     }
   },
   "selector": {

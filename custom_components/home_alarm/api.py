@@ -225,6 +225,8 @@ from .escalation_manager import (
     escalation_public_payload,
     normalize_escalation_update,
 )
+from .action_tag_links import label_url as action_tag_label_url, records as action_tag_records
+from .action_tags import editor_options as action_tag_editor_options, project_action_tag
 from .recipe_mutations import (  # shared with the RUBISE app
     _storage_vacation_schedule_payload,
     _normalize_vacation_schedule_update,
@@ -361,11 +363,9 @@ CARD_PIN_CANCEL_ACTIONS = {
     "sos_clear",
 }
 CARD_PIN_CANCEL_REASONS = {"user_cancelled", "timeout"}
-SMART_CARD_RESOURCE_URL = "/home_alarm_static/card/rubise-alarm-card.js?v=81"
+SMART_CARD_RESOURCE_URL = "/home_alarm_static/card/rubise-alarm-card.js?v=86"
 SMART_CARD_RESOURCE_TYPE = "module"
-SMART_CARD_TYPE = "custom:rubise-alarm-card"
 SMART_CARD_DEFAULT_DASHBOARD = "lovelace"
-SMART_CARD_PROFILES = {"expert", "recommended", "compatibility"}
 SMART_CARD_ALLOWED_DEFAULT_ENTITIES = {ALARM_ENTITY_ID}
 DEFAULT_OVERVIEW_CARD_SETTINGS = {
     "size": 100,
@@ -2261,24 +2261,6 @@ def _smart_card_manual_yaml(entity_id: str | None = None) -> str:
     ])
 
 
-def _smart_card_default_config(entity_id: str | None = None) -> dict:
-    return {
-        "type": SMART_CARD_TYPE,
-        "entity": entity_id or ALARM_ENTITY_ID,
-        "name": "RUBISE Home Alarm",
-        "layout": "standard",
-        "size": 100,
-        "theme": "auto",
-        "match_theme_elements": True,
-        "show_header_icon": True,
-        "pin_takeover_enabled": True,
-        "pin_takeover_timeout": 30,
-        "keypad_mode": "always",
-        "recent_activity_limit": 1,
-        "active_sensor_limit": 0,
-    }
-
-
 def _smart_card_normalize_url(url: str | None) -> str:
     raw = str(url or "").strip().split("?", 1)[0].rstrip("/")
     return raw.lstrip("/")
@@ -2297,23 +2279,6 @@ def _smart_card_resource_matches(url: str | None) -> bool:
     )
 
 
-def _smart_card_fingerprint(card: dict) -> str:
-    clean = json.dumps(card, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
-    return hashlib.sha256(clean.encode("utf-8")).hexdigest()
-
-
-def _smart_card_config_hash(data: dict) -> str:
-    clean = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
-    return hashlib.sha256(clean.encode("utf-8")).hexdigest()
-
-
-async def _smart_card_load_store(hass: HomeAssistant, key: str, version: int = 1):
-    from homeassistant.helpers.storage import Store
-    store = Store(hass, version, key)
-    data = await store.async_load()
-    return store, data
-
-
 def _smart_card_failure(operation: str, exc: BaseException) -> dict:
     """Describe an unsupported setup operation without exposing storage details."""
     _LOGGER.warning(
@@ -2325,16 +2290,6 @@ def _smart_card_failure(operation: str, exc: BaseException) -> dict:
         "reason": f"{operation}_failed",
         "error_type": type(exc).__name__,
     }
-
-
-def _smart_card_resource_items(data) -> list | None:
-    if data is None:
-        return []
-    if isinstance(data, dict) and isinstance(data.get("items"), list):
-        return data["items"]
-    if isinstance(data, list):
-        return data
-    return None
 
 
 async def _smart_card_live_resources(hass: HomeAssistant):
@@ -2355,11 +2310,7 @@ async def _smart_card_resource_status(hass: HomeAssistant) -> dict:
     status = {"installed": False, "url": SMART_CARD_RESOURCE_URL, "type": SMART_CARD_RESOURCE_TYPE, "needs_reload": False}
     try:
         live = await _smart_card_live_resources(hass)
-        if live is not None:
-            items = list(live.async_items() or [])
-        else:
-            _store, data = await _smart_card_load_store(hass, "lovelace_resources")
-            items = _smart_card_resource_items(data)
+        items = None if live is None else list(live.async_items() or [])
     except Exception as exc:
         return {**status, "status": "manual_required", **_smart_card_failure("resource_status", exc)}
     if items is None:
@@ -2389,208 +2340,6 @@ async def _smart_card_register_resource(hass: HomeAssistant) -> dict:
     return {"ok": True, "changed": changed, "needs_reload": changed, "resource": await _smart_card_resource_status(hass)}
 
 
-def _smart_card_dashboard_root(data):
-    if not isinstance(data, dict):
-        return None
-    if isinstance(data.get("config"), dict):
-        return data["config"]
-    if isinstance(data.get("views"), list):
-        return data
-    return None
-
-
-async def _smart_card_load_dashboard(hass: HomeAssistant, dashboard_id: str):
-    dashboard_id = dashboard_id or SMART_CARD_DEFAULT_DASHBOARD
-    if dashboard_id != SMART_CARD_DEFAULT_DASHBOARD:
-        return None, None, None, "manual_required"
-    store, data = await _smart_card_load_store(hass, "lovelace")
-    root = _smart_card_dashboard_root(data)
-    if root is None:
-        return store, data, None, "manual_required"
-    return store, data, root, None
-
-
-def _smart_card_find_view(root: dict, view_path: str | None = None):
-    views = root.get("views")
-    if not isinstance(views, list) or not views:
-        return None
-    if view_path:
-        for view in views:
-            if isinstance(view, dict) and str(view.get("path") or view.get("title") or "").strip() == view_path:
-                return view
-    return next((view for view in views if isinstance(view, dict)), None)
-
-
-def _smart_card_view_path(view: dict | None) -> str | None:
-    if not isinstance(view, dict):
-        return None
-    return str(view.get("path") or view.get("title") or "default_view").strip() or "default_view"
-
-
-def _smart_card_walk_cards(cards):
-    if not isinstance(cards, list):
-        return
-    for index, card in enumerate(cards):
-        if not isinstance(card, dict):
-            continue
-        yield cards, index, card
-        if isinstance(card.get("cards"), list):
-            yield from _smart_card_walk_cards(card["cards"])
-
-
-def _smart_card_iter_view_cards(view: dict):
-    if isinstance(view.get("cards"), list):
-        yield from _smart_card_walk_cards(view["cards"])
-    for section in view.get("sections") or []:
-        if isinstance(section, dict) and isinstance(section.get("cards"), list):
-            yield from _smart_card_walk_cards(section["cards"])
-
-
-def _smart_card_safe_container(view: dict):
-    if isinstance(view.get("cards"), list):
-        return view["cards"]
-    if "sections" not in view:
-        view["cards"] = []
-        return view["cards"]
-    for section in view.get("sections") or []:
-        if isinstance(section, dict) and isinstance(section.get("cards"), list):
-            return section["cards"]
-    return None
-
-
-def _smart_card_existing_card(view: dict, entity_id: str):
-    for _cards, _index, card in _smart_card_iter_view_cards(view):
-        if card.get("type") == SMART_CARD_TYPE:
-            return card
-    return None
-
-
-def _smart_card_managed_metadata(setup: dict, dashboard_id: str, view_path: str | None):
-    for item in setup.get("installed_cards") or []:
-        if isinstance(item, dict) and item.get("dashboard_id") == dashboard_id and (not view_path or item.get("view_path") == view_path):
-            return item
-    return None
-
-
-async def _smart_card_dashboard_status(hass: HomeAssistant, storage, target_dashboard: str | None = None, target_view: str | None = None) -> dict:
-    setup = _smart_card_setup_state(storage)
-    dashboard_id = target_dashboard or setup.get("target_dashboard") or SMART_CARD_DEFAULT_DASHBOARD
-    view_path = target_view if target_view is not None else setup.get("target_view")
-    entity_id = _smart_card_alarm_entity_id(hass)
-    try:
-        _store, _data, root, err = await _smart_card_load_dashboard(hass, dashboard_id)
-    except Exception as exc:
-        return {"can_auto_add": False, "target_dashboard": dashboard_id, "target_view": view_path, "card_present": False, "managed_card_present": False, "status": "manual_required", **_smart_card_failure("dashboard_status", exc)}
-    if err or root is None:
-        return {"can_auto_add": False, "target_dashboard": dashboard_id, "target_view": view_path, "card_present": False, "managed_card_present": False, "status": "manual_required"}
-    view = _smart_card_find_view(root, view_path)
-    if not view:
-        return {"can_auto_add": False, "target_dashboard": dashboard_id, "target_view": view_path, "card_present": False, "managed_card_present": False, "status": "manual_required"}
-    actual_view_path = _smart_card_view_path(view)
-    existing = _smart_card_existing_card(view, entity_id)
-    managed = _smart_card_managed_metadata(setup, dashboard_id, actual_view_path)
-    managed_present = bool(managed and existing and managed.get("card_fingerprint") == _smart_card_fingerprint(existing))
-    return {"can_auto_add": _smart_card_safe_container(view) is not None, "target_dashboard": dashboard_id, "target_view": actual_view_path, "card_present": bool(existing), "managed_card_present": managed_present, "status": "added" if managed_present else ("already_exists" if existing else "not_added")}
-
-
-def _smart_card_backup_entry(dashboard_id: str, view_path: str | None, data: dict, card_count: int) -> dict:
-    return {"id": uuid.uuid4().hex, "created_at": utcnow().isoformat(timespec="seconds"), "dashboard_id": dashboard_id, "view_path": view_path, "config_hash": _smart_card_config_hash(data), "card_count": card_count}
-
-
-async def _smart_card_add_dashboard_card(hass: HomeAssistant, storage, target_dashboard: str | None = None, target_view: str | None = None) -> dict:
-    setup = _smart_card_setup_state(storage)
-    dashboard_id = target_dashboard or setup.get("target_dashboard") or SMART_CARD_DEFAULT_DASHBOARD
-    view_path = target_view if target_view is not None else setup.get("target_view")
-    entity_id = _smart_card_alarm_entity_id(hass)
-    store, data, root, err = await _smart_card_load_dashboard(hass, dashboard_id)
-    if err or root is None:
-        return {"ok": False, "changed": False, "status": "manual_required", "warnings": ["manual_required"]}
-    view = _smart_card_find_view(root, view_path)
-    if not view:
-        return {"ok": False, "changed": False, "status": "manual_required", "warnings": ["target_view_missing"]}
-    actual_view_path = _smart_card_view_path(view)
-    existing = _smart_card_existing_card(view, entity_id)
-    if existing:
-        return {"ok": True, "changed": False, "status": "already_exists", "warnings": ["no_duplicate"]}
-    container = _smart_card_safe_container(view)
-    if container is None:
-        return {"ok": False, "changed": False, "status": "manual_required", "warnings": ["not_safe"]}
-    card = _smart_card_default_config(entity_id)
-    setup["backups"] = (setup.get("backups") or [])[-4:] + [_smart_card_backup_entry(dashboard_id, actual_view_path, data, len(list(_smart_card_iter_view_cards(view))))]
-    container.append(card)
-    await store.async_save(data)
-    installed = [item for item in setup.get("installed_cards", []) if isinstance(item, dict)]
-    installed.append({"dashboard_id": dashboard_id, "view_path": actual_view_path, "card_fingerprint": _smart_card_fingerprint(card), "entity_id": entity_id, "created_at": utcnow().isoformat(timespec="seconds")})
-    setup["installed_cards"] = installed[-10:]
-    setup["target_dashboard"] = dashboard_id
-    setup["target_view"] = actual_view_path
-    setup["last_result"] = "card_added"
-    await _save_api_config(storage, "system")
-    return {"ok": True, "changed": True, "status": "added", "dashboard": await _smart_card_dashboard_status(hass, storage, dashboard_id, actual_view_path)}
-
-
-async def _smart_card_remove_dashboard_card(hass: HomeAssistant, storage, target_dashboard: str | None = None, target_view: str | None = None) -> dict:
-    setup = _smart_card_setup_state(storage)
-    dashboard_id = target_dashboard or setup.get("target_dashboard") or SMART_CARD_DEFAULT_DASHBOARD
-    view_path = target_view if target_view is not None else setup.get("target_view")
-    store, data, root, err = await _smart_card_load_dashboard(hass, dashboard_id)
-    if err or root is None:
-        return {"ok": False, "changed": False, "status": "manual_required", "warnings": ["manual_required"]}
-    view = _smart_card_find_view(root, view_path)
-    if not view:
-        return {"ok": False, "changed": False, "status": "not_managed", "warnings": ["not_managed"]}
-    actual_view_path = _smart_card_view_path(view)
-    managed = _smart_card_managed_metadata(setup, dashboard_id, actual_view_path)
-    if not managed:
-        return {"ok": False, "changed": False, "status": "not_managed", "warnings": ["not_managed"]}
-    expected = managed.get("card_fingerprint")
-    for cards, index, card in _smart_card_iter_view_cards(view):
-        if card.get("type") == SMART_CARD_TYPE and _smart_card_fingerprint(card) == expected:
-            setup["backups"] = (setup.get("backups") or [])[-4:] + [_smart_card_backup_entry(dashboard_id, actual_view_path, data, len(list(_smart_card_iter_view_cards(view))))]
-            cards.pop(index)
-            await store.async_save(data)
-            setup["installed_cards"] = [item for item in setup.get("installed_cards", []) if not (isinstance(item, dict) and item.get("card_fingerprint") == expected)]
-            setup["last_result"] = "card_removed"
-            await _save_api_config(storage, "system")
-            return {"ok": True, "changed": True, "status": "removed"}
-    return {"ok": False, "changed": False, "status": "not_managed", "warnings": ["not_managed_or_edited"]}
-
-
-async def _smart_card_default_alarm_status(hass: HomeAssistant, entity_id: str | None = None) -> dict:
-    entity_id = _smart_card_alarm_entity_id(hass, entity_id)
-    try:
-        from homeassistant.helpers import entity_registry as er
-        entity_reg = er.async_get(hass)
-        entry = entity_reg.async_get(entity_id)
-        if not entry:
-            return {"entity_id": entity_id, "hidden": False, "status": "unknown"}
-        hidden = bool(getattr(entry, "hidden_by", None))
-        return {"entity_id": entity_id, "hidden": hidden, "status": "hidden" if hidden else "visible"}
-    except Exception as exc:
-        return {"entity_id": entity_id, "hidden": False, "status": "not_supported", **_smart_card_failure("entity_status", exc)}
-
-
-async def _smart_card_set_default_alarm_hidden(hass: HomeAssistant, storage, hidden: bool, entity_id: str | None = None) -> dict:
-    entity_id = _smart_card_alarm_entity_id(hass, entity_id)
-    try:
-        from homeassistant.helpers import entity_registry as er
-        entity_reg = er.async_get(hass)
-        entry = entity_reg.async_get(entity_id)
-        if not entry:
-            return {"ok": False, "changed": False, "status": "unknown", "warnings": ["entity_not_found"]}
-        hider_enum = getattr(er, "RegistryEntryHider", None)
-        hider = getattr(hider_enum, "INTEGRATION", "integration") if hider_enum else "integration"
-        entity_reg.async_update_entity(entity_id, hidden_by=hider if hidden else None)
-        setup = _smart_card_setup_state(storage)
-        setup["hide_default_alarm_card"] = bool(hidden)
-        setup["last_result"] = "default_hidden" if hidden else "default_shown"
-        await _save_api_config(storage, "system")
-        return {"ok": True, "changed": True, "status": "hidden" if hidden else "visible", "default_alarm_card": await _smart_card_default_alarm_status(hass, entity_id)}
-    except Exception as exc:
-        failure = _smart_card_failure("entity_visibility", exc)
-        return {"ok": False, "changed": False, "status": "not_supported", "warnings": [failure["reason"]], "error_type": failure["error_type"]}
-
-
 async def _smart_card_setup_status(hass: HomeAssistant, storage, target_dashboard: str | None = None, target_view: str | None = None) -> dict:
     setup = _smart_card_setup_state(storage)
     entity_id = _smart_card_alarm_entity_id(hass)
@@ -2612,41 +2361,6 @@ async def _smart_card_setup_status(hass: HomeAssistant, storage, target_dashboar
         "last_result": setup.get("last_result"),
         "warnings": [],
     }
-
-
-async def _smart_card_apply_profile(hass: HomeAssistant, storage, profile: str, target_dashboard: str | None = None, target_view: str | None = None) -> dict:
-    if profile not in SMART_CARD_PROFILES:
-        return {"ok": False, "error": "invalid_profile", "warnings": ["invalid_profile"]}
-    warnings = []
-    changed = {"resource_added": False, "card_added": False, "default_hidden": False}
-    resource_result = await _smart_card_register_resource(hass)
-    changed["resource_added"] = bool(resource_result.get("changed"))
-    if not resource_result.get("ok"):
-        warnings.extend(resource_result.get("warnings", []))
-        return {"ok": False, "profile": profile, "changed": changed, "needs_reload": False, "warnings": warnings}
-    if profile in {"recommended", "compatibility"}:
-        card_result = await _smart_card_add_dashboard_card(hass, storage, target_dashboard, target_view)
-        changed["card_added"] = bool(card_result.get("changed"))
-        if not card_result.get("ok"):
-            warnings.extend(card_result.get("warnings", []))
-            return {"ok": False, "profile": profile, "changed": changed, "needs_reload": resource_result.get("needs_reload", False), "warnings": warnings}
-    if profile == "recommended":
-        dashboard = await _smart_card_dashboard_status(hass, storage, target_dashboard, target_view)
-        if dashboard.get("card_present"):
-            hide_result = await _smart_card_set_default_alarm_hidden(hass, storage, True)
-            changed["default_hidden"] = hide_result.get("ok") and hide_result.get("changed")
-            if not hide_result.get("ok"):
-                warnings.extend(hide_result.get("warnings", []))
-        else:
-            warnings.append("default_not_hidden_card_missing")
-    elif profile == "compatibility":
-        show_result = await _smart_card_set_default_alarm_hidden(hass, storage, False)
-        if not show_result.get("ok") and show_result.get("status") != "not_supported":
-            warnings.extend(show_result.get("warnings", []))
-    setup = _smart_card_setup_state(storage)
-    setup["last_result"] = f"{profile}_applied"
-    await _save_api_config(storage, "system")
-    return {"ok": True, "profile": profile, "changed": changed, "needs_reload": resource_result.get("needs_reload", False), "message": f"{profile}_applied", "warnings": warnings, "status": await _smart_card_setup_status(hass, storage, target_dashboard, target_view)}
 
 
 async def _smart_card_request_json(request) -> dict:
@@ -2765,6 +2479,7 @@ def _sanitize_credential_runtime(runtime: dict | None) -> dict:
         "ha_tag_uuid_present": bool(runtime.get("ha_tag_uuid_present")),
         "last_error": runtime.get("last_error"),
         "last_error_reader": copy.deepcopy(runtime.get("last_error_reader")),
+        "last_error_tag_id": runtime.get("last_error_tag_id"),
         "started_at": runtime.get("started_at"),
         "scan_expires_at": runtime.get("scan_expires_at"),
         "confirmation_expires_at": runtime.get("confirmation_expires_at"),
@@ -2836,6 +2551,7 @@ class AlarmCredentialActivityView(HomeAssistantView):
         user_id = str(request.query.get("user_id") or "").strip()
         credential_id = str(request.query.get("credential_id") or "").strip()
         reader_id = str(request.query.get("reader_id") or "").strip()
+        credential_type = str(request.query.get("credential_type") or "").strip()
         source_type = str(request.query.get("source_type") or "").strip()
         event = str(request.query.get("event") or "").strip()
         result = str(request.query.get("result") or "").strip()
@@ -2845,6 +2561,8 @@ class AlarmCredentialActivityView(HomeAssistantView):
             rows = [row for row in rows if str(row.get("user_id") or "") == user_id]
         if credential_id:
             rows = [row for row in rows if str(row.get("credential_id") or "") == credential_id]
+        if credential_type:
+            rows = [row for row in rows if str(row.get("credential_type") or "") == credential_type]
         if reader_id:
             rows = [row for row in rows if str(row.get("reader_id") or row.get("managed_device_id") or "") == reader_id]
         if source_type:
@@ -2907,6 +2625,7 @@ class AlarmCredentialActivityView(HomeAssistantView):
                     checks = {
                         "user_id": entry.get("user_id"),
                         "credential_id": entry.get("credential_id"),
+                        "credential_type": entry.get("credential_type"),
                         "reader_id": entry.get("reader_id") or entry.get("managed_device_id"),
                         "source_type": entry.get("source_type") or entry.get("source"),
                         "event": entry.get("action"),
@@ -4315,6 +4034,7 @@ def _sensor_manager_payload(
                 "registered_schedules": 0,
                 "invalid_schedules": [],
             },
+            "action_tags": [],
             "alarm_schedules": [],
             "alarm_scheduler": {
                 "active": False,
@@ -4361,6 +4081,7 @@ def _sensor_manager_payload(
     alarm_schedules, alarm_scheduler_status = _project_alarm_schedule_list(hass, storage)
     recipes["alarm_schedules"] = alarm_schedules
     recipes["alarm_scheduler"] = alarm_scheduler_status
+    recipes["action_tags"] = [project_action_tag(row) for row in action_tag_records(storage)]
     recipes["smart_arm_triggers"] = _project_smart_arm_triggers(hass, storage)
     # A full config read passes the summary it has just built, so readiness
     # reflects live availability; otherwise reuse the cached summary (same
@@ -5369,8 +5090,8 @@ _ESPHOME_BOARD_PRESETS += [
 ]
 
 _ESPHOME_FRAMEWORKS = ("esp-idf", "arduino")
-_ESPHOME_YAML_GENERATOR_VERSION = "v4.1"
-_ESPHOME_RELAY_YAML_GENERATOR_VERSION = "v3"
+_ESPHOME_YAML_GENERATOR_VERSION = "v5"
+_ESPHOME_RELAY_YAML_GENERATOR_VERSION = "v4"
 # Header note in every generated file: the YAML is a working guideline, and the
 # node name plus the role's services and fields are the contract RUBISE relies
 # on. Comments only, so changing this text never makes a saved artifact stale.
@@ -6038,7 +5759,7 @@ script:
           }
           ESP_LOGD("api", "Checking the RUBISE RF ingress route");
       - homeassistant.action:
-          action: esphome.${service_prefix}_relay_transport_probe
+          action: home_alarm.${service_prefix}_relay_transport_probe
           capture_response: false
           on_success:
             - lambda: |-
@@ -8626,9 +8347,9 @@ def _validate_esphome_module(
             rf_bridge_target = str(config.get("rf_bridge_target") or "integrated").strip().lower()
             if rf_bridge_target == "standalone":
                 errors.append("Relay v3 YAML cannot target the standalone RF Bridge")
-            elif f"action: esphome.{node}_rf_sensor_event" not in yaml_text:
+            elif f"action: home_alarm.{node}_rf_sensor_event" not in yaml_text:
                 errors.append(f"Relay YAML is missing ESPHome Manager rf_sensor_event action {node}_rf_sensor_event")
-            if f"action: esphome.{node}_relay_transport_probe" not in yaml_text:
+            if f"action: home_alarm.{node}_relay_transport_probe" not in yaml_text:
                 errors.append(
                     f"Relay YAML is missing ESPHome Manager relay_transport_probe action "
                     f"{node}_relay_transport_probe"
@@ -8642,7 +8363,7 @@ def _validate_esphome_module(
                 for marker in ("- action: alarm_state_update", "- service: alarm_state_update")
             ):
                 errors.append("Relay v3 YAML must not subscribe to alarm_state_update")
-            if f"action: esphome.{node}_status_ping" in yaml_text:
+            if f"action: home_alarm.{node}_status_ping" in yaml_text:
                 errors.append("Relay v3 YAML must not use status_ping as transport health evidence")
         if module_type == "state_checker":
             required_services = [
@@ -8658,9 +8379,9 @@ def _validate_esphome_module(
                 if f"- action: {service}" not in yaml_text:
                     errors.append(f"State Checker YAML is missing API action {service}")
             node = str(config.get("device_slug") or "").strip().replace("-", "_")
-            if f"action: esphome.{node}_status_ping" not in yaml_text:
+            if f"action: home_alarm.{node}_status_ping" not in yaml_text:
                 errors.append(f"State Checker YAML is missing ESPHome Manager status_ping action {node}_status_ping")
-            if f"action: esphome.{node}_transport_probe" not in yaml_text:
+            if f"action: home_alarm.{node}_transport_probe" not in yaml_text:
                 errors.append(f"State Checker YAML is missing ESPHome Manager transport_probe action {node}_transport_probe")
         if module_type == "alarm_panel":
             required_services = [
@@ -8686,14 +8407,14 @@ def _validate_esphome_module(
             if config.get("fingerprint_enabled") and "- action: fingerprint_status_request" not in yaml_text:
                 errors.append("Alarm Panel YAML is missing fingerprint_status_request API action")
             node = str(config.get("device_slug") or "").strip().replace("-", "_")
-            if f"action: esphome.{node}_transport_probe" not in yaml_text:
+            if f"action: home_alarm.{node}_transport_probe" not in yaml_text:
                 errors.append(f"Alarm Panel YAML is missing ESPHome Manager transport_probe action {node}_transport_probe")
             for service in ("arm_home", "arm_away", "disarm"):
-                if f"action: esphome.{node}_{service}" not in yaml_text:
+                if f"action: home_alarm.{node}_{service}" not in yaml_text:
                     errors.append(f"Alarm Panel YAML is missing ESPHome Manager action {node}_{service}")
         if module_type == "credential_reader":
             node = str(config.get("device_slug") or "").strip().replace("-", "_")
-            if f"action: esphome.{node}_transport_probe" not in yaml_text:
+            if f"action: home_alarm.{node}_transport_probe" not in yaml_text:
                 errors.append(f"Credential Reader YAML is missing ESPHome Manager transport_probe action {node}_transport_probe")
             for service in ("credential_enrollment_update", "reader_feedback", "reader_identify"):
                 if f"- action: {service}" not in yaml_text:
@@ -8708,7 +8429,7 @@ def _validate_esphome_module(
             )
             if has_live_scan_input:
                 expected_scan = "credential_scan_v2" if config.get("pn532_enabled") else "credential_scan"
-                if f"action: esphome.{node}_{expected_scan}" not in yaml_text:
+                if f"action: home_alarm.{node}_{expected_scan}" not in yaml_text:
                     errors.append(f"Credential Reader YAML is missing canonical scan action {node}_{expected_scan}")
             if config.get("fingerprint_enabled") and "- action: fingerprint_status_request" not in yaml_text:
                 errors.append("Credential Reader YAML is missing fingerprint_status_request API action")
@@ -8736,7 +8457,7 @@ def _generate_relay_yaml(module: dict) -> str:
     ap_password_line = ""
     if not config.get("ap_open", False):
         ap_password_line = "    password: " + _credential_yaml_value(config, "ap_secret_name", "ap_password_value")
-    rf_bridge_action = f"esphome.{service_prefix}_rf_sensor_event"
+    rf_bridge_action = f"home_alarm.{service_prefix}_rf_sensor_event"
     friendly_name = str(config.get("friendly_name") or module.get("label") or "Alarm Relay 1").strip()
     return _RELAY_YAML_TEMPLATE.safe_substitute(
         generator_version=_ESPHOME_RELAY_YAML_GENERATOR_VERSION,
@@ -9571,9 +9292,10 @@ $trigger_guard          if (id(command_in_flight)) {
           auto expiry = id(ha_time).now();
           if (!expiry.is_valid()) expiry = id(sntp_time).now();
           if (expiry.is_valid()) {
-            expiry.timestamp += ${pending_seconds};
+            // strftime ignores "timestamp", so build a new time from it.
+            expiry = ESPTime::from_epoch_utc(expiry.timestamp + ${pending_seconds});
             char buf[40];
-            expiry.strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%S%z");
+            expiry.strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%SZ");
             id(pending_action_expires_at) = buf;
           } else {
             id(pending_action_expires_at).clear();
@@ -9623,7 +9345,7 @@ $trigger_guard          if (id(command_in_flight)) {
           id(led_command_until_ms) = millis() + ${led_command_ms}UL;
           id(display_awake_until_ms) = millis() + ${command_ms}UL;
       - homeassistant.action:
-          action: esphome.${service_prefix}_keypad_intent
+          action: home_alarm.${service_prefix}_keypad_intent
           data:
             intent: "pairing_start"
             pending_action_id: !lambda 'return id(pending_action_id);'
@@ -9842,7 +9564,7 @@ def _shared_rc522_section(
         f"          id(led_command_until_ms) = now + {_alarm_panel_ms(config, 'led_command_ms', 2000, low=0, high=120000)}UL;",
         f"          id(display_awake_until_ms) = now + {command_ms}UL;",
         "      - homeassistant.action:",
-        f"          action: esphome.{service_prefix}_keypad_intent",
+        f"          action: home_alarm.{service_prefix}_keypad_intent",
         "          data:",
         "            intent: \"rfid_tag\"",
         "            reader_type: \"rc522\"",
@@ -9899,7 +9621,7 @@ def _shared_pn532_section(
         f"          id(led_command_until_ms) = now + {_alarm_panel_ms(config, 'led_command_ms', 2000, low=0, high=120000)}UL;",
         f"          id(display_awake_until_ms) = now + {command_ms}UL;",
         "      - homeassistant.action:",
-        f"          action: esphome.{service_prefix}_credential_scan_v2",
+        f"          action: home_alarm.{service_prefix}_credential_scan_v2",
         "          data:",
         "            credential_type: \"nfc\"",
         "            reader_channel: \"pn532\"",
@@ -10151,7 +9873,7 @@ def _fingerprint_module_control_service(
                 state_subscription_only: true
             then:
               - homeassistant.action:
-                  action: esphome.{service_prefix}_fingerprint_module_result
+                  action: home_alarm.{service_prefix}_fingerprint_module_result
                   data:
                     operation_id: !lambda 'return std::string(operation_id);'
                     result: !lambda |-
@@ -10310,7 +10032,7 @@ def _fingerprint_firmware_status_action(
     return "\n".join(
         [
             f"{pad}- homeassistant.action:",
-            f"{pad}    action: esphome.{service_prefix}_fingerprint_firmware_status_v2",
+            f"{pad}    action: home_alarm.{service_prefix}_fingerprint_firmware_status_v2",
             f"{pad}    data:",
             manifest,
         ]
@@ -10380,7 +10102,7 @@ def _fingerprint_ha_action_lines(
         f"{pad}        state_subscription_only: true",
         f"{pad}    then:",
         f"{pad}      - homeassistant.action:",
-        f"{pad}          action: esphome.{service_prefix}_{service_name}",
+        f"{pad}          action: home_alarm.{service_prefix}_{service_name}",
         f"{pad}          data:",
         *(f"{pad}            {line}" for line in data_lines),
     ]
@@ -10880,7 +10602,7 @@ def _nonrelay_transport_sections(
       - lambda: |-
           id(transport_boot_announcement_pending) = false;
       - homeassistant.action:
-          action: esphome.{service_prefix}_{boot_action}
+          action: home_alarm.{service_prefix}_{boot_action}
           data:
 {boot_data}
             boot_id: !lambda 'return std::to_string(id(transport_boot_session));'
@@ -10895,7 +10617,7 @@ def _nonrelay_transport_sections(
           id(transport_last_probe_attempt_ms) = now;
           if (id(transport_last_success_ms) == 0) id(transport_probe_state) = 1;
       - homeassistant.action:
-          action: esphome.{service_prefix}_transport_probe
+          action: home_alarm.{service_prefix}_transport_probe
           data:
             boot_id: !lambda 'return std::to_string(id(transport_boot_session));'
             recovery_level: !lambda 'return std::to_string(id(transport_backoff_level));'
@@ -11958,7 +11680,7 @@ def _generate_alarm_panel_yaml(
                   lambda: 'return id(pending_action) == "arm_home";'
                 then:
                   - homeassistant.action:
-                      action: esphome.${service_prefix}_arm_home
+                      action: home_alarm.${service_prefix}_arm_home
                       data:
                         code: !lambda 'return id(entered_pin);'
                         pending_action_id: !lambda 'return id(pending_action_id);'
@@ -11969,7 +11691,7 @@ def _generate_alarm_panel_yaml(
                   lambda: 'return id(pending_action) == "arm_away";'
                 then:
                   - homeassistant.action:
-                      action: esphome.${service_prefix}_arm_away
+                      action: home_alarm.${service_prefix}_arm_away
                       data:
                         code: !lambda 'return id(entered_pin);'
                         pending_action_id: !lambda 'return id(pending_action_id);'
@@ -11980,7 +11702,7 @@ def _generate_alarm_panel_yaml(
                   lambda: 'return id(pending_action) == "arm_night";'
                 then:
                   - homeassistant.action:
-                      action: esphome.${service_prefix}_arm_night
+                      action: home_alarm.${service_prefix}_arm_night
                       data:
                         code: !lambda 'return id(entered_pin);'
                         pending_action_id: !lambda 'return id(pending_action_id);'
@@ -11991,7 +11713,7 @@ def _generate_alarm_panel_yaml(
                   lambda: 'return id(pending_action) == "arm_vacation";'
                 then:
                   - homeassistant.action:
-                      action: esphome.${service_prefix}_arm_vacation
+                      action: home_alarm.${service_prefix}_arm_vacation
                       data:
                         code: !lambda 'return id(entered_pin);'
                         pending_action_id: !lambda 'return id(pending_action_id);'
@@ -12002,7 +11724,7 @@ def _generate_alarm_panel_yaml(
                   lambda: 'return id(pending_action) == "arm_custom_bypass";'
                 then:
                   - homeassistant.action:
-                      action: esphome.${service_prefix}_arm_custom_bypass
+                      action: home_alarm.${service_prefix}_arm_custom_bypass
                       data:
                         code: !lambda 'return id(entered_pin);'
                         pending_action_id: !lambda 'return id(pending_action_id);'
@@ -12013,7 +11735,7 @@ def _generate_alarm_panel_yaml(
                   lambda: 'return id(pending_action) == "disarm";'
                 then:
                   - homeassistant.action:
-                      action: esphome.${service_prefix}_disarm
+                      action: home_alarm.${service_prefix}_disarm
                       data:
                         code: !lambda 'return id(entered_pin);'
                         pending_action_id: !lambda 'return id(pending_action_id);'
@@ -12988,7 +12710,7 @@ def _credential_reader_nfc_scan_lines(service_prefix: str, reader_type: str) -> 
         "              state_subscription_only: true",
         "          then:",
         "            - homeassistant.action:",
-        f"                action: esphome.{service_prefix}_{scan_service}",
+        f"                action: home_alarm.{service_prefix}_{scan_service}",
         "                data:",
         "                  credential_type: \"nfc\"",
         f"                  reader_channel: \"{reader_type}\"",
@@ -13035,7 +12757,7 @@ def _credential_reader_fingerprint_scan_lines(
         "            state_subscription_only: true",
         "        then:",
         "          - homeassistant.action:",
-        f"              action: esphome.{service_prefix}_credential_scan",
+        f"              action: home_alarm.{service_prefix}_credential_scan",
         "              data:",
         "                credential_type: \"fingerprint\"",
         "                reader_channel: \"fingerprint_grow\"",
@@ -13389,7 +13111,7 @@ api:
               - script.execute: clear_reader_feedback
 {reader_led_execute}
               - homeassistant.action:
-                  action: esphome.{service_prefix}_reader_feedback_acknowledged
+                  action: home_alarm.{service_prefix}_reader_feedback_acknowledged
                   data:
                     sequence_id: !lambda 'return id(last_sequence_id);'
                     result: !lambda 'return id(last_reader_result);'
@@ -21780,6 +21502,33 @@ def _companion_setup_user_choices(storage) -> list[dict]:
     ]
 
 
+class AlarmActionTagsView(HomeAssistantView):
+    """What the tag editor offers, and the code of one tag for its label."""
+
+    url = "/api/home_alarm/action_tags"
+    name = "api:home_alarm:action_tags"
+    requires_auth = True
+    methods = ["GET"]
+
+    async def get(self, request):
+        if admin_err := _require_admin_session(request):
+            return admin_err
+        hass: HomeAssistant = request.app["hass"]
+        storage = _get_storage(hass)
+        if not storage:
+            return _error("Storage unavailable", 503)
+        tag_id = request.query.get("label")
+        if tag_id is None:
+            return _no_cache_json({"result": "ok", **action_tag_editor_options(hass, storage)})
+        tag = next(
+            (row for row in action_tag_records(storage) if str(row.get("id") or "") == tag_id), None,
+        )
+        url = action_tag_label_url(tag) if tag else None
+        if url is None:
+            return _error("tag_has_no_label" if tag else "recipe_not_found", 404)
+        return _no_cache_json({"result": "ok", "name": str(tag.get("name") or ""), "url": url})
+
+
 class AlarmCompanionDevicesView(HomeAssistantView):
     """Read-only Companion assignment catalog and readiness checks."""
     # Called natively by the RUBISE app, not from the web panels.
@@ -29558,6 +29307,7 @@ async def async_register_api(hass: HomeAssistant):
     register(AlarmSetupWizardActionTestView)
     register(AlarmConfigUpdateView)
     register(AlarmCompanionDevicesView, protect=False)
+    register(AlarmActionTagsView, protect=False)
     register(AlarmMobileAppDevicesView, protect=False)
     register(AlarmMobileAppRegistrationSettingsView)
     register(AlarmMobileAppHaCleanupView)

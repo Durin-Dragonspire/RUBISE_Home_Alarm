@@ -559,6 +559,14 @@
       "title": "Naprava {device} se je nehala javljati",
       "description": "Naprava {device} se v Home Assistant ni javila dlje, kot je bilo pričakovano, zato je morda izklopljena, brez povezave ali omejena z Androidom. Takojšnja opozorila jo morda še vedno dosežejo. Odpri aplikacijo RUBISE na tem telefonu in preveri Pripravljenost naprave. To obvestilo izgine, ko se telefon naslednjič javi."
     },
+    "native_phone_replaced": {
+      "title": "Naprava {device} ima morda staro registracijo",
+      "description": "RUBISE ima za {device} dve registraciji. Ena se ni oglasila od {last_seen}, še preden je bila dodana novejša, zato je verjetno ostala po ponovni namestitvi aplikacije. RUBISE še vedno pošilja alarme na obe. Če gre za isti telefon, v RUBISE odpri Naprave > Naprave za obvestila > Registracije aplikacije in pri starejši izberi Prekliči. Če gre za dva telefona, odpri aplikacijo RUBISE na tistem, ki se ne oglaša."
+    },
+    "native_notifications_push_off": {
+      "title": "Naprava {device} nima rezervne dostave za opozorila alarma",
+      "description": "Naprava {device} ni potrdila zadnjih nekaj opozoril alarma. Rezervna dostava na tem telefonu ni vklopljena, zato opozorila prispejo samo, ko je aplikacija RUBISE povezana s Home Assistantom. Odpri aplikacijo RUBISE na tem telefonu in izberi storitev potisnih obvestil v Nastavitve > Napredno > Pripravljenost za dostavo > Storitev potisnih obvestil. To obvestilo izgine, ko je rezervna dostava vklopljena ali ko telefon naslednjič potrdi obvestilo RUBISE."
+    },
     "native_notifications_unconfirmed": {
       "title": "Naprava {device} ne potrjuje opozoril alarma",
       "description": "Naprava {device} ni potrdila zadnjih nekaj opozoril alarma, zato jih morda ne prejema. Odpri aplikacijo RUBISE na tem telefonu in preveri, ali je prijavljena in povezana. Če je bil telefon zamenjan ali je bila aplikacija znova nameščena, znova dokončaj njegovo nastavitev. To obvestilo izgine, ko telefon naslednjič potrdi obvestilo RUBISE."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm ni naložen."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} potrebuje novo strojno programsko opremo",
+      "description": "Strojna programska oprema te naprave je prestara za to različico RUBISE, zato nič, kar pošlje, ne prispe. Na plošči RUBISE odprite Upravitelj ESPHome, znova ustvarite datoteko naprave in jo naložite. Do takrat tipkovnica ali čitalnik ne more vklopiti ali izklopiti alarma, rele pa ne posreduje svojih senzorjev 433 MHz. To obvestilo izgine, ko se naprava znova poveže z novo strojno programsko opremo."
     }
   },
   "selector": {

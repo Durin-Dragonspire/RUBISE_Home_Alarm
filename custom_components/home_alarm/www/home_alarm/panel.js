@@ -3,7 +3,7 @@ import {
   loadCatalog,
   normalizePanelLanguage,
   SUPPORTED_PANEL_LANGUAGES,
-} from "./i18n/index.js?v=260";
+} from "./i18n/index.js?v=265";
 import { ConfigMutationCoordinator } from "./components/config_mutation_coordinator.js?v=16";
 import { PanelStateCoordinator } from "./components/panel_state_coordinator.js?v=11";
 import {
@@ -207,23 +207,23 @@ window.customPanelElement = "home-alarm-panel";
   // Import independently so one bad optional tab cannot blank the whole panel.
   const COMPONENT_IMPORTS = [
     { id: "overview", url: "./components/overview.js?v=57" },
-    { id: "users", url: "./components/users.js?v=129" },
-    { id: "credential_manager", url: "./components/users.js?v=129" },
-    { id: "modes", url: "./components/modes.js?v=54" },
-    { id: "zones", url: "./components/zones.js?v=48" },
+    { id: "users", url: "./components/users.js?v=135" },
+    { id: "credential_manager", url: "./components/users.js?v=135" },
+    { id: "modes", url: "./components/modes.js?v=55" },
+    { id: "zones", url: "./components/zones.js?v=49" },
     { id: "notifications", url: "./components/notifications.js?v=100" },
-    { id: "sensor_alerts", url: "./components/sensor_alerts.js?v=62" },
-    { id: "sos", url: "./components/sos.js?v=108" },
-    { id: "mqtt_manager", url: "./components/mqtt_manager.js?v=39" },
+    { id: "sensor_alerts", url: "./components/sensor_alerts.js?v=63" },
+    { id: "sos", url: "./components/sos.js?v=109" },
+    { id: "mqtt_manager", url: "./components/mqtt_manager.js?v=40" },
     { id: "alarm_card", url: "./components/alarm_card.js?v=17" },
-    { id: "history", url: "../history/view.js?v=27" },
+    { id: "history", url: "../history/view.js?v=32" },
     { id: "system", url: "./components/system.js?v=86" },
-    { id: "sensors", url: "./components/sensors.js?v=111" },
+    { id: "sensors", url: "./components/sensors.js?v=113" },
     { id: "rf_bridge", url: "./components/rf_bridge.js?v=52" },
-    { id: "devices", url: "./components/devices.js?v=114" },
-    { id: "recipes", url: "./components/recipes.js?v=60" },
-    { id: "esphome_builder", url: "./components/esphome_builder.js?v=81" },
-    { id: "esphome_manager", url: "./components/esphome_manager.js?v=48" },
+    { id: "devices", url: "./components/devices.js?v=115" },
+    { id: "recipes", url: "./components/recipes.js?v=64" },
+    { id: "esphome_builder", url: "./components/esphome_builder.js?v=82" },
+    { id: "esphome_manager", url: "./components/esphome_manager.js?v=50" },
     { id: "setup_wizard", url: "./components/setup_wizard.js?v=23" },
   ];
   const COMPONENT_IMPORT_ERRORS = {};
@@ -2420,8 +2420,11 @@ window.customPanelElement = "home-alarm-panel";
           return;
         }
         if (tabId === "recipes" && requestedSection) {
+          const tag = e.detail.tag;
           openAfterTab(() => {
-            this.renderRoot.querySelector("ha-alarm-recipes")?.openSection?.(requestedSection);
+            const recipes = this.renderRoot.querySelector("ha-alarm-recipes");
+            recipes?.openSection?.(requestedSection);
+            if (tag) recipes?.openTag?.(tag);
           });
           return;
         }

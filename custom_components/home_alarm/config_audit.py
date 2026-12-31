@@ -186,7 +186,12 @@ def snapshot_for_section(data: dict, section: str | None) -> Any:
     if section.startswith("sensor_manager"):
         return _deepcopy(sensor_manager.get("sensors", {}))
     if section.startswith("recipes_"):
-        return _deepcopy(recipes)
+        snapshot = _deepcopy(recipes)
+        for tag in snapshot.get("action_tags") or []:
+            # Show that the tag's code changed, never the code.
+            if isinstance(tag, dict) and isinstance(tag.get("link"), dict):
+                tag["link_code"] = tag.pop("link")
+        return snapshot
     if section in {"action_targets", "external_event_sources"}:
         return _deepcopy(sensor_manager.get(section, []))
     if section in {"device_capability_registry", "device_capability_target"}:

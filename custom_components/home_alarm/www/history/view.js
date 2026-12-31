@@ -69,7 +69,7 @@ if (!customElements.get("home-alarm-history")) {
     createTranslator,
     loadCatalog,
     normalizePanelLanguage,
-  } = await loadModule("../home_alarm/i18n/index.js?v=260");
+  } = await loadModule("../home_alarm/i18n/index.js?v=265");
 
   const {
     normalizeClockFormat,

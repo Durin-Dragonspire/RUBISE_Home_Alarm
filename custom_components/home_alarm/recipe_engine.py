@@ -1062,6 +1062,7 @@ _RECIPE_ACTION_FIELDS = {
     "action_schedules": ("start_actions", "end_actions"),
     "vacation_schedules": ("start_actions", "end_actions"),
     "alarm_schedules": ("success_actions",),
+    "action_tags": ("actions", "second_actions"),
 }
 
 
@@ -3084,6 +3085,16 @@ class RecipeEngine:
             schedules[idx] = _storage_alarm_schedule_from_normalized(updated)
             break
         await self._persist_schedule_result_best_effort("alarm_schedule_result")
+
+    async def async_record_action_tag_result(self, tag_id: str, result: dict) -> None:
+        """Remember the last run of an action tag, for its list."""
+        recipes = self._storage.data.get("sensor_manager", {}).get("recipes", {})
+        for raw in recipes.get("action_tags") or []:
+            if isinstance(raw, dict) and str(raw.get("id") or "") == tag_id:
+                raw["last_run_at"] = dt_util.utcnow().isoformat(timespec="seconds")
+                raw["last_result"] = deepcopy(result)
+                await self._persist_schedule_result_best_effort("action_tag_result")
+                return
 
     async def _persist_schedule_result_best_effort(self, operation: str) -> None:
         """Keep an executed schedule's next timer independent of history I/O."""

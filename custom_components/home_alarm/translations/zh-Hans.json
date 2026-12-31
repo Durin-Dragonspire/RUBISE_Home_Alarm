@@ -559,6 +559,14 @@
       "title": "{device} 已停止联络",
       "description": "{device} 与 Home Assistant 的联络时间已超出预期，因此它可能已关机、离线或受到 Android 限制。即时提醒仍可能送达。请在该手机上打开 RUBISE 应用并查看“设备就绪状态”。当手机下次联络时，此通知会自动消失。"
     },
+    "native_phone_replaced": {
+      "title": "{device} 可能有一个旧注册",
+      "description": "RUBISE 中有两个 {device} 的注册。其中一个自 {last_seen} 起就没有动静，早于较新注册的添加时间，因此很可能是重新安装应用后留下的。RUBISE 仍会向两者发送警报。如果是同一部手机，请在 RUBISE 中打开“设备 > 通知设备 > 应用注册”，并对较旧的注册选择“撤销”。如果是两部手机，请在没有动静的那部上打开 RUBISE 应用。"
+    },
+    "native_notifications_push_off": {
+      "title": "{device} 未开启警报提醒的备用送达",
+      "description": "{device} 未确认最近几条警报提醒。此手机未开启备用送达，因此只有在 RUBISE 应用连接到 Home Assistant 时才能收到提醒。请在该手机上打开 RUBISE 应用，并在“设置 > 高级 > 送达就绪状态 > 推送服务”中选择推送服务。开启备用送达后，或当手机下次确认 RUBISE 通知时，此通知会自动消失。"
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} 未确认警报提醒",
       "description": "{device} 未确认最近几条警报提醒，因此它可能没有收到。请在该手机上打开 RUBISE 应用，检查是否已登录并已连接。如果手机已更换或应用已重新安装，请重新完成其设置。当手机下次确认 RUBISE 通知时，此通知会自动消失。"
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm 未加载。"
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device}需要新固件",
+      "description": "此设备的固件对当前版本的 RUBISE 来说太旧，因此它发送的内容都无法送达。请在 RUBISE 面板中打开“ESPHome 管理器”，重新生成该设备的文件并刷写。在此之前，键盘或读卡器无法布防或撤防，继电器也不会转发其 433 MHz 传感器的信号。设备使用新固件重新连接后，此通知会消失。"
     }
   },
   "selector": {

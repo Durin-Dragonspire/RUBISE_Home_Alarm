@@ -575,7 +575,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} nem elérhető",
-            "description": "A RUBISE jelenleg nem tudja megerősíteni ennek az eszköznek az ESPHome-átvitelét. A jelenlegi firmware az időszakos állapotellenőrzést használja; az entitás állapota csak régebbi firmware-ek kompatibilitási tartaléka.",
+            "description": "A RUBISE nem tudja megerősíteni, hogy ez az eszköz működik. Egy működő eszköz percenként legalább egyszer jelentkezik, és az utóbbi időben semmi sem érkezett. A Home Assistant ettől még elérhetőnek mutathatja.",
             "impact": "Ez a panel vagy modul esetleg nem kap vagy nem küld riasztási frissítéseket."
           },
           "sensorAlerts": {
@@ -641,6 +641,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Címzett nélküli jelzésszabályok: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}}: új firmware kell",
+            "description": "Az eszköz firmware-e túl régi a RUBISE ezen verziójához, ezért semmi sem érkezik meg abból, amit küld. Nyisd meg a RUBISE panelen: ESPHome-kezelő, generáld újra az eszköz fájlját, és flasheld rá.",
+            "impact": "Addig a billentyűzet vagy az olvasó nem tud élesíteni és hatástalanítani, a relé pedig nem továbbítja a 433 MHz-es érzékelőit."
+          },
+          "esphomeRfSensors": {
+            "title": "A 433 MHz-es érzékelők régi állapotot mutathatnak",
+            "description": "Egyetlen reléről sincs megerősítve, hogy működik, ezért a RUBISE nem hallja a 433 MHz-es érzékelőidet ({{count}}). Mindegyik továbbra is az utolsó állapotát mutatja.",
+            "impact": "Egy nyitott ajtó zártnak látszhat, és ezek az érzékelők nem tudják kiváltani a riasztást."
           }
         },
         "details": "Részletek ({{count}})",
@@ -910,7 +920,8 @@ export default {
           "invalid_slot": "A modul elutasította a kiválasztott ujjlenyomat-tárhelyet. Frissítse a mentett tárhelyek listáját, és próbálja újra.",
           "scans_do_not_match": "A két ujjlenyomat-leolvasás nem egyezett. Semmi sem lett regisztrálva; próbálja újra ugyanazzal az ujjal, és a leolvasások között helyezze át.",
           "wrong_reader_named": "Ez a leolvasás innen érkezett: {{reader}}. Használja a kiválasztott olvasót, vagy szakítsa meg, és válassza ezt: {{reader}}.",
-          "wrong_reader_disabled": "Ez a leolvasás innen érkezett: {{reader}}, amely ki van kapcsolva. Szakítsa meg, engedélyezze az Olvasókötések alatt ezt: {{reader}}, majd az új regisztráláskor válassza ki."
+          "wrong_reader_disabled": "Ez a leolvasás innen érkezett: {{reader}}, amely ki van kapcsolva. Szakítsa meg, engedélyezze az Olvasókötések alatt ezt: {{reader}}, majd az új regisztráláskor válassza ki.",
+          "credential_used_by_action_tag": "Ez a címke már műveleteket futtat, ezért nem lehet személyes címke."
         },
         "tagVerified": "A címke ellenőrizve - 2/2 egyező leolvasás rögzítve.",
         "waitingForConfirmation": "Várakozás a rendszergazdai megerősítésre.",
@@ -961,7 +972,7 @@ export default {
         "panelScanAction": "Leolvasás riasztópanelen",
         "panelScannerChoose": "Vagy olvassa le egy riasztópanel-táblagéppel:",
         "panelScanHold": "A(z) {{panel}} most leolvasást kér ehhez: {{user}}. Tartsa a QR-kódot, vonalkódot vagy NFC-címkét a kamerája vagy NFC-olvasója elé.",
-        "panelScanHelp": "Regisztráljon QR-kódot, vonalkódot vagy NFC-címkét egy olyan táblagép kamerájával vagy NFC-olvasójával, amelyen a RUBISE alkalmazás Riasztópanelként fut. Egy leolvasás elég. A rendszergazdák ezt magában a RUBISE alkalmazásban is megtehetik: „Kódok és címkék regisztrálása”, a panelen a „Hitelesítőolvasók” alatt, vagy a telefonjukon az „Eszközök” alatt.",
+        "panelScanHelp": "Regisztráljon QR-kódot, vonalkódot vagy NFC-címkét egy olyan táblagép kamerájával vagy NFC-olvasójával, amelyen a RUBISE alkalmazás Riasztópanelként fut. Egy leolvasás elég. A rendszergazdák ezt a RUBISE alkalmazásban is megtehetik, itt: Eszközök → Címkék.",
         "panelScanNoPanels": "Még nincs csatlakoztatott Riasztópanel. Adja meg egy táblagépnek a Riasztópanel szerepkört a RUBISE alkalmazásban, hogy itt leolvasásra használhassa."
       },
       "temporaryAccess": {
@@ -1073,7 +1084,8 @@ export default {
           "disabled": "Letiltva",
           "fingerprint": "Ujjlenyomatok",
           "tag": "Címkék",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Műveleti címkék"
         },
         "filterBySource": "Szűrés forrás szerint",
         "filters": {
@@ -1085,12 +1097,14 @@ export default {
           "needs_attention": "Figyelmet igényel",
           "all": "Minden hitelesítő",
           "tag": "Címkék",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Műveleteket futtat"
         },
         "types": {
           "fingerprint": "Ujjlenyomat",
           "tag": "Címke",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Műveleteket futtat"
         },
         "status": {
           "active": "Aktív",
@@ -3506,7 +3520,8 @@ export default {
         "actionSchedules": "Műveletütemezések",
         "vacationSchedules": "Szabadságütemezések",
         "alarmScheduler": "Riasztóütemező",
-        "smartArmTriggers": "Okos élesítési eseményindítók"
+        "smartArmTriggers": "Okos élesítési eseményindítók",
+        "tags": "Címkék"
       },
       "help": {
         "alarmReactions": "Műveleteket futtat, amikor a riasztó a kiválasztott állapotba lép, például riasztás, élesítve távol vagy hatástalanítva, vagy amikor egy kapcsolt Érzékelőjelzés-szabály kiváltódik.",
@@ -4694,7 +4709,65 @@ export default {
         "invalid_date_range": "Válasszon a befejezési dátummal egyező vagy annál korábbi kezdési dátumot.",
         "scheduler_unavailable": "Az ütemező még nem fut. Próbálja újra egy pillanat múlva.",
         "nobody_home_requires_arm": "A „Csak ha senki sincs otthon” beállítás csak élesítésre való.",
-        "smart_arm_rule_revision_conflict": "Ezt a szabályt máshol módosították, például a RUBISE alkalmazásban. Töltse újra, és próbálja újra."
+        "smart_arm_rule_revision_conflict": "Ezt a szabályt máshol módosították, például a RUBISE alkalmazásban. Töltse újra, és próbálja újra.",
+        "tag_is_personal": "Ez valakinek a személyes címkéje, ezért nem futtathat műveleteket.",
+        "tag_already_used": "A listában egy másik címke már ezt használja.",
+        "tag_not_in_home_assistant": "A Home Assistantban már nincs meg ez a címke.",
+        "alarm_step_not_allowed": "A riasztó teendőjét a Riasztó mezőben válassza ki, ne műveletként."
+      },
+      "tags": {
+        "help": "A használathoz olvassa be a címkét egy telefonnal vagy riasztópanellel. A címke soha nem bizonyítja, ki olvasta be, ezért a hatástalanítást ugyanúgy ellenőrizzük, mint a Hatástalanítás gombnál.",
+        "empty": "Még nincsenek címkék. Adjon hozzá egyet a bejárati ajtóhoz, az éjjeliszekrényhez vagy a garázshoz.",
+        "add": "Új címke",
+        "neverUsed": "Még nem használták",
+        "lastUsed": "Utoljára használva: {{details}}",
+        "alarmNone": "Maradjon változatlan",
+        "alarmSwitch": "Élesítés, ha ki van kapcsolva; hatástalanítás, ha élesítve van",
+        "alarmMode": "Élesítés ebben a módban",
+        "actionsAfterAlarm": "Nem kötelező műveletek, amelyek azután futnak, hogy a riasztó elfogadta a kérést.",
+        "homeAssistant": "Home Assistant-automatizálások indítása is",
+        "homeAssistantHelp": "A Home Assistant kap egy ilyen nevű címkét az automatizálásaihoz.",
+        "who": "Ki használhatja",
+        "onPanel": "Riasztópanelen",
+        "ask": "Kérdezze meg, ki az",
+        "anyone": "Bárki",
+        "onPanelHelp": "Az élesítéshez és a hatástalanításhoz mindig PIN-kód vagy személyes címke kell.",
+        "anyoneWarning": "Bárki, aki a panelnél áll, futtathatja ezeket a műveleteket, és az egyik kinyit valamit vagy szkriptet futtat.",
+        "people": "Csak ezek a személyek",
+        "devices": "Csak ezeken az eszközökön",
+        "noneIsAll": "Ha semmit sem választ ki, minden engedélyezett.",
+        "when": "Mikor működik",
+        "onlyBetween": "Csak ezen időpontok között",
+        "ends": "Leállítás egy dátum után",
+        "lastDay": "Utolsó nap",
+        "pause": "Szünet két beolvasás között (másodperc)",
+        "link": "A címke",
+        "linkRubise": "RUBISE-matrica vagy nyomtatott kód",
+        "linkScanned": "Egy matrica vagy kód, amely már megvolt",
+        "linkHomeAssistant": "„{{name}}” Home Assistant-címke",
+        "replace": "Elveszett címke cseréje",
+        "replaceBody": "A régi matrica vagy nyomtatott kód a mentés után nem működik tovább. Utána írjon vagy nyomtasson egy újat.",
+        "label": "Matrica és kód",
+        "nothing": "Adjon hozzá egy műveletet, vagy válassza ki, mit tegyen a riasztó.",
+        "start": {
+          "title": "Kezdés ezzel",
+          "good_night": "Jó éjszakát",
+          "leaving": "Elmegyek otthonról",
+          "home": "Itthon vagyok",
+          "lights": "Világítás",
+          "garage": "Garázs"
+        },
+        "nextScan": "A következő beolvasáskor",
+        "nextScanHelp": "Adjon hozzá itt műveleteket, hogy a címke váltakozzon: az egyik beolvasás a fenti műveleteket futtatja, a következő ezeket.",
+        "whenDisarming": "Hatástalanításkor",
+        "whenDisarmingHelp": "Hagyja üresen, ha ugyanazokat a műveleteket kell futtatni, mint élesítéskor.",
+        "notify": "Rendszergazdák értesítése, ha használják",
+        "notifyHelp": "Riasztást kapnak a telefonjukra a címke nevével, valamint azzal, hogy ki és hol használta.",
+        "readers": "Ezeken az olvasókon is",
+        "readersHelp": "Ha a címke élesít, hatástalanít, kinyit valamit vagy megkérdezi, ki az, az illető rögtön utána a saját címkéjét vagy az ujját olvassa be az olvasón.",
+        "labelHelp": "Nyomtassa ki ezt a kódot, és tegye oda, ahol használni fogja. Ha inkább NFC-matricát írna, nyissa meg a címkét az alkalmazásban az Eszközök > Címkék részben.",
+        "personalNote": "A személyeket azonosító címkék a Hitelesítők kezelése oldalon vannak.",
+        "openCredentialManager": "Hitelesítők kezelése megnyitása"
       }
     },
     "system": {
@@ -6343,12 +6416,12 @@ export default {
             "ingressCounts": "Bemenet fogadva / elfogadva / elutasítva"
           },
           "actions": {
-            "regenerateV3": "Újragenerálás és v3 flashelése",
+            "regenerateV3": "Új firmware generálása",
             "openBuilder": "Relé firmware-készítő megnyitása"
           },
           "health": {
             "applicationError": "A Native API körút működik, de az integrált RF-útvonal nem érhető el.",
-            "firmwareUpdateRequired": "A relé firmware-je nem kompatibilis, vagy a mentett artefaktum elavult. Generálja újra és flashelje a v3-at."
+            "firmwareUpdateRequired": "Az eszköz firmware-e túl régi a RUBISE ezen verziójához, ezért semmi sem érkezik meg abból, amit küld."
           }
         }
       },
@@ -6891,8 +6964,8 @@ export default {
         "redLed": "Piros LED",
         "relayConnectionCaption": "Az előnézet csak a vevő fizikai csatlakozását mutatja: DATA -> {{pin}}, valamint 3V3 és GND.",
         "relayManagerCompat": "A generált relé-impulzussorozatok a(z) {{burst}} útvonalon mennek, a csomópont a(z) {{ping}} üzenettel jelentkezik be, a relé pedig a(z) {{outgoing}} útvonalat teszi elérhetővé a kezelő által vezérelt szinkronizáláshoz. A relé aktuális szerepprofilja: bejövő {{incoming}}.",
-        "relayV3SendsRawRf": "A v3 relé nyers RF-impulzussorozatokat küld a beépített RF Bridge kezelt útján.",
-        "relayV3WorkflowOpenedRegenerate": "A v3 relé folyamata megnyílt. Generáld újra a mentett összetevőt, tekintsd át, és flasheld a relét kifejezetten.",
+        "relayV3SendsRawRf": "A relé nyers RF-impulzussorozatokat küld a beépített RF Bridge kezelt útján.",
+        "relayV3WorkflowOpenedRegenerate": "Az eszköz fájlja meg van nyitva. Generáld újra, nézd át, és flasheld az eszközt.",
         "relayWiringGuide": "Relé bekötési útmutatója",
         "relayWiringPreview": "Relé bekötésének előnézete",
         "requireConfirmationPinFreeActions": "Megerősítés megkövetelése PIN nélküli műveletekhez",
@@ -8028,7 +8101,8 @@ export default {
         "alarmActionSilenceRejected": "Sziréna elnémítása elutasítva",
         "armedWithOpenSensors": "Élesítve nyitott érzékelőkkel",
         "userAbsenceStarted": "Távollét elkezdődött",
-        "userAbsenceEnded": "Távollét véget ért"
+        "userAbsenceEnded": "Távollét véget ért",
+        "tagUsed": "Címke használva"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Akkor küldi, amikor a riasztó kiváltott állapotba lép.",
@@ -8102,7 +8176,8 @@ export default {
         "alarm_action_silence_rejected": "A művelet végrehajtó eszközének küldi, amikor a sziréna értesítésből való elnémítása sikertelen.",
         "armed_with_open_sensors": "Akkor küldi, amikor a riasztó élesedik, miközben egy ajtó, ablak vagy érintkező még nyitva van.",
         "user_absence_started": "A távollévő személy saját telefonjaira küldi, amikor a távolléte elkezdődik, vagy a befejezési ideje megváltozik. Az until-text helyőrző az „eddig” szót és a befejezési időt adja, vagy az „amíg valaki be nem fejezi a távollétét” szöveget.",
-        "user_absence_ended": "A személy saját telefonjaira küldi, amikor a távolléte véget ér vagy lejár."
+        "user_absence_ended": "A személy saját telefonjaira küldi, amikor a távolléte véget ér vagy lejár.",
+        "tag_used": "A rendszergazdák kapják, ha valaki olyan címkét használ, amelynél ez be van kapcsolva."
       },
       "actionable": {
         "title": "Műveletet kínáló",
@@ -11890,7 +11965,8 @@ export default {
           "smartArm": "Okos élesítési eseményindítók megnyitása",
           "vacationSchedules": "Szabadságütemezések megnyitása",
           "notificationHistory": "Értesítési előzmények megnyitása",
-          "phoneDeparture": "Telefon távozása beállítás megnyitása"
+          "phoneDeparture": "Telefon távozása beállítás megnyitása",
+          "tags": "Címkék megnyitása"
         },
         "title": "Receptek súgója",
         "snapshot": {
@@ -12051,6 +12127,15 @@ export default {
             "bullet4": "A tesztértékelő szimulált futás, és jelzi, hogy a szabály élesítést kérne-e.",
             "body": "Az Okos élesítés egy beállított kezelt érzékelőt figyel, és egy élesítési módot kérhet, miután az eseményindítója, késleltetése, ütemezése, PIN-szabályzata, feltételei és várakozási ideje átment.",
             "title": "6. Okos élesítési eseményindítók"
+          },
+          "tags": {
+            "title": "19. Címkék",
+            "body": "A címke egy matrica vagy nyomtatott kód, amely élesít, hatástalanít vagy műveleteket futtat, amikor valaki beolvassa egy telefonnal vagy riasztópanellel.",
+            "bullet1": "A címke soha nem bizonyítja, ki olvasta be. Az élesítéshez és a hatástalanításhoz továbbra is PIN-kód, személyes címke vagy az illető saját telefonja kell.",
+            "bullet2": "Minden címkénél kiválaszthatja, hogy riasztópanelen bárki futtathatja-e a műveleteit, vagy a panel előbb megkérdezi, ki az.",
+            "bullet3": "Ha a riasztó elutasítja a kérést, a címke többi művelete sem fut le.",
+            "bullet4": "Az elveszett címkét itt cserélheti ki. A régi matrica vagy nyomtatott kód a mentés után nem működik tovább.",
+            "warning": "Aki lát egy nyomtatott kódot, le is másolhatja. Záraknál, garázsajtóknál és kapuknál kérdezze meg a panel, ki az."
           }
         },
         "snapshotTabs": {
@@ -12058,7 +12143,8 @@ export default {
           "reactions": "Riasztási reakciók",
           "action_schedules": "Műveletütemezések",
           "vacation_schedules": "Szabadságütemezések",
-          "smart_arm": "Okos élesítési eseményindítók"
+          "smart_arm": "Okos élesítési eseményindítók",
+          "tags": "Címkék"
         },
         "openAria": "Receptek súgójának megnyitása",
         "intro": "Ismerje meg a RUBISE riasztásközpontú ütemezéseit és műveleteit, válassza ki a megfelelő eszközt, és tesztelje a módosításokat meglepetések nélkül.",
@@ -12939,7 +13025,8 @@ export default {
       "configuration_updated": "Konfiguráció frissítve",
       "configuration_auto_configured": "Érzékelő automatikusan beállítva",
       "configuration_created": "Konfigurációs elem létrehozva",
-      "configuration_deleted": "Konfigurációs elem törölve"
+      "configuration_deleted": "Konfigurációs elem törölve",
+      "tag_run": "Címke használva"
     },
     "timeline": {
       "filters": {
@@ -14147,7 +14234,8 @@ export default {
       "enableReader": "Olvasó engedélyezése",
       "disableReader": "Olvasó letiltása",
       "restoreReader": "Olvasó visszaállítása",
-      "configureDefault": "Alapértelmezés beállítása"
+      "configureDefault": "Alapértelmezés beállítása",
+      "addTag": "Címke vagy ujjlenyomat hozzáadása"
     },
     "labels": {
       "active": "Aktív",
@@ -14256,7 +14344,9 @@ export default {
         "reader": "Ez az olvasó le van tiltva, vagy nem eléggé megbízható.",
         "action": "Ez a művelet nem engedélyezett, vagy nincs beállítva.",
         "tagContent": "A címke tartalma megváltozott, vagy nem ellenőrizhető.",
-        "fingerprintModule": "Az ujjlenyomatmodul nem tudta ellenőrizni ezt a beolvasást."
+        "fingerprintModule": "Az ujjlenyomatmodul nem tudta ellenőrizni ezt a beolvasást.",
+        "tagReader": "Ez a címke nincs beállítva ehhez az olvasóhoz.",
+        "tagLimits": "A címke most nem használható. Ellenőrizze a napjait, időpontjait és az utolsó napját a Receptekben."
       }
     },
     "help": {
@@ -14322,7 +14412,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Ujjlenyomat-leképezés eltávolítva",
         "fingerprint_delete_requested": "Ujjlenyomat törlése kérve",
         "credential_scan_test_started": "Beolvasási teszt elindítva",
-        "credential_scan_test_ended": "Beolvasási teszt befejezve"
+        "credential_scan_test_ended": "Beolvasási teszt befejezve",
+        "tag_run": "Címke használva"
       },
       "results": {
         "success": "Sikeres",
@@ -14646,6 +14737,24 @@ export default {
       "identity_only": "Csak azonosítás",
       "authentication": "Hitelesítés",
       "direct_action": "Közvetlen művelet"
+    },
+    "actionTags": {
+      "title": "Műveleteket futtató címkék",
+      "count_one": "{{count}} címke",
+      "count": "{{count}} címke",
+      "edit": "Szerkesztés a Receptekben",
+      "purpose": "Mire való?",
+      "person": "Megmutatja, ki az illető",
+      "personHelp": "Címke, kártya vagy ujj, amely az adott személy nevében élesít és hatástalanít.",
+      "actions": "Műveleteket futtat",
+      "actionsHelp": "Matrica vagy kód, amely lekapcsolja a lámpákat, éjszakára élesít és így tovább. A Receptekben állíthatja be.",
+      "homeAssistantTitle": "Home Assistant-címkék",
+      "homeAssistantHelp": "Ezekhez a RUBISE-ban nincs beállítás. Lehet, hogy a Home Assistant már használja őket egy automatizálásban.",
+      "giveActions": "Műveletek hozzárendelése",
+      "makePersonal": "Legyen személyes",
+      "open": "Címke megjelenítése",
+      "loadFailed": "A Home Assistant címkéit nem sikerült betölteni.",
+      "labelFailed": "A nyomtatható címkét nem sikerült megnyitni."
     }
   },
   "mqttReliability": {

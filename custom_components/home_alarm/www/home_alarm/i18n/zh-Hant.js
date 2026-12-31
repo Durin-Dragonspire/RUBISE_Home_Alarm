@@ -550,7 +550,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}}無法使用",
-            "description": "RUBISE 目前無法確認此裝置的 ESPHome 傳輸。目前的韌體使用其定期健康探測；實體狀態僅是供舊版韌體使用的相容性備援。",
+            "description": "RUBISE 無法確認此裝置正常運作。正常運作的裝置每分鐘至少聯絡 RUBISE 一次，而最近沒有收到任何聯絡。Home Assistant 仍可能顯示它可用。",
             "impact": "此面板或模組可能無法接收或傳送警報更新。"
           },
           "sensorAlerts": {
@@ -612,6 +612,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "沒有通知對象的提醒規則：{{count}}條。"
+          },
+          "esphomeFirmware": {
+            "title": "{{name}}需要新韌體",
+            "description": "此裝置的韌體對目前版本的 RUBISE 來說太舊，因此它傳送的內容都無法送達。請在 RUBISE 面板中開啟「ESPHome 管理器」，重新產生該裝置的檔案並燒錄。",
+            "impact": "在此之前，鍵盤或讀卡機無法設防或解除，繼電器也不會轉送其 433 MHz 感測器的訊號。"
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz 感測器可能顯示舊狀態",
+            "description": "沒有任何繼電器被確認正常運作，因此 RUBISE 收不到您的 433 MHz 感測器（{{count}} 個）的訊號。每個感測器仍顯示其最後的狀態。",
+            "impact": "開著的門可能顯示為關閉，而且這些感測器無法觸發警報。"
           }
         },
         "details": "詳細資料（{{count}}）",
@@ -877,7 +887,8 @@ export default {
           "invalid_slot": "模組拒絕了所選的指紋插槽。請重新整理已儲存的插槽清單，然後再試一次。",
           "scans_do_not_match": "兩次指紋掃描不相符。沒有錄入任何內容；請用同一根手指再試一次，並在兩次掃描之間重新擺放。",
           "wrong_reader_named": "這次掃描來自「{{reader}}」。請在所選的讀卡機上掃描，或取消後改選「{{reader}}」。",
-          "wrong_reader_disabled": "這次掃描來自已關閉的「{{reader}}」。請先取消，在「讀卡機綁定」中啟用「{{reader}}」，再重新錄入並選擇它。"
+          "wrong_reader_disabled": "這次掃描來自已關閉的「{{reader}}」。請先取消，在「讀卡機綁定」中啟用「{{reader}}」，再重新錄入並選擇它。",
+          "credential_used_by_action_tag": "此標籤已用於執行動作，因此不能作為個人標籤。"
         },
         "tagVerified": "標籤已驗證 - 已擷取 2／2 次相符的掃描。",
         "waitingForConfirmation": "正在等待管理員確認。",
@@ -928,7 +939,7 @@ export default {
         "panelScanAction": "在警報面板上掃描",
         "panelScannerChoose": "或使用警報面板平板電腦掃描：",
         "panelScanHold": "{{panel}}現在要求為{{user}}進行掃描。請將 QR Code、條碼或 NFC 標籤靠近其相機或 NFC 讀卡機。",
-        "panelScanHelp": "使用執行 RUBISE 應用程式、作為警報面板的平板電腦的相機或 NFC 讀卡機，登記 QR Code、條碼或 NFC 標籤。掃描一次就足夠。管理員也可以在 RUBISE 應用程式本身中進行：在面板上選擇「登記代碼和標籤」，位於「憑證讀卡機」之下；或在手機上選擇「工具」。",
+        "panelScanHelp": "使用執行 RUBISE 應用程式、作為警報面板的平板電腦的相機或 NFC 讀卡機，登記 QR Code、條碼或 NFC 標籤。掃描一次就足夠。管理員也可以在 RUBISE 應用程式的「工具」→「標籤」中完成。",
         "panelScanNoPanels": "尚未連接任何警報面板。請在 RUBISE 應用程式中，將一台平板電腦設為「警報面板」角色，即可在此使用它進行掃描。"
       },
       "temporaryAccess": {
@@ -1039,7 +1050,8 @@ export default {
           "disabled": "已停用",
           "fingerprint": "指紋",
           "tag": "標籤",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "動作標籤"
         },
         "filterBySource": "依來源篩選",
         "filters": {
@@ -1051,12 +1063,14 @@ export default {
           "needs_attention": "需要注意",
           "tag": "標籤",
           "rfid": "RFID",
-          "all": "所有憑證"
+          "all": "所有憑證",
+          "action_tag": "執行動作"
         },
         "types": {
           "fingerprint": "指紋",
           "tag": "標籤",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "執行動作"
         },
         "status": {
           "active": "啟動中",
@@ -3452,7 +3466,8 @@ export default {
         "actionSchedules": "動作排程",
         "vacationSchedules": "度假排程",
         "alarmScheduler": "警報排程器",
-        "smartArmTriggers": "智慧設防觸發"
+        "smartArmTriggers": "智慧設防觸發",
+        "tags": "標籤"
       },
       "help": {
         "alarmReactions": "當警報進入所選狀態（例如已觸發、離家設防或已撤防），或當連結的感測器提醒規則觸發時，執行動作。",
@@ -4639,7 +4654,65 @@ export default {
         "invalid_date_range": "請選擇不晚於結束日期的開始日期。",
         "scheduler_unavailable": "排程器尚未執行。請稍候再試。",
         "nobody_home_requires_arm": "「僅在沒人在家時」只適用於設防。",
-        "smart_arm_rule_revision_conflict": "此規則已在別處被變更，例如在 RUBISE 應用程式中。請重新載入並再試一次。"
+        "smart_arm_rule_revision_conflict": "此規則已在別處被變更，例如在 RUBISE 應用程式中。請重新載入並再試一次。",
+        "tag_is_personal": "這是某人的個人標籤，因此不能執行動作。",
+        "tag_already_used": "此清單中的另一個標籤已在使用它。",
+        "tag_not_in_home_assistant": "Home Assistant 中已沒有此標籤。",
+        "alarm_step_not_allowed": "請在「警報」中選擇警報要做什麼，而不是當成動作新增。"
+      },
+      "tags": {
+        "help": "用手機或警報面板掃描標籤即可使用。標籤無法證明是誰掃描的，因此撤防時會進行與「撤防」按鈕相同的驗證。",
+        "empty": "還沒有標籤。為前門、床頭櫃或車庫新增一個吧。",
+        "add": "新標籤",
+        "neverUsed": "從未使用",
+        "lastUsed": "上次使用：{{details}}",
+        "alarmNone": "保持不變",
+        "alarmSwitch": "未設防時設防，已設防時撤防",
+        "alarmMode": "以此模式設防",
+        "actionsAfterAlarm": "警報接受要求後可選擇執行的動作。",
+        "homeAssistant": "同時啟動 Home Assistant 自動化",
+        "homeAssistantHelp": "Home Assistant 會取得一個同名標籤，供您的自動化使用。",
+        "who": "誰可以使用",
+        "onPanel": "在警報面板上",
+        "ask": "詢問是誰",
+        "anyone": "任何人",
+        "onPanelHelp": "設防和撤防一律需要 PIN 或個人標籤。",
+        "anyoneWarning": "站在面板前的任何人都可以執行這些動作，其中一項會開啟某些東西或執行指令碼。",
+        "people": "僅限這些人",
+        "devices": "僅限這些裝置",
+        "noneIsAll": "不選擇則允許全部。",
+        "when": "何時可用",
+        "onlyBetween": "僅在這些時間之間",
+        "ends": "在某個日期後停止",
+        "lastDay": "最後一天",
+        "pause": "兩次掃描的間隔（秒）",
+        "link": "標籤",
+        "linkRubise": "RUBISE 貼紙或列印代碼",
+        "linkScanned": "您已有的貼紙或代碼",
+        "linkHomeAssistant": "Home Assistant 標籤「{{name}}」",
+        "replace": "更換遺失的標籤",
+        "replaceBody": "儲存後，舊貼紙或列印代碼將失效。之後請寫入或列印新的。",
+        "label": "貼紙和代碼",
+        "nothing": "請新增動作，或選擇警報要做什麼。",
+        "start": {
+          "title": "從範本開始",
+          "good_night": "晚安",
+          "leaving": "離家",
+          "home": "我回來了",
+          "lights": "燈光",
+          "garage": "車庫"
+        },
+        "nextScan": "下一次掃描時",
+        "nextScanHelp": "在此新增動作後，標籤會輪流執行：一次掃描執行上面的動作，下一次掃描執行這些動作。",
+        "whenDisarming": "撤防時",
+        "whenDisarmingHelp": "留空則執行與設防時相同的動作。",
+        "notify": "使用時通知管理員",
+        "notifyHelp": "管理員的手機會收到提醒，顯示標籤名稱、使用者和地點。",
+        "readers": "也可在這些讀卡機上使用",
+        "readersHelp": "如果標籤會設防、撤防、開啟某些東西或詢問是誰，該人員需緊接著在讀卡機上掃描自己的標籤或手指。",
+        "labelHelp": "列印此代碼並貼在您要使用的地方。如果想寫入 NFC 貼紙，請在應用程式的「工具 > 標籤」中開啟該標籤。",
+        "personalNote": "表明是誰的標籤在「憑證管理」中。",
+        "openCredentialManager": "開啟「憑證管理」"
       }
     },
     "system": {
@@ -6280,12 +6353,12 @@ export default {
             "ingressCounts": "輸入已接收／已接受／已拒絕"
           },
           "actions": {
-            "regenerateV3": "重新產生並燒錄 v3",
+            "regenerateV3": "產生新韌體",
             "openBuilder": "開啟繼電器韌體建構器"
           },
           "health": {
             "applicationError": "原生 API 的往返運作正常，但整合式 RF 路由無法使用。",
-            "firmwareUpdateRequired": "繼電器韌體不相容，或其已儲存的產出物已過期。請重新產生並燒錄 v3。"
+            "firmwareUpdateRequired": "此裝置的韌體對目前版本的 RUBISE 來說太舊，因此它傳送的內容都無法送達。"
           }
         }
       },
@@ -6826,8 +6899,8 @@ export default {
         "redLed": "紅色 LED",
         "relayConnectionCaption": "預覽只顯示接收器的實體連接：DATA -> {{pin}}，以及 3V3 與 GND。",
         "relayManagerCompat": "產生的繼電器突發資料會透過 {{burst}} 傳送，節點透過 {{ping}} 回報，繼電器提供 {{outgoing}} 以進行由管理員驅動的同步。目前繼電器角色設定檔：傳入 {{incoming}}。",
-        "relayV3SendsRawRf": "繼電器 v3 透過內建 RF Bridge 的受管理路徑傳送原始射頻突發資料。",
-        "relayV3WorkflowOpenedRegenerate": "已開啟繼電器 v3 流程。請重新產生已儲存的成品，檢查後再明確將韌體燒錄到繼電器。",
+        "relayV3SendsRawRf": "繼電器透過內建 RF Bridge 的受管理路徑傳送原始射頻突發資料。",
+        "relayV3WorkflowOpenedRegenerate": "裝置的檔案已開啟。請重新產生、檢查，然後自行燒錄裝置。",
         "relayWiringGuide": "繼電器接線指南",
         "relayWiringPreview": "繼電器接線預覽",
         "requireConfirmationPinFreeActions": "無 PIN 動作需要確認",
@@ -7961,7 +8034,8 @@ export default {
         "alarmActionSilenceRejected": "警報器靜音被拒絕",
         "armedWithOpenSensors": "在感測器開啟的情況下設防",
         "userAbsenceStarted": "缺席已開始",
-        "userAbsenceEnded": "缺席已結束"
+        "userAbsenceEnded": "缺席已結束",
+        "tagUsed": "標籤已使用"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "當警報進入已觸發狀態時傳送。",
@@ -8035,7 +8109,8 @@ export default {
         "alarm_action_silence_rejected": "當從通知將警報器靜音失敗時，傳送到執行動作的裝置。",
         "armed_with_open_sensors": "當警報在門、窗或接點仍開啟時被設防時傳送。",
         "user_absence_started": "在缺席者自己的手機上，於其缺席開始或結束時間變更時傳送。「直到」的文字預留位置，會顯示「直到」加上結束時間，或「直到有人結束你的缺席」。",
-        "user_absence_ended": "在此人自己的手機上，於其缺席結束或到期時傳送。"
+        "user_absence_ended": "在此人自己的手機上，於其缺席結束或到期時傳送。",
+        "tag_used": "有人使用設定為通知管理員的標籤時，傳送給管理員。"
       },
       "actionable": {
         "title": "可操作",
@@ -11805,7 +11880,8 @@ export default {
           "smartArm": "開啟智慧設防觸發",
           "vacationSchedules": "開啟度假排程",
           "notificationHistory": "開啟通知歷程記錄",
-          "phoneDeparture": "開啟手機離開設定"
+          "phoneDeparture": "開啟手機離開設定",
+          "tags": "開啟標籤"
         },
         "title": "配方說明",
         "snapshot": {
@@ -11966,6 +12042,15 @@ export default {
             "bullet3": "手機離開的結果和提示，使用已設定的通知裝置和群組。",
             "bullet4": "警報歷程記錄說明狀態的轉換；通知歷程記錄說明傳送的嘗試和回條。",
             "body": "配方會重複使用現有的模式、感測器、使用者、通知、動作目標、歷程記錄，以及標準的警報管道。"
+          },
+          "tags": {
+            "title": "19. 標籤",
+            "body": "標籤是貼紙或列印的代碼。有人用手機或警報面板掃描時，它會設防、撤防或執行動作。",
+            "bullet1": "標籤無法證明是誰掃描的。設防和撤防仍然需要 PIN、個人標籤或本人的手機。",
+            "bullet2": "請為每個標籤選擇：在警報面板上任何人都可以執行其動作，還是面板先詢問是誰。",
+            "bullet3": "如果警報拒絕請求，標籤的其他動作也不會執行。",
+            "bullet4": "如果標籤遺失，請在此更換。儲存後，舊貼紙或列印代碼將失效。",
+            "warning": "任何看到列印代碼的人都可以複製它。對於門鎖、車庫門和大門，請讓面板詢問是誰。"
           }
         },
         "snapshotTabs": {
@@ -11973,7 +12058,8 @@ export default {
           "reactions": "警報反應",
           "action_schedules": "動作排程",
           "smart_arm": "智慧設防觸發",
-          "vacation_schedules": "度假排程"
+          "vacation_schedules": "度假排程",
+          "tags": "標籤"
         },
         "openAria": "開啟配方說明",
         "intro": "了解 RUBISE 以警報為重點的排程和動作，選擇合適的工具，並在沒有意外的情況下測試變更。",
@@ -12842,7 +12928,8 @@ export default {
       "configuration_updated": "設定已更新",
       "configuration_auto_configured": "感測器已自動設定",
       "configuration_created": "設定項目已建立",
-      "configuration_deleted": "設定項目已刪除"
+      "configuration_deleted": "設定項目已刪除",
+      "tag_run": "已使用標籤"
     },
     "timeline": {
       "filters": {
@@ -14034,7 +14121,8 @@ export default {
       "enableReader": "啟用讀卡機",
       "disableReader": "停用讀卡機",
       "restoreReader": "還原讀卡機",
-      "configureDefault": "設定預設值"
+      "configureDefault": "設定預設值",
+      "addTag": "新增標籤或指紋"
     },
     "labels": {
       "active": "啟動中",
@@ -14143,7 +14231,9 @@ export default {
         "reader": "此讀卡機已停用或信任等級不足。",
         "action": "此動作不被允許或尚未設定。",
         "tagContent": "標籤內容已變更或無法核對。",
-        "fingerprintModule": "指紋模組無法驗證這次掃描。"
+        "fingerprintModule": "指紋模組無法驗證這次掃描。",
+        "tagReader": "此標籤未設定為在此讀卡機上使用。",
+        "tagLimits": "此標籤目前無法使用。請在「配方」中檢查其日期、時間和最後一天。"
       }
     },
     "help": {
@@ -14208,7 +14298,8 @@ export default {
         "fingerprint_backend_mapping_removed": "指紋對應已移除",
         "fingerprint_delete_requested": "已請求刪除指紋",
         "credential_scan_test_started": "掃描測試已開始",
-        "credential_scan_test_ended": "掃描測試已結束"
+        "credential_scan_test_ended": "掃描測試已結束",
+        "tag_run": "已使用標籤"
       },
       "results": {
         "success": "成功",
@@ -14529,6 +14620,24 @@ export default {
       "identity_only": "僅辨識",
       "authentication": "驗證",
       "direct_action": "直接動作"
+    },
+    "actionTags": {
+      "title": "執行動作的標籤",
+      "count_one": "{{count}} 個標籤",
+      "count": "{{count}} 個標籤",
+      "edit": "在「配方」中編輯",
+      "purpose": "它用來做什麼？",
+      "person": "表明是誰",
+      "personHelp": "以此人的身分設防和解除的標籤、卡片或手指。",
+      "actions": "執行動作",
+      "actionsHelp": "用來關燈、夜間設防等的貼紙或條碼。在「配方」中設定。",
+      "homeAssistantTitle": "Home Assistant 標籤",
+      "homeAssistantHelp": "RUBISE 沒有這些標籤的設定。Home Assistant 可能已在自動化中使用它們。",
+      "giveActions": "為其設定動作",
+      "makePersonal": "設為個人標籤",
+      "open": "顯示此標籤",
+      "loadFailed": "無法載入 Home Assistant 的標籤。",
+      "labelFailed": "無法開啟可列印的標籤。"
     }
   },
   "mqttReliability": {

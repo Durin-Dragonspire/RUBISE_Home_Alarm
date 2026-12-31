@@ -44,6 +44,31 @@ def notification_target_id_is_valid(value: object) -> bool:
     return not (lowered.startswith("[object ") and lowered.endswith("]"))
 
 
+def drop_invalid_notification_targets(notifications: object) -> bool:
+    """Forget a browser event that an old panel saved as a device.
+
+    The panel can't remove such a record itself, because its ID is refused.
+    """
+    if not isinstance(notifications, dict):
+        return False
+    changed = False
+    devices = notifications.get("devices")
+    if isinstance(devices, dict):
+        for device_id in [key for key in devices if not notification_target_id_is_valid(key)]:
+            del devices[device_id]
+            changed = True
+    groups, rules = notifications.get("groups"), notifications.get("rules")
+    lists = list(groups.values()) if isinstance(groups, dict) else []
+    for rule in rules.values() if isinstance(rules, dict) else ():
+        target = rule.get("target") if isinstance(rule, dict) else None
+        lists.append(target.get("devices") if isinstance(target, dict) else None)
+    for members in lists:
+        if isinstance(members, list) and not all(map(notification_target_id_is_valid, members)):
+            members[:] = [member for member in members if notification_target_id_is_valid(member)]
+            changed = True
+    return changed
+
+
 def normalize_notification_device_lifecycle(device: dict[str, Any]) -> bool:
     """Normalize lifecycle fields in place and return whether they changed."""
     before = (

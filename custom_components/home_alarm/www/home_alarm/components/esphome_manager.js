@@ -1452,7 +1452,7 @@ class HomeAlarmESPHomeManager extends LitElement {
   async _openReaderTest(device = null) {
     const context = this._viewContext();
     try {
-      const module = await import("./guided_test_dialog.js?v=16");
+      const module = await import("./guided_test_dialog.js?v=17");
       if (!this._isContextCurrent(context)) return;
       await module.openGuidedTestDialog({
         hass: context.hass,
@@ -2487,13 +2487,23 @@ class HomeAlarmESPHomeManager extends LitElement {
       if (["offline", "unavailable", "disconnected"].includes(status)) return "unavailable";
       return "waiting";
     }
-    const states = (device.entity_ids || []).map(id => this.hass?.states?.[id]).filter(Boolean);
-    if (states.some(state => !["unavailable", "unknown"].includes(state.state))) return "online";
-    if (states.length) return "unavailable";
-    return "waiting";
+    return this._entityAvailability(device);
   }
 
-  async _openRelayBuilder(device) {
+  _entityAvailability(device) {
+    // Entities that answer don't prove that the device can reach RUBISE.
+    const states = (device?.entity_ids || []).map(id => this.hass?.states?.[id]).filter(Boolean);
+    return states.length && states.every(state => ["unavailable", "unknown"].includes(state.state))
+      ? "unavailable"
+      : "waiting";
+  }
+
+  _needsNewFirmware(device) {
+    return this._connectionRuntime(device).connection_state === "firmware_outdated";
+  }
+
+  async _openDeviceBuilder(device) {
+    const viewEpoch = this._viewEpoch;
     if (this._deviceDrawer) {
       this._drawerFocus.deactivate();
       this._deviceDrawer = null;
@@ -2502,10 +2512,12 @@ class HomeAlarmESPHomeManager extends LitElement {
     await this.updateComplete;
     if (!this._isViewCurrent(viewEpoch)) return false;
     const builder = this.renderRoot?.querySelector("ha-alarm-esphome-builder");
-    const moduleId = this._relayTransportRuntime(device)?.artifact?.builder_module_id;
-    if (builder?.openRelayWorkflow && moduleId) {
-      await builder.openRelayWorkflow({ builder_module_id: moduleId });
-    }
+    if (!builder?.openFirmwareWorkflow) return false;
+    return builder.openFirmwareWorkflow({
+      builder_module_id: this._relayTransportRuntime(device)?.artifact?.builder_module_id
+        || this._fingerprintBuilderModuleId(device),
+      node_name: device?.esphome_node_name,
+    });
   }
 
   _deviceAvailability(device) {
@@ -2522,10 +2534,7 @@ class HomeAlarmESPHomeManager extends LitElement {
       if (["permission_disabled", "config_entry_error", "disconnected"].includes(state)) return "unavailable";
       return "waiting";
     }
-    const states = (device?.entity_ids || []).map(id => this.hass?.states?.[id]).filter(Boolean);
-    if (states.some(state => !["unavailable", "unknown"].includes(state.state))) return "online";
-    if (states.length) return "unavailable";
-    return "waiting";
+    return this._entityAvailability(device);
   }
 
   _credentialInputLabel(input) {
@@ -2548,17 +2557,14 @@ class HomeAlarmESPHomeManager extends LitElement {
     if (!enabled) {
       return { severity: 2, kind: "warning", icon: "mdi:pause-circle-outline", summary: t("esphome.manager.modern.health.disabled"), availability };
     }
-    if (
-      device?.role === "relay"
-      && (relayTransport.firmware_status === "incompatible" || relayTransport.artifact?.status === "stale")
-    ) {
+    if (this._needsNewFirmware(device)) {
       return {
         severity: 0,
         kind: "problem",
         icon: "mdi:chip",
         summary: t("esphome.manager.relay.health.firmwareUpdateRequired"),
         availability,
-        primaryAction: "relay_builder",
+        primaryAction: "firmware_builder",
       };
     }
     if (device?.role === "relay" && relayTransport.status === "application_error") {
@@ -2683,7 +2689,7 @@ class HomeAlarmESPHomeManager extends LitElement {
           <button role="menuitem" @click=${event => this._runMenuAction(event, () => this._openDeviceDrawer(device, "services"))}><ha-icon icon="mdi:swap-horizontal"></ha-icon>${t("esphome.manager.modern.drawer.services")}</button>
           ${isReader ? html`<button role="menuitem" @click=${event => this._runMenuAction(event, () => this._openReaderTest(device))}><ha-icon icon="mdi:test-tube"></ha-icon>${t("esphome.manager.modern.actions.testReader")}</button>` : ""}
           ${fingerprint ? html`<button role="menuitem" @click=${event => this._runMenuAction(event, () => this._openFingerprintBuilder(device))}><ha-icon icon="mdi:file-cog-outline"></ha-icon>${t("esphome.manager.fingerprint.actions.openBuilder")}</button>` : ""}
-          ${device.role === "relay" ? html`<button role="menuitem" @click=${event => this._runMenuAction(event, () => this._openRelayBuilder(device))}><ha-icon icon="mdi:file-cog-outline"></ha-icon>${t("esphome.manager.relay.actions.openBuilder")}</button>` : ""}
+          ${device.role === "relay" ? html`<button role="menuitem" @click=${event => this._runMenuAction(event, () => this._openDeviceBuilder(device))}><ha-icon icon="mdi:file-cog-outline"></ha-icon>${t("esphome.manager.relay.actions.openBuilder")}</button>` : ""}
           ${isReader ? html`<button role="menuitem" @click=${event => this._runMenuAction(event, () => this._openDeviceDrawer(device, "diagnostics"))}><ha-icon icon="mdi:stethoscope"></ha-icon>${t("esphome.manager.fingerprint.actions.diagnostics")}</button>` : ""}
           <button role="menuitem" class="danger" @click=${event => this._runMenuAction(event, () => this._deleteDevice(device))}><ha-icon icon="mdi:delete-outline"></ha-icon>${t("common.remove")}</button>
         </div>
@@ -2718,8 +2724,8 @@ class HomeAlarmESPHomeManager extends LitElement {
             <rubise-button outlined .disabled=${health.busy} @click=${() => this._openFingerprintBuilder(device)}>
               ${t(`esphome.manager.fingerprint.actions.${this._fingerprintBuilderActionKey(device)}`)}
             </rubise-button>
-          ` : health.primaryAction === "relay_builder" ? html`
-            <rubise-button outlined @click=${() => this._openRelayBuilder(device)}>
+          ` : health.primaryAction === "firmware_builder" ? html`
+            <rubise-button outlined @click=${() => this._openDeviceBuilder(device)}>
               ${t("esphome.manager.relay.actions.regenerateV3")}
             </rubise-button>
           ` : health.primarySecurityAction ? html`
@@ -2901,6 +2907,7 @@ class HomeAlarmESPHomeManager extends LitElement {
     return html`
       <section class="drawer-section">
         <div class=${`device-health ${health.kind}`} role="status"><ha-icon icon=${health.icon}></ha-icon><span class="bounded-text">${health.summary}</span></div>
+        ${health.primaryAction === "firmware_builder" ? this._renderFirmwareAction() : ""}
         <dl class="key-values">
           <dt>${t("esphome.manager.modern.labels.role")}</dt><dd>${ROLE_LABELS[device.role] || device.role}</dd>
           <dt>${t("esphome.manager.modern.labels.node")}</dt><dd class="technical">${device.esphome_node_name || t("esphome.manager.modern.notLinked")}</dd>
@@ -2944,9 +2951,21 @@ class HomeAlarmESPHomeManager extends LitElement {
         </div>
         <div class="drawer-subsection">
           <h3>${t("esphome.manager.modern.incomingServices")}</h3>
-          ${names.incoming.length ? html`<div class="bounded-list technical">${names.incoming.map(item => this._renderCopyRow(`esphome.${item.service}`))}</div>` : html`<div class="hint">${t("esphome.manager.modern.noIncomingServices")}</div>`}
+          ${names.incoming.length ? html`<div class="bounded-list technical">${names.incoming.map(item => this._renderCopyRow(`home_alarm.${item.service}`))}</div>` : html`<div class="hint">${t("esphome.manager.modern.noIncomingServices")}</div>`}
         </div>
       </section>
+    `;
+  }
+
+  _renderFirmwareAction() {
+    const t = this.t || ((key) => key);
+    return html`
+      <div class="drawer-actions">
+        <rubise-button raised @click=${() => this._runDrawerAction(current => this._openDeviceBuilder(current))}>
+          <ha-icon icon="mdi:file-cog-outline" style="--mdc-icon-size:16px;margin-right:4px"></ha-icon>
+          ${t("esphome.manager.relay.actions.regenerateV3")}
+        </rubise-button>
+      </div>
     `;
   }
 
@@ -2959,8 +2978,19 @@ class HomeAlarmESPHomeManager extends LitElement {
     const transport = !isRelay ? this._transportRuntime(device) : {};
     const inputs = isReader ? this._readerInputs(device) : [];
     const fingerprint = inputs.includes("fingerprint");
+    const connection = this._connectionRuntime(device);
     return html`
       <section class="drawer-section">
+        ${this._needsNewFirmware(device) ? html`
+          <div class="device-health problem" role="alert">
+            <ha-icon icon="mdi:chip"></ha-icon>
+            <span>${t("esphome.manager.relay.health.firmwareUpdateRequired")}</span>
+          </div>
+          <dl class="key-values">
+            <dt>${t("esphome.manager.relay.labels.observedFirmware")}</dt><dd class="technical">${connection.observed_firmware?.project_name || t("esphome.manager.modern.notObserved")} · ${connection.observed_firmware?.project_version || t("esphome.manager.modern.notObserved")}</dd>
+          </dl>
+          ${this._renderFirmwareAction()}
+        ` : ""}
         ${isReader ? html`
           <dl class="key-values">
             <dt>${t("esphome.manager.modern.labels.availability")}</dt><dd>${t(`esphome.manager.modern.availability.${this._readerAvailability(device)}`)}</dd>
@@ -2974,18 +3004,12 @@ class HomeAlarmESPHomeManager extends LitElement {
           ${transport.status === "healthy" && transport.synchronization === "unavailable" ? html`<div class="device-health warning" role="status">${t("esphome.manager.modern.transportHealthySyncUnavailable")}</div>` : ""}
           ${fingerprint ? this._renderFingerprintStatus(device) : html`<div class="hint">${t("esphome.manager.modern.noFingerprint")}</div>`}
         ` : isRelay ? html`
-          ${relayTransport.firmware_status === "incompatible" || relayTransport.artifact?.status === "stale" ? html`
-            <div class="device-health problem" role="alert">
-              <ha-icon icon="mdi:chip-alert"></ha-icon>
-              <span>${t("esphome.manager.relay.health.firmwareUpdateRequired")}</span>
-            </div>
-          ` : ""}
           <dl class="key-values">
             <dt>${t("esphome.manager.relay.labels.connection")}</dt><dd>${relayTransport.connection_state || t("esphome.manager.modern.notObserved")}</dd>
             <dt>${t("esphome.manager.relay.labels.connectionEvidence")}</dt><dd class="bounded-text technical">${relayTransport.connection_evidence || t("esphome.manager.modern.notObserved")}</dd>
             <dt>${t("esphome.manager.relay.labels.actionPermission")}</dt><dd>${relayTransport.ha_action_permission || t("esphome.manager.modern.notObserved")}</dd>
             <dt>${t("esphome.manager.relay.labels.actionRegistered")}</dt><dd>${relayTransport.action_registered ? t("common.yes") : t("common.no")}</dd>
-            <dt>${t("esphome.manager.relay.labels.expectedFirmware")}</dt><dd class="technical">${relayTransport.expected_project_name || "rubise.home_alarm_relay"} · ${relayTransport.expected_project_version || "v3"}</dd>
+            <dt>${t("esphome.manager.relay.labels.expectedFirmware")}</dt><dd class="technical">${relayTransport.expected_project_name || t("esphome.manager.modern.notObserved")} · ${relayTransport.expected_project_version || t("esphome.manager.modern.notObserved")}</dd>
             <dt>${t("esphome.manager.relay.labels.observedFirmware")}</dt><dd class="technical">${relayTransport.observed_firmware?.project_name || t("esphome.manager.modern.notObserved")} · ${relayTransport.observed_firmware?.project_version || t("esphome.manager.modern.notObserved")}</dd>
             <dt>${t("esphome.manager.modern.labels.relayTransport")}</dt><dd>${t(`esphome.manager.modern.relayTransport.${relayTransport.status || "unknown"}`)}</dd>
             <dt>${t("esphome.manager.modern.labels.probeResult")}</dt><dd class="bounded-text technical">${relayTransport.reason || t("esphome.manager.modern.notObserved")}</dd>
@@ -2995,14 +3019,6 @@ class HomeAlarmESPHomeManager extends LitElement {
             <dt>${t("esphome.manager.relay.labels.ingressCounts")}</dt><dd>${relayTransport.received_count || 0} / ${relayTransport.accepted_count || 0} / ${relayTransport.rejected_count || 0}</dd>
             <dt>${t("esphome.manager.relay.labels.lastIngressResult")}</dt><dd class="bounded-text technical">${relayTransport.last_ingress_result || t("esphome.manager.modern.notObserved")}${relayTransport.last_rejection_reason ? ` · ${relayTransport.last_rejection_reason}` : ""}</dd>
           </dl>
-          ${relayTransport.firmware_status === "incompatible" || relayTransport.artifact?.status === "stale" ? html`
-            <div class="drawer-actions">
-              <rubise-button raised @click=${() => this._runDrawerAction(current => this._openRelayBuilder(current))}>
-                <ha-icon icon="mdi:file-cog-outline" style="--mdc-icon-size:16px;margin-right:4px"></ha-icon>
-                ${t("esphome.manager.relay.actions.regenerateV3")}
-              </rubise-button>
-            </div>
-          ` : ""}
         ` : html`
           <dl class="key-values">
             <dt>${t("esphome.manager.modern.labels.transport")}</dt><dd>${t(`esphome.manager.modern.relayTransport.${transport.status || "unknown"}`)}</dd>

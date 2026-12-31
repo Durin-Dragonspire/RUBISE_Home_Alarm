@@ -559,6 +559,14 @@
       "title": "{device} már nem jelentkezik be",
       "description": "{device} a vártnál régebb óta nem jelentkezett be a Home Assistantba, ezért lehet, hogy ki van kapcsolva, nincs hálózaton, vagy az Android korlátozza. Az azonnali értesítések még elérhetik. Nyisd meg a RUBISE alkalmazást azon a telefonon, és ellenőrizd az Eszköz állapota részt. Ez az értesítés eltűnik, amikor a telefon legközelebb bejelentkezik."
     },
+    "native_phone_replaced": {
+      "title": "Lehet, hogy {device} egy régi regisztrációval is szerepel",
+      "description": "A RUBISE két regisztrációt tart nyilván ehhez: {device}. Az egyik {last_seen} óta nem jelentkezett, vagyis már az újabb hozzáadása előtt elhallgatott, így valószínűleg az alkalmazás újratelepítése után maradt meg. A RUBISE továbbra is mindkettőnek küldi a riasztásokat. Ha ugyanarról a telefonról van szó, nyisd meg a RUBISE-ban: Eszközök > Értesítési eszközök > Alkalmazásregisztrációk, és a régebbinél válaszd ezt: Visszavonás. Ha két telefonról van szó, nyisd meg a RUBISE alkalmazást azon, amelyik nem jelentkezik."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} nem használ tartalék kézbesítést a riasztásokhoz",
+      "description": "{device} nem igazolta vissza az utolsó néhány riasztási értesítést. A tartalék kézbesítés nincs bekapcsolva ezen a telefonon, ezért az értesítések csak akkor érkeznek meg, amikor a RUBISE alkalmazás kapcsolódik a Home Assistanthoz. Nyisd meg a RUBISE alkalmazást azon a telefonon, és válassz push-szolgáltatást itt: Beállítások > Speciális > Kézbesítési készenlét > Push-szolgáltatás. Ez az értesítés eltűnik, ha a tartalék kézbesítés be van kapcsolva, vagy amikor a telefon legközelebb visszaigazol egy RUBISE értesítést."
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} nem igazolja vissza a riasztási értesítéseket",
       "description": "{device} nem igazolta vissza az utolsó néhány riasztási értesítést, ezért lehet, hogy nem kapja meg őket. Nyisd meg a RUBISE alkalmazást azon a telefonon, és ellenőrizd, hogy be van-e jelentkezve és csatlakoztatva van-e. Ha a telefont lecserélték vagy az alkalmazást újratelepítették, fejezd be újra a beállítását. Ez az értesítés eltűnik, amikor a telefon legközelebb visszaigazol egy RUBISE értesítést."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "A RUBISE Home Alarm nincs betöltve."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device}: új firmware kell",
+      "description": "Az eszköz firmware-e túl régi a RUBISE ezen verziójához, ezért semmi sem érkezik meg abból, amit küld. Nyisd meg a RUBISE panelen: ESPHome-kezelő, generáld újra az eszköz fájlját, és flasheld rá. Addig a billentyűzet vagy az olvasó nem tud élesíteni és hatástalanítani, a relé pedig nem továbbítja a 433 MHz-es érzékelőit. Ez az értesítés eltűnik, amikor az eszköz az új firmware-rel újra csatlakozik."
     }
   },
   "selector": {

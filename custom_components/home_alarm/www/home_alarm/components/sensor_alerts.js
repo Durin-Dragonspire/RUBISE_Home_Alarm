@@ -7,7 +7,7 @@ import { formatApiError, formatLocalDate, formatNotificationGroupLabel, formatTi
 import { notificationTargetCatalog } from "../notification_targets_ui.js?v=4";
 import deviceAlertLabels from "../device_alert_labels.js?v=3";
 import "./context_help_button.js?v=6";
-import "./context_help_dialog.js?v=15";
+import "./context_help_dialog.js?v=16";
 import { alertTarget } from "./protection_choice.js?v=3";
 import { submitDialogMutation } from "./dialog_commit.js?v=4";
 import { rubiseStyles } from "./ui_theme.js?v=7";

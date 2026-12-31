@@ -24,14 +24,16 @@ MAX_REQUEST_BYTES = 64 * 1024
 MAX_CATALOG_ENTITIES = 200
 COLLECTIONS = (
     "alarm_schedules", "smart_arm_rules", "alarm_reactions", "action_schedules", "vacation_schedules",
+    "action_tags",
 )
 OPERATIONS = {
     "upsert", "delete", "set_enabled", "set_manual", "regenerate_end_actions",
     "skip_next", "clear_skip", "rearm",
 }
 _REQUIRED = {"operation", "request_id", "collection", "id"}
-_OPTIONAL = {"expected_revision", "record", "enabled", "manual_on"}
+_OPTIONAL = {"expected_revision", "record", "enabled", "manual_on", "link"}
 _SMART_ARM_OPERATIONS = {"upsert", "delete", "set_enabled", "rearm"}
+_TAG_OPERATIONS = {"upsert", "delete", "set_enabled"}
 
 
 class RecipesMobileError(ValueError):
@@ -79,11 +81,17 @@ class RecipesMobileService:
             raise RecipesMobileError("recipes_role_unavailable")
         return record
 
+    def _request_device(self, profile_id: str, ha_user_id: str, request: dict) -> dict:
+        """Tags can be managed on an Alarm Panel too; other recipes cannot."""
+        if request.get("collection") == "action_tags":
+            return self._access_device(profile_id, ha_user_id)
+        return self._device(profile_id, ha_user_id)
+
     def _domain_data(self) -> dict:
         return self.hass.data.get(DOMAIN, {})
 
-    def _require_admin(self, profile_id: str, record: dict, connection) -> dict:
-        grant = self.access.grant(profile_id, record["device_id"], connection)
+    def _require_admin(self, profile_id: str, record: dict, connection, *, shared: bool = False) -> dict:
+        grant = self.access.grant(profile_id, record["device_id"], connection, include_shared=shared)
         if grant is None:
             raise RecipesMobileError("recipes_admin_required")
         return grant
@@ -266,6 +274,73 @@ class RecipesMobileService:
             "editable": bool(elevation.get("active")),
         }
 
+    # --- action tags --------------------------------------------------------
+
+    def tags_overview(self, profile_id: str, ha_user_id: str, connection) -> dict:
+        """The action tags, and everything their editor offers."""
+        from .action_tag_links import records
+        from .action_tags import ARM_ACTIONS, editor_options, project_action_tag
+
+        record = self._access_device(profile_id, ha_user_id)
+        self._require_admin(profile_id, record, connection, shared=True)
+        tags = [project_action_tag(row) for row in records(self.storage)]
+        try:
+            from .recipe_engine import apply_recipe_action_readiness
+
+            apply_recipe_action_readiness(self.hass, self.storage.data, {"action_tags": tags})
+        except Exception:  # noqa: BLE001 - readiness is only shown
+            pass
+        catalog = self._catalog()
+        return {
+            "schema_version": 1,
+            "tags": tags,
+            "catalog": {
+                key: catalog[key]
+                for key in ("action_targets", "scenes", "scripts", "mode_filters", "action_limit")
+            } | {"arm_actions": list(ARM_ACTIONS)},
+            **editor_options(self.hass, self.storage),
+        }
+
+    def tag_label(self, profile_id: str, ha_user_id: str, connection, tag_id: str) -> dict:
+        """What to print, or to write on a sticker."""
+        from .action_tag_links import label_url, records
+
+        record = self._access_device(profile_id, ha_user_id)
+        self._require_admin(profile_id, record, connection, shared=True)
+        tag = next((row for row in records(self.storage) if str(row.get("id") or "") == tag_id), None)
+        if tag is None:
+            raise RecipesMobileError("recipe_not_found")
+        url = label_url(tag)
+        if url is None:
+            raise RecipesMobileError("tag_has_no_label")
+        return {"schema_version": 1, "name": str(tag.get("name") or ""), "url": url}
+
+    def tag_preview(self, profile_id: str, ha_user_id: str, connection, tag_id: str) -> dict:
+        """What a scan on this device would do now. Runs nothing."""
+        from .action_tag_runner import second_is_next, step_name
+        from .action_tag_links import records
+        from .action_tags import inspect_action_tag
+        from .mobile_tags import service_for as tag_service_for
+        from .recipe_engine import recipe_action_preflight
+
+        record = self._access_device(profile_id, ha_user_id)
+        self._require_admin(profile_id, record, connection, shared=True)
+        raw = next((row for row in records(self.storage) if str(row.get("id") or "") == tag_id), None)
+        if raw is None:
+            raise RecipesMobileError("recipe_not_found")
+        tag = inspect_action_tag(raw)
+        service = tag_service_for(self.protocol)
+        plan = service.plan(tag, record)
+        second = second_is_next(self.hass, tag, plan["alarm_action"])
+        steps = []
+        for action in tag["second_actions" if second else "actions"]:
+            _normalized, failure = recipe_action_preflight(self.hass, self.storage.data, action)
+            steps.append({
+                "name": step_name(self.hass, action), "service": action.get("service"),
+                "error": (failure or {}).get("error"),
+            })
+        return {"schema_version": 1, **plan, "steps": steps}
+
     # --- admin access -------------------------------------------------------
 
     async def elevate(self, profile_id: str, ha_user_id: str, connection, *, method: str, credential: str) -> dict:
@@ -306,6 +381,13 @@ class RecipesMobileService:
             raise RecipesMobileError("recipe_record_required")
         if operation != "upsert" and "record" in request:
             raise RecipesMobileError("invalid_recipe_request")
+        if "link" in request and (
+            operation != "upsert" or request["collection"] != "action_tags"
+            or not isinstance(request["link"], dict)
+        ):
+            raise RecipesMobileError("invalid_recipe_request")
+        if request["collection"] == "action_tags" and operation not in _TAG_OPERATIONS:
+            raise RecipesMobileError("invalid_recipe_mutation")
         if operation not in {"upsert"} and type(request.get("expected_revision")) is not int:
             raise RecipesMobileError("expected_revision_required")
         if operation == "set_enabled" and type(request.get("enabled")) is not bool:
@@ -319,7 +401,7 @@ class RecipesMobileService:
 
     def challenge(self, profile_id: str, ha_user_id: str, request: dict) -> dict:
         self._validate_request(request)
-        record = self._device(profile_id, ha_user_id)
+        record = self._request_device(profile_id, ha_user_id, request)
         return self.authority.issue(
             record=record, ha_user_id=ha_user_id,
             server_generation=self.protocol.devices.server_generation, candidate=request,
@@ -328,7 +410,7 @@ class RecipesMobileService:
     async def execute(self, profile_id: str, ha_user_id: str, request: dict, authorization: dict,
                       connection=None) -> dict:
         self._validate_request(request)
-        record = self._device(profile_id, ha_user_id)
+        record = self._request_device(profile_id, ha_user_id, request)
         reason = self.authority.verify(
             record=record, ha_user_id=ha_user_id,
             server_generation=self.protocol.devices.server_generation,
@@ -336,7 +418,9 @@ class RecipesMobileService:
         )
         if reason:
             raise RecipesMobileError(reason)
-        grant = self._require_admin(profile_id, record, connection)
+        grant = self._require_admin(
+            profile_id, record, connection, shared=request["collection"] == "action_tags",
+        )
         if request["operation"] == "upsert" and "expected_revision" not in request and self._exists(
             request["collection"], request["id"]
         ):
@@ -346,7 +430,7 @@ class RecipesMobileService:
             "collection": request["collection"],
             "action": request["operation"],
             "id": request["id"],
-            **{key: request[key] for key in ("expected_revision", "record", "enabled", "manual_on") if key in request},
+            **{key: request[key] for key in ("expected_revision", "record", "enabled", "manual_on", "link") if key in request},
         }
         return await self._apply(record, grant, data)
 
@@ -421,9 +505,14 @@ class RecipesMobileService:
                 self._restore(recipes, before)
                 raise
         await self._reload(collection)
+        saved = result.get("record")
+        if collection == "action_tags" and saved is not None:
+            from .action_tags import project_action_tag
+
+            saved = project_action_tag(saved)
         return {"schema_version": 1, "result": {
             "action": data["action"], "collection": collection, "id": data["id"],
-            "record": result.get("record"),
+            "record": saved,
         }}
 
     @staticmethod
@@ -482,7 +571,7 @@ class RecipesMobileService:
         """Test a stored recipe. Live tests run real actions and need confirmation."""
         record = self._device(profile_id, ha_user_id)
         self._require_admin(profile_id, record, connection)
-        if collection not in COLLECTIONS or phase not in {"start", "end"}:
+        if collection not in COLLECTIONS or collection == "action_tags" or phase not in {"start", "end"}:
             raise RecipesMobileError("invalid_recipe_request")
         domain = self._domain_data()
         if collection == "smart_arm_rules":

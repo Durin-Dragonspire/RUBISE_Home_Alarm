@@ -559,6 +559,14 @@
       "title": "{device} deixou de fazer verificações",
       "description": "{device} não faz uma verificação com o Home Assistant há mais tempo do que o esperado, então pode estar desligado, offline ou restrito pelo Android. Os alertas instantâneos ainda podem chegar. Abra o app RUBISE nesse celular e verifique a Prontidão do dispositivo. Este aviso desaparece quando o celular fizer a próxima verificação."
     },
+    "native_phone_replaced": {
+      "title": "{device} pode ter um registro antigo",
+      "description": "O RUBISE tem dois registros de {device}. Um deles não dá sinal desde {last_seen}, antes de o mais recente ser adicionado, então provavelmente sobrou de uma reinstalação do app. O RUBISE continua enviando os alarmes para os dois. Se for o mesmo celular, abra Dispositivos > Dispositivos de notificação > Registros do app no RUBISE e escolha Revogar no mais antigo. Se forem dois celulares, abra o app RUBISE no que não dá sinal."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} não tem envio de reserva para alertas de alarme",
+      "description": "{device} não confirmou os últimos alertas de alarme. O envio de reserva não está ativado nesse celular, então os alertas só chegam enquanto o app RUBISE está conectado ao Home Assistant. Abra o app RUBISE nesse celular e escolha um serviço de push em Configurações > Avançado > Prontidão do envio > Serviço de push. Este aviso desaparece quando o envio de reserva estiver ativado ou quando o celular confirmar a próxima notificação do RUBISE."
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} não está confirmando alertas de alarme",
       "description": "{device} não confirmou os últimos alertas de alarme, então pode não os estar recebendo. Abra o app RUBISE nesse celular e verifique se ele está conectado e com a sessão iniciada. Se o celular foi substituído ou o app reinstalado, conclua a configuração novamente. Este aviso desaparece quando o celular confirmar a próxima notificação do RUBISE."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "O RUBISE Home Alarm não está carregado."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} precisa de um firmware novo",
+      "description": "O firmware deste dispositivo é antigo demais para esta versão do RUBISE, por isso nada do que ele envia chega. Abra o Gerenciador ESPHome no painel do RUBISE, gere novamente o arquivo do dispositivo e grave-o. Até lá, um teclado ou leitor não consegue armar nem desarmar, e um relé não repassa os sensores de 433 MHz. Este aviso some quando o dispositivo se reconectar com o firmware novo."
     }
   },
   "selector": {

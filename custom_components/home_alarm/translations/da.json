@@ -559,6 +559,14 @@
       "title": "{device} er holdt op med at tjekke ind",
       "description": "{device} har ikke tjekket ind hos Home Assistant i længere tid end forventet, så den kan være slukket, offline eller begrænset af Android. Øjeblikkelige advarsler kan stadig nå frem. Åbn RUBISE-appen på den telefon, og tjek Enhedsparathed. Denne meddelelse forsvinder, næste gang telefonen tjekker ind."
     },
+    "native_phone_replaced": {
+      "title": "{device} har måske en gammel registrering",
+      "description": "RUBISE har to registreringer for {device}. Den ene har været tavs siden {last_seen}, før den nyere blev tilføjet, så den er sandsynligvis tilbage fra en geninstallation af appen. RUBISE sender stadig alarmer til begge. Hvis det er den samme telefon, skal du åbne Enheder > Underretningsenheder > App-registreringer i RUBISE og vælge Tilbagekald for den ældste. Hvis det er to telefoner, skal du åbne RUBISE-appen på den tavse."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} har ingen reservelevering til alarmadvarsler",
+      "description": "{device} bekræftede ikke de seneste alarmadvarsler. Reservelevering er ikke slået til for denne telefon, så advarsler når den kun, mens RUBISE-appen er forbundet til Home Assistant. Åbn RUBISE-appen på den telefon, og vælg en pushtjeneste i Indstillinger > Avanceret > Leveringsberedskab > Pushtjeneste. Denne meddelelse forsvinder, når reservelevering er slået til, eller næste gang telefonen bekræfter en RUBISE-underretning."
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} bekræfter ikke alarmadvarsler",
       "description": "{device} bekræftede ikke de seneste alarmadvarsler, så den modtager dem måske ikke. Åbn RUBISE-appen på den telefon, og tjek, at den er logget ind og forbundet. Hvis telefonen er blevet udskiftet eller appen geninstalleret, skal du gennemføre opsætningen igen. Denne meddelelse forsvinder, næste gang telefonen bekræfter en RUBISE-underretning."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm er ikke indlæst."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} har brug for ny firmware",
+      "description": "Firmwaren på denne enhed er for gammel til denne version af RUBISE, så intet af det, den sender, når frem. Åbn ESPHome-styring i RUBISE-panelet, generér enhedens fil igen, og flash den. Indtil da kan et tastatur eller en læser hverken til- eller frakoble, og et relæ sender ikke sine 433 MHz-sensorer videre. Denne besked forsvinder, når enheden forbinder igen med den nye firmware."
     }
   },
   "selector": {

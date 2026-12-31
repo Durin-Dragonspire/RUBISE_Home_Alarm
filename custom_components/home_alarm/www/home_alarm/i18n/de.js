@@ -575,7 +575,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} ist nicht verfügbar",
-            "description": "RUBISE kann den ESPHome-Transport dieses Geräts derzeit nicht bestätigen. Aktuelle Firmware nutzt ihre periodische Zustandsprüfung; der Entitätsstatus ist nur ein Kompatibilitäts-Rückfall für ältere Firmware.",
+            "description": "RUBISE kann nicht bestätigen, dass dieses Gerät funktioniert. Ein funktionierendes Gerät meldet sich mindestens einmal pro Minute, und zuletzt kam keine Meldung an. Home Assistant zeigt es vielleicht trotzdem als verfügbar.",
             "impact": "Dieses Panel oder Modul empfängt oder sendet möglicherweise keine Alarm-Updates."
           },
           "sensorAlerts": {
@@ -641,6 +641,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Melderegeln ohne Empfänger: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} braucht neue Firmware",
+            "description": "Die Firmware dieses Geräts ist zu alt für diese RUBISE-Version, deshalb kommt nichts an, was es sendet. Öffne ESPHome-Manager im RUBISE-Panel, erzeuge die Datei des Geräts neu und flashe sie.",
+            "impact": "Bis dahin kann ein Tastenfeld oder Leser nicht scharf oder unscharf schalten, und ein Relais leitet seine 433-MHz-Sensoren nicht weiter."
+          },
+          "esphomeRfSensors": {
+            "title": "433-MHz-Sensoren zeigen vielleicht einen alten Zustand",
+            "description": "Für kein Relais ist bestätigt, dass es funktioniert. RUBISE hört deshalb nichts von deinen 433-MHz-Sensoren ({{count}}). Jeder zeigt weiter seinen letzten Zustand.",
+            "impact": "Eine offene Tür kann als geschlossen erscheinen, und diese Sensoren können den Alarm nicht auslösen."
           }
         },
         "noConfigured": "Keine konfigurierten Systeme",
@@ -910,7 +920,8 @@ export default {
           "invalid_slot": "Das Modul hat den gewählten Fingerabdruck-Slot abgelehnt. Aktualisiere die Liste der gespeicherten Slots und versuche es erneut.",
           "scans_do_not_match": "Die beiden Fingerabdruck-Scans stimmten nicht überein. Es wurde nichts erfasst; versuche es mit demselben Finger erneut und setze ihn zwischen den Scans neu auf.",
           "wrong_reader_named": "Dieser Scan kam von {{reader}}. Scanne am gewählten Leser, oder brich ab und wähle stattdessen {{reader}}.",
-          "wrong_reader_disabled": "Dieser Scan kam von {{reader}}. Dieser Leser ist ausgeschaltet. Brich ab, aktiviere {{reader}} unter „Leserzuordnungen“ und wähle ihn bei der neuen Erfassung aus."
+          "wrong_reader_disabled": "Dieser Scan kam von {{reader}}. Dieser Leser ist ausgeschaltet. Brich ab, aktiviere {{reader}} unter „Leserzuordnungen“ und wähle ihn bei der neuen Erfassung aus.",
+          "credential_used_by_action_tag": "Dieses Tag führt schon Aktionen aus und kann deshalb kein persönliches Tag sein."
         },
         "tagVerified": "Tag verifiziert – 2 von 2 übereinstimmenden Scans aufgenommen.",
         "waitingForConfirmation": "Warte auf Bestätigung durch einen Admin.",
@@ -961,7 +972,7 @@ export default {
         "panelScanAction": "Am Alarm-Panel scannen",
         "panelScannerChoose": "Oder mit einem Alarm-Panel-Tablet scannen:",
         "panelScanHold": "{{panel}} fordert jetzt zum Scannen für {{user}} auf. Halte den QR-Code, Barcode oder NFC-Tag an die Kamera oder den NFC-Leser.",
-        "panelScanHelp": "Registriere einen QR-Code, Barcode oder NFC-Tag mit der Kamera oder dem NFC-Leser eines Tablets, auf dem die RUBISE App als Alarm-Panel läuft. Ein Scan genügt. Administratoren können das auch direkt in der RUBISE App tun: „Codes und Tags registrieren“, am Panel unter „Leser für Zugangsdaten“ oder auf ihrem Telefon unter „Werkzeuge“.",
+        "panelScanHelp": "Registriere einen QR-Code, Barcode oder NFC-Tag mit der Kamera oder dem NFC-Leser eines Tablets, auf dem die RUBISE App als Alarm-Panel läuft. Ein Scan genügt. Administratoren können das auch in der RUBISE App tun, unter Werkzeuge → Tags.",
         "panelScanNoPanels": "Es ist noch kein Alarm-Panel verbunden. Gib einem Tablet in der RUBISE App die Rolle „Alarm-Panel“, um hier damit zu scannen."
       },
       "temporaryAccess": {
@@ -1073,7 +1084,8 @@ export default {
           "disabled": "Deaktiviert",
           "fingerprint": "Fingerabdrücke",
           "tag": "Tags",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Aktions-Tags"
         },
         "filterBySource": "Nach Quelle filtern",
         "filters": {
@@ -1085,12 +1097,14 @@ export default {
           "needs_attention": "Braucht Aufmerksamkeit",
           "all": "Alle Zugangsdaten",
           "tag": "Tags",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Führt Aktionen aus"
         },
         "types": {
           "fingerprint": "Fingerabdruck",
           "tag": "Tag",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Führt Aktionen aus"
         },
         "status": {
           "active": "Aktiv",
@@ -3506,7 +3520,8 @@ export default {
         "actionSchedules": "Aktions-Zeitpläne",
         "vacationSchedules": "Urlaubs-Zeitpläne",
         "alarmScheduler": "Alarm-Planer",
-        "smartArmTriggers": "Smart-Arm-Auslöser"
+        "smartArmTriggers": "Smart-Arm-Auslöser",
+        "tags": "Tags"
       },
       "help": {
         "alarmReactions": "Führe Aktionen aus, wenn der Alarm in einen ausgewählten Zustand wechselt, etwa ausgelöst, Scharf (Abwesend) oder unscharf, oder wenn eine verknüpfte Sensor-Meldungsregel auslöst.",
@@ -4694,7 +4709,65 @@ export default {
         "invalid_date_range": "Wähle ein Startdatum, das nicht nach dem Enddatum liegt.",
         "scheduler_unavailable": "Der Planer läuft noch nicht. Versuche es gleich noch einmal.",
         "nobody_home_requires_arm": "„Nur wenn niemand zu Hause ist“ gilt nur für das Scharfschalten.",
-        "smart_arm_rule_revision_conflict": "Diese Regel wurde anderswo geändert, zum Beispiel in der RUBISE App. Lade neu und versuche es erneut."
+        "smart_arm_rule_revision_conflict": "Diese Regel wurde anderswo geändert, zum Beispiel in der RUBISE App. Lade neu und versuche es erneut.",
+        "tag_is_personal": "Das ist das persönliche Tag einer Person und kann deshalb keine Aktionen ausführen.",
+        "tag_already_used": "Ein anderes Tag in dieser Liste verwendet es schon.",
+        "tag_not_in_home_assistant": "Home Assistant kennt dieses Tag nicht mehr.",
+        "alarm_step_not_allowed": "Wähle unter „Alarm“, was die Alarmanlage tun soll, nicht als Aktion."
+      },
+      "tags": {
+        "help": "Scanne ein Tag mit einem Telefon oder einer Alarmzentrale, um es zu verwenden. Ein Tag beweist nie, wer es gescannt hat. Deshalb wird das Unscharfschalten genauso geprüft wie bei der Taste „Unscharf schalten“.",
+        "empty": "Noch keine Tags. Füge eines für die Haustür, den Nachttisch oder die Garage hinzu.",
+        "add": "Neues Tag",
+        "neverUsed": "Noch nie verwendet",
+        "lastUsed": "Zuletzt verwendet: {{details}}",
+        "alarmNone": "Nichts ändern",
+        "alarmSwitch": "Scharf schalten, wenn aus; unscharf, wenn an",
+        "alarmMode": "In diesem Modus scharf schalten",
+        "actionsAfterAlarm": "Optionale Aktionen, die ausgeführt werden, nachdem die Alarmanlage die Anfrage akzeptiert hat.",
+        "homeAssistant": "Auch Automatisierungen in Home Assistant starten",
+        "homeAssistantHelp": "Home Assistant bekommt ein Tag mit diesem Namen für deine Automatisierungen.",
+        "who": "Wer es verwenden darf",
+        "onPanel": "An einer Alarmzentrale",
+        "ask": "Fragen, wer es ist",
+        "anyone": "Alle",
+        "onPanelHelp": "Zum Scharf- und Unscharfschalten wird immer eine PIN oder ein persönliches Tag verlangt.",
+        "anyoneWarning": "Alle, die an der Zentrale stehen, können diese Aktionen ausführen. Eine davon öffnet etwas oder führt ein Skript aus.",
+        "people": "Nur diese Personen",
+        "devices": "Nur auf diesen Geräten",
+        "noneIsAll": "Wähle nichts aus, um alle zuzulassen.",
+        "when": "Wann es funktioniert",
+        "onlyBetween": "Nur zwischen diesen Uhrzeiten",
+        "ends": "Nach einem Datum beenden",
+        "lastDay": "Letzter Tag",
+        "pause": "Pause zwischen Scans (Sekunden)",
+        "link": "Das Tag",
+        "linkRubise": "RUBISE-Aufkleber oder -Etikett",
+        "linkScanned": "Ein Aufkleber oder Code, den du schon hattest",
+        "linkHomeAssistant": "Home-Assistant-Tag „{{name}}“",
+        "replace": "Verlorenes Tag ersetzen",
+        "replaceBody": "Der alte Aufkleber oder das alte Etikett funktioniert nach dem Speichern nicht mehr. Schreibe oder drucke danach ein neues.",
+        "label": "Aufkleber und Etikett",
+        "nothing": "Füge eine Aktion hinzu oder wähle, was die Alarmanlage tun soll.",
+        "start": {
+          "title": "Vorlage",
+          "good_night": "Gute Nacht",
+          "leaving": "Haus verlassen",
+          "home": "Bin zu Hause",
+          "lights": "Licht",
+          "garage": "Garage"
+        },
+        "nextScan": "Beim nächsten Scan",
+        "nextScanHelp": "Füge hier Aktionen hinzu, damit das Tag abwechselt: Ein Scan führt die Aktionen oben aus, der nächste diese hier.",
+        "whenDisarming": "Beim Unscharfschalten",
+        "whenDisarmingHelp": "Leer lassen, um dieselben Aktionen wie beim Scharfschalten auszuführen.",
+        "notify": "Administratoren über Nutzung informieren",
+        "notifyHelp": "Sie bekommen eine Meldung auf ihr Handy: welches Tag, wer es benutzt hat und wo.",
+        "readers": "Auch an diesen Lesern",
+        "readersHelp": "Wenn das Tag scharf oder unscharf schaltet, etwas öffnet oder fragt, wer es ist, scannt die Person direkt danach am Leser ihr eigenes Tag oder ihren Finger.",
+        "labelHelp": "Drucke diesen Code und bring ihn dort an, wo du ihn verwenden willst. Wenn du lieber einen NFC-Aufkleber schreibst, öffne das Tag in der App unter Werkzeuge > Tags.",
+        "personalNote": "Tags, die zeigen, wer jemand ist, findest du im Zugangsdaten-Manager.",
+        "openCredentialManager": "Zugangsdaten-Manager öffnen"
       }
     },
     "system": {
@@ -6343,12 +6416,12 @@ export default {
             "ingressCounts": "Aufnahme empfangen / akzeptiert / abgelehnt"
           },
           "actions": {
-            "regenerateV3": "Neu erzeugen und v3 flashen",
+            "regenerateV3": "Neue Firmware erzeugen",
             "openBuilder": "Firmware-Builder des Relais öffnen"
           },
           "health": {
             "applicationError": "Der Round-Trip der Native API funktioniert, aber die integrierte RF-Route ist nicht verfügbar.",
-            "firmwareUpdateRequired": "Die Firmware des Relais ist inkompatibel oder ihr gespeichertes Artefakt ist veraltet. Neu erzeugen und v3 flashen."
+            "firmwareUpdateRequired": "Die Firmware dieses Geräts ist zu alt für diese RUBISE-Version, deshalb kommt nichts an, was es sendet."
           }
         }
       },
@@ -6891,8 +6964,8 @@ export default {
         "redLed": "Rote LED",
         "relayConnectionCaption": "Die Vorschau zeigt nur den physischen Anschluss des Empfängers: DATA -> {{pin}}, plus 3V3 und GND.",
         "relayManagerCompat": "Erzeugte Relais-Bursts werden über {{burst}} gesendet, der Knoten meldet sich mit {{ping}}, und das Relais stellt {{outgoing}} für die Manager-gesteuerte Synchronisierung bereit. Aktuelles Rollenprofil des Relais: eingehend {{incoming}}.",
-        "relayV3SendsRawRf": "Das Relais v3 sendet rohe RF-Bursts über den verwalteten Weg der integrierten RF Bridge.",
-        "relayV3WorkflowOpenedRegenerate": "Relais-v3-Ablauf geöffnet. Erzeuge das gespeicherte Artefakt neu, prüfe es und flashe das Relais ausdrücklich.",
+        "relayV3SendsRawRf": "Das Relais sendet rohe RF-Bursts über den verwalteten Weg der integrierten RF Bridge.",
+        "relayV3WorkflowOpenedRegenerate": "Die Datei des Geräts ist geöffnet. Erzeuge sie neu, prüfe sie und flashe das Gerät.",
         "relayWiringGuide": "Anschlussanleitung für das Relais",
         "relayWiringPreview": "Anschlussvorschau für das Relais",
         "requireConfirmationPinFreeActions": "Bestätigung für Aktionen ohne PIN verlangen",
@@ -8028,7 +8101,8 @@ export default {
         "alarmActionSilenceRejected": "Sirene stummschalten abgelehnt",
         "armedWithOpenSensors": "Scharf geschaltet bei offenen Sensoren",
         "userAbsenceStarted": "Abwesenheit begonnen",
-        "userAbsenceEnded": "Abwesenheit beendet"
+        "userAbsenceEnded": "Abwesenheit beendet",
+        "tagUsed": "Tag benutzt"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Wird gesendet, wenn der Alarm in den Zustand „Ausgelöst“ wechselt.",
@@ -8102,7 +8176,8 @@ export default {
         "alarm_action_silence_rejected": "Wird an das handelnde Gerät gesendet, wenn das Stummschalten der Sirene per Benachrichtigung fehlschlägt.",
         "armed_with_open_sensors": "Wird gesendet, wenn der Alarm scharf geschaltet wird, während eine Tür, ein Fenster oder ein Kontakt noch offen ist.",
         "user_absence_started": "Wird an die eigenen Telefone der abwesenden Person gesendet, wenn ihre Abwesenheit beginnt oder sich ihre Endzeit ändert. Der Platzhalter für den Bis-Text liest „bis“ plus die Endzeit oder „bis jemand deine Abwesenheit beendet“.",
-        "user_absence_ended": "Wird an die eigenen Telefone der Person gesendet, wenn ihre Abwesenheit endet oder abläuft."
+        "user_absence_ended": "Wird an die eigenen Telefone der Person gesendet, wenn ihre Abwesenheit endet oder abläuft.",
+        "tag_used": "Geht an Administratoren, wenn jemand ein Tag benutzt, bei dem das eingeschaltet ist."
       },
       "actionable": {
         "title": "Interaktiv",
@@ -11890,7 +11965,8 @@ export default {
           "smartArm": "Smart-Arm-Auslöser öffnen",
           "vacationSchedules": "Urlaubs-Zeitpläne öffnen",
           "notificationHistory": "Benachrichtigungsverlauf öffnen",
-          "phoneDeparture": "Einrichtung Telefon-Abgang öffnen"
+          "phoneDeparture": "Einrichtung Telefon-Abgang öffnen",
+          "tags": "Tags öffnen"
         },
         "title": "Hilfe zu Rezepten",
         "snapshot": {
@@ -12051,6 +12127,15 @@ export default {
             "bullet4": "Die Testauswertung ist ein Probelauf und meldet, ob die Regel das Scharfschalten anfordern würde.",
             "body": "Smart Arm beobachtet einen konfigurierten verwalteten Sensor und kann einen Scharfschaltmodus anfordern, nachdem Auslöser, Verzögerung, Zeitplan, PIN-Richtlinie, Bedingungen und Sperrzeit bestanden sind.",
             "title": "6. Smart-Arm-Auslöser"
+          },
+          "tags": {
+            "title": "19. Tags",
+            "body": "Ein Tag ist ein Aufkleber oder gedruckter Code. Wenn ihn jemand mit einem Telefon oder einer Alarmzentrale scannt, schaltet er scharf oder unscharf oder führt Aktionen aus.",
+            "bullet1": "Ein Tag beweist nie, wer es gescannt hat. Zum Scharf- und Unscharfschalten braucht es weiterhin eine PIN, ein persönliches Tag oder das eigene Telefon.",
+            "bullet2": "Lege für jedes Tag fest, ob an einer Alarmzentrale alle seine Aktionen ausführen dürfen oder ob die Zentrale zuerst fragt, wer es ist.",
+            "bullet3": "Wenn die Alarmanlage die Anfrage ablehnt, werden auch die anderen Aktionen des Tags nicht ausgeführt.",
+            "bullet4": "Wenn ein Tag verloren geht, ersetze es hier. Der alte Aufkleber oder das alte Etikett funktioniert nach dem Speichern nicht mehr.",
+            "warning": "Wer einen gedruckten Code sieht, kann ihn kopieren. Lass die Zentrale bei Schlössern, Garagentoren und Toren fragen, wer es ist."
           }
         },
         "snapshotTabs": {
@@ -12058,7 +12143,8 @@ export default {
           "reactions": "Alarm-Reaktionen",
           "action_schedules": "Aktions-Zeitpläne",
           "vacation_schedules": "Urlaubs-Zeitpläne",
-          "smart_arm": "Smart-Arm-Auslöser"
+          "smart_arm": "Smart-Arm-Auslöser",
+          "tags": "Tags"
         },
         "openAria": "Hilfe zu Rezepten öffnen",
         "intro": "Lerne die auf den Alarm ausgerichteten Zeitpläne und Aktionen von RUBISE kennen, wähle das passende Werkzeug und teste Änderungen ohne Überraschungen.",
@@ -12939,7 +13025,8 @@ export default {
       "configuration_updated": "Konfiguration aktualisiert",
       "configuration_auto_configured": "Sensor automatisch eingerichtet",
       "configuration_created": "Konfigurationselement erstellt",
-      "configuration_deleted": "Konfigurationselement gelöscht"
+      "configuration_deleted": "Konfigurationselement gelöscht",
+      "tag_run": "Tag verwendet"
     },
     "timeline": {
       "filters": {
@@ -14147,7 +14234,8 @@ export default {
       "enableReader": "Leser aktivieren",
       "disableReader": "Leser deaktivieren",
       "restoreReader": "Leser wiederherstellen",
-      "configureDefault": "Standard konfigurieren"
+      "configureDefault": "Standard konfigurieren",
+      "addTag": "Tag oder Fingerabdruck hinzufügen"
     },
     "labels": {
       "active": "Aktiv",
@@ -14256,7 +14344,9 @@ export default {
         "reader": "Dieser Leser ist deaktiviert oder nicht vertrauenswürdig genug.",
         "action": "Diese Aktion ist nicht erlaubt oder nicht eingerichtet.",
         "tagContent": "Der Inhalt des Tags hat sich geändert oder kann nicht geprüft werden.",
-        "fingerprintModule": "Das Fingerabdruckmodul konnte diesen Scan nicht verifizieren."
+        "fingerprintModule": "Das Fingerabdruckmodul konnte diesen Scan nicht verifizieren.",
+        "tagReader": "Dieses Tag ist für diesen Leser nicht eingerichtet.",
+        "tagLimits": "Das Tag kann gerade nicht verwendet werden. Prüfe seine Tage, Uhrzeiten und den letzten Tag unter Rezepte."
       }
     },
     "help": {
@@ -14322,7 +14412,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Fingerabdruck-Zuordnung entfernt",
         "fingerprint_delete_requested": "Löschen des Fingerabdrucks angefordert",
         "credential_scan_test_started": "Scan-Test gestartet",
-        "credential_scan_test_ended": "Scan-Test beendet"
+        "credential_scan_test_ended": "Scan-Test beendet",
+        "tag_run": "Tag verwendet"
       },
       "results": {
         "success": "Erfolgreich",
@@ -14646,6 +14737,24 @@ export default {
       "identity_only": "Nur identifizieren",
       "authentication": "Authentifizierung",
       "direct_action": "Direkte Aktion"
+    },
+    "actionTags": {
+      "title": "Tags, die Aktionen ausführen",
+      "count_one": "{{count}} Tag",
+      "count": "{{count}} Tags",
+      "edit": "In Rezepten bearbeiten",
+      "purpose": "Wofür ist es?",
+      "person": "Zeigen, wer jemand ist",
+      "personHelp": "Ein Tag, eine Karte oder ein Finger, der als diese Person scharf und unscharf schaltet.",
+      "actions": "Aktionen ausführen",
+      "actionsHelp": "Ein Aufkleber oder Code, der das Licht ausschaltet, für die Nacht scharf schaltet und mehr. Du richtest ihn unter Rezepte ein.",
+      "homeAssistantTitle": "Home-Assistant-Tags",
+      "homeAssistantHelp": "Für diese hat RUBISE keine Einstellungen. Vielleicht nutzt Home Assistant sie schon in einer Automatisierung.",
+      "giveActions": "Aktionen zuweisen",
+      "makePersonal": "Persönlich machen",
+      "open": "Dieses Tag anzeigen",
+      "loadFailed": "Die Tags von Home Assistant konnten nicht geladen werden.",
+      "labelFailed": "Das Etikett konnte nicht geöffnet werden."
     }
   },
   "mqttReliability": {

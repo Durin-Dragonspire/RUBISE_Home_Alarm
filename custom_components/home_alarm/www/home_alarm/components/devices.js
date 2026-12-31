@@ -4,7 +4,7 @@ import { rubiseConfirm } from "./confirm_dialog.js?v=6";
 import "./rubise_button.js?v=5";
 import "./form_controls.js?v=12";
 import "./context_help_button.js?v=6";
-import "./context_help_dialog.js?v=15";
+import "./context_help_dialog.js?v=16";
 import "./cameras.js?v=20";
 import { submitDialogMutation, stableOperation } from "./dialog_commit.js?v=4";
 

@@ -5582,6 +5582,32 @@ def panel_device_subscription_rows(storage, device_id: str) -> list[dict]:
     ]
 
 
+def _rules_logged_empty(storage) -> set[str]:
+    """Rules already logged as reaching nobody, until one reaches someone."""
+    logged = getattr(storage, "_rules_logged_empty", None)
+    if logged is None:
+        logged = set()
+        try:
+            storage._rules_logged_empty = logged
+        except AttributeError:
+            pass
+    return logged
+
+
+def _log_no_recipients(storage, rule_key: str, rule_groups: list) -> None:
+    """Say once that a rule reaches nobody; the panel's Overview keeps showing it."""
+    logged = _rules_logged_empty(storage)
+    if rule_key in logged:
+        _LOGGER.debug("The notification %s reached nobody", rule_key)
+        return
+    logged.add(rule_key)
+    _LOGGER.warning(
+        "The notification %s is on, but it reaches nobody (groups: %s). Add a phone in "
+        "RUBISE under Notifications, or assign a phone to an administrator",
+        rule_key, ", ".join(map(str, rule_groups)) or "none",
+    )
+
+
 def notification_rules_without_recipients(storage) -> list[str]:
     """Report enabled rules with a configured route and no enabled recipient."""
     config = _dict_or_empty(_dict_or_empty(getattr(storage, "data", None)).get("notifications"))
@@ -5627,7 +5653,7 @@ def notification_rules_without_recipients(storage) -> list[str]:
             if group_id == "security_admin":
                 # Empty built-in groups are seeded even when nobody set up delivery.
                 route_configured = route_configured or bool(
-                    configured_members or assigned_admins
+                    configured_members or assigned_admins or eligible
                     or rule_key in {"alarm_triggered", "entry_delay_started", "sos_triggered"}
                 )
                 if not members:
@@ -6145,6 +6171,9 @@ def resolve_notification_route(
                 "name": user_label,
             })
 
+    # From here on, people are only left out on purpose.
+    has_recipients = bool(target_ids)
+
     # Each device's own choice: turn off what its groups get (unless the
     # event is locked), or turn on what they don't (if the event allows).
     subscription_key = subscription_key_for(event_type, context)
@@ -6263,13 +6292,12 @@ def resolve_notification_route(
         event_type, sorted(target_ids),
     )
 
+    if not read_only:
+        if target_ids or has_recipients:
+            _rules_logged_empty(storage).discard(rule_key)
+        else:
+            _log_no_recipients(storage, rule_key, rule_groups)
     if not target_ids:
-        if not read_only:
-            _LOGGER.warning(
-                "home_alarm: no enabled devices resolved for event=%s "
-                "(rule_key=%s, rule_groups=%s, enabled_devices=%s)",
-                event_type, rule_key, rule_groups, enabled_devices,
-            )
         skips.append(dict(
             requested_target_type="rule",
             requested_target_id=rule_key,
@@ -10592,6 +10620,32 @@ class HomeAlarmNotificationManager:
                 ))
             except Exception:  # noqa: BLE001 - one phone must not stop the others
                 _LOGGER.warning("home_alarm: absence notice to one target failed")
+        return sent
+
+    async def async_send_tag_used_notice(
+        self, tag_name: str, user_name: str | None, place: str | None,
+    ) -> set[str]:
+        """Tell every administrator, on their own phones, that a tag was used."""
+        devices = (self._storage.data.get("notifications", {}) or {}).get("devices", {}) or {}
+        context = {
+            "tag_name": tag_name,
+            "tag_source": " · ".join(filter(None, (user_name, place))) or "Home Assistant",
+            "user_name": user_name or "",
+            "device_name": place or "",
+            "severity": "info",
+            "source": "tag_used",
+        }
+        sent: set[str] = set()
+        for target_id in sorted(without_same_phone_companions(
+            self._storage, assigned_security_admin_target_ids(self._storage, devices),
+        )):
+            try:
+                sent.update(await async_send_notification(
+                    self._hass, self._storage, "tag_used", dict(context),
+                    target_device_id=target_id, _include_mirrors=False,
+                ))
+            except Exception:  # noqa: BLE001 - one phone must not stop the others
+                _LOGGER.warning("home_alarm: tag alert to one target failed")
         return sent
 
     async def handle_sensor_event(self, event_data: dict) -> None:

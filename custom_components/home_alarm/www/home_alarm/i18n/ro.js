@@ -603,7 +603,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} este indisponibil",
-            "description": "RUBISE nu poate confirma în prezent transportul ESPHome al acestui dispozitiv. Firmware-ul actual folosește sonda periodică de stare; starea entității este doar o soluție de compatibilitate pentru firmware-ul mai vechi.",
+            "description": "RUBISE nu poate confirma că acest dispozitiv funcționează. Un dispozitiv funcțional contactează RUBISE cel puțin o dată pe minut, iar în ultima vreme nu a ajuns nimic. Home Assistant îl poate arăta în continuare ca disponibil.",
             "impact": "Este posibil ca acest panou sau modul să nu primească sau să nu trimită actualizări ale alarmei."
           },
           "sensorAlerts": {
@@ -675,6 +675,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Reguli de alertă fără nimeni de anunțat: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} are nevoie de firmware nou",
+            "description": "Firmware-ul acestui dispozitiv este prea vechi pentru această versiune RUBISE, așa că nimic din ce trimite nu ajunge. Deschide ESPHome Manager în panoul RUBISE, generează din nou fișierul dispozitivului și scrie-l pe dispozitiv.",
+            "impact": "Până atunci, o tastatură sau un cititor nu poate arma sau dezarma, iar un releu nu transmite senzorii săi de 433 MHz."
+          },
+          "esphomeRfSensors": {
+            "title": "Senzorii de 433 MHz pot arăta o stare veche",
+            "description": "Niciun releu nu este confirmat ca funcțional, așa că RUBISE nu primește nimic de la senzorii tăi de 433 MHz ({{count}}). Fiecare continuă să arate ultima stare.",
+            "impact": "O ușă deschisă poate apărea ca închisă, iar acești senzori nu pot declanșa alarma."
           }
         },
         "details": "Detalii ({{count}})",
@@ -948,7 +958,8 @@ export default {
           "invalid_slot": "Modulul a respins slotul de amprentă selectat. Reîmprospătează inventarul sloturilor salvate și încearcă din nou.",
           "scans_do_not_match": "Cele două scanări de amprentă nu s-au potrivit. Nu a fost înrolat nimic; încearcă din nou cu același deget și repoziționează-l între scanări.",
           "wrong_reader_named": "Scanarea a venit de la {{reader}}. Scanează la cititorul selectat sau anulează și alege {{reader}}.",
-          "wrong_reader_disabled": "Scanarea a venit de la {{reader}}, care este dezactivat. Anulează, activează {{reader}} în „Asocieri cu cititoare”, apoi alege-l când reiei înrolarea."
+          "wrong_reader_disabled": "Scanarea a venit de la {{reader}}, care este dezactivat. Anulează, activează {{reader}} în „Asocieri cu cititoare”, apoi alege-l când reiei înrolarea.",
+          "credential_used_by_action_tag": "Această etichetă rulează deja acțiuni, așa că nu poate fi o etichetă personală."
         },
         "tagVerified": "Tag verificat - 2 din 2 scanări care se potrivesc au fost capturate.",
         "waitingForConfirmation": "Se așteaptă confirmarea administratorului.",
@@ -999,7 +1010,7 @@ export default {
         "panelScanAction": "Scanează pe panoul de alarmă",
         "panelScannerChoose": "Sau scanează cu o tabletă-panou de alarmă:",
         "panelScanHold": "{{panel}} cere acum o scanare pentru {{user}}. Ține codul QR, codul de bare sau tagul NFC în fața camerei sau a cititorului NFC.",
-        "panelScanHelp": "Înregistrează un cod QR, un cod de bare sau un tag NFC cu camera sau cititorul NFC al unei tablete care rulează aplicația RUBISE ca Panou de alarmă. O singură scanare este suficientă. Administratorii o pot face și în aplicația RUBISE: „Înregistrează coduri și taguri”, pe panou la „Cititoare de credențiale” sau pe telefon la „Instrumente”.",
+        "panelScanHelp": "Înregistrează un cod QR, un cod de bare sau un tag NFC cu camera sau cititorul NFC al unei tablete care rulează aplicația RUBISE ca Panou de alarmă. O singură scanare este suficientă. Administratorii o pot face și în aplicația RUBISE, la Instrumente → Etichete.",
         "panelScanNoPanels": "Încă nu este conectat niciun Panou de alarmă. Dă unei tablete rolul de Panou de alarmă în aplicația RUBISE pentru a scana cu ea aici."
       },
       "temporaryAccess": {
@@ -1113,7 +1124,8 @@ export default {
           "disabled": "Dezactivate",
           "fingerprint": "Amprente",
           "tag": "Taguri",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Etichete de acțiune"
         },
         "filterBySource": "Filtrează după sursă",
         "filters": {
@@ -1125,12 +1137,14 @@ export default {
           "needs_attention": "Necesită atenție",
           "all": "Toate credențialele",
           "tag": "Taguri",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Rulează acțiuni"
         },
         "types": {
           "fingerprint": "Amprentă",
           "tag": "Tag",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Rulează acțiuni"
         },
         "status": {
           "active": "Activă",
@@ -3583,7 +3597,8 @@ export default {
         "actionSchedules": "Programe de acțiuni",
         "vacationSchedules": "Programe de vacanță",
         "alarmScheduler": "Planificator alarmă",
-        "smartArmTriggers": "Declanșatori Smart Arm"
+        "smartArmTriggers": "Declanșatori Smart Arm",
+        "tags": "Etichete"
       },
       "help": {
         "alarmReactions": "Rulează acțiuni când alarma intră într-o stare selectată, precum declanșată, armată Plecat sau dezarmată, sau când se declanșează o regulă legată de Alertă de senzor.",
@@ -4772,7 +4787,65 @@ export default {
         "invalid_date_range": "Alege o dată de început cel mult egală cu data de sfârșit.",
         "scheduler_unavailable": "Planificatorul nu rulează încă. Încearcă din nou peste un moment.",
         "nobody_home_requires_arm": "„Doar când nu este nimeni acasă” este doar pentru armare.",
-        "smart_arm_rule_revision_conflict": "Această regulă a fost modificată în altă parte, de exemplu în aplicația RUBISE. Reîncarcă și încearcă din nou."
+        "smart_arm_rule_revision_conflict": "Această regulă a fost modificată în altă parte, de exemplu în aplicația RUBISE. Reîncarcă și încearcă din nou.",
+        "tag_is_personal": "Aceasta este eticheta personală a cuiva, așa că nu poate rula acțiuni.",
+        "tag_already_used": "O altă etichetă din această listă o folosește deja.",
+        "tag_not_in_home_assistant": "Home Assistant nu mai are această etichetă.",
+        "alarm_step_not_allowed": "Alegeți ce face alarma la Alarmă, nu ca acțiune."
+      },
+      "tags": {
+        "help": "Scanați o etichetă cu un telefon sau un panou de alarmă pentru a o folosi. O etichetă nu dovedește niciodată cine a scanat-o, așa că dezarmarea este verificată ca la butonul Dezarmare.",
+        "empty": "Nicio etichetă încă. Adăugați una pentru ușa de la intrare, noptieră sau garaj.",
+        "add": "Etichetă nouă",
+        "neverUsed": "Nefolosită încă",
+        "lastUsed": "Folosită ultima dată: {{details}}",
+        "alarmNone": "Lăsați-o așa cum este",
+        "alarmSwitch": "Armare când este oprită, dezarmare când este pornită",
+        "alarmMode": "Armare în acest mod",
+        "actionsAfterAlarm": "Acțiuni opționale care rulează după ce alarma acceptă cererea.",
+        "homeAssistant": "Pornește și automatizările Home Assistant",
+        "homeAssistantHelp": "Home Assistant primește o etichetă cu acest nume pentru automatizările dvs.",
+        "who": "Cine o poate folosi",
+        "onPanel": "Pe un panou de alarmă",
+        "ask": "Întreabă cine este",
+        "anyone": "Oricine",
+        "onPanelHelp": "Armarea și dezarmarea cer întotdeauna un PIN sau o etichetă personală.",
+        "anyoneWarning": "Oricine se află la panou poate rula aceste acțiuni, iar una dintre ele deschide ceva sau rulează un script.",
+        "people": "Doar aceste persoane",
+        "devices": "Doar pe aceste dispozitive",
+        "noneIsAll": "Nu alegeți nimic pentru a permite tot.",
+        "when": "Când funcționează",
+        "onlyBetween": "Doar între aceste ore",
+        "ends": "Se oprește după o dată",
+        "lastDay": "Ultima zi",
+        "pause": "Pauză între scanări (secunde)",
+        "link": "Eticheta",
+        "linkRubise": "Autocolant sau cod tipărit RUBISE",
+        "linkScanned": "Un autocolant sau un cod pe care îl aveați deja",
+        "linkHomeAssistant": "Eticheta Home Assistant „{{name}}”",
+        "replace": "Înlocuiți o etichetă pierdută",
+        "replaceBody": "Autocolantul sau codul tipărit vechi nu mai funcționează după ce salvați. Scrieți sau tipăriți apoi unul nou.",
+        "label": "Autocolant și cod",
+        "nothing": "Adăugați o acțiune sau alegeți ce face alarma.",
+        "start": {
+          "title": "Începeți cu",
+          "good_night": "Noapte bună",
+          "leaving": "Plec de acasă",
+          "home": "Sunt acasă",
+          "lights": "Lumini",
+          "garage": "Garaj"
+        },
+        "nextScan": "La următoarea scanare",
+        "nextScanHelp": "Adăugați acțiuni aici pentru ca eticheta să alterneze: o scanare rulează acțiunile de mai sus, următoarea le rulează pe acestea.",
+        "whenDisarming": "Când dezarmează",
+        "whenDisarmingHelp": "Lăsați gol pentru a rula aceleași acțiuni ca la armare.",
+        "notify": "Anunță administratorii când este folosită",
+        "notifyHelp": "Primesc pe telefon o alertă cu numele etichetei, cine a folosit-o și unde.",
+        "readers": "Și la aceste cititoare",
+        "readersHelp": "Dacă eticheta armează, dezarmează, deschide ceva sau întreabă cine este, persoana își scanează imediat după aceea propria etichetă sau degetul la cititor.",
+        "labelHelp": "Tipăriți acest cod și puneți-l acolo unde îl veți folosi. Dacă preferați să scrieți un autocolant NFC, deschideți eticheta în aplicație, la Instrumente > Etichete.",
+        "personalNote": "Etichetele care arată cine este cineva se află în Managerul de credențiale.",
+        "openCredentialManager": "Deschideți Managerul de credențiale"
       }
     },
     "system": {
@@ -6431,12 +6504,12 @@ export default {
             "ingressCounts": "Intrări primite / acceptate / respinse"
           },
           "actions": {
-            "regenerateV3": "Regenerează și fă flash v3",
+            "regenerateV3": "Generează firmware nou",
             "openBuilder": "Deschide constructorul de firmware al releului"
           },
           "health": {
             "applicationError": "Ciclul complet prin Native API funcționează, dar ruta RF integrată este indisponibilă.",
-            "firmwareUpdateRequired": "Firmware-ul releului este incompatibil sau artefactul lui salvat este învechit. Regenerează și fă flash v3."
+            "firmwareUpdateRequired": "Firmware-ul acestui dispozitiv este prea vechi pentru această versiune RUBISE, așa că nimic din ce trimite nu ajunge."
           }
         }
       },
@@ -6981,8 +7054,8 @@ export default {
         "redLed": "LED roșu",
         "relayConnectionCaption": "Previzualizarea arată doar conexiunea fizică a receptorului: DATA -> {{pin}}, plus 3V3 și GND.",
         "relayManagerCompat": "Rafalele generate ale releului sunt trimise prin {{burst}}, nodul se anunță prin {{ping}}, iar releul expune {{outgoing}} pentru sincronizarea condusă de manager. Profilul curent al rolului de releu: de intrare {{incoming}}.",
-        "relayV3SendsRawRf": "Releul v3 trimite rafale RF brute pe calea gestionată a RF Bridge integrat.",
-        "relayV3WorkflowOpenedRegenerate": "S-a deschis fluxul releului v3. Regenerează artefactul salvat, verifică-l și scrie explicit firmware-ul pe releu.",
+        "relayV3SendsRawRf": "Releul trimite rafale RF brute pe calea gestionată a RF Bridge integrat.",
+        "relayV3WorkflowOpenedRegenerate": "Fișierul dispozitivului este deschis. Generează-l din nou, verifică-l și scrie-l tu pe dispozitiv.",
         "relayWiringGuide": "Ghid de cablare a releului",
         "relayWiringPreview": "Previzualizare cablare a releului",
         "requireConfirmationPinFreeActions": "Cere confirmare pentru acțiunile fără PIN",
@@ -8121,7 +8194,8 @@ export default {
         "alarmActionSilenceRejected": "Oprirea sirenei respinsă",
         "armedWithOpenSensors": "Armat cu senzori deschiși",
         "userAbsenceStarted": "Absența a început",
-        "userAbsenceEnded": "Absența s-a încheiat"
+        "userAbsenceEnded": "Absența s-a încheiat",
+        "tagUsed": "Etichetă folosită"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Trimisă când alarma intră în starea declanșată.",
@@ -8195,7 +8269,8 @@ export default {
         "alarm_action_silence_rejected": "Trimisă dispozitivului care acționează, când oprirea sirenei dintr-o notificare eșuează.",
         "armed_with_open_sensors": "Trimisă când alarma devine armată cât timp o ușă, o fereastră sau un contact este încă deschis.",
         "user_absence_started": "Trimisă telefoanelor proprii ale persoanei absente, când absența începe sau ora ei de încheiere se schimbă. Substituentul textului „până” citește „până la” plus ora de încheiere, sau „până când cineva încheie absența ta”.",
-        "user_absence_ended": "Trimisă telefoanelor proprii ale persoanei, când absența se încheie sau expiră."
+        "user_absence_ended": "Trimisă telefoanelor proprii ale persoanei, când absența se încheie sau expiră.",
+        "tag_used": "Se trimite administratorilor când cineva folosește o etichetă setată să îi anunțe."
       },
       "actionable": {
         "title": "Cu acțiuni",
@@ -12011,7 +12086,8 @@ export default {
           "smartArm": "Deschide Declanșatorii Smart Arm",
           "vacationSchedules": "Deschide Programele de vacanță",
           "notificationHistory": "Deschide Istoricul notificărilor",
-          "phoneDeparture": "Deschide configurarea Plecării telefonului"
+          "phoneDeparture": "Deschide configurarea Plecării telefonului",
+          "tags": "Deschideți Etichete"
         },
         "title": "Ajutor pentru Rețete",
         "snapshot": {
@@ -12172,6 +12248,15 @@ export default {
             "bullet4": "Evaluatorul de test este o rulare de probă și raportează dacă regula ar cere armarea.",
             "body": "Smart Arm observă un senzor gestionat configurat și poate cere un singur mod de armare după ce trec declanșatorul, întârzierea, programul, politica PIN, condițiile și pauza lui.",
             "title": "6. Declanșatori Smart Arm"
+          },
+          "tags": {
+            "title": "19. Etichete",
+            "body": "O etichetă este un autocolant sau un cod tipărit care armează, dezarmează sau rulează acțiuni când cineva îl scanează cu un telefon sau un panou de alarmă.",
+            "bullet1": "O etichetă nu dovedește niciodată cine a scanat-o. Pentru armare și dezarmare este nevoie în continuare de un PIN, de o etichetă personală sau de telefonul persoanei.",
+            "bullet2": "Alegeți pentru fiecare etichetă dacă oricine îi poate rula acțiunile pe un panou de alarmă sau dacă panoul întreabă mai întâi cine este.",
+            "bullet3": "Dacă alarma refuză cererea, nici celelalte acțiuni ale etichetei nu rulează.",
+            "bullet4": "Dacă pierdeți o etichetă, înlocuiți-o aici. Autocolantul sau codul tipărit vechi nu mai funcționează după ce salvați.",
+            "warning": "Oricine vede un cod tipărit îl poate copia. Pentru încuietori, uși de garaj și porți, lăsați panoul să întrebe cine este."
           }
         },
         "snapshotTabs": {
@@ -12179,7 +12264,8 @@ export default {
           "reactions": "Reacții de alarmă",
           "action_schedules": "Programe de acțiuni",
           "vacation_schedules": "Programe de vacanță",
-          "smart_arm": "Declanșatori Smart Arm"
+          "smart_arm": "Declanșatori Smart Arm",
+          "tags": "Etichete"
         },
         "openAria": "Deschide ajutorul pentru Rețete",
         "intro": "Înțelege programele și acțiunile RUBISE axate pe alarmă, alege instrumentul potrivit și testează modificările fără surprize.",
@@ -13074,7 +13160,8 @@ export default {
       "configuration_updated": "Configurație actualizată",
       "configuration_auto_configured": "Senzor configurat automat",
       "configuration_created": "Element de configurație creat",
-      "configuration_deleted": "Element de configurație șters"
+      "configuration_deleted": "Element de configurație șters",
+      "tag_run": "Etichetă folosită"
     },
     "timeline": {
       "filters": {
@@ -14298,7 +14385,8 @@ export default {
       "enableReader": "Activează cititorul",
       "disableReader": "Dezactivează cititorul",
       "configureDefault": "Configurează valoarea implicită",
-      "restoreReader": "Restabilește cititorul"
+      "restoreReader": "Restabilește cititorul",
+      "addTag": "Adăugați o etichetă sau o amprentă"
     },
     "labels": {
       "active": "Activ",
@@ -14407,7 +14495,9 @@ export default {
         "reader": "Acest cititor este dezactivat sau nu are destulă încredere.",
         "action": "Această acțiune nu este permisă sau nu este configurată.",
         "tagContent": "Conținutul tagului s-a schimbat sau nu poate fi verificat.",
-        "fingerprintModule": "Modulul de amprentă nu a putut verifica această scanare."
+        "fingerprintModule": "Modulul de amprentă nu a putut verifica această scanare.",
+        "tagReader": "Această etichetă nu este configurată pentru acest cititor.",
+        "tagLimits": "Eticheta nu poate fi folosită acum. Verificați zilele, orele și ultima zi în Rețete."
       }
     },
     "help": {
@@ -14474,7 +14564,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Maparea amprentei a fost eliminată",
         "fingerprint_delete_requested": "Ștergerea amprentei a fost cerută",
         "credential_scan_test_started": "Test de scanare început",
-        "credential_scan_test_ended": "Test de scanare încheiat"
+        "credential_scan_test_ended": "Test de scanare încheiat",
+        "tag_run": "Etichetă folosită"
       },
       "results": {
         "success": "Succes",
@@ -14801,6 +14892,25 @@ export default {
       "identity_only": "Doar identificare",
       "authentication": "Autentificare",
       "direct_action": "Acțiune directă"
+    },
+    "actionTags": {
+      "title": "Etichete care rulează acțiuni",
+      "count_one": "{{count}} etichetă",
+      "count_few": "{{count}} etichete",
+      "count": "{{count}} de etichete",
+      "edit": "Editați în Rețete",
+      "purpose": "La ce folosește?",
+      "person": "Arată cine este cineva",
+      "personHelp": "O etichetă, un card sau un deget care armează și dezarmează în numele acelei persoane.",
+      "actions": "Rulează acțiuni",
+      "actionsHelp": "Un autocolant sau un cod care stinge luminile, armează modul Noapte și altele. Se configurează în Rețete.",
+      "homeAssistantTitle": "Etichete Home Assistant",
+      "homeAssistantHelp": "RUBISE nu are setări pentru acestea. Este posibil ca Home Assistant să le folosească deja într-o automatizare.",
+      "giveActions": "Dați-i acțiuni",
+      "makePersonal": "Faceți-o personală",
+      "open": "Afișați această etichetă",
+      "loadFailed": "Etichetele Home Assistant nu au putut fi încărcate.",
+      "labelFailed": "Eticheta de tipărit nu a putut fi deschisă."
     }
   },
   "mqttReliability": {

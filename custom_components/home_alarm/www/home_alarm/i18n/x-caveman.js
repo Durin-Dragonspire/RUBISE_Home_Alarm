@@ -283,7 +283,8 @@ export default {
       "enableReader": "Wake reader",
       "disableReader": "Sleep reader",
       "restoreReader": "Bring reader back",
-      "configureDefault": "Set normal"
+      "configureDefault": "Set normal",
+      "addTag": "Add tag or finger"
     },
     "labels": {
       "active": "Awake",
@@ -671,7 +672,9 @@ export default {
         "reader": "This reader sleeping or not trusted enough.",
         "action": "This action not allowed or not made yet.",
         "tagContent": "Tag inside changed or guard not can check.",
-        "fingerprintModule": "Finger module not can prove this scan."
+        "fingerprintModule": "Finger module not can prove this scan.",
+        "tagReader": "This tag no made for this reader.",
+        "tagLimits": "Tag no work now. Look at days, times and last day in Clever Tricks."
       }
     },
     "add": {
@@ -724,7 +727,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Finger map removed",
         "fingerprint_delete_requested": "Finger smash asked",
         "credential_scan_test_started": "Scan test start",
-        "credential_scan_test_ended": "Scan test over"
+        "credential_scan_test_ended": "Scan test over",
+        "tag_run": "Tag used"
       },
       "results": {
         "success": "Good",
@@ -758,6 +762,24 @@ export default {
       "identity_only": "Name only",
       "authentication": "Proving",
       "direct_action": "Straight deed"
+    },
+    "actionTags": {
+      "title": "Tags that run deeds",
+      "count_one": "{{count}} tag",
+      "count": "{{count}} tags",
+      "edit": "Change in Clever Tricks",
+      "purpose": "What it for?",
+      "person": "Show who someone is",
+      "personHelp": "Tag, card or finger that guard and unguard as that one.",
+      "actions": "Run deeds",
+      "actionsHelp": "Sticker or code that make lights dark, guard night and more. Set up in Clever Tricks.",
+      "homeAssistantTitle": "Home Assistant tags",
+      "homeAssistantHelp": "RUBISE no have settings for these. Maybe Home Assistant use them in automation already.",
+      "giveActions": "Give it deeds",
+      "makePersonal": "Make it own tag",
+      "open": "Show this tag",
+      "loadFailed": "Home Assistant tags no load.",
+      "labelFailed": "Label no open."
     }
   },
   "panel": {
@@ -1913,7 +1935,8 @@ export default {
           "smart_arm": "Smart Arm Triggers",
           "reactions": "Alarm Reactions",
           "action_schedules": "Action Schedules",
-          "vacation_schedules": "Vacation Schedules"
+          "vacation_schedules": "Vacation Schedules",
+          "tags": "Tags"
         },
         "related": {
           "alarmScheduler": "Open Alarm Scheduler",
@@ -1925,7 +1948,8 @@ export default {
           "modes": "Open Modes",
           "sensors": "Open Sensors",
           "notificationHistory": "Open Notification History",
-          "alarmHistory": "Open Alarm History"
+          "alarmHistory": "Open Alarm History",
+          "tags": "Open Tags"
         },
         "sections": {
           "overview": {
@@ -2077,6 +2101,15 @@ export default {
             "bullet2": "They do not replay missed schedules after downtime.",
             "bullet3": "They do not infer ownership, reverse actions, or bypass alarm authorization and safety checks.",
             "bullet4": "Move advanced logic to Home Assistant automations and keep one clear owner for each routine."
+          },
+          "tags": {
+            "title": "19. Tags",
+            "body": "A tag is a sticker or printed code that arms, disarms or runs actions when someone scans it with a phone or an Alarm Panel.",
+            "bullet1": "A tag never proves who scanned it. Arming and disarming still need a PIN, a personal tag or the person's own phone.",
+            "bullet2": "On an Alarm Panel, choose for each tag whether anyone can run its actions or the panel asks who it is first.",
+            "bullet3": "If the alarm refuses the request, the tag's other actions don't run.",
+            "bullet4": "If a tag is lost, replace it here. The old sticker or label stops working when you save.",
+            "warning": "Anyone who sees a printed code can copy it. For locks, garage doors and gates, let the panel ask who it is."
           }
         }
       },
@@ -2763,7 +2796,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} gone",
-            "description": "RUBISE can not check this tool's ESPHome road now. New firmware use health poke; thing state only old-firmware backup.",
+            "description": "RUBISE not know if this tool work. Good tool shout at RUBISE each minute. No shout lately. Home Assistant maybe still say tool fine.",
             "impact": "This panel or module may not get or send alarm news."
           },
           "sensorAlerts": {
@@ -2820,6 +2853,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Yell rules with nobody to yell at: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} need new firmware",
+            "description": "This tool firmware too old for this RUBISE. Nothing it send get here. Open ESPHome Sparks in RUBISE panel, make tool file again and flash it.",
+            "impact": "Until then, key stone or reader can not guard or unguard cave. Relay not pass on 433 MHz watchers."
+          },
+          "esphomeRfSensors": {
+            "title": "433 MHz watchers maybe show old state",
+            "description": "No relay known to work. RUBISE not hear 433 MHz watchers ({{count}}). Each one keep show last state.",
+            "impact": "Open door can look shut. These watchers can not start alarm."
           }
         }
       },
@@ -3897,7 +3940,8 @@ export default {
           "disabled": "Asleep",
           "tag": "Tags",
           "rfid": "RFID",
-          "fingerprint": "Fingers"
+          "fingerprint": "Fingers",
+          "action_tag": "Deed tags"
         },
         "search": "Hunt secrets",
         "filterByUser": "Sift by person",
@@ -3917,12 +3961,14 @@ export default {
           "signed_out": "Gone home",
           "disabled": "Asleep",
           "expired": "Too old",
-          "needs_attention": "Need look"
+          "needs_attention": "Need look",
+          "action_tag": "Run deeds"
         },
         "types": {
           "tag": "Tag",
           "rfid": "RFID",
-          "fingerprint": "Finger"
+          "fingerprint": "Finger",
+          "action_tag": "Run deeds"
         },
         "status": {
           "active": "Awake",
@@ -4164,7 +4210,8 @@ export default {
           "device_failed": "Finger module could not finish teaching.",
           "fingerprint_slot_owned": "This finger already belong to RUBISE person. Nothing changed.",
           "wrong_reader_named": "Scan come from {{reader}}. Scan on picked reader, or stop and pick {{reader}}.",
-          "wrong_reader_disabled": "Scan come from {{reader}}. That reader asleep. Stop, wake {{reader}} in Reader links, then teach again and pick it."
+          "wrong_reader_disabled": "Scan come from {{reader}}. That reader asleep. Stop, wake {{reader}} in Reader links, then teach again and pick it.",
+          "credential_used_by_action_tag": "This tag run deeds already, so it no can be own tag."
         },
         "tagReaderChoiceHelp": "Pick reader you will scan tag on. After you start teaching, scan tag twice.",
         "tagScanFirst": "Scan tag on picked reader.",
@@ -4188,7 +4235,7 @@ export default {
         "panelScanAction": "Scan on alarm panel",
         "panelScannerChoose": "Or scan with alarm panel tablet:",
         "panelScanHold": "{{panel}} now ask to scan for {{user}}. Hold QR code, barcode or NFC tag to its seeing eye or NFC reader.",
-        "panelScanHelp": "Add QR code, barcode or NFC tag with seeing eye or NFC reader of tablet that run RUBISE app as Alarm Panel. One scan enough. Chiefs can also do it in RUBISE app itself: “Register codes and tags”, on panel under “Credential readers”, or on their phone under “Tools”.",
+        "panelScanHelp": "Add QR code, barcode or NFC tag with seeing eye or NFC reader of tablet that run RUBISE app as Alarm Panel. One scan enough. Chiefs can also do it in RUBISE app, under Tools → Tags.",
         "panelScanNoPanels": "No Alarm Panel linked yet. Give tablet Alarm Panel job in RUBISE app to scan with it here."
       },
       "absence": {
@@ -7013,7 +7060,11 @@ export default {
         "invalid_cooldown_seconds": "Cool wait must be 0 to 1440 minutes.",
         "invalid_delay_seconds": "Wait must be 0 to 3600 seconds.",
         "invalid_time_window": "Pick other start and end times.",
-        "scheduler_unavailable": "Planner not running yet. Try again soon."
+        "scheduler_unavailable": "Planner not running yet. Try again soon.",
+        "tag_is_personal": "This is own tag of someone, so it no can run deeds.",
+        "tag_already_used": "Other tag on this list use it already.",
+        "tag_not_in_home_assistant": "Home Assistant no have this tag now.",
+        "alarm_step_not_allowed": "Pick what alarm do under Alarm, not as deed."
       },
       "title": "Clever Tricks",
       "description": "Clever Tricks run small deeds when alarm change state or when plan time come. They can poke lights, switches, scenes, scripts or shout fit events. Tricks not replace Home Assistant self deeds; they give common alarm short ways.",
@@ -7025,7 +7076,8 @@ export default {
         "actionSchedules": "Deed Plans",
         "vacationSchedules": "Rest Trip Plans",
         "alarmScheduler": "Alarm Planner",
-        "smartArmTriggers": "Smart Guard Pokes"
+        "smartArmTriggers": "Smart Guard Pokes",
+        "tags": "Tags"
       },
       "help": {
         "alarmReactions": "Run deeds when alarm enter picked state, like triggered, armed away or disarmed, or when linked Rock Yell rule fires.",
@@ -8226,6 +8278,60 @@ export default {
         "manualOverrideActive": "Hand override awake",
         "manualOverrideHelp": "Force on-deeds to fire right away no matter alarm state. Good for testing.",
         "onTimeActions": "On-time deeds (off-time flip turn_on -> turn_off by itself):"
+      },
+      "tags": {
+        "help": "Scan tag with phone or Alarm Panel to use it. Tag never prove who scan it, so stop guard get same check as Stop guard button.",
+        "empty": "No tags yet. Add one for cave door, sleep rock or garage.",
+        "add": "New tag",
+        "neverUsed": "Never used",
+        "lastUsed": "Last used: {{details}}",
+        "alarmNone": "Leave as is",
+        "alarmSwitch": "Guard when off, stop guard when on",
+        "alarmMode": "Guard in this way",
+        "actionsAfterAlarm": "Deeds, if want, that run after alarm say yes.",
+        "homeAssistant": "Start Home Assistant automations too",
+        "homeAssistantHelp": "Home Assistant get tag with this name for your automations.",
+        "who": "Who can use",
+        "onPanel": "On Alarm Panel",
+        "ask": "Ask who it is",
+        "anyone": "Anyone",
+        "onPanelHelp": "Start guard and stop guard always need PIN or own tag.",
+        "anyoneWarning": "Anyone at panel can run these deeds, and one of them open thing or run script.",
+        "people": "Only these people",
+        "devices": "Only on these devices",
+        "noneIsAll": "Pick none to let all.",
+        "when": "When it work",
+        "onlyBetween": "Only between these times",
+        "ends": "Stop after day",
+        "lastDay": "Last day",
+        "pause": "Wait between scans (seconds)",
+        "link": "The tag",
+        "linkRubise": "RUBISE sticker or label",
+        "linkScanned": "Sticker or code you had before",
+        "linkHomeAssistant": "Home Assistant tag “{{name}}”",
+        "replace": "Swap lost tag",
+        "replaceBody": "Old sticker or label stop work when you save. Write or print new one after.",
+        "label": "Sticker and label",
+        "nothing": "Add deed, or pick what alarm do.",
+        "start": {
+          "title": "Start with",
+          "good_night": "Sleep time",
+          "leaving": "Leave cave",
+          "home": "Me home",
+          "lights": "Lights",
+          "garage": "Garage"
+        },
+        "nextScan": "On next scan",
+        "nextScanHelp": "Add deeds here and tag take turns: one scan do deeds above, next scan do these.",
+        "whenDisarming": "When it stop guard",
+        "whenDisarmingHelp": "Leave empty to do same deeds as when it start guard.",
+        "notify": "Tell chiefs when tag used",
+        "notifyHelp": "Phones get yell with tag name, who used it and where.",
+        "readers": "Also at these tag readers",
+        "readersHelp": "If tag start guard, stop guard, open thing or ask who it is, that person scan own tag or finger at reader right after.",
+        "labelHelp": "Print this code and put it where you use it. Want NFC sticker? Open tag in app under Tools > Tags.",
+        "personalNote": "Tags that show who someone is live in Shiny Keys.",
+        "openCredentialManager": "Open Shiny Keys"
       }
     },
     "configLock": {
@@ -10477,12 +10583,12 @@ export default {
         },
         "relay": {
           "health": {
-            "firmwareUpdateRequired": "Relay firmware not fit or kept made file stale. Make again and flash v3.",
+            "firmwareUpdateRequired": "This tool firmware too old for this RUBISE. Nothing it send get here.",
             "applicationError": "Native API round trip work, but built-in RF path gone."
           },
           "actions": {
             "openBuilder": "Open relay firmware builder",
-            "regenerateV3": "Make again and flash v3"
+            "regenerateV3": "Make new firmware"
           },
           "labels": {
             "connection": "Found link",
@@ -10876,8 +10982,8 @@ export default {
         "redLed": "Red LED",
         "relayConnectionCaption": "Peek show real ear link only: DATA -> {{pin}}, plus 3V3 and GND.",
         "relayManagerCompat": "Made relay bursts sent by {{burst}}, node shout itself with {{ping}}, and relay show {{outgoing}} for tender-driven matching. Current relay job shape: coming in {{incoming}}.",
-        "relayV3SendsRawRf": "Relay v3 send raw RF bursts by tended built-in RF Bridge path.",
-        "relayV3WorkflowOpenedRegenerate": "Relay v3 path opened. Make kept file again, look at it and flash relay on purpose.",
+        "relayV3SendsRawRf": "Relay send raw RF bursts by tended built-in RF Bridge path.",
+        "relayV3WorkflowOpenedRegenerate": "Tool file open. Make again, look at it, flash tool yourself.",
         "relayWiringGuide": "Relay wire guide",
         "relayWiringPreview": "Relay wire peek",
         "requireConfirmationPinFreeActions": "Need yes for PIN-free deeds",
@@ -12273,7 +12379,8 @@ export default {
         "alarmActionSilenceRejected": "Howler hush refused",
         "armedWithOpenSensors": "Guard awake with open watch rocks",
         "userAbsenceStarted": "Gone time started",
-        "userAbsenceEnded": "Gone time ended"
+        "userAbsenceEnded": "Gone time ended",
+        "tagUsed": "Tag used"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Sent when alarm go triggered.",
@@ -12347,7 +12454,8 @@ export default {
         "alarm_action_silence_rejected": "Sent to doing tool when howler hush from signal fail.",
         "armed_with_open_sensors": "Sent when guard wake while door, window or touch piece still open.",
         "user_absence_started": "Sent to gone person's own phones when gone time start or end time change. Until-words gap read \"until\" plus end time, or \"until someone ends your absence\".",
-        "user_absence_ended": "Sent to person's own phones when gone time end or run out."
+        "user_absence_ended": "Sent to person's own phones when gone time end or run out.",
+        "tag_used": "Sent to chiefs when someone use tag that is set to tell them."
       },
       "actionable": {
         "title": "Poke-able",
@@ -13619,7 +13727,8 @@ export default {
       "configuration_updated": "Setup updated",
       "configuration_auto_configured": "Watch rock set up by itself",
       "configuration_created": "Setup thing made",
-      "configuration_deleted": "Setup thing smashed"
+      "configuration_deleted": "Setup thing smashed",
+      "tag_run": "Tag touched"
     },
     "timeline": {
       "filters": {

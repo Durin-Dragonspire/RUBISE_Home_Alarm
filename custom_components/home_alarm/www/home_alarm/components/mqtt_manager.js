@@ -1482,7 +1482,7 @@ class HomeAlarmMqttManager extends LitElement {
 
   async _openWalkTest() {
     try {
-      const module = await import("./guided_test_dialog.js?v=16");
+      const module = await import("./guided_test_dialog.js?v=17");
       await module.openGuidedTestDialog({ hass: this.hass, t: this.t, language: this.language, clockFormat: this.clockFormat, view: "setup" });
     } catch (error) {
       this._error = formatApiError(error, this.t?.("mqtt.errors.reloadFailed") || "Walk test could not open");

@@ -1,0 +1,161 @@
+{
+  "activity_coalescing": {},
+  "activity_log": {},
+  "alarm_triggers": [],
+  "audit_log": {},
+  "compatibility": {},
+  "config_lock": {},
+  "credential_audit_log": [],
+  "credential_identity": {
+    "identities": [
+      {
+        "aliases": [],
+        "credential_id": "credential_1",
+        "enabled": true,
+        "user_id": "resident_1"
+      }
+    ]
+  },
+  "device_capability_registry": {
+    "discovery_exclusions": {},
+    "overrides": {},
+    "registered_targets": {}
+  },
+  "escalation": {},
+  "esphome_builder": {
+    "modules": []
+  },
+  "esphome_manager": {},
+  "history": {},
+  "last_armed": null,
+  "mobile_app": {
+    "devices": {},
+    "tombstones": {},
+    "version": 1
+  },
+  "modes": {
+    "armed_home": {
+      "enabled": true,
+      "zones": {
+        "perimeter": true
+      }
+    }
+  },
+  "mqtt": {},
+  "notifications": {
+    "devices": {
+      "test_phone": {
+        "enabled": true,
+        "id": "test_phone",
+        "name": "Test phone"
+      }
+    },
+    "event_policies": {},
+    "group_labels": {},
+    "groups": {
+      "household": [
+        "test_phone"
+      ]
+    },
+    "rules": {}
+  },
+  "phone_departure_history": {},
+  "resource_lifecycle": {
+    "migration": {},
+    "records": {},
+    "tombstones": {},
+    "version": 1
+  },
+  "rf_bridge": {},
+  "schema_version": 1,
+  "security": {},
+  "security_runtime": {},
+  "sensor_manager": {
+    "action_targets": [],
+    "external_event_sources": [],
+    "pending_sensor_ids": {},
+    "recent_sensor_deletions": [],
+    "recipes": {
+      "action_schedules": [],
+      "alarm_reactions": [],
+      "alarm_schedules": [],
+      "input_adapters": [],
+      "smart_arm_triggers": {
+        "location_aware_arming": {
+          "enabled": false,
+          "profiles": [
+            {
+              "assigned_user_id": "resident_1",
+              "enabled": false,
+              "id": "profile_1"
+            }
+          ]
+        },
+        "rules": [],
+        "runtime": {
+          "pending": null
+        }
+      },
+      "vacation_schedules": []
+    },
+    "sensor_stats_archive": [],
+    "sensors": {
+      "front_contact": {
+        "bindings": [
+          {
+            "kind": "mqtt_state",
+            "sensor_id": "front_contact",
+            "topic": "rubise/test/front_contact"
+          }
+        ],
+        "enabled": true,
+        "id": "front_contact",
+        "name": "Front contact"
+      }
+    }
+  },
+  "sensor_stats": {},
+  "setup_wizard": {},
+  "sos_audit_log": [],
+  "state": "disarmed",
+  "ui": {
+    "clock_format": "auto",
+    "hidden_tabs": [],
+    "history_tab_enabled": false,
+    "history": {},
+    "language": "en",
+    "overview_card": {},
+    "smart_card_setup": {},
+    "ui_warnings": {}
+  },
+  "ui_panels": {
+    "app_access": "elevation",
+    "app_allow_users_config": false,
+    "app_allow_users_history": false,
+    "history_panel_enabled": false
+  },
+  "user_activity_log": {},
+  "users": [
+    {
+      "enabled": true,
+      "id": "admin_1",
+      "name": "Administrator",
+      "role": "admin"
+    },
+    {
+      "enabled": true,
+      "id": "resident_1",
+      "name": "Resident",
+      "role": "user"
+    }
+  ],
+  "zones": {
+    "perimeter": {
+      "id": "perimeter",
+      "name": "Perimeter",
+      "sensors": [
+        "front_contact"
+      ]
+    }
+  }
+}

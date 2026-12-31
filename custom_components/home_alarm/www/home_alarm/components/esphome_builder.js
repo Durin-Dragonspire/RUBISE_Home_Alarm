@@ -974,13 +974,15 @@ class HomeAlarmESPHomeBuilder extends LitElement {
     return true;
   }
 
-  async openRelayWorkflow(workflow = {}) {
-    const moduleId = String(workflow.builder_module_id || workflow.module_id || "").trim();
-    if (!moduleId) return false;
+  async openFirmwareWorkflow(workflow = {}) {
+    const moduleId = String(workflow.builder_module_id || "").trim();
+    const nodeName = String(workflow.node_name || "").trim().replaceAll("-", "_");
     if (!this._data) await this._load();
-    const module = (this._data?.modules || []).find(
-      row => String(row?.id || "") === moduleId && row?.type === "relay"
-    );
+    const modules = this._data?.modules || [];
+    const module = (moduleId && modules.find(row => String(row?.id || "") === moduleId))
+      || (nodeName && modules.find(
+        row => String(row?.config?.device_slug || "").replaceAll("-", "_") === nodeName
+      ));
     if (!module) return false;
     this._selectedId = module.id;
     await this._validateModule(module);
@@ -2331,7 +2333,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
       const relayIncoming = (relayProfile.incoming || []).join(", ");
       const relayOutgoing = (relayProfile.outgoing || []).join(", ");
       const relayServicePrefix = defaultSecretPrefix(cfg.device_slug || "alarm-relay");
-      const relayBurstAction = `esphome.${relayServicePrefix}_rf_sensor_event`;
+      const relayBurstAction = `home_alarm.${relayServicePrefix}_rf_sensor_event`;
       let relayApHelp = ui("writtenDirectlyMainYamlMust");
       if (apOpen) {
         relayApHelp = ui("disabledBecauseSetupApOpen");
@@ -2473,7 +2475,7 @@ class HomeAlarmESPHomeBuilder extends LitElement {
           <strong>${ui("esphomeManagerCompatibility")}</strong><br>
           ${uiHtml("relayManagerCompat", {
             burst: html`<code>${relayBurstAction}</code>`,
-            ping: html`<code>esphome.${relayServicePrefix}_status_ping</code>`,
+            ping: html`<code>home_alarm.${relayServicePrefix}_status_ping</code>`,
             outgoing: html`<code>${relayOutgoing || ui("noOutgoingServices")}</code>`,
             incoming: html`<code>${relayIncoming || ui("none")}</code>`,
           })}

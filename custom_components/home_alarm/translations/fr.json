@@ -559,6 +559,14 @@
       "title": "{device} n'effectue plus de vérification",
       "description": "{device} n'a pas effectué de vérification auprès de Home Assistant depuis plus longtemps que prévu ; il est peut-être éteint, hors ligne ou restreint par Android. Les alertes instantanées peuvent encore l'atteindre. Ouvrez l'application RUBISE sur ce téléphone et vérifiez Préparation de l'appareil. Cet avis disparaît lors de la prochaine vérification du téléphone."
     },
+    "native_phone_replaced": {
+      "title": "{device} a peut-être un ancien enregistrement",
+      "description": "RUBISE a deux enregistrements pour {device}. L'un d'eux ne donne plus signe de vie depuis le {last_seen}, avant l'ajout du plus récent ; il reste donc probablement d'une réinstallation de l'application. RUBISE envoie toujours les alarmes aux deux. S'il s'agit du même téléphone, ouvrez Appareils > Appareils de notification > Enregistrements de l'application dans RUBISE et choisissez Révoquer pour le plus ancien. S'il s'agit de deux téléphones, ouvrez l'application RUBISE sur celui qui ne répond plus."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} n'a pas d'envoi de secours pour les alertes d'alarme",
+      "description": "{device} n'a pas confirmé les dernières alertes d'alarme. L'envoi de secours n'est pas activé sur ce téléphone ; les alertes ne lui parviennent donc que lorsque l'application RUBISE est connectée à Home Assistant. Ouvrez l'application RUBISE sur ce téléphone et choisissez un service push dans Paramètres > Avancé > Préparation de l'envoi > Service push. Cet avis disparaît lorsque l'envoi de secours est activé ou lorsque le téléphone confirmera la prochaine notification RUBISE."
+    },
     "native_notifications_unconfirmed": {
       "title": "{device} ne confirme pas les alertes d'alarme",
       "description": "{device} n'a pas confirmé les dernières alertes d'alarme ; il se peut qu'il ne les reçoive pas. Ouvrez l'application RUBISE sur ce téléphone et vérifiez qu'elle est connectée à votre compte. Si le téléphone a été remplacé ou l'application réinstallée, terminez à nouveau sa configuration. Cet avis disparaît lorsque le téléphone confirmera la prochaine notification RUBISE."
@@ -615,6 +623,10 @@
           "integration_not_loaded": "RUBISE Home Alarm n'est pas chargé."
         }
       }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} a besoin d'un nouveau micrologiciel",
+      "description": "Le micrologiciel de cet appareil est trop ancien pour cette version de RUBISE : rien de ce qu'il envoie n'arrive. Ouvrez Gestionnaire ESPHome dans le panneau RUBISE, générez à nouveau le fichier de l'appareil et programmez-le. D'ici là, un clavier ou un lecteur ne peut ni armer ni désarmer, et un relais ne transmet pas ses capteurs 433 MHz. Cet avis disparaît lorsque l'appareil se reconnecte avec le nouveau micrologiciel."
     }
   },
   "selector": {

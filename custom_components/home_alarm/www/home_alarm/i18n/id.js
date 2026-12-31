@@ -550,7 +550,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} tidak tersedia",
-            "description": "RUBISE saat ini tidak dapat mengonfirmasi transpor ESPHome perangkat ini. Firmware terkini memakai probe kesehatan berkala; status entitas hanya cadangan kompatibilitas untuk firmware lama.",
+            "description": "RUBISE tidak dapat memastikan perangkat ini bekerja. Perangkat yang bekerja menghubungi RUBISE setidaknya sekali semenit, dan belakangan ini tidak ada yang masuk. Home Assistant mungkin masih menampilkannya sebagai tersedia.",
             "impact": "Panel atau modul ini mungkin tidak menerima atau mengirim pembaruan alarm."
           },
           "sensorAlerts": {
@@ -612,6 +612,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Aturan peringatan tanpa penerima: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} perlu firmware baru",
+            "description": "Firmware perangkat ini terlalu lama untuk versi RUBISE ini, jadi tidak ada yang dikirimnya sampai. Buka Pengelola ESPHome di panel RUBISE, buat ulang berkas perangkat, lalu flash.",
+            "impact": "Sampai saat itu, papan tombol atau pembaca tidak dapat mengaktifkan atau menonaktifkan alarm, dan relai tidak meneruskan sensor 433 MHz-nya."
+          },
+          "esphomeRfSensors": {
+            "title": "Sensor 433 MHz mungkin menampilkan status lama",
+            "description": "Tidak ada relai yang dipastikan bekerja, jadi RUBISE tidak menerima apa pun dari sensor 433 MHz Anda ({{count}}). Setiap sensor tetap menampilkan status terakhirnya.",
+            "impact": "Pintu yang terbuka bisa tampak tertutup, dan sensor ini tidak dapat memicu alarm."
           }
         },
         "details": "Detail ({{count}})",
@@ -877,7 +887,8 @@ export default {
           "invalid_slot": "Modul menolak slot sidik jari yang dipilih. Segarkan inventaris slot tersimpan dan coba lagi.",
           "scans_do_not_match": "Kedua pemindaian sidik jari tidak cocok. Tidak ada yang didaftarkan; coba lagi dengan jari yang sama dan posisikan ulang di antara pemindaian.",
           "wrong_reader_named": "Pemindaian itu berasal dari {{reader}}. Pindai di pembaca yang dipilih, atau batalkan dan pilih {{reader}}.",
-          "wrong_reader_disabled": "Pemindaian itu berasal dari {{reader}}, yang sedang nonaktif. Batalkan, aktifkan {{reader}} di Pengikatan pembaca, lalu pilih saat mendaftar lagi."
+          "wrong_reader_disabled": "Pemindaian itu berasal dari {{reader}}, yang sedang nonaktif. Batalkan, aktifkan {{reader}} di Pengikatan pembaca, lalu pilih saat mendaftar lagi.",
+          "credential_used_by_action_tag": "Tag ini sudah menjalankan tindakan, jadi tidak bisa menjadi tag pribadi."
         },
         "tagVerified": "Tag terverifikasi - 2 dari 2 pemindaian yang cocok diambil.",
         "waitingForConfirmation": "Menunggu konfirmasi admin.",
@@ -928,7 +939,7 @@ export default {
         "panelScanAction": "Pindai di panel alarm",
         "panelScannerChoose": "Atau pindai dengan tablet panel alarm:",
         "panelScanHold": "{{panel}} sekarang meminta pemindaian untuk {{user}}. Dekatkan kode QR, barcode, atau tag NFC ke kamera atau pembaca NFC-nya.",
-        "panelScanHelp": "Daftarkan kode QR, barcode, atau tag NFC dengan kamera atau pembaca NFC tablet yang menjalankan aplikasi RUBISE sebagai Panel Alarm. Satu pemindaian sudah cukup. Administrator juga dapat melakukannya di aplikasi RUBISE sendiri: “Daftarkan kode dan tag”, di panel pada “Pembaca kredensial”, atau di ponsel mereka pada “Alat”.",
+        "panelScanHelp": "Daftarkan kode QR, barcode, atau tag NFC dengan kamera atau pembaca NFC tablet yang menjalankan aplikasi RUBISE sebagai Panel Alarm. Satu pemindaian sudah cukup. Administrator juga dapat melakukannya di aplikasi RUBISE, di Alat → Tag.",
         "panelScanNoPanels": "Belum ada Panel Alarm yang terhubung. Beri tablet peran Panel Alarm di aplikasi RUBISE untuk memindai dengannya di sini."
       },
       "temporaryAccess": {
@@ -1039,7 +1050,8 @@ export default {
           "disabled": "Nonaktif",
           "fingerprint": "Sidik jari",
           "tag": "Tag",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Tag tindakan"
         },
         "filterBySource": "Filter menurut sumber",
         "filters": {
@@ -1051,12 +1063,14 @@ export default {
           "needs_attention": "Perlu perhatian",
           "all": "Semua kredensial",
           "tag": "Tag",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Menjalankan tindakan"
         },
         "types": {
           "fingerprint": "Sidik jari",
           "tag": "Tag",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Menjalankan tindakan"
         },
         "status": {
           "active": "Aktif",
@@ -3452,7 +3466,8 @@ export default {
         "actionSchedules": "Jadwal Tindakan",
         "vacationSchedules": "Jadwal Liburan",
         "alarmScheduler": "Penjadwal Alarm",
-        "smartArmTriggers": "Pemicu Siaga Cerdas"
+        "smartArmTriggers": "Pemicu Siaga Cerdas",
+        "tags": "Tag"
       },
       "help": {
         "alarmReactions": "Jalankan tindakan saat alarm memasuki status yang dipilih, seperti terpicu, siaga keluar, atau tidak siaga, atau saat aturan Peringatan Sensor yang tertaut terpicu.",
@@ -4639,7 +4654,65 @@ export default {
         "invalid_date_range": "Pilih tanggal mulai pada atau sebelum tanggal akhir.",
         "scheduler_unavailable": "Penjadwal belum berjalan. Coba lagi sebentar lagi.",
         "nobody_home_requires_arm": "\"Hanya saat tidak ada orang di rumah\" hanya untuk menyiagakan.",
-        "smart_arm_rule_revision_conflict": "Aturan ini diubah di tempat lain, misalnya di aplikasi RUBISE. Muat ulang dan coba lagi."
+        "smart_arm_rule_revision_conflict": "Aturan ini diubah di tempat lain, misalnya di aplikasi RUBISE. Muat ulang dan coba lagi.",
+        "tag_is_personal": "Ini tag pribadi seseorang, jadi tidak dapat menjalankan tindakan.",
+        "tag_already_used": "Tag lain dalam daftar ini sudah menggunakannya.",
+        "tag_not_in_home_assistant": "Home Assistant tidak lagi memiliki tag ini.",
+        "alarm_step_not_allowed": "Pilih apa yang dilakukan alarm di bagian Alarm, bukan sebagai tindakan."
+      },
+      "tags": {
+        "help": "Pindai tag dengan ponsel atau panel alarm untuk menggunakannya. Tag tidak pernah membuktikan siapa yang memindainya, jadi penonaktifan diperiksa sama seperti dengan tombol Nonaktifkan.",
+        "empty": "Belum ada tag. Tambahkan satu untuk pintu depan, meja samping tempat tidur, atau garasi.",
+        "add": "Tag baru",
+        "neverUsed": "Belum pernah digunakan",
+        "lastUsed": "Terakhir digunakan: {{details}}",
+        "alarmNone": "Biarkan apa adanya",
+        "alarmSwitch": "Aktifkan saat mati, nonaktifkan saat aktif",
+        "alarmMode": "Aktifkan dalam mode ini",
+        "actionsAfterAlarm": "Tindakan opsional yang berjalan setelah alarm menerima permintaan.",
+        "homeAssistant": "Mulai juga otomatisasi Home Assistant",
+        "homeAssistantHelp": "Home Assistant mendapat tag dengan nama ini untuk otomatisasi Anda.",
+        "who": "Siapa yang dapat menggunakannya",
+        "onPanel": "Di panel alarm",
+        "ask": "Tanyakan siapa orangnya",
+        "anyone": "Siapa saja",
+        "onPanelHelp": "Mengaktifkan dan menonaktifkan selalu meminta PIN atau tag pribadi.",
+        "anyoneWarning": "Siapa saja yang berdiri di panel dapat menjalankan tindakan ini, dan salah satunya membuka sesuatu atau menjalankan skrip.",
+        "people": "Hanya orang-orang ini",
+        "devices": "Hanya di perangkat ini",
+        "noneIsAll": "Jangan pilih apa pun untuk mengizinkan semuanya.",
+        "when": "Kapan berfungsi",
+        "onlyBetween": "Hanya di antara jam ini",
+        "ends": "Berhenti setelah tanggal tertentu",
+        "lastDay": "Hari terakhir",
+        "pause": "Jeda antarpemindaian (detik)",
+        "link": "Tag",
+        "linkRubise": "Stiker atau label RUBISE",
+        "linkScanned": "Stiker atau kode yang sudah Anda miliki",
+        "linkHomeAssistant": "Tag Home Assistant “{{name}}”",
+        "replace": "Ganti tag yang hilang",
+        "replaceBody": "Stiker atau label lama berhenti berfungsi saat Anda menyimpan. Setelah itu, tulis atau cetak yang baru.",
+        "label": "Stiker dan label",
+        "nothing": "Tambahkan tindakan, atau pilih apa yang dilakukan alarm.",
+        "start": {
+          "title": "Mulai dengan",
+          "good_night": "Selamat tidur",
+          "leaving": "Pergi dari rumah",
+          "home": "Saya di rumah",
+          "lights": "Lampu",
+          "garage": "Garasi"
+        },
+        "nextScan": "Pada pemindaian berikutnya",
+        "nextScanHelp": "Tambahkan tindakan di sini agar tag bergantian: satu pemindaian menjalankan tindakan di atas, pemindaian berikutnya menjalankan yang ini.",
+        "whenDisarming": "Saat menonaktifkan",
+        "whenDisarmingHelp": "Kosongkan untuk menjalankan tindakan yang sama seperti saat mengaktifkan.",
+        "notify": "Beri tahu administrator saat digunakan",
+        "notifyHelp": "Mereka menerima peringatan di ponsel berisi nama tag, siapa yang menggunakannya, dan di mana.",
+        "readers": "Juga di pembaca ini",
+        "readersHelp": "Jika tag mengaktifkan, menonaktifkan, membuka sesuatu, atau menanyakan siapa orangnya, orang itu langsung memindai tag pribadi atau jarinya di pembaca setelahnya.",
+        "labelHelp": "Cetak kode ini dan pasang di tempat Anda akan menggunakannya. Jika ingin menulis stiker NFC, buka tag di aplikasi pada Alat > Tag.",
+        "personalNote": "Tag yang menunjukkan siapa seseorang ada di Pengelola Kredensial.",
+        "openCredentialManager": "Buka Pengelola Kredensial"
       }
     },
     "system": {
@@ -6280,12 +6353,12 @@ export default {
             "ingressCounts": "Ingress diterima / disetujui / ditolak"
           },
           "actions": {
-            "regenerateV3": "Buat ulang dan flash v3",
+            "regenerateV3": "Buat firmware baru",
             "openBuilder": "Buka pembangun firmware relai"
           },
           "health": {
             "applicationError": "Perjalanan bolak-balik API Asli berfungsi, tetapi rute RF terintegrasi tidak tersedia.",
-            "firmwareUpdateRequired": "Firmware relai tidak kompatibel atau artefak tersimpannya sudah usang. Buat ulang dan flash v3."
+            "firmwareUpdateRequired": "Firmware perangkat ini terlalu lama untuk versi RUBISE ini, jadi tidak ada yang dikirimnya sampai."
           }
         }
       },
@@ -6826,8 +6899,8 @@ export default {
         "redLed": "LED merah",
         "relayConnectionCaption": "Pratinjau hanya menampilkan sambungan fisik penerima: DATA -> {{pin}}, ditambah 3V3 dan GND.",
         "relayManagerCompat": "Burst relai yang dibuat dikirim melalui {{burst}}, node melapor melalui {{ping}}, dan relai menyediakan {{outgoing}} untuk sinkronisasi yang digerakkan manajer. Profil peran relai saat ini: masuk {{incoming}}.",
-        "relayV3SendsRawRf": "Relai v3 mengirim burst RF mentah pada jalur terkelola RF Bridge bawaan.",
-        "relayV3WorkflowOpenedRegenerate": "Alur relai v3 dibuka. Buat ulang artefak yang tersimpan, tinjau, lalu tulis firmware ke relai secara eksplisit.",
+        "relayV3SendsRawRf": "Relai mengirim burst RF mentah pada jalur terkelola RF Bridge bawaan.",
+        "relayV3WorkflowOpenedRegenerate": "Berkas perangkat sudah terbuka. Buat ulang, periksa, lalu flash perangkat sendiri.",
         "relayWiringGuide": "Panduan pengkabelan relai",
         "relayWiringPreview": "Pratinjau pengkabelan relai",
         "requireConfirmationPinFreeActions": "Wajibkan konfirmasi untuk aksi tanpa PIN",
@@ -7961,7 +8034,8 @@ export default {
         "alarmActionSilenceRejected": "Bungkam sirene ditolak",
         "armedWithOpenSensors": "Siaga dengan sensor terbuka",
         "userAbsenceStarted": "Ketidakhadiran dimulai",
-        "userAbsenceEnded": "Ketidakhadiran berakhir"
+        "userAbsenceEnded": "Ketidakhadiran berakhir",
+        "tagUsed": "Tag digunakan"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Dikirim saat alarm memasuki status terpicu.",
@@ -8035,7 +8109,8 @@ export default {
         "alarm_action_silence_rejected": "Dikirim ke perangkat yang bertindak saat membungkam sirene dari notifikasi gagal.",
         "armed_with_open_sensors": "Dikirim saat alarm disiagakan sementara pintu, jendela, atau kontak masih terbuka.",
         "user_absence_started": "Dikirim ke ponsel milik orang yang tidak hadir saat ketidakhadirannya dimulai atau waktu berakhirnya berubah. Placeholder teks-sampai berbunyi \"sampai\" ditambah waktu berakhir, atau \"sampai ada yang mengakhiri ketidakhadiran Anda\".",
-        "user_absence_ended": "Dikirim ke ponsel milik orang tersebut saat ketidakhadirannya berakhir atau kedaluwarsa."
+        "user_absence_ended": "Dikirim ke ponsel milik orang tersebut saat ketidakhadirannya berakhir atau kedaluwarsa.",
+        "tag_used": "Dikirim ke administrator saat seseorang menggunakan tag yang diatur untuk memberi tahu mereka."
       },
       "actionable": {
         "title": "Dapat ditindaklanjuti",
@@ -11805,7 +11880,8 @@ export default {
           "smartArm": "Buka Pemicu Siaga Cerdas",
           "vacationSchedules": "Buka Jadwal Liburan",
           "phoneDeparture": "Buka pengaturan Keberangkatan Ponsel",
-          "alarmScheduler": "Buka Penjadwal Alarm"
+          "alarmScheduler": "Buka Penjadwal Alarm",
+          "tags": "Buka Tag"
         },
         "title": "Bantuan Resep",
         "snapshot": {
@@ -11966,6 +12042,15 @@ export default {
             "bullet1": "Nama, status aktif, aksi, waktu, hari dalam minggu, kebijakan PIN, jeda ulang, dan aksi berhasil opsional menentukan setiap entri.",
             "body": "Penjadwal Alarm mengirim permintaan Siagakan di rumah, Keluar, Malam, Liburan, Bypass Kustom, atau Matikan siaga yang diizinkan secara eksplisit melalui alur alarm normal.",
             "title": "5. Penjadwal Alarm"
+          },
+          "tags": {
+            "title": "19. Tag",
+            "body": "Tag adalah stiker atau kode cetak yang mengaktifkan, menonaktifkan, atau menjalankan tindakan saat seseorang memindainya dengan ponsel atau panel alarm.",
+            "bullet1": "Tag tidak pernah membuktikan siapa yang memindainya. Mengaktifkan dan menonaktifkan tetap memerlukan PIN, tag pribadi, atau ponsel milik orang itu sendiri.",
+            "bullet2": "Untuk setiap tag, pilih apakah siapa saja dapat menjalankan tindakannya di panel alarm atau panel menanyakan dahulu siapa orangnya.",
+            "bullet3": "Jika alarm menolak permintaan, tindakan lain pada tag juga tidak dijalankan.",
+            "bullet4": "Jika tag hilang, ganti di sini. Stiker atau label lama berhenti berfungsi saat Anda menyimpan.",
+            "warning": "Siapa pun yang melihat kode cetak dapat menyalinnya. Untuk kunci, pintu garasi, dan gerbang, biarkan panel menanyakan siapa orangnya."
           }
         },
         "snapshotTabs": {
@@ -11973,7 +12058,8 @@ export default {
           "vacation_schedules": "Jadwal Liburan",
           "alarm_scheduler": "Penjadwal Alarm",
           "reactions": "Reaksi Alarm",
-          "smart_arm": "Pemicu Siaga Cerdas"
+          "smart_arm": "Pemicu Siaga Cerdas",
+          "tags": "Tag"
         },
         "intro": "Pahami jadwal dan aksi RUBISE yang berfokus pada alarm, pilih alat yang tepat, dan uji perubahan tanpa kejutan.",
         "safetyNote": "Beberapa uji Resep menjalankan aksi nyata dan uji Penjadwal Alarm dapat mengubah status alarm. Baca bagian uji sebelum memakai Uji.",
@@ -12842,7 +12928,8 @@ export default {
       "configuration_updated": "Konfigurasi diperbarui",
       "configuration_auto_configured": "Sensor diatur otomatis",
       "configuration_created": "Item konfigurasi dibuat",
-      "configuration_deleted": "Item konfigurasi dihapus"
+      "configuration_deleted": "Item konfigurasi dihapus",
+      "tag_run": "Tag digunakan"
     },
     "timeline": {
       "filters": {
@@ -14034,7 +14121,8 @@ export default {
       "enableReader": "Aktifkan pembaca",
       "disableReader": "Nonaktifkan pembaca",
       "configureDefault": "Konfigurasikan default",
-      "restoreReader": "Pulihkan pembaca"
+      "restoreReader": "Pulihkan pembaca",
+      "addTag": "Tambahkan tag atau sidik jari"
     },
     "labels": {
       "active": "Aktif",
@@ -14143,7 +14231,9 @@ export default {
         "reader": "Pembaca ini dinonaktifkan atau kurang tepercaya.",
         "action": "Tindakan ini tidak diizinkan atau belum diatur.",
         "tagContent": "Isi tag telah berubah atau tidak dapat diperiksa.",
-        "fingerprintModule": "Modul sidik jari tidak dapat memverifikasi pemindaian ini."
+        "fingerprintModule": "Modul sidik jari tidak dapat memverifikasi pemindaian ini.",
+        "tagReader": "Tag ini belum disiapkan untuk pembaca ini.",
+        "tagLimits": "Tag ini tidak bisa digunakan sekarang. Periksa hari, jam, dan hari terakhirnya di Resep."
       }
     },
     "help": {
@@ -14208,7 +14298,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Pemetaan sidik jari dihapus",
         "fingerprint_delete_requested": "Penghapusan sidik jari diminta",
         "credential_scan_test_started": "Uji pemindaian dimulai",
-        "credential_scan_test_ended": "Uji pemindaian berakhir"
+        "credential_scan_test_ended": "Uji pemindaian berakhir",
+        "tag_run": "Tag digunakan"
       },
       "results": {
         "success": "Berhasil",
@@ -14529,6 +14620,24 @@ export default {
       "identity_only": "Hanya identifikasi",
       "authentication": "Autentikasi",
       "direct_action": "Tindakan langsung"
+    },
+    "actionTags": {
+      "title": "Tag yang menjalankan tindakan",
+      "count_one": "{{count}} tag",
+      "count": "{{count}} tag",
+      "edit": "Edit di Resep",
+      "purpose": "Untuk apa?",
+      "person": "Menunjukkan siapa seseorang",
+      "personHelp": "Tag, kartu, atau jari yang menyiagakan dan menonaktifkan alarm atas nama orang itu.",
+      "actions": "Menjalankan tindakan",
+      "actionsHelp": "Stiker atau kode yang mematikan lampu, menyiagakan mode Malam, dan lainnya. Anda menyiapkannya di Resep.",
+      "homeAssistantTitle": "Tag Home Assistant",
+      "homeAssistantHelp": "RUBISE tidak punya pengaturan untuk tag ini. Home Assistant mungkin sudah memakainya dalam otomatisasi.",
+      "giveActions": "Beri tindakan",
+      "makePersonal": "Jadikan pribadi",
+      "open": "Tampilkan tag ini",
+      "loadFailed": "Tag Home Assistant tidak dapat dimuat.",
+      "labelFailed": "Label tidak dapat dibuka."
     }
   },
   "mqttReliability": {

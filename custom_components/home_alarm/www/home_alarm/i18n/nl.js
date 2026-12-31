@@ -575,7 +575,7 @@ export default {
           },
           "esphome": {
             "title": "{{name}} is niet beschikbaar",
-            "description": "RUBISE kan momenteel het ESPHome-transport van dit apparaat niet bevestigen. De huidige firmware gebruikt de periodieke statuscontrole; de entiteitsstatus is alleen een terugvaloptie voor oudere firmware.",
+            "description": "RUBISE kan niet bevestigen dat dit apparaat werkt. Een werkend apparaat meldt zich minstens één keer per minuut, en er is de laatste tijd niets binnengekomen. Home Assistant toont het misschien nog als beschikbaar.",
             "impact": "Dit paneel of deze module ontvangt of verstuurt mogelijk geen alarmupdates."
           },
           "sensorAlerts": {
@@ -641,6 +641,16 @@ export default {
           },
           "sensorAlertsNoPhone": {
             "description": "Meldingsregels zonder ontvanger: {{count}}."
+          },
+          "esphomeFirmware": {
+            "title": "{{name}} heeft nieuwe firmware nodig",
+            "description": "De firmware van dit apparaat is te oud voor deze versie van RUBISE, dus niets van wat het verstuurt komt aan. Open ESPHome Manager in het RUBISE-paneel, genereer het bestand van het apparaat opnieuw en flash het.",
+            "impact": "Tot dan kan een toetsenpaneel of lezer niet in- of uitschakelen, en geeft een relais zijn 433MHz-sensoren niet door."
+          },
+          "esphomeRfSensors": {
+            "title": "433MHz-sensoren tonen mogelijk een oude status",
+            "description": "Van geen enkel relais is bevestigd dat het werkt, dus RUBISE hoort niets van je 433MHz-sensoren ({{count}}). Elke sensor blijft zijn laatste status tonen.",
+            "impact": "Een open deur kan als gesloten worden getoond, en deze sensoren kunnen het alarm niet laten afgaan."
           }
         },
         "noConfigured": "Geen geconfigureerde systemen",
@@ -910,7 +920,8 @@ export default {
           "invalid_slot": "De module heeft het gekozen vingerafdrukslot geweigerd. Vernieuw de inventaris van opgeslagen sloten en probeer het opnieuw.",
           "scans_do_not_match": "De twee vingerafdrukscans kwamen niet overeen. Er is niets geregistreerd; probeer het opnieuw met dezelfde vinger en leg hem tussen de scans anders neer.",
           "wrong_reader_named": "Die scan kwam van {{reader}}. Scan op de gekozen lezer, of annuleer en kies {{reader}}.",
-          "wrong_reader_disabled": "Die scan kwam van {{reader}}, die uitgeschakeld is. Annuleer, schakel {{reader}} in onder Lezerkoppelingen en kies die lezer als je opnieuw registreert."
+          "wrong_reader_disabled": "Die scan kwam van {{reader}}, die uitgeschakeld is. Annuleer, schakel {{reader}} in onder Lezerkoppelingen en kies die lezer als je opnieuw registreert.",
+          "credential_used_by_action_tag": "Deze tag voert al acties uit, dus het kan geen persoonlijke tag zijn."
         },
         "tagVerified": "Tag geverifieerd - 2 van 2 overeenkomende scans vastgelegd.",
         "waitingForConfirmation": "Wachten op bevestiging door een beheerder.",
@@ -961,7 +972,7 @@ export default {
         "panelScanAction": "Scannen op alarmpaneel",
         "panelScannerChoose": "Of scan met een tablet als alarmpaneel:",
         "panelScanHold": "{{panel}} vraagt nu om een scan voor {{user}}. Houd de QR-code, streepjescode of NFC-tag voor de camera of NFC-lezer.",
-        "panelScanHelp": "Registreer een QR-code, streepjescode of NFC-tag met de camera of NFC-lezer van een tablet waarop de RUBISE app als alarmpaneel draait. Eén scan is voldoende. Beheerders kunnen dit ook in de RUBISE app zelf doen: “Register codes and tags”, op het paneel onder “Credential readers”, of op hun telefoon onder “Tools”.",
+        "panelScanHelp": "Registreer een QR-code, streepjescode of NFC-tag met de camera of NFC-lezer van een tablet waarop de RUBISE app als alarmpaneel draait. Eén scan is voldoende. Beheerders kunnen dit ook in de RUBISE app doen, onder Hulpmiddelen → Tags.",
         "panelScanNoPanels": "Er is nog geen alarmpaneel verbonden. Geef een tablet in de RUBISE app de rol Alarmpaneel om hier mee te scannen."
       },
       "temporaryAccess": {
@@ -1073,7 +1084,8 @@ export default {
           "disabled": "Uitgeschakeld",
           "fingerprint": "Vingerafdrukken",
           "tag": "Tags",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Actietags"
         },
         "filterBySource": "Filteren op bron",
         "filters": {
@@ -1085,12 +1097,14 @@ export default {
           "needs_attention": "Aandacht nodig",
           "all": "Alle toegangsmiddelen",
           "tag": "Tags",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Voert acties uit"
         },
         "types": {
           "fingerprint": "Vingerafdruk",
           "tag": "Tag",
-          "rfid": "RFID"
+          "rfid": "RFID",
+          "action_tag": "Voert acties uit"
         },
         "status": {
           "active": "Actief",
@@ -3506,7 +3520,8 @@ export default {
         "actionSchedules": "Actieschema's",
         "vacationSchedules": "Vakantieschema's",
         "alarmScheduler": "Alarmplanner",
-        "smartArmTriggers": "Slim inschakelen"
+        "smartArmTriggers": "Slim inschakelen",
+        "tags": "Tags"
       },
       "help": {
         "alarmReactions": "Voer acties uit wanneer het alarm een geselecteerde status bereikt, zoals geactiveerd, ingeschakeld (afwezig) of uitgeschakeld, of wanneer een gekoppelde regel voor sensormeldingen wordt geactiveerd.",
@@ -4694,7 +4709,65 @@ export default {
         "invalid_date_range": "Kies een begindatum op of vóór de einddatum.",
         "scheduler_unavailable": "De planner draait nog niet. Probeer het zo meteen opnieuw.",
         "nobody_home_requires_arm": "“Alleen als niemand thuis is” is alleen voor inschakelen.",
-        "smart_arm_rule_revision_conflict": "Deze regel is elders gewijzigd, bijvoorbeeld in de RUBISE app. Laad opnieuw en probeer het nog eens."
+        "smart_arm_rule_revision_conflict": "Deze regel is elders gewijzigd, bijvoorbeeld in de RUBISE app. Laad opnieuw en probeer het nog eens.",
+        "tag_is_personal": "Dit is iemands persoonlijke tag, dus die kan geen acties uitvoeren.",
+        "tag_already_used": "Een andere tag in deze lijst gebruikt hem al.",
+        "tag_not_in_home_assistant": "Home Assistant heeft deze tag niet meer.",
+        "alarm_step_not_allowed": "Kies onder Alarm wat het alarm doet, niet als actie."
+      },
+      "tags": {
+        "help": "Scan een tag met een telefoon of een alarmpaneel om hem te gebruiken. Een tag bewijst nooit wie hem scant, dus uitschakelen wordt net zo gecontroleerd als bij de knop Uitschakelen.",
+        "empty": "Nog geen tags. Voeg er een toe voor de voordeur, het nachtkastje of de garage.",
+        "add": "Nieuwe tag",
+        "neverUsed": "Nooit gebruikt",
+        "lastUsed": "Laatst gebruikt: {{details}}",
+        "alarmNone": "Niets veranderen",
+        "alarmSwitch": "Inschakelen als het uit is, uitschakelen als het aan is",
+        "alarmMode": "Inschakelen in deze modus",
+        "actionsAfterAlarm": "Optionele acties die worden uitgevoerd nadat het alarm het verzoek heeft geaccepteerd.",
+        "homeAssistant": "Ook automatiseringen in Home Assistant starten",
+        "homeAssistantHelp": "Home Assistant krijgt een tag met deze naam voor je automatiseringen.",
+        "who": "Wie hem mag gebruiken",
+        "onPanel": "Op een alarmpaneel",
+        "ask": "Vragen wie het is",
+        "anyone": "Iedereen",
+        "onPanelHelp": "Voor in- en uitschakelen is altijd een PIN-code of persoonlijke tag nodig.",
+        "anyoneWarning": "Iedereen die bij het paneel staat kan deze acties uitvoeren, en een ervan opent iets of voert een script uit.",
+        "people": "Alleen deze personen",
+        "devices": "Alleen op deze apparaten",
+        "noneIsAll": "Kies niets om alles toe te staan.",
+        "when": "Wanneer hij werkt",
+        "onlyBetween": "Alleen tussen deze tijden",
+        "ends": "Stoppen na een datum",
+        "lastDay": "Laatste dag",
+        "pause": "Pauze tussen scans (seconden)",
+        "link": "De tag",
+        "linkRubise": "RUBISE-sticker of -label",
+        "linkScanned": "Een sticker of code die je al had",
+        "linkHomeAssistant": "Home Assistant-tag ‘{{name}}’",
+        "replace": "Een verloren tag vervangen",
+        "replaceBody": "De oude sticker of het oude label werkt niet meer zodra je opslaat. Schrijf of druk daarna een nieuwe.",
+        "label": "Sticker en label",
+        "nothing": "Voeg een actie toe of kies wat het alarm doet.",
+        "start": {
+          "title": "Beginnen met",
+          "good_night": "Welterusten",
+          "leaving": "Ik ga weg",
+          "home": "Ik ben thuis",
+          "lights": "Lampen",
+          "garage": "Garage"
+        },
+        "nextScan": "Bij de volgende scan",
+        "nextScanHelp": "Voeg hier acties toe om de tag te laten afwisselen: de ene scan voert de acties hierboven uit, de volgende scan deze.",
+        "whenDisarming": "Bij uitschakelen",
+        "whenDisarmingHelp": "Laat dit leeg om dezelfde acties uit te voeren als bij inschakelen.",
+        "notify": "Beheerders laten weten dat hij is gebruikt",
+        "notifyHelp": "Ze krijgen een melding op hun telefoon met de naam van de tag, wie hem heeft gebruikt en waar.",
+        "readers": "Ook bij deze lezers",
+        "readersHelp": "Als de tag in- of uitschakelt, iets opent of vraagt wie het is, scant die persoon direct daarna een eigen tag of vinger bij de lezer.",
+        "labelHelp": "Druk deze code af en plak hem waar je hem wilt gebruiken. Wil je liever een NFC-sticker schrijven, open de tag dan in de app onder Hulpmiddelen > Tags.",
+        "personalNote": "Tags die laten zien wie iemand is, staan in Beheer van toegangsmiddelen.",
+        "openCredentialManager": "Beheer van toegangsmiddelen openen"
       }
     },
     "system": {
@@ -6343,12 +6416,12 @@ export default {
             "ingressCounts": "Invoer ontvangen / geaccepteerd / geweigerd"
           },
           "actions": {
-            "regenerateV3": "Opnieuw genereren en v3 flashen",
+            "regenerateV3": "Nieuwe firmware genereren",
             "openBuilder": "Relaisfirmwarebuilder openen"
           },
           "health": {
             "applicationError": "De round trip van de Native API werkt, maar de geïntegreerde RF-route is niet beschikbaar.",
-            "firmwareUpdateRequired": "De relaisfirmware is incompatibel of het opgeslagen artefact is verouderd. Genereer opnieuw en flash v3."
+            "firmwareUpdateRequired": "De firmware van dit apparaat is te oud voor deze versie van RUBISE, dus niets van wat het verstuurt komt aan."
           }
         }
       },
@@ -6891,8 +6964,8 @@ export default {
         "redLed": "Rode led",
         "relayConnectionCaption": "Het voorbeeld toont alleen de fysieke aansluiting van de ontvanger: DATA -> {{pin}}, plus 3V3 en GND.",
         "relayManagerCompat": "Gegenereerde relaisbursts worden verzonden via {{burst}}, het knooppunt meldt zich aan met {{ping}} en het relais biedt {{outgoing}} aan voor de door de beheerder aangestuurde synchronisatie. Huidig rolprofiel van het relais: inkomend {{incoming}}.",
-        "relayV3SendsRawRf": "Relais v3 verzendt ruwe RF-bursts via het beheerde pad van de geïntegreerde RF Bridge.",
-        "relayV3WorkflowOpenedRegenerate": "Relais-v3-flow geopend. Genereer het opgeslagen artefact opnieuw, controleer het en flash het relais uitdrukkelijk.",
+        "relayV3SendsRawRf": "Het relais verzendt ruwe RF-bursts via het beheerde pad van de geïntegreerde RF Bridge.",
+        "relayV3WorkflowOpenedRegenerate": "Het bestand van het apparaat is geopend. Genereer het opnieuw, controleer het en flash het apparaat zelf.",
         "relayWiringGuide": "Bedradingsgids voor het relais",
         "relayWiringPreview": "Bedradingsvoorbeeld voor het relais",
         "requireConfirmationPinFreeActions": "Bevestiging vereisen voor acties zonder pincode",
@@ -8028,7 +8101,8 @@ export default {
         "alarmActionSilenceRejected": "Sirene stilzetten geweigerd",
         "armedWithOpenSensors": "Ingeschakeld met open sensoren",
         "userAbsenceStarted": "Afwezigheid gestart",
-        "userAbsenceEnded": "Afwezigheid beëindigd"
+        "userAbsenceEnded": "Afwezigheid beëindigd",
+        "tagUsed": "Tag gebruikt"
       },
       "messageEventDescriptions": {
         "alarm_triggered": "Verstuurd wanneer het alarm de status geactiveerd krijgt.",
@@ -8102,7 +8176,8 @@ export default {
         "alarm_action_silence_rejected": "Verstuurd naar het handelende apparaat wanneer het stilzetten van de sirene vanuit een melding mislukt.",
         "armed_with_open_sensors": "Verstuurd wanneer het alarm wordt ingeschakeld terwijl een deur, raam of contact nog open is.",
         "user_absence_started": "Verstuurd naar de eigen telefoons van de afwezige persoon wanneer de afwezigheid begint of de eindtijd verandert. De variabele voor de tekst met “tot” leest “tot” plus de eindtijd, of “tot iemand je afwezigheid beëindigt”.",
-        "user_absence_ended": "Verstuurd naar de eigen telefoons van de persoon wanneer de afwezigheid eindigt of verloopt."
+        "user_absence_ended": "Verstuurd naar de eigen telefoons van de persoon wanneer de afwezigheid eindigt of verloopt.",
+        "tag_used": "Gaat naar beheerders als iemand een tag gebruikt waarbij dit is ingesteld."
       },
       "actionable": {
         "title": "Met acties",
@@ -11890,7 +11965,8 @@ export default {
           "vacationSchedules": "Vakantieschema's openen",
           "notificationHistory": "Meldingsgeschiedenis openen",
           "phoneDeparture": "Instelling Vertrek van de telefoon openen",
-          "alarmScheduler": "Alarmplanner openen"
+          "alarmScheduler": "Alarmplanner openen",
+          "tags": "Tags openen"
         },
         "title": "Help bij Recepten",
         "snapshot": {
@@ -11906,7 +11982,8 @@ export default {
           "vacation_schedules": "Vakantieschema's",
           "alarm_scheduler": "Alarmplanner",
           "reactions": "Alarmreacties",
-          "smart_arm": "Triggers voor slim inschakelen"
+          "smart_arm": "Triggers voor slim inschakelen",
+          "tags": "Tags"
         },
         "sections": {
           "overview": {
@@ -12058,6 +12135,15 @@ export default {
             "bullet1": "Naam, ingeschakelde status, actie, tijd, weekdagen, PIN-codebeleid, wachttijd en optionele succesacties bepalen elk item.",
             "body": "De Alarmplanner stuurt een verzoek Thuis inschakelen, Afwezig inschakelen, Nacht inschakelen, Vakantie inschakelen, Aangepaste bypass inschakelen of een expliciet toegestaan Uitschakelen via de normale alarmpijplijn.",
             "title": "5. Alarmplanner"
+          },
+          "tags": {
+            "title": "19. Tags",
+            "body": "Een tag is een sticker of afgedrukte code die inschakelt, uitschakelt of acties uitvoert als iemand hem scant met een telefoon of een alarmpaneel.",
+            "bullet1": "Een tag bewijst nooit wie hem scant. Voor in- en uitschakelen blijft een PIN-code, een persoonlijke tag of iemands eigen telefoon nodig.",
+            "bullet2": "Kies per tag of op een alarmpaneel iedereen de acties mag uitvoeren of dat het paneel eerst vraagt wie het is.",
+            "bullet3": "Als het alarm het verzoek weigert, worden de andere acties van de tag ook niet uitgevoerd.",
+            "bullet4": "Vervang een verloren tag hier. De oude sticker of het oude label werkt niet meer zodra je opslaat.",
+            "warning": "Wie een afgedrukte code ziet, kan hem kopiëren. Laat het paneel bij sloten, garagedeuren en poorten vragen wie het is."
           }
         },
         "intro": "Begrijp de op alarm gerichte schema's en acties van RUBISE, kies het juiste hulpmiddel en test wijzigingen zonder verrassingen.",
@@ -12939,7 +13025,8 @@ export default {
       "configuration_updated": "Configuratie bijgewerkt",
       "configuration_auto_configured": "Sensor automatisch ingesteld",
       "configuration_created": "Configuratie-item aangemaakt",
-      "configuration_deleted": "Configuratie-item verwijderd"
+      "configuration_deleted": "Configuratie-item verwijderd",
+      "tag_run": "Tag gebruikt"
     },
     "timeline": {
       "filters": {
@@ -14147,7 +14234,8 @@ export default {
       "disableReader": "Lezer uitschakelen",
       "restoreReader": "Lezer terugzetten",
       "enableReader": "Lezer inschakelen",
-      "configureDefault": "Standaard configureren"
+      "configureDefault": "Standaard configureren",
+      "addTag": "Tag of vingerafdruk toevoegen"
     },
     "labels": {
       "active": "Actief",
@@ -14256,7 +14344,9 @@ export default {
         "reader": "Deze lezer is uitgeschakeld of niet betrouwbaar genoeg.",
         "action": "Deze actie is niet toegestaan of niet ingesteld.",
         "tagContent": "De inhoud van de tag is veranderd of kan niet worden gecontroleerd.",
-        "fingerprintModule": "De vingerafdrukmodule kon deze scan niet verifiëren."
+        "fingerprintModule": "De vingerafdrukmodule kon deze scan niet verifiëren.",
+        "tagReader": "Deze tag is niet ingesteld voor deze lezer.",
+        "tagLimits": "De tag kan nu niet worden gebruikt. Controleer de dagen, tijden en laatste dag bij Recepten."
       }
     },
     "help": {
@@ -14322,7 +14412,8 @@ export default {
         "fingerprint_backend_mapping_removed": "Vingerafdruktoewijzing verwijderd",
         "fingerprint_delete_requested": "Verwijdering van vingerafdruk aangevraagd",
         "credential_scan_test_started": "Scantest gestart",
-        "credential_scan_test_ended": "Scantest beëindigd"
+        "credential_scan_test_ended": "Scantest beëindigd",
+        "tag_run": "Tag gebruikt"
       },
       "results": {
         "success": "Geslaagd",
@@ -14646,6 +14737,24 @@ export default {
       "identity_only": "Alleen identificeren",
       "authentication": "Verificatie",
       "direct_action": "Directe actie"
+    },
+    "actionTags": {
+      "title": "Tags die acties uitvoeren",
+      "count_one": "{{count}} tag",
+      "count": "{{count}} tags",
+      "edit": "Bewerken in Recepten",
+      "purpose": "Waar is het voor?",
+      "person": "Laten zien wie iemand is",
+      "personHelp": "Een tag, kaart of vinger die als die persoon in- en uitschakelt.",
+      "actions": "Acties uitvoeren",
+      "actionsHelp": "Een sticker of code die lampen uitdoet, de nachtstand inschakelt en meer. Je stelt hem in bij Recepten.",
+      "homeAssistantTitle": "Tags van Home Assistant",
+      "homeAssistantHelp": "RUBISE heeft hier geen instellingen voor. Misschien gebruikt Home Assistant ze al in een automatisering.",
+      "giveActions": "Acties geven",
+      "makePersonal": "Persoonlijk maken",
+      "open": "Deze tag tonen",
+      "loadFailed": "De tags van Home Assistant konden niet worden geladen.",
+      "labelFailed": "Het label kon niet worden geopend."
     }
   },
   "mqttReliability": {

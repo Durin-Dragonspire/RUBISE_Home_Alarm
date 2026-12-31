@@ -9242,6 +9242,45 @@ for _lang, (_started_title, _started_message, _ended_title, _ended_message) in _
     MESSAGES[_lang].setdefault("user_absence_ended", {"title": _ended_title, "message": _ended_message})
 
 
+# Tells administrators that a tag was used, if they asked for that. The names
+# stand on their own, so they never have to fit a sentence, and a phone that
+# hides names still has the title.
+_TAG_USED_TITLES: dict[str, str] = {
+    "en": "Tag used",
+    "fr": "Badge utilisé",
+    "es": "Etiqueta usada",
+    "pt-PT": "Etiqueta usada",
+    "pt-BR": "Tag usada",
+    "it": "Tag usato",
+    "de": "Tag benutzt",
+    "nl": "Tag gebruikt",
+    "ru": "Использована метка",
+    "ja": "タグの使用",
+    "pl": "Użyto tagu",
+    "cs": "Použitý štítek",
+    "ro": "Etichetă folosită",
+    "uk": "Використано мітку",
+    "tr": "Etiket kullanıldı",
+    "el": "Χρήση ετικέτας",
+    "sv": "Taggen användes",
+    "nb": "Brikke brukt",
+    "da": "Tag brugt",
+    "fi": "Tunnistetta käytettiin",
+    "hu": "Címke használva",
+    "sk": "Použitý štítok",
+    "sl": "Uporabljena oznaka",
+    "hr": "Korištena oznaka",
+    "sr": "Коришћена ознака",
+    "zh-Hans": "标签已使用",
+    "zh-Hant": "標籤已使用",
+    "ko": "태그 사용됨",
+    "id": "Tag digunakan",
+}
+for _lang, _tag_title in _TAG_USED_TITLES.items():
+    MESSAGES.setdefault(_lang, {})
+    MESSAGES[_lang].setdefault("tag_used", {"title": _tag_title, "message": "{tag_name} · {tag_source}"})
+
+
 _NOTIFICATION_ENUM_LABELS: dict[str, dict[str, dict[str, str]]] = {
   "en": {
     "mode_states": {
