@@ -132,7 +132,7 @@ class RFBridgeConfigLockMatrixTests(unittest.TestCase):
             self.assertIn(marker, boundary)
 
     def test_all_http_views_use_shared_configuration_boundary(self):
-        python_sources = list(ROOT.glob("*.py")) + list((ROOT / "rf_bridge").glob("*.py"))
+        python_sources = sorted(ROOT.glob("*.py")) + sorted((ROOT / "rf_bridge").glob("*.py"))
         direct_registrations = []
         for path in python_sources:
             source = path.read_text(encoding="utf-8")
