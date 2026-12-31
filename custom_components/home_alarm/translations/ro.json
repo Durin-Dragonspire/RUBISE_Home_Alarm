@@ -1,0 +1,731 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurează RUBISE Home Alarm",
+        "description": "Alege un cod PIN de administrator unic, de 6–12 cifre. Nu poate fi recuperat din stocare.",
+        "data": {
+          "admin_pin": "PIN administrator",
+          "admin_pin_confirmation": "Confirmă PIN-ul administratorului"
+        }
+      },
+      "existing_data": {
+        "title": "Configurează RUBISE Home Alarm",
+        "description": "RUBISE a găsit setări salvate dintr-o instalare anterioară. Acestea sunt folosite din nou, iar utilizatorii existenți își păstrează codurile PIN. Nu se setează un cod PIN de administrator nou."
+      },
+      "disclaimer": {
+        "title": "Notă de siguranță și declinare a răspunderii",
+        "description": "RUBISE Home Alarm este un software pentru un sistem pe care îl instalezi și îl întreții singur. Nu este un sistem de alarmă certificat și nici un serviciu de monitorizare, iar nimeni nu va contacta serviciile de urgență în locul tău. Este furnizat „ca atare”, fără nicio garanție, indiferent dacă este gratuit sau plătit, iar tu ești singurul responsabil pentru instalarea ta, pentru testarea ei și pentru respectarea legii. În măsura maximă permisă de lege, RUBISE nu își asumă nicio răspundere pentru pierderi sau daune, inclusiv pentru o alarmă care nu sună sau o alertă care nu ajunge.\n\nCitește integral [Nota de siguranță, declinarea răspunderii și limitarea răspunderii]({url}) înainte de a continua. Documentul este inclus în integrare și sub numele DISCLAIMER.md.",
+        "data": {
+          "accept_disclaimer": "Am citit și accept nota de siguranță și declinarea răspunderii"
+        }
+      }
+    },
+    "error": {
+      "admin_pin_format": "Folosește 6–12 cifre.",
+      "admin_pin_weak": "Alege un PIN mai greu de ghicit.",
+      "admin_pin_mismatch": "Confirmarea PIN-ului nu se potrivește.",
+      "disclaimer_required": "Trebuie să accepți nota de siguranță și declinarea răspunderii pentru a configura RUBISE Home Alarm."
+    },
+    "abort": {
+      "single_instance_allowed": "RUBISE Home Alarm este deja configurat."
+    }
+  },
+  "options": {
+    "error": {
+      "confirmation_required": "Tastează exact RESET CONFIG LOCK pentru a confirma recuperarea.",
+      "storage_unavailable": "Spațiul de stocare RUBISE nu este disponibil.",
+      "already_exists": "Există deja.",
+      "sos_test_confirmation_required": "Bifează caseta pentru a confirma înainte de a trimite testul SOS.",
+      "invalid": "Această valoare nu este validă.",
+      "invalid_admin_pin": "Acesta nu este un PIN de administrator.",
+      "invalid_pin": "Folosește între 4 și 10 cifre.",
+      "invalid_sensor_id": "Folosește litere mici, cifre și caractere de subliniere.",
+      "last_admin": "Ultimul administrator nu poate fi eliminat sau retrogradat.",
+      "pin_mismatch": "PIN-urile nu se potrivesc.",
+      "pin_not_unique": "Acest PIN este deja folosit.",
+      "default_pin_disarms": "Schimbă mai întâi PIN-ul de constrângere. Un PIN de urgență implicit nu poate fi folosit pentru a dezarma alarma.",
+      "required": "Acest câmp este obligatoriu.",
+      "sensor_id_exists": "Există deja un senzor cu acest ID."
+    },
+    "abort": {
+      "config_locked": "Blocarea configurației împiedică această modificare. Dacă ești blocat, folosește ecranul de recuperare.",
+      "alarm_unavailable": "Alarma nu este disponibilă momentan.",
+      "no_sensors": "Nu este configurat niciun senzor.",
+      "no_sources": "Nu este configurată nicio sursă de urgență.",
+      "no_users": "Nu este configurat niciun utilizator.",
+      "not_authenticated": "Confirmarea administratorului a eșuat.",
+      "sensor_not_found": "Acest senzor nu mai există.",
+      "source_not_found": "Această sursă de urgență nu mai există.",
+      "storage_unavailable": "Spațiul de stocare RUBISE nu este disponibil.",
+      "user_not_found": "Acest utilizator nu mai există.",
+      "zone_not_found": "Această zonă nu mai există."
+    },
+    "step": {
+      "users_add": {
+        "title": "Adaugă utilizator",
+        "data": {
+          "name": "Nume",
+          "pin": "PIN",
+          "confirm_pin": "Confirmă PIN-ul",
+          "role": "Rol"
+        },
+        "data_description": {
+          "pin": "4–10 cifre, unic printre utilizatori și PIN-urile de urgență.",
+          "role": "Administratorii armează, dezarmează și schimbă setările. Utilizatorii armează și dezarmează. Oaspeții pot doar să armeze."
+        }
+      },
+      "users_select": {
+        "title": "Alege un utilizator",
+        "data": {
+          "user_id": "Utilizator"
+        }
+      },
+      "users_edit": {
+        "title": "Editează utilizatorul",
+        "data": {
+          "name": "Nume",
+          "role": "Rol",
+          "enabled": "Activat"
+        }
+      },
+      "users_change_pin_auth": {
+        "title": "Confirmă cu PIN-ul de administrator",
+        "data": {
+          "admin_pin": "PIN administrator"
+        }
+      },
+      "users_change_pin_new": {
+        "title": "Setează un PIN nou",
+        "data": {
+          "new_pin": "PIN nou",
+          "confirm_pin": "Confirmă noul PIN"
+        }
+      },
+      "users_remove": {
+        "title": "Elimină utilizatorul",
+        "description": "Elimină acest utilizator și PIN-ul său. Datele lui de autentificare nu vor mai funcționa."
+      },
+      "users_lockout": {
+        "title": "Blocare PIN",
+        "data": {
+          "enabled": "Blochează după mai multe PIN-uri greșite",
+          "log_failed_attempts": "Înregistrează încercările eșuate în istoric",
+          "max_failures": "PIN-uri greșite înainte de blocare",
+          "initial_lockout_seconds": "Prima blocare (secunde)",
+          "multiplier": "Multiplicator de blocare pentru fiecare repetare"
+        }
+      },
+      "users_sos_settings": {
+        "title": "Setări SOS / Constrângere",
+        "data": {
+          "enabled": "SOS / Constrângere activat",
+          "pin_enabled": "PIN de constrângere activat",
+          "allow_lockout_bypass": "PIN-ul de constrângere funcționează în timpul unei blocări PIN",
+          "silent_success": "Afișează un succes normal după un PIN de constrângere",
+          "pin_behavior": "Comportamentul PIN-ului de constrângere",
+          "source_behavior": "Comportamentul sursei de urgență",
+          "log_to_history": "Înregistrează incidentele în istoric",
+          "notification_groups": "Notifică aceste grupuri",
+          "notification_devices": "Notifică aceste dispozitive",
+          "confirm_default_pin": "Permite PIN-ul de urgență implicit (doar pentru testare)"
+        }
+      },
+      "users_sos_change_pin_auth": {
+        "title": "Confirmă cu PIN-ul de administrator",
+        "data": {
+          "admin_pin": "PIN administrator"
+        }
+      },
+      "users_sos_change_pin_new": {
+        "title": "Setează PIN-ul de constrângere",
+        "data": {
+          "new_pin": "PIN de constrângere nou",
+          "confirm_pin": "Confirmă PIN-ul de constrângere"
+        }
+      },
+      "users_sos_clear_policy_auth": {
+        "title": "Confirmă cu PIN-ul de administrator",
+        "data": {
+          "admin_pin": "PIN administrator"
+        }
+      },
+      "users_sos_clear_policy": {
+        "title": "Închiderea incidentelor",
+        "data": {
+          "require_admin_to_clear": "Cere un PIN de administrator pentru a închide un incident"
+        }
+      },
+      "users_sos_source_select": {
+        "title": "Alege o sursă de urgență",
+        "data": {
+          "source_id": "Sursă de urgență"
+        }
+      },
+      "users_sos_source_add": {
+        "title": "Adaugă sursă de urgență",
+        "data": {
+          "label": "Nume",
+          "managed_sensor_id": "Senzor",
+          "enabled": "Activat"
+        }
+      },
+      "users_sos_source_delete": {
+        "title": "Elimină sursa de urgență",
+        "description": "Elimină această sursă de urgență. Nu va mai declanșa incidente SOS."
+      },
+      "users_sos_test": {
+        "title": "Trimite un test SOS",
+        "description": "Aceasta creează un incident SOS de test și trimite notificări de urgență contactelor tale SOS / Constrângere. Anunță-le mai întâi că este un test.",
+        "data": {
+          "confirm": "Mi-am anunțat contactele și vreau să trimit testul"
+        }
+      },
+      "users_sos_clear_auth": {
+        "title": "Închide incidentul activ",
+        "data": {
+          "admin_pin": "PIN administrator"
+        }
+      },
+      "mode_home": {
+        "title": "Mod acasă",
+        "description": "Câmpurile de întârziere pentru fiecare zonă poartă numele zonelor tale (ztd_ urmat de ID-ul zonei): -1 folosește întârzierea modului, 0 înseamnă instant.",
+        "data": {
+          "enabled": "Mod activat",
+          "label": "Etichetă",
+          "exit_delay": "Întârziere la ieșire (secunde)",
+          "entry_delay": "Întârziere la intrare (secunde)",
+          "trigger_delay": "Durata sirenei înainte de resetarea automată (secunde)",
+          "trigger_type": "Tip de declanșare",
+          "auto_reset_after_timeout": "Resetare automată după durata sirenei",
+          "active_zones": "Zone protejate"
+        }
+      },
+      "mode_away": {
+        "title": "Mod plecat",
+        "description": "Câmpurile de întârziere pentru fiecare zonă poartă numele zonelor tale (ztd_ urmat de ID-ul zonei): -1 folosește întârzierea modului, 0 înseamnă instant.",
+        "data": {
+          "enabled": "Mod activat",
+          "label": "Etichetă",
+          "exit_delay": "Întârziere la ieșire (secunde)",
+          "entry_delay": "Întârziere la intrare (secunde)",
+          "trigger_delay": "Durata sirenei înainte de resetarea automată (secunde)",
+          "trigger_type": "Tip de declanșare",
+          "auto_reset_after_timeout": "Resetare automată după durata sirenei",
+          "active_zones": "Zone protejate"
+        }
+      },
+      "mode_night": {
+        "title": "Mod noapte",
+        "description": "Câmpurile de întârziere pentru fiecare zonă poartă numele zonelor tale (ztd_ urmat de ID-ul zonei): -1 folosește întârzierea modului, 0 înseamnă instant.",
+        "data": {
+          "enabled": "Mod activat",
+          "label": "Etichetă",
+          "exit_delay": "Întârziere la ieșire (secunde)",
+          "entry_delay": "Întârziere la intrare (secunde)",
+          "trigger_delay": "Durata sirenei înainte de resetarea automată (secunde)",
+          "trigger_type": "Tip de declanșare",
+          "auto_reset_after_timeout": "Resetare automată după durata sirenei",
+          "active_zones": "Zone protejate"
+        }
+      },
+      "mode_vacation": {
+        "title": "Mod vacanță",
+        "description": "Câmpurile de întârziere pentru fiecare zonă poartă numele zonelor tale (ztd_ urmat de ID-ul zonei): -1 folosește întârzierea modului, 0 înseamnă instant.",
+        "data": {
+          "enabled": "Mod activat",
+          "label": "Etichetă",
+          "exit_delay": "Întârziere la ieșire (secunde)",
+          "entry_delay": "Întârziere la intrare (secunde)",
+          "trigger_delay": "Durata sirenei înainte de resetarea automată (secunde)",
+          "trigger_type": "Tip de declanșare",
+          "auto_reset_after_timeout": "Resetare automată după durata sirenei",
+          "active_zones": "Zone protejate"
+        }
+      },
+      "mode_custom_bypass": {
+        "title": "Mod ocolire personalizată",
+        "description": "Câmpurile de întârziere pentru fiecare zonă poartă numele zonelor tale (ztd_ urmat de ID-ul zonei): -1 folosește întârzierea modului, 0 înseamnă instant.",
+        "data": {
+          "enabled": "Mod activat",
+          "label": "Etichetă",
+          "exit_delay": "Întârziere la ieșire (secunde)",
+          "entry_delay": "Întârziere la intrare (secunde)",
+          "trigger_delay": "Durata sirenei înainte de resetarea automată (secunde)",
+          "trigger_type": "Tip de declanșare",
+          "auto_reset_after_timeout": "Resetare automată după durata sirenei",
+          "active_zones": "Zone protejate"
+        }
+      },
+      "alarm_modes_ui": {
+        "title": "Afișarea modurilor",
+        "data": {
+          "hide_disabled_modes": "Ascunde modurile dezactivate din comenzi"
+        }
+      },
+      "zone_select_edit": {
+        "title": "Alege o zonă de editat",
+        "data": {
+          "zone_key": "Zonă"
+        }
+      },
+      "zone_edit": {
+        "title": "Editează zona",
+        "data": {
+          "name": "Nume",
+          "sensors": "Senzori"
+        }
+      },
+      "zone_add": {
+        "title": "Adaugă zonă",
+        "data": {
+          "name": "Nume"
+        }
+      },
+      "zone_select_delete": {
+        "title": "Alege o zonă de șters",
+        "data": {
+          "zone_key": "Zonă"
+        }
+      },
+      "notifications": {
+        "title": "Notificări",
+        "data": {
+          "enabled": "Trimite notificări"
+        }
+      },
+      "notifications_devices": {
+        "title": "Dispozitive pentru notificări",
+        "data": {
+          "devices": "Dispozitive care primesc notificări"
+        }
+      },
+      "notifications_configure_menu": {
+        "title": "Alege un dispozitiv",
+        "data": {
+          "device": "Dispozitiv"
+        }
+      },
+      "notifications_device_settings": {
+        "title": "Setările de notificare ale dispozitivului",
+        "data": {
+          "language": "Limbă",
+          "notification_mode": "Livrare implicită",
+          "esc_enabled": "Repetă până la confirmare",
+          "esc_interval_seconds": "Repetă la fiecare (secunde)",
+          "esc_max_repeats": "Număr maxim de repetări (0 = fără limită)",
+          "esc_mode_override": "Livrare pentru repetări"
+        }
+      },
+      "notifications_groups": {
+        "title": "Grupuri de notificare",
+        "data": {
+          "security_admin": "Grupul Administrator securitate"
+        }
+      },
+      "notifications_reminder": {
+        "title": "Memento-uri de alarmă",
+        "data": {
+          "reminder_enabled": "Reamintește cât timp alarma rămâne declanșată",
+          "require_new_event": "Reamintește doar după o nouă activitate a senzorilor",
+          "use_auto_reset_delay": "Folosește întârzierea de resetare automată a modului",
+          "custom_delay_seconds": "Întârzierea memento-ului (secunde)"
+        }
+      },
+      "system": {
+        "title": "Setări de sistem",
+        "data": {
+          "show_config_panel": "Afișează panoul RUBISE în bara laterală",
+          "reset_config_lock": "Resetează Blocarea configurației (recuperare)",
+          "reset_config_lock_confirmation": "Tastează RESET CONFIG LOCK pentru a confirma"
+        }
+      },
+      "sensors_add": {
+        "title": "Adaugă senzor",
+        "data": {
+          "sensor_id": "ID senzor",
+          "sensor_name": "Nume",
+          "sensor_type": "Tip",
+          "enabled": "Activat"
+        }
+      },
+      "sensors_select": {
+        "title": "Alege un senzor",
+        "data": {
+          "sensor_id": "Senzor"
+        }
+      },
+      "sensors_edit": {
+        "title": "Editează senzorul",
+        "data": {
+          "sensor_name": "Nume",
+          "sensor_type": "Tip",
+          "enabled": "Activat"
+        }
+      },
+      "sensors_remove": {
+        "title": "Elimină senzorul",
+        "data": {
+          "clear_stats": "Șterge și statisticile lui"
+        }
+      },
+      "recipes_reaction_add": {
+        "title": "Adaugă reacție la alarmă",
+        "data": {
+          "label": "Nume",
+          "trigger_states": "Rulează când alarma devine",
+          "domain": "Domeniul acțiunii",
+          "service": "Acțiune",
+          "entity_id": "Entitate țintă"
+        }
+      },
+      "recipes_adapter_add": {
+        "title": "Adaugă adaptor de intrare",
+        "data": {
+          "label": "Nume",
+          "entity_id": "Entitate sursă",
+          "active_states": "Stări considerate active",
+          "target_sensor_id": "Senzor RUBISE"
+        }
+      },
+      "recipes_schedule_add": {
+        "title": "Adaugă program de vacanță",
+        "data": {
+          "label": "Nume",
+          "on_time": "Pornește la",
+          "off_time": "Oprește la",
+          "entity_id": "Entitate",
+          "domain": "Domeniu",
+          "only_when_armed_vacation": "Doar cât timp este armat în modul Vacanță"
+        }
+      },
+      "sensor_alerts": {
+        "title": "Alerte senzori",
+        "data": {
+          "enabled": "Alerte senzori activate"
+        }
+      },
+      "sensor_alerts_add": {
+        "title": "Adaugă alertă de senzor",
+        "data": {
+          "name": "Nume",
+          "enabled": "Activat",
+          "type": "Urmărește",
+          "sensors": "Senzori",
+          "zones": "Zone",
+          "event_types": "Evenimente",
+          "cooldown_seconds": "Pauză între alerte (secunde)",
+          "mode_filter_enabled": "Doar în anumite moduri de alarmă",
+          "mode_filter_modes": "Moduri de alarmă",
+          "target_groups": "Notifică grupurile",
+          "target_devices": "Notifică dispozitivele"
+        }
+      },
+      "sensor_alerts_select": {
+        "title": "Alege o alertă de senzor",
+        "data": {
+          "rule_id": "Alertă de senzor"
+        }
+      },
+      "sensor_alerts_edit": {
+        "title": "Editează alerta de senzor",
+        "data": {
+          "name": "Nume",
+          "enabled": "Activat",
+          "type": "Urmărește",
+          "sensors": "Senzori",
+          "zones": "Zone",
+          "event_types": "Evenimente",
+          "cooldown_seconds": "Pauză între alerte (secunde)",
+          "mode_filter_enabled": "Doar în anumite moduri de alarmă",
+          "mode_filter_modes": "Moduri de alarmă",
+          "target_groups": "Notifică grupurile",
+          "target_devices": "Notifică dispozitivele",
+          "delete": "Șterge această alertă de senzor"
+        }
+      },
+      "init": {
+        "menu_options": {
+          "system_recovery": "⚙️ Recuperarea Blocării configurației",
+          "users": "👥 Gestionare utilizatori",
+          "alarm_modes": "🛡 Moduri alarmă",
+          "zones": "📍 Zone senzori",
+          "sensors": "📡 Gestionare senzori",
+          "recipes": "⚡ Rețete de automatizare",
+          "notifications": "🔔 Notificări",
+          "sensor_alerts": "🚨 Alerte senzori",
+          "system": "⚙️ Setări de sistem"
+        }
+      },
+      "users": {
+        "menu_options": {
+          "users_add": "➕ Adaugă utilizator",
+          "users_select": "✏️ Gestionează utilizatorul existent",
+          "users_lockout": "🔒 Setări de blocare",
+          "users_sos": "Mod SOS / Constrângere"
+        }
+      },
+      "users_manage": {
+        "menu_options": {
+          "users_edit": "✏️ Editează informațiile utilizatorului",
+          "users_change_pin_auth": "🔑 Schimbă PIN-ul",
+          "users_remove": "🗑️ Dezactivează / elimină utilizatorul"
+        }
+      },
+      "users_sos_source_manage": {
+        "menu_options": {
+          "users_sos_source_edit": "Editează sursa",
+          "users_sos_source_delete": "Șterge sursa"
+        }
+      },
+      "alarm_modes": {
+        "menu_options": {
+          "mode_home": "🏠 Acasă",
+          "mode_away": "🚶 Plecat",
+          "mode_night": "🌙 Noapte",
+          "mode_vacation": "✈️ Vacanță",
+          "mode_custom_bypass": "⚡ Ocolire personalizată",
+          "alarm_modes_ui": "🖥 Setări interfață"
+        }
+      },
+      "sensors_manage": {
+        "menu_options": {
+          "sensors_edit": "✏️ Editează senzorul",
+          "sensors_remove": "🗑️ Șterge senzorul"
+        }
+      },
+      "recipes": {
+        "menu_options": {
+          "recipes_reaction_add": "⚡ Adaugă reacție la alarmă",
+          "recipes_adapter_add": "📡 Adaugă sursă de senzor",
+          "recipes_schedule_add": "📅 Adaugă program de vacanță"
+        }
+      },
+      "sensor_alerts_menu": {
+        "menu_options": {
+          "sensor_alerts_add": "➕ Adaugă regulă",
+          "sensor_alerts_select": "✏️ Editează / șterge regula"
+        }
+      },
+      "users_sos": {
+        "menu_options": {
+          "users_sos_settings": "Setări",
+          "users_sos_change_pin_auth": "Schimbă PIN-ul SOS",
+          "users_sos_clear_policy_auth": "Închiderea incidentelor",
+          "users_sos_source_add": "Adaugă sursă SOS",
+          "users_sos_test": "Testează SOS",
+          "users_sos_source_select": "Gestionează sursa SOS",
+          "users_sos_clear_auth": "Închide SOS activ",
+          "users_sos_clear": "Închide SOS activ"
+        }
+      },
+      "zones": {
+        "menu_options": {
+          "zone_add": "➕ Adaugă zonă",
+          "zone_select_edit": "✏️ Editează zona",
+          "zone_select_delete": "🗑️ Șterge zona"
+        }
+      },
+      "sensors": {
+        "menu_options": {
+          "sensors_add": "➕ Adaugă senzor",
+          "sensors_select": "✏️ Gestionează senzorul existent"
+        }
+      }
+    }
+  },
+  "issues": {
+    "legacy_pin_hashes": {
+      "title": "Unele PIN-uri folosesc un format de stocare vechi",
+      "description": "Aceste PIN-uri sunt încă stocate într-un format mai vechi și mai slab: {holders}. Dacă stocarea Home Assistant ar fi vreodată compromisă, un PIN scurt în acest format ar putea fi recuperat rapid. Fiecare se actualizează automat data viitoare când este introdus corect, de exemplu la dezarmare. Pentru a le actualiza acum, roagă fiecare persoană să-și folosească PIN-ul o dată sau setează un PIN nou pentru ea în Utilizatori sau SOS / Constrângere. Această notificare dispare când nu mai rămâne niciun PIN în format vechi."
+    },
+    "native_notifications_blocked": {
+      "title": "Notificările RUBISE sunt ascunse pe {device}",
+      "description": "{device} a primit o notificare RUBISE, dar nu a afișat-o, deoarece notificările sau categoria de notificări corespunzătoare sunt dezactivate în setările telefonului. Alertele de alarmă nu vor apărea pe acest telefon până când sunt reactivate. Deschide aplicația RUBISE pe acel telefon și verifică Notificări > Disponibilitate dispozitiv. Această notificare dispare când telefonul afișează următoarea notificare RUBISE."
+    },
+    "native_alarm_channel_blocked": {
+      "title": "{device} nu poate afișa alerte de alarmă",
+      "description": "{device} a încercat să afișeze o alarmă activă în timpul unei verificări în fundal, dar Android ascunde categoria de notificări RUBISE folosită de acea alertă. Alertele de alarmă nu vor apărea pe acest telefon până când este reactivată. Pe acel telefon, deschide Setări > Notificări > RUBISE sau deschide aplicația RUBISE și verifică Disponibilitate dispozitiv. Această notificare dispare la următoarea verificare a telefonului după remediere."
+    },
+    "rubise_app_notify_name_conflict": {
+      "title": "Aplicația RUBISE și o altă aplicație de pe telefon folosesc același {service}",
+      "description": "O înregistrare a aplicației RUBISE și o altă aplicație de pe {device}, de obicei Home Assistant Companion, s-au înregistrat în Home Assistant sub același nume de dispozitiv. Home Assistant atribuie {service} doar uneia dintre ele, așa că automatizările care îl folosesc pot ajunge la aplicația greșită sau la o aplicație dezinstalată. Alertele RUBISE nu sunt afectate; RUBISE livrează întotdeauna direct către propria înregistrare. Pentru a remedia, revocă înregistrarea RUBISE pe care nu o mai folosești în RUBISE > Dispozitive mobile sau redenumește unul dintre telefoane în aplicația lui și deschide-o din nou. Această notificare dispare când numele nu mai coincid."
+    },
+    "native_location_approximate": {
+      "title": "{device} folosește o locație aproximativă",
+      "description": "O regulă Plecarea telefonului depinde de {device}, dar RUBISE are doar locația aproximativă a acelui telefon. RUBISE poate detecta plecarea telefonului doar după ce acesta este departe de casă, așa că o plecare la mică distanță nu va declanșa armarea pentru această regulă. Pe acel telefon, deschide aplicația RUBISE și verifică Disponibilitate telefon sau activează Folosește locația precisă pentru RUBISE în setările Android. Această notificare dispare la următoarea verificare a telefonului după remediere sau când nicio regulă activată nu mai depinde de el."
+    },
+    "native_phone_check_in_overdue": {
+      "title": "{device} nu se mai verifică",
+      "description": "{device} nu s-a verificat în Home Assistant de mai mult timp decât era de așteptat, deci poate fi oprit, offline sau restricționat de Android. Alertele instant ar putea totuși să ajungă la el. Deschide aplicația RUBISE pe acel telefon și verifică Disponibilitate dispozitiv. Această notificare dispare când telefonul se verifică din nou."
+    },
+    "native_phone_replaced": {
+      "title": "{device} poate avea o înregistrare veche",
+      "description": "RUBISE are două înregistrări pentru {device}. Una nu a mai dat niciun semn din {last_seen}, înainte să fie adăugată cea mai nouă, deci probabil a rămas de la o reinstalare a aplicației. RUBISE trimite în continuare alarmele către ambele. Dacă este același telefon, deschide Dispozitive > Dispozitive de notificare > Înregistrări ale aplicației în RUBISE și alege Revocă pentru cea mai veche. Dacă sunt două telefoane, deschide aplicația RUBISE pe cel care nu mai dă semne."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} nu are livrare de rezervă pentru alertele de alarmă",
+      "description": "{device} nu a confirmat ultimele alerte de alarmă. Livrarea de rezervă nu este activată pe acest telefon, așa că alertele ajung doar cât timp aplicația RUBISE este conectată la Home Assistant. Deschide aplicația RUBISE pe acel telefon și alege un serviciu push în Setări > Avansate > Pregătirea livrării > Serviciu push. Această notificare dispare când livrarea de rezervă este activată sau când telefonul confirmă următoarea notificare RUBISE."
+    },
+    "native_notifications_unconfirmed": {
+      "title": "{device} nu confirmă alertele de alarmă",
+      "description": "{device} nu a confirmat ultimele alerte de alarmă, deci este posibil să nu le primească. Deschide aplicația RUBISE pe acel telefon și verifică dacă este autentificată și conectată. Dacă telefonul a fost înlocuit sau aplicația reinstalată, finalizează din nou configurarea acestuia. Această notificare dispare când telefonul confirmă următoarea notificare RUBISE."
+    },
+    "native_notification_store_recovered": {
+      "title": "Stocarea livrării notificărilor RUBISE a fost reparată",
+      "description": "RUBISE a găsit date deteriorate despre livrarea notificărilor și a eliminat {dropped} intrări ilizibile, astfel încât notificările aplicației să funcționeze în continuare. Este posibil ca notificările aflate în așteptare în acel moment să nu fie retrimise. Dacă se repetă, verifică starea stocării sistemului tău Home Assistant."
+    },
+    "direct_command_receipt_archive_capacity": {
+      "title": "Stocarea confirmărilor de primire pentru comenzi fiabile RUBISE este la {percent}%",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Gestionează confirmările de primire pentru comenzi fiabile",
+            "description": "RUBISE păstrează {total} înregistrări: {terminal} confirmări finalizate și {active} comenzi active. Cea mai veche confirmare este {oldest}; se așteaptă ca {expiring} confirmări să expire în următoarele 24 de ore. Utilizarea este de {percent}% din ținta de {target} înregistrări, cu un plafon maxim de {hard}. Comenzile active nu sunt niciodată eliminate.",
+            "data": {
+              "action": "Acțiune"
+            }
+          },
+          "confirm_trim": {
+            "title": "Reduci confirmările finalizate?",
+            "description": "Aceasta elimină cele mai vechi confirmări finalizate până când se atinge ținta configurată. Reconcilierea ulterioară a confirmărilor pentru comenzile eliminate nu va mai fi disponibilă. Comenzile active și cele în curs de executare sunt păstrate."
+          },
+          "change_target": {
+            "title": "Schimbă ținta pentru confirmări",
+            "description": "Comenzile noi continuă peste această țintă de avertizare până la plafonul maxim de 200%. Valorile mai mari folosesc mai mult spațiu pe disc.",
+            "data": {
+              "target_records": "Ținta de înregistrări păstrate"
+            }
+          }
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarm nu este încărcat.",
+          "capacity_remains": "Confirmările expirate au fost curățate, dar confirmările păstrate rămân peste țintă. Folosește Reducere la țintă sau mărește ținta."
+        }
+      }
+    },
+    "safety_disclaimer_acceptance": {
+      "title": "Verifică și acceptă nota de siguranță RUBISE",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Notă de siguranță și declinare a răspunderii",
+            "description": "RUBISE Home Alarm cere acum ca fiecare instalare să accepte o dată nota sa de siguranță. RUBISE nu este un sistem de alarmă certificat și nici un serviciu de monitorizare. Este furnizat „ca atare”, fără nicio garanție, iar tu ești singurul responsabil pentru instalarea ta și pentru testarea ei. În măsura maximă permisă de lege, RUBISE nu își asumă nicio răspundere pentru pierderi sau daune.\n\nCitește integral [Nota de siguranță, declinarea răspunderii și limitarea răspunderii]({url}). Alarma continuă să funcționeze cât timp această notificare este deschisă.",
+            "data": {
+              "accept_disclaimer": "Am citit și accept nota de siguranță și declinarea răspunderii"
+            }
+          }
+        },
+        "error": {
+          "disclaimer_required": "Bifează caseta pentru a accepta nota de siguranță și declinarea răspunderii."
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarm nu este încărcat."
+        }
+      }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} are nevoie de firmware nou",
+      "description": "Firmware-ul acestui dispozitiv este prea vechi pentru această versiune RUBISE, așa că nimic din ce trimite nu ajunge. Deschide ESPHome Manager în panoul RUBISE, generează din nou fișierul dispozitivului și scrie-l pe dispozitiv. Până atunci, o tastatură sau un cititor nu poate arma sau dezarma, iar un releu nu transmite senzorii săi de 433 MHz. Această notificare dispare când dispozitivul se reconectează cu firmware-ul nou."
+    }
+  },
+  "selector": {
+    "role": {
+      "options": {
+        "admin": "🔑 Admin — control complet",
+        "user": "👤 Utilizator — armează și dezarmează",
+        "guest": "👥 Invitat — doar armare"
+      }
+    },
+    "sos_behavior": {
+      "options": {
+        "silent_disarm": "Dezarmare silențioasă",
+        "standalone_sos": "SOS independent"
+      }
+    },
+    "trigger_type": {
+      "options": {
+        "instant": "Instant — senzorul declanșează imediat alarma",
+        "entry": "Intrare — numărătoarea începe înainte de declanșare"
+      }
+    },
+    "notification_mode": {
+      "options": {
+        "silent": "Silențios — fără alertă",
+        "vibrate": "Vibrație — alertă discretă",
+        "sound": "Sunet — alertă completă"
+      }
+    },
+    "escalation_mode": {
+      "options": {
+        "same": "La fel ca modul de notificare",
+        "silent": "Silențios — fără alertă",
+        "vibrate": "Vibrație — alertă discretă",
+        "sound": "Sunet — alertă completă"
+      }
+    },
+    "sensor_alert_type": {
+      "options": {
+        "sensor": "Senzori specifici",
+        "zone": "Zonă (toți senzorii din zonă)"
+      }
+    },
+    "sensor_event_type": {
+      "options": {
+        "any": "Orice activare",
+        "motion": "Mișcare (PIR)",
+        "contact": "Contact (ușă/fereastră)",
+        "signal": "Semnal RF",
+        "vibration": "Vibrații",
+        "smoke": "Fum",
+        "co": "CO",
+        "water": "Apă",
+        "activity": "Activitate generică"
+      }
+    },
+    "alarm_mode": {
+      "options": {
+        "disarmed": "Dezarmat",
+        "armed_home": "Acasă",
+        "armed_away": "Plecat",
+        "armed_night": "Noapte",
+        "armed_vacation": "Vacanță",
+        "armed_custom_bypass": "Ocolire personalizată"
+      }
+    },
+    "notification_group": {
+      "options": {
+        "all": "Toate dispozitivele",
+        "security_admin": "Administrator de securitate"
+      }
+    },
+    "sensor_type": {
+      "options": {
+        "pir": "Mișcare (PIR)",
+        "door": "Ușă",
+        "contact": "Contact",
+        "window": "Fereastră",
+        "rf": "Semnal RF",
+        "vibration": "Vibrații",
+        "smoke": "Fum",
+        "co": "CO",
+        "water": "Apă",
+        "unknown": "Necunoscut"
+      }
+    },
+    "alarm_state": {
+      "options": {
+        "triggered": "Alarmă declanșată",
+        "armed_home": "Armat: Acasă",
+        "armed_away": "Armat: Plecat",
+        "armed_night": "Armat: Noapte",
+        "armed_vacation": "Armat: Vacanță",
+        "armed_custom_bypass": "Armat: Ocolire personalizată",
+        "disarmed": "Dezarmat",
+        "pending": "Întârziere la intrare",
+        "sos_triggered": "SOS / Constrângere declanșat",
+        "sos_cleared": "SOS / Constrângere închis"
+      }
+    }
+  }
+}

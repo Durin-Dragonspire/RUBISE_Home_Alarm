@@ -1,0 +1,731 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "RUBISE Home Alarm beállítása",
+        "description": "Válassz egy egyedi, 6–12 számjegyű rendszergazdai PIN-kódot. A tárolóból nem állítható vissza.",
+        "data": {
+          "admin_pin": "Rendszergazdai PIN-kód",
+          "admin_pin_confirmation": "Rendszergazdai PIN-kód megerősítése"
+        }
+      },
+      "existing_data": {
+        "title": "RUBISE Home Alarm beállítása",
+        "description": "A RUBISE egy korábbi telepítés mentett beállításait találta meg. Ezeket újra használja, és a meglévő felhasználók megtartják PIN-kódjukat. Új rendszergazdai PIN-kód nem kerül beállításra."
+      },
+      "disclaimer": {
+        "title": "Biztonsági tájékoztató és felelősségkizárás",
+        "description": "A RUBISE Home Alarm egy olyan rendszerhez készült szoftver, amelyet te magad telepítesz és tartasz karban. Nem tanúsított riasztórendszer és nem felügyeleti szolgáltatás, és senki nem fogja helyetted értesíteni a segélyszolgálatokat. „Ahogy van” alapon, bármilyen garancia nélkül szolgáltatjuk, függetlenül attól, hogy ingyenes vagy fizetős, és a telepítésedért, annak teszteléséért és a jogszabályok betartásáért kizárólag te vagy felelős. A jogszabályok által megengedett legnagyobb mértékben a RUBISE nem vállal felelősséget semmilyen veszteségért vagy kárért, beleértve azt is, ha a riasztás nem szólal meg vagy egy értesítés nem érkezik meg.\n\nA folytatás előtt olvasd el a teljes [Biztonsági tájékoztatót, felelősségkizárást és felelősségkorlátozást]({url}). Az integráció DISCLAIMER.md néven is tartalmazza.",
+        "data": {
+          "accept_disclaimer": "Elolvastam és elfogadom a biztonsági tájékoztatót és a felelősségkizárást"
+        }
+      }
+    },
+    "error": {
+      "admin_pin_format": "6–12 számjegyet használj.",
+      "admin_pin_weak": "Válassz kevésbé kitalálható PIN-kódot.",
+      "admin_pin_mismatch": "A PIN-kód megerősítése nem egyezik.",
+      "disclaimer_required": "A RUBISE Home Alarm beállításához el kell fogadnod a biztonsági tájékoztatót és a felelősségkizárást."
+    },
+    "abort": {
+      "single_instance_allowed": "A RUBISE Home Alarm már be van állítva."
+    }
+  },
+  "options": {
+    "error": {
+      "confirmation_required": "A helyreállítás megerősítéséhez pontosan ezt írd be: RESET CONFIG LOCK.",
+      "storage_unavailable": "A RUBISE tároló nem érhető el.",
+      "already_exists": "Ez már létezik.",
+      "sos_test_confirmation_required": "Az SOS-teszt elküldése előtt jelöld be a négyzetet a megerősítéshez.",
+      "invalid": "Ez az érték érvénytelen.",
+      "invalid_admin_pin": "Ez nem rendszergazdai PIN-kód.",
+      "invalid_pin": "4–10 számjegyet használj.",
+      "invalid_sensor_id": "Kisbetűket, számokat és aláhúzásjeleket használj.",
+      "last_admin": "Az utolsó rendszergazda nem távolítható el, és nem fokozható le.",
+      "pin_mismatch": "A PIN-kódok nem egyeznek.",
+      "pin_not_unique": "Ez a PIN-kód már használatban van.",
+      "default_pin_disarms": "Először változtasd meg a kényszer-PIN-kódot. Az alapértelmezett vész-PIN-kóddal nem lehet hatástalanítani a riasztást.",
+      "required": "Ez a mező kötelező.",
+      "sensor_id_exists": "Már létezik ilyen azonosítójú érzékelő."
+    },
+    "abort": {
+      "config_locked": "A Konfigurációzár letiltja ezt a módosítást. Ha kizártad magad, használd a helyreállítási képernyőt.",
+      "alarm_unavailable": "A riasztás jelenleg nem érhető el.",
+      "no_sensors": "Nincs beállított érzékelő.",
+      "no_sources": "Nincs beállított vészforrás.",
+      "no_users": "Nincs beállított felhasználó.",
+      "not_authenticated": "A rendszergazdai megerősítés sikertelen.",
+      "sensor_not_found": "Ez az érzékelő már nem létezik.",
+      "source_not_found": "Ez a vészforrás már nem létezik.",
+      "storage_unavailable": "A RUBISE tároló nem érhető el.",
+      "user_not_found": "Ez a felhasználó már nem létezik.",
+      "zone_not_found": "Ez a zóna már nem létezik."
+    },
+    "step": {
+      "users_add": {
+        "title": "Felhasználó hozzáadása",
+        "data": {
+          "name": "Név",
+          "pin": "PIN-kód",
+          "confirm_pin": "PIN-kód megerősítése",
+          "role": "Szerepkör"
+        },
+        "data_description": {
+          "pin": "4–10 számjegy, egyedi a felhasználók és a vész-PIN-kódok között.",
+          "role": "A rendszergazdák élesítenek, hatástalanítanak és módosítják a beállításokat. A felhasználók élesítenek és hatástalanítanak. A vendégek csak élesíteni tudnak."
+        }
+      },
+      "users_select": {
+        "title": "Válassz felhasználót",
+        "data": {
+          "user_id": "Felhasználó"
+        }
+      },
+      "users_edit": {
+        "title": "Felhasználó szerkesztése",
+        "data": {
+          "name": "Név",
+          "role": "Szerepkör",
+          "enabled": "Engedélyezve"
+        }
+      },
+      "users_change_pin_auth": {
+        "title": "Megerősítés rendszergazdai PIN-kóddal",
+        "data": {
+          "admin_pin": "Rendszergazdai PIN-kód"
+        }
+      },
+      "users_change_pin_new": {
+        "title": "Új PIN-kód beállítása",
+        "data": {
+          "new_pin": "Új PIN-kód",
+          "confirm_pin": "Új PIN-kód megerősítése"
+        }
+      },
+      "users_remove": {
+        "title": "Felhasználó eltávolítása",
+        "description": "Eltávolítja ezt a felhasználót és a PIN-kódját. A hitelesítő adatai nem fognak működni."
+      },
+      "users_lockout": {
+        "title": "PIN-kód zárolása",
+        "data": {
+          "enabled": "Zárolás ismételt hibás PIN-kód után",
+          "log_failed_attempts": "Sikertelen kísérletek rögzítése az előzményekben",
+          "max_failures": "Hibás PIN-kódok a zárolásig",
+          "initial_lockout_seconds": "Első zárolás (másodperc)",
+          "multiplier": "Zárolási szorzó minden ismétléskor"
+        }
+      },
+      "users_sos_settings": {
+        "title": "SOS / kényszer beállításai",
+        "data": {
+          "enabled": "SOS / kényszer engedélyezve",
+          "pin_enabled": "Kényszer-PIN-kód engedélyezve",
+          "allow_lockout_bypass": "A kényszer-PIN-kód PIN-kód zárolás alatt is működik",
+          "silent_success": "Normál sikeres művelet megjelenítése kényszer-PIN-kód után",
+          "pin_behavior": "Kényszer-PIN-kód viselkedése",
+          "source_behavior": "Vészforrás viselkedése",
+          "log_to_history": "Események rögzítése az előzményekben",
+          "notification_groups": "Ezeknek a csoportoknak küldjön értesítést",
+          "notification_devices": "Ezeknek az eszközöknek küldjön értesítést",
+          "confirm_default_pin": "Az alapértelmezett vész-PIN-kód engedélyezése (csak tesztelésre)"
+        }
+      },
+      "users_sos_change_pin_auth": {
+        "title": "Megerősítés rendszergazdai PIN-kóddal",
+        "data": {
+          "admin_pin": "Rendszergazdai PIN-kód"
+        }
+      },
+      "users_sos_change_pin_new": {
+        "title": "Kényszer-PIN-kód beállítása",
+        "data": {
+          "new_pin": "Új kényszer-PIN-kód",
+          "confirm_pin": "Kényszer-PIN-kód megerősítése"
+        }
+      },
+      "users_sos_clear_policy_auth": {
+        "title": "Megerősítés rendszergazdai PIN-kóddal",
+        "data": {
+          "admin_pin": "Rendszergazdai PIN-kód"
+        }
+      },
+      "users_sos_clear_policy": {
+        "title": "Események lezárása",
+        "data": {
+          "require_admin_to_clear": "Rendszergazdai PIN-kód megkövetelése az esemény lezárásához"
+        }
+      },
+      "users_sos_source_select": {
+        "title": "Válassz vészforrást",
+        "data": {
+          "source_id": "Vészforrás"
+        }
+      },
+      "users_sos_source_add": {
+        "title": "Vészforrás hozzáadása",
+        "data": {
+          "label": "Név",
+          "managed_sensor_id": "Érzékelő",
+          "enabled": "Engedélyezve"
+        }
+      },
+      "users_sos_source_delete": {
+        "title": "Vészforrás eltávolítása",
+        "description": "Eltávolítja ezt a vészforrást. Többé nem indít SOS-eseményeket."
+      },
+      "users_sos_test": {
+        "title": "SOS-teszt küldése",
+        "description": "Ez egy tesztelési célú SOS-eseményt hoz létre, és vészértesítéseket küld az SOS / kényszer kapcsolataidnak. Előbb szólj nekik, hogy ez egy teszt.",
+        "data": {
+          "confirm": "Értesítettem a kapcsolataimat, és el szeretném küldeni a tesztet"
+        }
+      },
+      "users_sos_clear_auth": {
+        "title": "Az aktív esemény lezárása",
+        "data": {
+          "admin_pin": "Rendszergazdai PIN-kód"
+        }
+      },
+      "mode_home": {
+        "title": "Otthon mód",
+        "description": "A zónánkénti késleltetési mezők a zónáidról kapják a nevüket (ztd_, utána a zóna azonosítója): a -1 a mód késleltetését használja, a 0 azonnali.",
+        "data": {
+          "enabled": "Mód engedélyezve",
+          "label": "Címke",
+          "exit_delay": "Kilépési késleltetés (másodperc)",
+          "entry_delay": "Belépési késleltetés (másodperc)",
+          "trigger_delay": "Sziréna ideje az automatikus visszaállítás előtt (másodperc)",
+          "trigger_type": "Kiváltás típusa",
+          "auto_reset_after_timeout": "Automatikus visszaállítás a sziréna ideje után",
+          "active_zones": "Védett zónák"
+        }
+      },
+      "mode_away": {
+        "title": "Távol mód",
+        "description": "A zónánkénti késleltetési mezők a zónáidról kapják a nevüket (ztd_, utána a zóna azonosítója): a -1 a mód késleltetését használja, a 0 azonnali.",
+        "data": {
+          "enabled": "Mód engedélyezve",
+          "label": "Címke",
+          "exit_delay": "Kilépési késleltetés (másodperc)",
+          "entry_delay": "Belépési késleltetés (másodperc)",
+          "trigger_delay": "Sziréna ideje az automatikus visszaállítás előtt (másodperc)",
+          "trigger_type": "Kiváltás típusa",
+          "auto_reset_after_timeout": "Automatikus visszaállítás a sziréna ideje után",
+          "active_zones": "Védett zónák"
+        }
+      },
+      "mode_night": {
+        "title": "Éjszaka mód",
+        "description": "A zónánkénti késleltetési mezők a zónáidról kapják a nevüket (ztd_, utána a zóna azonosítója): a -1 a mód késleltetését használja, a 0 azonnali.",
+        "data": {
+          "enabled": "Mód engedélyezve",
+          "label": "Címke",
+          "exit_delay": "Kilépési késleltetés (másodperc)",
+          "entry_delay": "Belépési késleltetés (másodperc)",
+          "trigger_delay": "Sziréna ideje az automatikus visszaállítás előtt (másodperc)",
+          "trigger_type": "Kiváltás típusa",
+          "auto_reset_after_timeout": "Automatikus visszaállítás a sziréna ideje után",
+          "active_zones": "Védett zónák"
+        }
+      },
+      "mode_vacation": {
+        "title": "Nyaralás mód",
+        "description": "A zónánkénti késleltetési mezők a zónáidról kapják a nevüket (ztd_, utána a zóna azonosítója): a -1 a mód késleltetését használja, a 0 azonnali.",
+        "data": {
+          "enabled": "Mód engedélyezve",
+          "label": "Címke",
+          "exit_delay": "Kilépési késleltetés (másodperc)",
+          "entry_delay": "Belépési késleltetés (másodperc)",
+          "trigger_delay": "Sziréna ideje az automatikus visszaállítás előtt (másodperc)",
+          "trigger_type": "Kiváltás típusa",
+          "auto_reset_after_timeout": "Automatikus visszaállítás a sziréna ideje után",
+          "active_zones": "Védett zónák"
+        }
+      },
+      "mode_custom_bypass": {
+        "title": "Egyéni kihagyás mód",
+        "description": "A zónánkénti késleltetési mezők a zónáidról kapják a nevüket (ztd_, utána a zóna azonosítója): a -1 a mód késleltetését használja, a 0 azonnali.",
+        "data": {
+          "enabled": "Mód engedélyezve",
+          "label": "Címke",
+          "exit_delay": "Kilépési késleltetés (másodperc)",
+          "entry_delay": "Belépési késleltetés (másodperc)",
+          "trigger_delay": "Sziréna ideje az automatikus visszaállítás előtt (másodperc)",
+          "trigger_type": "Kiváltás típusa",
+          "auto_reset_after_timeout": "Automatikus visszaállítás a sziréna ideje után",
+          "active_zones": "Védett zónák"
+        }
+      },
+      "alarm_modes_ui": {
+        "title": "Módok megjelenítése",
+        "data": {
+          "hide_disabled_modes": "A letiltott módok elrejtése a vezérlőkön"
+        }
+      },
+      "zone_select_edit": {
+        "title": "Válaszd ki a szerkesztendő zónát",
+        "data": {
+          "zone_key": "Zóna"
+        }
+      },
+      "zone_edit": {
+        "title": "Zóna szerkesztése",
+        "data": {
+          "name": "Név",
+          "sensors": "Érzékelők"
+        }
+      },
+      "zone_add": {
+        "title": "Zóna hozzáadása",
+        "data": {
+          "name": "Név"
+        }
+      },
+      "zone_select_delete": {
+        "title": "Válaszd ki a törlendő zónát",
+        "data": {
+          "zone_key": "Zóna"
+        }
+      },
+      "notifications": {
+        "title": "Értesítések",
+        "data": {
+          "enabled": "Értesítések küldése"
+        }
+      },
+      "notifications_devices": {
+        "title": "Értesítési eszközök",
+        "data": {
+          "devices": "Az értesítéseket fogadó eszközök"
+        }
+      },
+      "notifications_configure_menu": {
+        "title": "Válassz eszközt",
+        "data": {
+          "device": "Eszköz"
+        }
+      },
+      "notifications_device_settings": {
+        "title": "Az eszköz értesítési beállításai",
+        "data": {
+          "language": "Nyelv",
+          "notification_mode": "Alapértelmezett kézbesítés",
+          "esc_enabled": "Ismétlés a visszaigazolásig",
+          "esc_interval_seconds": "Ismétlés ennyi időnként (másodperc)",
+          "esc_max_repeats": "Ismétlések maximális száma (0 = korlátlan)",
+          "esc_mode_override": "Az ismétlések kézbesítése"
+        }
+      },
+      "notifications_groups": {
+        "title": "Értesítési csoportok",
+        "data": {
+          "security_admin": "Biztonsági rendszergazdák csoportja"
+        }
+      },
+      "notifications_reminder": {
+        "title": "Riasztási emlékeztetők",
+        "data": {
+          "reminder_enabled": "Emlékeztetés, amíg a riasztás kiváltva marad",
+          "require_new_event": "Emlékeztetés csak új érzékelőtevékenység után",
+          "use_auto_reset_delay": "A mód automatikus visszaállítási késleltetésének használata",
+          "custom_delay_seconds": "Emlékeztető késleltetése (másodperc)"
+        }
+      },
+      "system": {
+        "title": "Rendszerbeállítások",
+        "data": {
+          "show_config_panel": "A RUBISE panel megjelenítése az oldalsávon",
+          "reset_config_lock": "Konfigurációzár visszaállítása (helyreállítás)",
+          "reset_config_lock_confirmation": "A megerősítéshez írd be: RESET CONFIG LOCK"
+        }
+      },
+      "sensors_add": {
+        "title": "Érzékelő hozzáadása",
+        "data": {
+          "sensor_id": "Érzékelő azonosítója",
+          "sensor_name": "Név",
+          "sensor_type": "Típus",
+          "enabled": "Engedélyezve"
+        }
+      },
+      "sensors_select": {
+        "title": "Válassz érzékelőt",
+        "data": {
+          "sensor_id": "Érzékelő"
+        }
+      },
+      "sensors_edit": {
+        "title": "Érzékelő szerkesztése",
+        "data": {
+          "sensor_name": "Név",
+          "sensor_type": "Típus",
+          "enabled": "Engedélyezve"
+        }
+      },
+      "sensors_remove": {
+        "title": "Érzékelő eltávolítása",
+        "data": {
+          "clear_stats": "A statisztikáinak törlése is"
+        }
+      },
+      "recipes_reaction_add": {
+        "title": "Riasztási reakció hozzáadása",
+        "data": {
+          "label": "Név",
+          "trigger_states": "Futtatás, amikor a riasztás állapota erre változik:",
+          "domain": "Művelet tartománya",
+          "service": "Művelet",
+          "entity_id": "Célentitás"
+        }
+      },
+      "recipes_adapter_add": {
+        "title": "Bemeneti adapter hozzáadása",
+        "data": {
+          "label": "Név",
+          "entity_id": "Forrásentitás",
+          "active_states": "Aktívnak számító állapotok",
+          "target_sensor_id": "RUBISE érzékelő"
+        }
+      },
+      "recipes_schedule_add": {
+        "title": "Nyaralási ütemezés hozzáadása",
+        "data": {
+          "label": "Név",
+          "on_time": "Bekapcsolás ekkor",
+          "off_time": "Kikapcsolás ekkor",
+          "entity_id": "Entitás",
+          "domain": "Tartomány",
+          "only_when_armed_vacation": "Csak Nyaralás módban élesítve"
+        }
+      },
+      "sensor_alerts": {
+        "title": "Érzékelőfigyelmeztetések",
+        "data": {
+          "enabled": "Érzékelőfigyelmeztetések engedélyezve"
+        }
+      },
+      "sensor_alerts_add": {
+        "title": "Érzékelőfigyelmeztetés hozzáadása",
+        "data": {
+          "name": "Név",
+          "enabled": "Engedélyezve",
+          "type": "Figyelt elem",
+          "sensors": "Érzékelők",
+          "zones": "Zónák",
+          "event_types": "Események",
+          "cooldown_seconds": "Várakozási idő (másodperc)",
+          "mode_filter_enabled": "Csak egyes riasztási módokban",
+          "mode_filter_modes": "Riasztási módok",
+          "target_groups": "Csoportok értesítése",
+          "target_devices": "Eszközök értesítése"
+        }
+      },
+      "sensor_alerts_select": {
+        "title": "Válassz érzékelőfigyelmeztetést",
+        "data": {
+          "rule_id": "Érzékelőfigyelmeztetés"
+        }
+      },
+      "sensor_alerts_edit": {
+        "title": "Érzékelőfigyelmeztetés szerkesztése",
+        "data": {
+          "name": "Név",
+          "enabled": "Engedélyezve",
+          "type": "Figyelt elem",
+          "sensors": "Érzékelők",
+          "zones": "Zónák",
+          "event_types": "Események",
+          "cooldown_seconds": "Várakozási idő (másodperc)",
+          "mode_filter_enabled": "Csak egyes riasztási módokban",
+          "mode_filter_modes": "Riasztási módok",
+          "target_groups": "Csoportok értesítése",
+          "target_devices": "Eszközök értesítése",
+          "delete": "Az érzékelőfigyelmeztetés törlése"
+        }
+      },
+      "init": {
+        "menu_options": {
+          "system_recovery": "⚙️ Konfigurációzár helyreállítása",
+          "users": "👥 Felhasználók kezelése",
+          "alarm_modes": "🛡 Riasztási módok",
+          "zones": "📍 Érzékelőzónák",
+          "sensors": "📡 Érzékelőkezelő",
+          "recipes": "⚡ Automatizálási receptek",
+          "notifications": "🔔 Értesítések",
+          "sensor_alerts": "🚨 Érzékelőfigyelmeztetések",
+          "system": "⚙️ Rendszerbeállítások"
+        }
+      },
+      "users": {
+        "menu_options": {
+          "users_add": "➕ Felhasználó hozzáadása",
+          "users_select": "✏️ Meglévő felhasználó kezelése",
+          "users_lockout": "🔒 Zárolási beállítások",
+          "users_sos": "SOS / kényszer mód"
+        }
+      },
+      "users_manage": {
+        "menu_options": {
+          "users_edit": "✏️ Felhasználói adatok szerkesztése",
+          "users_change_pin_auth": "🔑 PIN-kód módosítása",
+          "users_remove": "🗑️ Felhasználó letiltása / eltávolítása"
+        }
+      },
+      "users_sos_source_manage": {
+        "menu_options": {
+          "users_sos_source_edit": "Forrás szerkesztése",
+          "users_sos_source_delete": "Forrás törlése"
+        }
+      },
+      "alarm_modes": {
+        "menu_options": {
+          "mode_home": "🏠 Otthon",
+          "mode_away": "🚶 Távol",
+          "mode_night": "🌙 Éjszaka",
+          "mode_vacation": "✈️ Nyaralás",
+          "mode_custom_bypass": "⚡ Egyéni kihagyás",
+          "alarm_modes_ui": "🖥 Felületbeállítások"
+        }
+      },
+      "sensors_manage": {
+        "menu_options": {
+          "sensors_edit": "✏️ Érzékelő szerkesztése",
+          "sensors_remove": "🗑️ Érzékelő törlése"
+        }
+      },
+      "recipes": {
+        "menu_options": {
+          "recipes_reaction_add": "⚡ Riasztási reakció hozzáadása",
+          "recipes_adapter_add": "📡 Érzékelőforrás hozzáadása",
+          "recipes_schedule_add": "📅 Nyaralási ütemezés hozzáadása"
+        }
+      },
+      "sensor_alerts_menu": {
+        "menu_options": {
+          "sensor_alerts_add": "➕ Szabály hozzáadása",
+          "sensor_alerts_select": "✏️ Szabály szerkesztése / törlése"
+        }
+      },
+      "users_sos": {
+        "menu_options": {
+          "users_sos_settings": "Beállítások",
+          "users_sos_change_pin_auth": "SOS PIN-kód módosítása",
+          "users_sos_clear_policy_auth": "Események lezárása",
+          "users_sos_source_add": "SOS-forrás hozzáadása",
+          "users_sos_test": "SOS tesztelése",
+          "users_sos_source_select": "SOS-forrás kezelése",
+          "users_sos_clear_auth": "Aktív SOS törlése",
+          "users_sos_clear": "Aktív SOS törlése"
+        }
+      },
+      "zones": {
+        "menu_options": {
+          "zone_add": "➕ Zóna hozzáadása",
+          "zone_select_edit": "✏️ Zóna szerkesztése",
+          "zone_select_delete": "🗑️ Zóna törlése"
+        }
+      },
+      "sensors": {
+        "menu_options": {
+          "sensors_add": "➕ Érzékelő hozzáadása",
+          "sensors_select": "✏️ Meglévő érzékelő kezelése"
+        }
+      }
+    }
+  },
+  "issues": {
+    "legacy_pin_hashes": {
+      "title": "Egyes PIN-kódok régi tárolási formátumot használnak",
+      "description": "Ezek a PIN-kódok még egy régebbi, gyengébb formátumban vannak tárolva: {holders}. Ha a Home Assistant tárolója valaha kiszivárogna, egy rövid PIN-kód ebben a formátumban gyorsan visszafejthető lenne. Mindegyik automatikusan frissül, amikor legközelebb helyesen megadják, például hatástalanításkor. A frissítésükhöz most kérd meg mindenkit, hogy egyszer használja a PIN-kódját, vagy állíts be nekik új PIN-kódot a Felhasználók vagy az SOS / kényszer részben. Ez az értesítés eltűnik, ha már nem marad régi formátumú PIN-kód."
+    },
+    "native_notifications_blocked": {
+      "title": "A RUBISE értesítések el vannak rejtve ezen: {device}",
+      "description": "{device} kapott egy RUBISE értesítést, de nem jelenítette meg, mert az értesítések vagy a hozzá tartozó értesítési kategória ki van kapcsolva a telefon beállításaiban. A riasztási értesítések nem fognak megjelenni ezen a telefonon, amíg újra be nem kapcsolod őket. Nyisd meg a RUBISE alkalmazást azon a telefonon, és ellenőrizd az Értesítések > Eszköz állapota részt. Ez az értesítés eltűnik, amikor a telefon legközelebb megjelenít egy RUBISE értesítést."
+    },
+    "native_alarm_channel_blocked": {
+      "title": "{device} nem tud riasztási értesítéseket megjeleníteni",
+      "description": "{device} háttérbeli bejelentkezés közben megpróbált megjeleníteni egy aktív riasztást, de az Android elrejti azt a RUBISE értesítési kategóriát, amelyet ez az értesítés használ. A riasztási értesítések nem fognak megjelenni ezen a telefonon, amíg újra be nem kapcsolod. Azon a telefonon nyisd meg a Beállítások > Értesítések > RUBISE részt, vagy nyisd meg a RUBISE alkalmazást, és ellenőrizd az Eszköz állapota részt. Ez az értesítés a javítás után a telefon következő bejelentkezésekor eltűnik."
+    },
+    "rubise_app_notify_name_conflict": {
+      "title": "A RUBISE alkalmazás és egy másik telefonalkalmazás ugyanazt használja: {service}",
+      "description": "Egy RUBISE alkalmazásregisztráció és egy másik alkalmazás ezen: {device}, általában a Home Assistant Companion, ugyanazzal az eszköznévvel regisztrált a Home Assistantban. A Home Assistant a(z) {service} szolgáltatást csak az egyiknek adja, ezért az azt használó automatizálások rossz alkalmazást vagy egy már eltávolított alkalmazást érhetnek el. A RUBISE értesítéseket ez nem érinti: a RUBISE mindig közvetlenül a saját regisztrációjára kézbesít. A javításhoz vond vissza a már nem használt RUBISE regisztrációt a RUBISE > Mobileszközök részben, vagy nevezd át az egyik telefont az alkalmazásában, és nyisd meg újra. Ez az értesítés eltűnik, amint a nevek már nem egyeznek."
+    },
+    "native_location_approximate": {
+      "title": "{device} hozzávetőleges helyadatot használ",
+      "description": "Egy Telefon távozása szabály függ ettől: {device}, de a RUBISE csak hozzávetőleges helyadattal rendelkezik arról a telefonról. A RUBISE csak akkor tudja megállapítani, hogy a telefon elment, ha az már messze van otthonról, ezért egy közeli távozás nem élesíti ezt a szabályt. Azon a telefonon nyisd meg a RUBISE alkalmazást, és ellenőrizd a Telefon állapota részt, vagy kapcsold be a Pontos helyadat használata a RUBISE-hoz beállítást az Android beállításaiban. Ez az értesítés a javítás után a telefon következő bejelentkezésekor, vagy ha már nincs ettől függő engedélyezett szabály, eltűnik."
+    },
+    "native_phone_check_in_overdue": {
+      "title": "{device} már nem jelentkezik be",
+      "description": "{device} a vártnál régebb óta nem jelentkezett be a Home Assistantba, ezért lehet, hogy ki van kapcsolva, nincs hálózaton, vagy az Android korlátozza. Az azonnali értesítések még elérhetik. Nyisd meg a RUBISE alkalmazást azon a telefonon, és ellenőrizd az Eszköz állapota részt. Ez az értesítés eltűnik, amikor a telefon legközelebb bejelentkezik."
+    },
+    "native_phone_replaced": {
+      "title": "Lehet, hogy {device} egy régi regisztrációval is szerepel",
+      "description": "A RUBISE két regisztrációt tart nyilván ehhez: {device}. Az egyik {last_seen} óta nem jelentkezett, vagyis már az újabb hozzáadása előtt elhallgatott, így valószínűleg az alkalmazás újratelepítése után maradt meg. A RUBISE továbbra is mindkettőnek küldi a riasztásokat. Ha ugyanarról a telefonról van szó, nyisd meg a RUBISE-ban: Eszközök > Értesítési eszközök > Alkalmazásregisztrációk, és a régebbinél válaszd ezt: Visszavonás. Ha két telefonról van szó, nyisd meg a RUBISE alkalmazást azon, amelyik nem jelentkezik."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} nem használ tartalék kézbesítést a riasztásokhoz",
+      "description": "{device} nem igazolta vissza az utolsó néhány riasztási értesítést. A tartalék kézbesítés nincs bekapcsolva ezen a telefonon, ezért az értesítések csak akkor érkeznek meg, amikor a RUBISE alkalmazás kapcsolódik a Home Assistanthoz. Nyisd meg a RUBISE alkalmazást azon a telefonon, és válassz push-szolgáltatást itt: Beállítások > Speciális > Kézbesítési készenlét > Push-szolgáltatás. Ez az értesítés eltűnik, ha a tartalék kézbesítés be van kapcsolva, vagy amikor a telefon legközelebb visszaigazol egy RUBISE értesítést."
+    },
+    "native_notifications_unconfirmed": {
+      "title": "{device} nem igazolja vissza a riasztási értesítéseket",
+      "description": "{device} nem igazolta vissza az utolsó néhány riasztási értesítést, ezért lehet, hogy nem kapja meg őket. Nyisd meg a RUBISE alkalmazást azon a telefonon, és ellenőrizd, hogy be van-e jelentkezve és csatlakoztatva van-e. Ha a telefont lecserélték vagy az alkalmazást újratelepítették, fejezd be újra a beállítását. Ez az értesítés eltűnik, amikor a telefon legközelebb visszaigazol egy RUBISE értesítést."
+    },
+    "native_notification_store_recovered": {
+      "title": "A RUBISE értesítéskézbesítési tárolója megjavítva",
+      "description": "A RUBISE sérült értesítéskézbesítési adatokat talált, és {dropped} olvashatatlan bejegyzést elvetett, hogy az alkalmazás értesítései továbbra is működjenek. Az akkor várakozó értesítések esetleg nem lesznek újra elküldve. Ha ez ismétlődik, ellenőrizd a Home Assistant rendszered tárolójának állapotát."
+    },
+    "direct_command_receipt_archive_capacity": {
+      "title": "A RUBISE megbízható parancsok visszaigazolástárolója {percent}%-on áll",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Megbízható parancsok visszaigazolásainak kezelése",
+            "description": "A RUBISE {total} rekordot őriz meg: {terminal} lezárt visszaigazolást és {active} aktív parancsot. A legrégebbi visszaigazolás: {oldest}; {expiring} visszaigazolás várhatóan lejár a következő 24 órában. A kihasználtság a {target} rekordos cél {percent}%-a, szigorú felső korláttal: {hard}. Az aktív parancsok soha nem törlődnek.",
+            "data": {
+              "action": "Művelet"
+            }
+          },
+          "confirm_trim": {
+            "title": "Lezárt visszaigazolások csonkolása?",
+            "description": "Ez eltávolítja a legrégebbi befejezett visszaigazolásokat, amíg a beállított cél el nem készül. Az eltávolított parancsok késői visszaigazolás-egyeztetése többé nem lesz elérhető. Az aktív és a végrehajtás alatt álló parancsok megmaradnak."
+          },
+          "change_target": {
+            "title": "Visszaigazolási cél módosítása",
+            "description": "Az új parancsok a figyelmeztető cél fölött is folytatódnak a 200%-os szigorú felső korlátig. A magasabb értékek több lemezterületet használnak.",
+            "data": {
+              "target_records": "Megőrzött rekordok célszáma"
+            }
+          }
+        },
+        "abort": {
+          "integration_not_loaded": "A RUBISE Home Alarm nincs betöltve.",
+          "capacity_remains": "A lejárt visszaigazolások törölve lettek, de a megőrzött visszaigazolások továbbra is a cél felett vannak. Használd a Csonkolás a célig lehetőséget, vagy emeld meg a célt."
+        }
+      }
+    },
+    "safety_disclaimer_acceptance": {
+      "title": "A RUBISE biztonsági tájékoztatójának áttekintése és elfogadása",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Biztonsági tájékoztató és felelősségkizárás",
+            "description": "A RUBISE Home Alarm mostantól minden telepítéstől egyszeri elfogadást kér a biztonsági tájékoztatóra. A RUBISE nem tanúsított riasztórendszer és nem felügyeleti szolgáltatás. „Ahogy van” alapon, bármilyen garancia nélkül szolgáltatjuk, és a telepítésedért és annak teszteléséért kizárólag te vagy felelős. A jogszabályok által megengedett legnagyobb mértékben a RUBISE nem vállal felelősséget semmilyen veszteségért vagy kárért.\n\nOlvasd el a teljes [Biztonsági tájékoztatót, felelősségkizárást és felelősségkorlátozást]({url}). A riasztás működik, amíg ez az értesítés nyitva van.",
+            "data": {
+              "accept_disclaimer": "Elolvastam és elfogadom a biztonsági tájékoztatót és a felelősségkizárást"
+            }
+          }
+        },
+        "error": {
+          "disclaimer_required": "Jelöld be a négyzetet a biztonsági tájékoztató és a felelősségkizárás elfogadásához."
+        },
+        "abort": {
+          "integration_not_loaded": "A RUBISE Home Alarm nincs betöltve."
+        }
+      }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device}: új firmware kell",
+      "description": "Az eszköz firmware-e túl régi a RUBISE ezen verziójához, ezért semmi sem érkezik meg abból, amit küld. Nyisd meg a RUBISE panelen: ESPHome-kezelő, generáld újra az eszköz fájlját, és flasheld rá. Addig a billentyűzet vagy az olvasó nem tud élesíteni és hatástalanítani, a relé pedig nem továbbítja a 433 MHz-es érzékelőit. Ez az értesítés eltűnik, amikor az eszköz az új firmware-rel újra csatlakozik."
+    }
+  },
+  "selector": {
+    "role": {
+      "options": {
+        "admin": "🔑 Rendszergazda — teljes hozzáférés",
+        "user": "👤 Felhasználó — élesítés és hatástalanítás",
+        "guest": "👥 Vendég — csak élesítés"
+      }
+    },
+    "sos_behavior": {
+      "options": {
+        "silent_disarm": "Néma hatástalanítás",
+        "standalone_sos": "Önálló SOS"
+      }
+    },
+    "trigger_type": {
+      "options": {
+        "instant": "Azonnali — az érzékelő azonnal kiváltja a riasztást",
+        "entry": "Belépés — visszaszámlálás indul a kiváltás előtt"
+      }
+    },
+    "notification_mode": {
+      "options": {
+        "silent": "Néma — nincs figyelmeztetés",
+        "vibrate": "Rezgés — halk figyelmeztetés",
+        "sound": "Hang — teljes figyelmeztetés"
+      }
+    },
+    "escalation_mode": {
+      "options": {
+        "same": "Megegyezik az értesítési móddal",
+        "silent": "Néma — nincs figyelmeztetés",
+        "vibrate": "Rezgés — halk figyelmeztetés",
+        "sound": "Hang — teljes figyelmeztetés"
+      }
+    },
+    "sensor_alert_type": {
+      "options": {
+        "sensor": "Meghatározott érzékelő(k)",
+        "zone": "Zóna (a zóna összes érzékelője)"
+      }
+    },
+    "sensor_event_type": {
+      "options": {
+        "any": "Bármilyen aktiválás",
+        "motion": "Mozgás (PIR)",
+        "contact": "Érintkező (ajtó/ablak)",
+        "signal": "RF-jel",
+        "vibration": "Rezgés",
+        "smoke": "Füst",
+        "co": "CO",
+        "water": "Víz",
+        "activity": "Általános tevékenység"
+      }
+    },
+    "alarm_mode": {
+      "options": {
+        "disarmed": "Hatástalanítva",
+        "armed_home": "Otthon",
+        "armed_away": "Távol",
+        "armed_night": "Éjszaka",
+        "armed_vacation": "Nyaralás",
+        "armed_custom_bypass": "Egyéni kihagyás"
+      }
+    },
+    "notification_group": {
+      "options": {
+        "all": "Minden eszköz",
+        "security_admin": "Biztonsági rendszergazda"
+      }
+    },
+    "sensor_type": {
+      "options": {
+        "pir": "Mozgás (PIR)",
+        "door": "Ajtó",
+        "contact": "Érintkező",
+        "window": "Ablak",
+        "rf": "RF-jel",
+        "vibration": "Rezgés",
+        "smoke": "Füst",
+        "co": "CO",
+        "water": "Víz",
+        "unknown": "Ismeretlen"
+      }
+    },
+    "alarm_state": {
+      "options": {
+        "triggered": "Riasztás kiváltva",
+        "armed_home": "Élesítve: otthon",
+        "armed_away": "Élesítve: távol",
+        "armed_night": "Élesítve: éjszaka",
+        "armed_vacation": "Élesítve: nyaralás",
+        "armed_custom_bypass": "Élesítve: egyéni kihagyás",
+        "disarmed": "Hatástalanítva",
+        "pending": "Belépési késleltetés",
+        "sos_triggered": "SOS / kényszer kiváltva",
+        "sos_cleared": "SOS / kényszer törölve"
+      }
+    }
+  }
+}

@@ -1,0 +1,144 @@
+rf_bridge_boot_announce:
+  name: RF Bridge boot announce
+  description: Announces that an RF relay/bridge device is online. Used by managed relays and diagnostics.
+  fields:
+    device:
+      name: Device
+      description: Optional relay or bridge name.
+      required: false
+      example: alarm_relay
+      selector:
+        text:
+
+rf_bridge_start_pairing:
+  name: RF Bridge start pairing
+  description: Starts an integrated RF Bridge pairing window. Requires the integrated RF Bridge runtime to be enabled.
+  fields:
+    source:
+      name: Source
+      description: Optional source label for diagnostics.
+      required: false
+      example: service_call
+      selector:
+        text:
+    window_seconds:
+      name: Window seconds
+      description: Pairing window duration. Values are clamped by the integration policy.
+      required: false
+      example: 30
+      selector:
+        number:
+          min: 10
+          max: 180
+          mode: box
+
+rf_bridge_ingest:
+  name: RF Bridge ingest
+  description: Ingests raw RF frame payloads into the integrated RF Bridge recognition and pairing pipeline.
+  fields:
+    device:
+      name: Device
+      description: Relay or bridge name that observed the RF frames.
+      required: false
+      example: alarm_relay
+      selector:
+        text:
+    payload:
+      name: Payload
+      description: Raw RF payload list or JSON string from the relay.
+      required: true
+      example: '[{"v":"123456:0","p":1,"bits":24}]'
+      selector:
+        object:
+
+rf_bridge_export_sensors:
+  name: RF Bridge export sensors
+  description: Exports integrated RF Bridge paired sensors to /config/home_alarm_rf_bridge_backups.
+  fields:
+    filename:
+      name: Filename
+      description: Plain filename only. Paths and subdirectories are rejected.
+      required: false
+      example: sensors_backup.json
+      selector:
+        text:
+
+rf_bridge_import_sensors:
+  name: RF Bridge import sensors
+  description: Imports integrated RF Bridge paired sensors from /config/home_alarm_rf_bridge_backups.
+  fields:
+    filename:
+      name: Filename
+      description: Plain filename only. Paths and subdirectories are rejected.
+      required: true
+      example: sensors_backup.json
+      selector:
+        text:
+    mode:
+      name: Mode
+      description: Import mode.
+      required: false
+      default: merge
+      selector:
+        select:
+          options:
+            - merge
+            - replace
+
+    config_lock_secret:
+      name: Config Lock secret
+      description: Required when Config Lock is enabled. Use an alarm administrator PIN or the Config Lock password.
+      required: false
+      selector:
+        text:
+          type: password
+    config_lock_method:
+      name: Config Lock method
+      description: Select which type of secret is supplied.
+      required: false
+      default: auto
+      selector:
+        select:
+          options:
+            - auto
+            - admin_pin
+            - password
+rf_bridge_reset_sensor_learning:
+  name: RF Bridge reset sensor learning
+  description: Resets learned RF Bridge behavior for one integrated paired sensor.
+  fields:
+    sensor_id:
+      name: Sensor ID
+      description: Integrated RF Bridge sensor id.
+      required: true
+      example: sensor_4
+      selector:
+        text:
+    mode:
+      name: Reset mode
+      description: Select whether to reset learned state only or also remove the user type override.
+      required: false
+      default: reset_learning_only
+      selector:
+        select:
+          options:
+            - reset_learning_only
+            - reset_learning_and_override
+    config_lock_secret:
+      name: Config Lock secret
+      description: Required when Config Lock is enabled. Use an alarm administrator PIN or the Config Lock password.
+      required: false
+      selector:
+        text:
+          type: password
+    config_lock_method:
+      name: Config Lock method
+      description: Select which type of secret is supplied.
+      required: false
+      default: auto
+      selector:
+        select:
+          options:
+            - auto
+            - admin_pin
+            - password

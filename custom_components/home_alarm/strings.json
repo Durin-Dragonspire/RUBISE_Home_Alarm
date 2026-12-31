@@ -1,0 +1,731 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up RUBISE Home Alarm",
+        "description": "Choose a unique 6–12 digit administrator PIN. It cannot be recovered from storage.",
+        "data": {
+          "admin_pin": "Administrator PIN",
+          "admin_pin_confirmation": "Confirm administrator PIN"
+        }
+      },
+      "existing_data": {
+        "title": "Set up RUBISE Home Alarm",
+        "description": "RUBISE found saved settings from an earlier installation. They are used again, and the existing users keep their PINs. No new administrator PIN is set."
+      },
+      "disclaimer": {
+        "title": "Safety notice and disclaimer",
+        "description": "RUBISE Home Alarm is software for a system you install and maintain yourself. It is not a certified alarm system or a monitoring service, and nobody will contact the emergency services for you. It is provided as is, without any warranty, whether free or paid, and you alone are responsible for your installation, for testing it and for complying with the law. To the maximum extent permitted by law, RUBISE accepts no liability for any loss or damage, including an alarm that does not sound or an alert that does not arrive.\n\nRead the full [Safety Notice, Disclaimer and Limitation of Liability]({url}) before you continue. It is also included with the integration as DISCLAIMER.md.",
+        "data": {
+          "accept_disclaimer": "I have read and accept the safety notice and disclaimer"
+        }
+      }
+    },
+    "error": {
+      "admin_pin_format": "Use 6–12 digits.",
+      "admin_pin_weak": "Choose a less predictable PIN.",
+      "admin_pin_mismatch": "The PIN confirmation does not match.",
+      "disclaimer_required": "You must accept the safety notice and disclaimer to set up RUBISE Home Alarm."
+    },
+    "abort": {
+      "single_instance_allowed": "RUBISE Home Alarm is already configured."
+    }
+  },
+  "options": {
+    "error": {
+      "confirmation_required": "Type RESET CONFIG LOCK exactly to confirm recovery.",
+      "storage_unavailable": "RUBISE storage is unavailable.",
+      "already_exists": "That already exists.",
+      "sos_test_confirmation_required": "Tick the box to confirm before sending the SOS test.",
+      "invalid": "This value is not valid.",
+      "invalid_admin_pin": "That is not an administrator PIN.",
+      "invalid_pin": "Use 4 to 10 digits.",
+      "invalid_sensor_id": "Use lowercase letters, numbers and underscores.",
+      "last_admin": "The last administrator cannot be removed or demoted.",
+      "pin_mismatch": "The PINs do not match.",
+      "pin_not_unique": "That PIN is already in use.",
+      "default_pin_disarms": "Change the Duress PIN first. A default emergency PIN cannot be used to disarm the alarm.",
+      "required": "This field is required.",
+      "sensor_id_exists": "A sensor with that ID already exists."
+    },
+    "abort": {
+      "config_locked": "Config Lock blocks this change. Use the recovery screen if you are locked out.",
+      "alarm_unavailable": "The alarm is not available right now.",
+      "no_sensors": "No sensors are configured.",
+      "no_sources": "No emergency sources are configured.",
+      "no_users": "No users are configured.",
+      "not_authenticated": "Administrator confirmation failed.",
+      "sensor_not_found": "That sensor no longer exists.",
+      "source_not_found": "That emergency source no longer exists.",
+      "storage_unavailable": "RUBISE storage is unavailable.",
+      "user_not_found": "That user no longer exists.",
+      "zone_not_found": "That zone no longer exists."
+    },
+    "step": {
+      "users_add": {
+        "title": "Add user",
+        "data": {
+          "name": "Name",
+          "pin": "PIN",
+          "confirm_pin": "Confirm PIN",
+          "role": "Role"
+        },
+        "data_description": {
+          "pin": "4 to 10 digits, unique among users and emergency PINs.",
+          "role": "Admins arm, disarm and change settings. Users arm and disarm. Guests can only arm."
+        }
+      },
+      "users_select": {
+        "title": "Choose a user",
+        "data": {
+          "user_id": "User"
+        }
+      },
+      "users_edit": {
+        "title": "Edit user",
+        "data": {
+          "name": "Name",
+          "role": "Role",
+          "enabled": "Enabled"
+        }
+      },
+      "users_change_pin_auth": {
+        "title": "Confirm with administrator PIN",
+        "data": {
+          "admin_pin": "Administrator PIN"
+        }
+      },
+      "users_change_pin_new": {
+        "title": "Set a new PIN",
+        "data": {
+          "new_pin": "New PIN",
+          "confirm_pin": "Confirm new PIN"
+        }
+      },
+      "users_remove": {
+        "title": "Remove user",
+        "description": "Remove this user and their PIN. Their credentials stop working."
+      },
+      "users_lockout": {
+        "title": "PIN lockout",
+        "data": {
+          "enabled": "Lock out after repeated wrong PINs",
+          "log_failed_attempts": "Record failed attempts in history",
+          "max_failures": "Wrong PINs before lockout",
+          "initial_lockout_seconds": "First lockout (seconds)",
+          "multiplier": "Lockout multiplier for each repeat"
+        }
+      },
+      "users_sos_settings": {
+        "title": "SOS / Duress settings",
+        "data": {
+          "enabled": "SOS / Duress enabled",
+          "pin_enabled": "Duress PIN enabled",
+          "allow_lockout_bypass": "Duress PIN works during a PIN lockout",
+          "silent_success": "Show a normal success after a duress PIN",
+          "pin_behavior": "Duress PIN behavior",
+          "source_behavior": "Emergency source behavior",
+          "log_to_history": "Record incidents in history",
+          "notification_groups": "Notify these groups",
+          "notification_devices": "Notify these devices",
+          "confirm_default_pin": "Allow the default emergency PIN (testing only)"
+        }
+      },
+      "users_sos_change_pin_auth": {
+        "title": "Confirm with administrator PIN",
+        "data": {
+          "admin_pin": "Administrator PIN"
+        }
+      },
+      "users_sos_change_pin_new": {
+        "title": "Set the duress PIN",
+        "data": {
+          "new_pin": "New duress PIN",
+          "confirm_pin": "Confirm duress PIN"
+        }
+      },
+      "users_sos_clear_policy_auth": {
+        "title": "Confirm with administrator PIN",
+        "data": {
+          "admin_pin": "Administrator PIN"
+        }
+      },
+      "users_sos_clear_policy": {
+        "title": "Clearing incidents",
+        "data": {
+          "require_admin_to_clear": "Require an administrator PIN to clear an incident"
+        }
+      },
+      "users_sos_source_select": {
+        "title": "Choose an emergency source",
+        "data": {
+          "source_id": "Emergency source"
+        }
+      },
+      "users_sos_source_add": {
+        "title": "Add emergency source",
+        "data": {
+          "label": "Name",
+          "managed_sensor_id": "Sensor",
+          "enabled": "Enabled"
+        }
+      },
+      "users_sos_source_delete": {
+        "title": "Remove emergency source",
+        "description": "Remove this emergency source. It will no longer start SOS incidents."
+      },
+      "users_sos_test": {
+        "title": "Send an SOS test",
+        "description": "This creates a test SOS incident and sends emergency notifications to your SOS / Duress contacts. Tell them it is a test first.",
+        "data": {
+          "confirm": "I have told my contacts and want to send the test"
+        }
+      },
+      "users_sos_clear_auth": {
+        "title": "Clear the active incident",
+        "data": {
+          "admin_pin": "Administrator PIN"
+        }
+      },
+      "mode_home": {
+        "title": "Home mode",
+        "description": "Per-zone delay fields are named after your zones (ztd_ followed by the zone ID): -1 uses the mode delay, 0 is instant.",
+        "data": {
+          "enabled": "Mode enabled",
+          "label": "Label",
+          "exit_delay": "Exit delay (seconds)",
+          "entry_delay": "Entry delay (seconds)",
+          "trigger_delay": "Siren time before auto-reset (seconds)",
+          "trigger_type": "Trigger type",
+          "auto_reset_after_timeout": "Auto-reset after the siren time",
+          "active_zones": "Protected zones"
+        }
+      },
+      "mode_away": {
+        "title": "Away mode",
+        "description": "Per-zone delay fields are named after your zones (ztd_ followed by the zone ID): -1 uses the mode delay, 0 is instant.",
+        "data": {
+          "enabled": "Mode enabled",
+          "label": "Label",
+          "exit_delay": "Exit delay (seconds)",
+          "entry_delay": "Entry delay (seconds)",
+          "trigger_delay": "Siren time before auto-reset (seconds)",
+          "trigger_type": "Trigger type",
+          "auto_reset_after_timeout": "Auto-reset after the siren time",
+          "active_zones": "Protected zones"
+        }
+      },
+      "mode_night": {
+        "title": "Night mode",
+        "description": "Per-zone delay fields are named after your zones (ztd_ followed by the zone ID): -1 uses the mode delay, 0 is instant.",
+        "data": {
+          "enabled": "Mode enabled",
+          "label": "Label",
+          "exit_delay": "Exit delay (seconds)",
+          "entry_delay": "Entry delay (seconds)",
+          "trigger_delay": "Siren time before auto-reset (seconds)",
+          "trigger_type": "Trigger type",
+          "auto_reset_after_timeout": "Auto-reset after the siren time",
+          "active_zones": "Protected zones"
+        }
+      },
+      "mode_vacation": {
+        "title": "Vacation mode",
+        "description": "Per-zone delay fields are named after your zones (ztd_ followed by the zone ID): -1 uses the mode delay, 0 is instant.",
+        "data": {
+          "enabled": "Mode enabled",
+          "label": "Label",
+          "exit_delay": "Exit delay (seconds)",
+          "entry_delay": "Entry delay (seconds)",
+          "trigger_delay": "Siren time before auto-reset (seconds)",
+          "trigger_type": "Trigger type",
+          "auto_reset_after_timeout": "Auto-reset after the siren time",
+          "active_zones": "Protected zones"
+        }
+      },
+      "mode_custom_bypass": {
+        "title": "Custom bypass mode",
+        "description": "Per-zone delay fields are named after your zones (ztd_ followed by the zone ID): -1 uses the mode delay, 0 is instant.",
+        "data": {
+          "enabled": "Mode enabled",
+          "label": "Label",
+          "exit_delay": "Exit delay (seconds)",
+          "entry_delay": "Entry delay (seconds)",
+          "trigger_delay": "Siren time before auto-reset (seconds)",
+          "trigger_type": "Trigger type",
+          "auto_reset_after_timeout": "Auto-reset after the siren time",
+          "active_zones": "Protected zones"
+        }
+      },
+      "alarm_modes_ui": {
+        "title": "Mode display",
+        "data": {
+          "hide_disabled_modes": "Hide disabled modes on controls"
+        }
+      },
+      "zone_select_edit": {
+        "title": "Choose a zone to edit",
+        "data": {
+          "zone_key": "Zone"
+        }
+      },
+      "zone_edit": {
+        "title": "Edit zone",
+        "data": {
+          "name": "Name",
+          "sensors": "Sensors"
+        }
+      },
+      "zone_add": {
+        "title": "Add zone",
+        "data": {
+          "name": "Name"
+        }
+      },
+      "zone_select_delete": {
+        "title": "Choose a zone to delete",
+        "data": {
+          "zone_key": "Zone"
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "data": {
+          "enabled": "Send notifications"
+        }
+      },
+      "notifications_devices": {
+        "title": "Notification devices",
+        "data": {
+          "devices": "Devices that receive notifications"
+        }
+      },
+      "notifications_configure_menu": {
+        "title": "Choose a device",
+        "data": {
+          "device": "Device"
+        }
+      },
+      "notifications_device_settings": {
+        "title": "Device notification settings",
+        "data": {
+          "language": "Language",
+          "notification_mode": "Default delivery",
+          "esc_enabled": "Repeat until acknowledged",
+          "esc_interval_seconds": "Repeat every (seconds)",
+          "esc_max_repeats": "Maximum repeats (0 = no limit)",
+          "esc_mode_override": "Delivery for repeats"
+        }
+      },
+      "notifications_groups": {
+        "title": "Notification groups",
+        "data": {
+          "security_admin": "Security Admin group"
+        }
+      },
+      "notifications_reminder": {
+        "title": "Alarm reminders",
+        "data": {
+          "reminder_enabled": "Remind while the alarm stays triggered",
+          "require_new_event": "Only remind after new sensor activity",
+          "use_auto_reset_delay": "Use the mode's auto-reset delay",
+          "custom_delay_seconds": "Reminder delay (seconds)"
+        }
+      },
+      "system": {
+        "title": "System settings",
+        "data": {
+          "show_config_panel": "Show the RUBISE panel in the sidebar",
+          "reset_config_lock": "Reset Config Lock (recovery)",
+          "reset_config_lock_confirmation": "Type RESET CONFIG LOCK to confirm"
+        }
+      },
+      "sensors_add": {
+        "title": "Add sensor",
+        "data": {
+          "sensor_id": "Sensor ID",
+          "sensor_name": "Name",
+          "sensor_type": "Type",
+          "enabled": "Enabled"
+        }
+      },
+      "sensors_select": {
+        "title": "Choose a sensor",
+        "data": {
+          "sensor_id": "Sensor"
+        }
+      },
+      "sensors_edit": {
+        "title": "Edit sensor",
+        "data": {
+          "sensor_name": "Name",
+          "sensor_type": "Type",
+          "enabled": "Enabled"
+        }
+      },
+      "sensors_remove": {
+        "title": "Remove sensor",
+        "data": {
+          "clear_stats": "Also delete its statistics"
+        }
+      },
+      "recipes_reaction_add": {
+        "title": "Add alarm reaction",
+        "data": {
+          "label": "Name",
+          "trigger_states": "Run when the alarm becomes",
+          "domain": "Action domain",
+          "service": "Action",
+          "entity_id": "Target entity"
+        }
+      },
+      "recipes_adapter_add": {
+        "title": "Add input adapter",
+        "data": {
+          "label": "Name",
+          "entity_id": "Source entity",
+          "active_states": "States that count as active",
+          "target_sensor_id": "RUBISE sensor"
+        }
+      },
+      "recipes_schedule_add": {
+        "title": "Add vacation schedule",
+        "data": {
+          "label": "Name",
+          "on_time": "Turn on at",
+          "off_time": "Turn off at",
+          "entity_id": "Entity",
+          "domain": "Domain",
+          "only_when_armed_vacation": "Only while armed Vacation"
+        }
+      },
+      "sensor_alerts": {
+        "title": "Sensor Alerts",
+        "data": {
+          "enabled": "Sensor Alerts enabled"
+        }
+      },
+      "sensor_alerts_add": {
+        "title": "Add Sensor Alert",
+        "data": {
+          "name": "Name",
+          "enabled": "Enabled",
+          "type": "Watch",
+          "sensors": "Sensors",
+          "zones": "Zones",
+          "event_types": "Events",
+          "cooldown_seconds": "Cooldown (seconds)",
+          "mode_filter_enabled": "Only in some alarm modes",
+          "mode_filter_modes": "Alarm modes",
+          "target_groups": "Notify groups",
+          "target_devices": "Notify devices"
+        }
+      },
+      "sensor_alerts_select": {
+        "title": "Choose a Sensor Alert",
+        "data": {
+          "rule_id": "Sensor Alert"
+        }
+      },
+      "sensor_alerts_edit": {
+        "title": "Edit Sensor Alert",
+        "data": {
+          "name": "Name",
+          "enabled": "Enabled",
+          "type": "Watch",
+          "sensors": "Sensors",
+          "zones": "Zones",
+          "event_types": "Events",
+          "cooldown_seconds": "Cooldown (seconds)",
+          "mode_filter_enabled": "Only in some alarm modes",
+          "mode_filter_modes": "Alarm modes",
+          "target_groups": "Notify groups",
+          "target_devices": "Notify devices",
+          "delete": "Delete this Sensor Alert"
+        }
+      },
+      "init": {
+        "menu_options": {
+          "system_recovery": "⚙️ Config Lock recovery",
+          "users": "👥 Manage Users",
+          "alarm_modes": "🛡 Alarm Modes",
+          "zones": "📍 Sensor Zones",
+          "sensors": "📡 Sensor Manager",
+          "recipes": "⚡ Automation Recipes",
+          "notifications": "🔔 Notifications",
+          "sensor_alerts": "🚨 Sensor Alerts",
+          "system": "⚙️ System Settings"
+        }
+      },
+      "users": {
+        "menu_options": {
+          "users_add": "➕ Add user",
+          "users_select": "✏️ Manage existing user",
+          "users_lockout": "🔒 Lockout settings",
+          "users_sos": "SOS / Duress mode"
+        }
+      },
+      "users_manage": {
+        "menu_options": {
+          "users_edit": "✏️ Edit user info",
+          "users_change_pin_auth": "🔑 Change PIN",
+          "users_remove": "🗑️ Disable / remove user"
+        }
+      },
+      "users_sos_source_manage": {
+        "menu_options": {
+          "users_sos_source_edit": "Edit source",
+          "users_sos_source_delete": "Delete source"
+        }
+      },
+      "alarm_modes": {
+        "menu_options": {
+          "mode_home": "🏠 Home",
+          "mode_away": "🚶 Away",
+          "mode_night": "🌙 Night",
+          "mode_vacation": "✈️ Vacation",
+          "mode_custom_bypass": "⚡ Custom Bypass",
+          "alarm_modes_ui": "🖥 UI Settings"
+        }
+      },
+      "sensors_manage": {
+        "menu_options": {
+          "sensors_edit": "✏️ Edit sensor",
+          "sensors_remove": "🗑️ Delete sensor"
+        }
+      },
+      "recipes": {
+        "menu_options": {
+          "recipes_reaction_add": "⚡ Add Alarm Action",
+          "recipes_adapter_add": "📡 Add Sensor Source",
+          "recipes_schedule_add": "📅 Add Vacation Schedule"
+        }
+      },
+      "sensor_alerts_menu": {
+        "menu_options": {
+          "sensor_alerts_add": "➕ Add rule",
+          "sensor_alerts_select": "✏️ Edit / Delete rule"
+        }
+      },
+      "users_sos": {
+        "menu_options": {
+          "users_sos_settings": "Settings",
+          "users_sos_change_pin_auth": "Change SOS PIN",
+          "users_sos_clear_policy_auth": "Clearing incidents",
+          "users_sos_source_add": "Add SOS source",
+          "users_sos_test": "Test SOS",
+          "users_sos_source_select": "Manage SOS source",
+          "users_sos_clear_auth": "Clear active SOS",
+          "users_sos_clear": "Clear active SOS"
+        }
+      },
+      "zones": {
+        "menu_options": {
+          "zone_add": "➕ Add zone",
+          "zone_select_edit": "✏️ Edit zone",
+          "zone_select_delete": "🗑️ Delete zone"
+        }
+      },
+      "sensors": {
+        "menu_options": {
+          "sensors_add": "➕ Add sensor",
+          "sensors_select": "✏️ Manage existing sensor"
+        }
+      }
+    }
+  },
+  "issues": {
+    "legacy_pin_hashes": {
+      "title": "Some PINs use an old storage format",
+      "description": "These PINs are still stored in an older, weaker format: {holders}. If Home Assistant's storage ever leaked, a short PIN in this format would be quick to recover. Each one upgrades automatically the next time it is entered correctly, for example to disarm. To upgrade them now, have each person use their PIN once, or set a new PIN for them in Users or SOS / Duress. This notice clears when no old-format PINs remain."
+    },
+    "native_notifications_blocked": {
+      "title": "RUBISE notifications are hidden on {device}",
+      "description": "{device} received a RUBISE notification but did not show it, because notifications or the matching notification category are turned off in the phone's settings. Alarm alerts will not appear on this phone until they are turned back on. Open the RUBISE app on that phone and check Notifications > Device readiness. This notice clears when the phone next shows a RUBISE notification."
+    },
+    "native_alarm_channel_blocked": {
+      "title": "{device} cannot show alarm alerts",
+      "description": "{device} tried to show an active alarm during a background check-in, but Android is hiding the RUBISE notification category that alert uses. Alarm alerts will not appear on this phone until it is turned back on. On that phone, open Settings > Notifications > RUBISE, or open the RUBISE app and check Device readiness. This notice clears at the phone's next check-in after it is fixed."
+    },
+    "rubise_app_notify_name_conflict": {
+      "title": "RUBISE app and another phone app share {service}",
+      "description": "A RUBISE app registration and another app on {device}, usually the Home Assistant Companion, registered with Home Assistant under the same device name. Home Assistant gives {service} to only one of them, so automations using it can reach the wrong app, or an app that was uninstalled. RUBISE alerts are not affected; RUBISE always delivers to its own registration directly. To fix it, revoke the RUBISE registration you no longer use in RUBISE > Mobile devices, or rename one of the phones in its app and open it again. This notice clears once the names no longer match."
+    },
+    "native_location_approximate": {
+      "title": "{device} is using approximate location",
+      "description": "A Phone Departure rule depends on {device}, but RUBISE only has approximate location on that phone. RUBISE can only tell the phone left once it is far from home, so a nearby departure will not arm this rule. On that phone, open the RUBISE app and check Phone readiness, or turn on Use precise location for RUBISE in Android settings. This notice clears at the phone's next check-in after it is fixed, or when no enabled rule depends on it."
+    },
+    "native_phone_check_in_overdue": {
+      "title": "{device} has stopped checking in",
+      "description": "{device} has not checked in with Home Assistant for longer than expected, so it may be off, offline, or restricted by Android. Instant alerts may still reach it. Open the RUBISE app on that phone and check Device readiness. This notice clears when the phone next checks in."
+    },
+    "native_phone_replaced": {
+      "title": "{device} may have an old registration",
+      "description": "RUBISE has two registrations for {device}. One of them has been silent since {last_seen}, before the newer one was added, so it is probably left over from reinstalling the app. RUBISE still sends alarms to both. If they are the same phone, open Devices > Notification Devices > App registrations in RUBISE and choose Revoke for the older one. If they are two phones, open the RUBISE app on the silent one."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} has no backup delivery for alarm alerts",
+      "description": "{device} did not confirm the last few alarm alerts. Backup delivery is not on for this phone, so alerts only reach it while the RUBISE app is connected to Home Assistant. Open the RUBISE app on that phone and choose a push service in Settings > Advanced > Delivery readiness > Push service. This notice clears when backup delivery is on, or when the phone next confirms a RUBISE notification."
+    },
+    "native_notifications_unconfirmed": {
+      "title": "{device} is not confirming alarm alerts",
+      "description": "{device} did not confirm the last few alarm alerts, so it may not be receiving them. Open the RUBISE app on that phone and check that it is signed in and connected. If the phone was replaced or reinstalled, finish its setup again. This notice clears when the phone next confirms a RUBISE notification."
+    },
+    "native_notification_store_recovered": {
+      "title": "RUBISE notification delivery storage was repaired",
+      "description": "RUBISE found damaged notification delivery data and discarded {dropped} unreadable entries so app notifications keep working. Notifications that were waiting at the time may not be resent. If this keeps happening, check the storage health of your Home Assistant system."
+    },
+    "direct_command_receipt_archive_capacity": {
+      "title": "RUBISE reliable-command receipt storage is at {percent}%",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Manage reliable-command receipts",
+            "description": "RUBISE retains {total} records: {terminal} terminal receipts and {active} active commands. The oldest receipt is {oldest}; {expiring} receipts are expected to expire in the next 24 hours. Usage is {percent}% of the {target}-record target, with a hard ceiling of {hard}. Active commands are never removed.",
+            "data": {
+              "action": "Action"
+            }
+          },
+          "confirm_trim": {
+            "title": "Trim terminal receipts?",
+            "description": "This removes the oldest completed receipts until the configured target is reached. Late receipt reconciliation for removed commands will no longer be available. Active and executing commands are preserved."
+          },
+          "change_target": {
+            "title": "Change receipt target",
+            "description": "New commands continue above this warning target until the hard ceiling at 200%. Higher values use more disk space.",
+            "data": {
+              "target_records": "Target retained records"
+            }
+          }
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarm is not loaded.",
+          "capacity_remains": "Expired receipts were cleaned, but retained receipts remain above the target. Use Trim to target or raise the target."
+        }
+      }
+    },
+    "safety_disclaimer_acceptance": {
+      "title": "Review and accept the RUBISE safety notice",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Safety notice and disclaimer",
+            "description": "RUBISE Home Alarm now asks every installation to accept its safety notice once. RUBISE is not a certified alarm system or a monitoring service. It is provided as is, without any warranty, and you alone are responsible for your installation and for testing it. To the maximum extent permitted by law, RUBISE accepts no liability for any loss or damage.\n\nRead the full [Safety Notice, Disclaimer and Limitation of Liability]({url}). The alarm keeps working while this notice is open.",
+            "data": {
+              "accept_disclaimer": "I have read and accept the safety notice and disclaimer"
+            }
+          }
+        },
+        "error": {
+          "disclaimer_required": "Tick the box to accept the safety notice and disclaimer."
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarm is not loaded."
+        }
+      }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} needs new firmware",
+      "description": "The firmware on this device is too old for this version of RUBISE, so nothing it sends arrives. Open ESPHome Manager in the RUBISE panel, generate the device's file again and flash it. Until then, a keypad or reader can't arm or disarm, and a relay doesn't pass on its 433 MHz sensors. This notice clears when the device reconnects with the new firmware."
+    }
+  },
+  "selector": {
+    "role": {
+      "options": {
+        "admin": "🔑 Admin — full control",
+        "user": "👤 User — arm & disarm",
+        "guest": "👥 Guest — arm only"
+      }
+    },
+    "sos_behavior": {
+      "options": {
+        "silent_disarm": "Silent disarm",
+        "standalone_sos": "Standalone SOS"
+      }
+    },
+    "trigger_type": {
+      "options": {
+        "instant": "Instant — sensor immediately triggers alarm",
+        "entry": "Entry — countdown starts before triggering"
+      }
+    },
+    "notification_mode": {
+      "options": {
+        "silent": "Silent — no alert",
+        "vibrate": "Vibrate — quiet alert",
+        "sound": "Sound — full alert"
+      }
+    },
+    "escalation_mode": {
+      "options": {
+        "same": "Same as notification mode",
+        "silent": "Silent — no alert",
+        "vibrate": "Vibrate — quiet alert",
+        "sound": "Sound — full alert"
+      }
+    },
+    "sensor_alert_type": {
+      "options": {
+        "sensor": "Specific sensor(s)",
+        "zone": "Zone (all sensors in zone)"
+      }
+    },
+    "sensor_event_type": {
+      "options": {
+        "any": "Any activation",
+        "motion": "Motion (PIR)",
+        "contact": "Contact (door/window)",
+        "signal": "RF signal",
+        "vibration": "Vibration",
+        "smoke": "Smoke",
+        "co": "CO",
+        "water": "Water",
+        "activity": "Generic activity"
+      }
+    },
+    "alarm_mode": {
+      "options": {
+        "disarmed": "Disarmed",
+        "armed_home": "Home",
+        "armed_away": "Away",
+        "armed_night": "Night",
+        "armed_vacation": "Vacation",
+        "armed_custom_bypass": "Custom Bypass"
+      }
+    },
+    "notification_group": {
+      "options": {
+        "all": "All devices",
+        "security_admin": "Security admin"
+      }
+    },
+    "sensor_type": {
+      "options": {
+        "pir": "Motion (PIR)",
+        "door": "Door",
+        "contact": "Contact",
+        "window": "Window",
+        "rf": "RF Signal",
+        "vibration": "Vibration",
+        "smoke": "Smoke",
+        "co": "CO",
+        "water": "Water",
+        "unknown": "Unknown"
+      }
+    },
+    "alarm_state": {
+      "options": {
+        "triggered": "Alarm Triggered",
+        "armed_home": "Armed: Home",
+        "armed_away": "Armed: Away",
+        "armed_night": "Armed: Night",
+        "armed_vacation": "Armed: Vacation",
+        "armed_custom_bypass": "Armed: Custom Bypass",
+        "disarmed": "Disarmed",
+        "pending": "Entry delay",
+        "sos_triggered": "SOS / Duress Triggered",
+        "sos_cleared": "SOS / Duress Cleared"
+      }
+    }
+  }
+}

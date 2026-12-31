@@ -1,0 +1,731 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Postavljanje RUBISE Home Alarm",
+        "description": "Odaberite jedinstveni administratorski PIN od 6–12 znamenki. Ne može se vratiti iz pohrane.",
+        "data": {
+          "admin_pin": "Administratorski PIN",
+          "admin_pin_confirmation": "Potvrdite administratorski PIN"
+        }
+      },
+      "existing_data": {
+        "title": "Postavljanje RUBISE Home Alarm",
+        "description": "RUBISE je pronašao spremljene postavke prijašnje instalacije. Ponovno se koriste, a postojeći korisnici zadržavaju svoje PIN-ove. Novi administratorski PIN se ne postavlja."
+      },
+      "disclaimer": {
+        "title": "Sigurnosna napomena i odricanje od odgovornosti",
+        "description": "RUBISE Home Alarm je softver za sustav koji sami instalirate i održavate. Nije certificirani alarmni sustav niti usluga nadzora, a nitko neće umjesto vas kontaktirati hitne službe. Isporučuje se „kakav jest”, bez ikakvog jamstva, bilo besplatno ili uz naknadu, a vi ste jedini odgovorni za svoju instalaciju, njezino testiranje i poštivanje zakona. U najvećoj mjeri dopuštenoj zakonom, RUBISE ne prihvaća nikakvu odgovornost za bilo kakav gubitak ili štetu, uključujući alarm koji se ne oglasi ili upozorenje koje ne stigne.\n\nPrije nastavka pročitajte cijelu [Sigurnosnu napomenu, odricanje od odgovornosti i ograničenje odgovornosti]({url}). Ona je također uključena u integraciju kao DISCLAIMER.md.",
+        "data": {
+          "accept_disclaimer": "Pročitao/la sam sigurnosnu napomenu i odricanje od odgovornosti te ih prihvaćam"
+        }
+      }
+    },
+    "error": {
+      "admin_pin_format": "Upotrijebite 6–12 znamenki.",
+      "admin_pin_weak": "Odaberite manje predvidljiv PIN.",
+      "admin_pin_mismatch": "Potvrda PIN-a se ne podudara.",
+      "disclaimer_required": "Morate prihvatiti sigurnosnu napomenu i odricanje od odgovornosti da biste postavili RUBISE Home Alarm."
+    },
+    "abort": {
+      "single_instance_allowed": "RUBISE Home Alarm je već konfiguriran."
+    }
+  },
+  "options": {
+    "error": {
+      "confirmation_required": "Točno upišite RESET CONFIG LOCK za potvrdu oporavka.",
+      "storage_unavailable": "RUBISE pohrana nije dostupna.",
+      "already_exists": "To već postoji.",
+      "sos_test_confirmation_required": "Označite kućicu za potvrdu prije slanja SOS testa.",
+      "invalid": "Ova vrijednost nije valjana.",
+      "invalid_admin_pin": "To nije administratorski PIN.",
+      "invalid_pin": "Upotrijebite 4 do 10 znamenki.",
+      "invalid_sensor_id": "Upotrijebite mala slova, brojeve i podvlake.",
+      "last_admin": "Posljednji administrator ne može se ukloniti niti mu se može sniziti uloga.",
+      "pin_mismatch": "PIN-ovi se ne podudaraju.",
+      "pin_not_unique": "Taj PIN već je u upotrebi.",
+      "default_pin_disarms": "Prvo promijenite PIN pod prisilom. Zadani hitni PIN ne može se koristiti za razoružavanje alarma.",
+      "required": "Ovo polje je obavezno.",
+      "sensor_id_exists": "Senzor s tim ID-om već postoji."
+    },
+    "abort": {
+      "config_locked": "Config Lock blokira ovu promjenu. Ako ste zaključani, upotrijebite zaslon za oporavak.",
+      "alarm_unavailable": "Alarm trenutačno nije dostupan.",
+      "no_sensors": "Nijedan senzor nije konfiguriran.",
+      "no_sources": "Nijedan izvor hitnog poziva nije konfiguriran.",
+      "no_users": "Nijedan korisnik nije konfiguriran.",
+      "not_authenticated": "Potvrda administratora nije uspjela.",
+      "sensor_not_found": "Taj senzor više ne postoji.",
+      "source_not_found": "Taj izvor hitnog poziva više ne postoji.",
+      "storage_unavailable": "RUBISE pohrana nije dostupna.",
+      "user_not_found": "Taj korisnik više ne postoji.",
+      "zone_not_found": "Ta zona više ne postoji."
+    },
+    "step": {
+      "users_add": {
+        "title": "Dodaj korisnika",
+        "data": {
+          "name": "Ime",
+          "pin": "PIN",
+          "confirm_pin": "Potvrdite PIN",
+          "role": "Uloga"
+        },
+        "data_description": {
+          "pin": "4 do 10 znamenki, jedinstveno među korisnicima i hitnim PIN-ovima.",
+          "role": "Administratori naoružavaju, razoružavaju i mijenjaju postavke. Korisnici naoružavaju i razoružavaju. Gosti mogu samo naoružati."
+        }
+      },
+      "users_select": {
+        "title": "Odaberite korisnika",
+        "data": {
+          "user_id": "Korisnik"
+        }
+      },
+      "users_edit": {
+        "title": "Uredi korisnika",
+        "data": {
+          "name": "Ime",
+          "role": "Uloga",
+          "enabled": "Omogućeno"
+        }
+      },
+      "users_change_pin_auth": {
+        "title": "Potvrdite administratorskim PIN-om",
+        "data": {
+          "admin_pin": "Administratorski PIN"
+        }
+      },
+      "users_change_pin_new": {
+        "title": "Postavi novi PIN",
+        "data": {
+          "new_pin": "Novi PIN",
+          "confirm_pin": "Potvrdite novi PIN"
+        }
+      },
+      "users_remove": {
+        "title": "Ukloni korisnika",
+        "description": "Uklonite ovog korisnika i njegov PIN. Njegove vjerodajnice prestaju raditi."
+      },
+      "users_lockout": {
+        "title": "Zaključavanje PIN-a",
+        "data": {
+          "enabled": "Zaključaj nakon ponovljenih pogrešnih PIN-ova",
+          "log_failed_attempts": "Bilježi neuspjele pokušaje u povijesti",
+          "max_failures": "Pogrešnih PIN-ova prije zaključavanja",
+          "initial_lockout_seconds": "Prvo zaključavanje (sekunde)",
+          "multiplier": "Množitelj zaključavanja za svako ponavljanje"
+        }
+      },
+      "users_sos_settings": {
+        "title": "SOS / postavke prisile",
+        "data": {
+          "enabled": "SOS / prisila omogućeni",
+          "pin_enabled": "PIN pod prisilom omogućen",
+          "allow_lockout_bypass": "PIN pod prisilom radi tijekom zaključavanja PIN-a",
+          "silent_success": "Prikaži uobičajeni uspjeh nakon PIN-a pod prisilom",
+          "pin_behavior": "Ponašanje PIN-a pod prisilom",
+          "source_behavior": "Ponašanje izvora hitnog poziva",
+          "log_to_history": "Bilježi incidente u povijesti",
+          "notification_groups": "Obavijesti ove grupe",
+          "notification_devices": "Obavijesti ove uređaje",
+          "confirm_default_pin": "Dopusti zadani hitni PIN (samo za testiranje)"
+        }
+      },
+      "users_sos_change_pin_auth": {
+        "title": "Potvrdite administratorskim PIN-om",
+        "data": {
+          "admin_pin": "Administratorski PIN"
+        }
+      },
+      "users_sos_change_pin_new": {
+        "title": "Postavi PIN pod prisilom",
+        "data": {
+          "new_pin": "Novi PIN pod prisilom",
+          "confirm_pin": "Potvrdite PIN pod prisilom"
+        }
+      },
+      "users_sos_clear_policy_auth": {
+        "title": "Potvrdite administratorskim PIN-om",
+        "data": {
+          "admin_pin": "Administratorski PIN"
+        }
+      },
+      "users_sos_clear_policy": {
+        "title": "Zatvaranje incidenata",
+        "data": {
+          "require_admin_to_clear": "Zahtijevaj administratorski PIN za zatvaranje incidenta"
+        }
+      },
+      "users_sos_source_select": {
+        "title": "Odaberite izvor hitnog poziva",
+        "data": {
+          "source_id": "Izvor hitnog poziva"
+        }
+      },
+      "users_sos_source_add": {
+        "title": "Dodaj izvor hitnog poziva",
+        "data": {
+          "label": "Ime",
+          "managed_sensor_id": "Senzor",
+          "enabled": "Omogućeno"
+        }
+      },
+      "users_sos_source_delete": {
+        "title": "Ukloni izvor hitnog poziva",
+        "description": "Uklonite ovaj izvor hitnog poziva. Više neće pokretati SOS incidente."
+      },
+      "users_sos_test": {
+        "title": "Pošalji SOS test",
+        "description": "Ovo stvara testni SOS incident i šalje hitne obavijesti vašim SOS / kontaktima za prisilu. Prvo im recite da je riječ o testu.",
+        "data": {
+          "confirm": "Kontakti su obaviješteni i želim poslati test"
+        }
+      },
+      "users_sos_clear_auth": {
+        "title": "Zatvori aktivni incident",
+        "data": {
+          "admin_pin": "Administratorski PIN"
+        }
+      },
+      "mode_home": {
+        "title": "Način Kod kuće",
+        "description": "Polja odgode po zoni nazvana su po vašim zonama (ztd_ iza kojeg slijedi ID zone): -1 koristi odgodu načina, 0 je trenutno.",
+        "data": {
+          "enabled": "Način omogućen",
+          "label": "Oznaka",
+          "exit_delay": "Odgoda izlaska (sekunde)",
+          "entry_delay": "Odgoda ulaska (sekunde)",
+          "trigger_delay": "Trajanje sirene prije automatskog resetiranja (sekunde)",
+          "trigger_type": "Vrsta okidanja",
+          "auto_reset_after_timeout": "Automatsko resetiranje nakon trajanja sirene",
+          "active_zones": "Zaštićene zone"
+        }
+      },
+      "mode_away": {
+        "title": "Način Odsutan",
+        "description": "Polja odgode po zoni nazvana su po vašim zonama (ztd_ iza kojeg slijedi ID zone): -1 koristi odgodu načina, 0 je trenutno.",
+        "data": {
+          "enabled": "Način omogućen",
+          "label": "Oznaka",
+          "exit_delay": "Odgoda izlaska (sekunde)",
+          "entry_delay": "Odgoda ulaska (sekunde)",
+          "trigger_delay": "Trajanje sirene prije automatskog resetiranja (sekunde)",
+          "trigger_type": "Vrsta okidanja",
+          "auto_reset_after_timeout": "Automatsko resetiranje nakon trajanja sirene",
+          "active_zones": "Zaštićene zone"
+        }
+      },
+      "mode_night": {
+        "title": "Noćni način",
+        "description": "Polja odgode po zoni nazvana su po vašim zonama (ztd_ iza kojeg slijedi ID zone): -1 koristi odgodu načina, 0 je trenutno.",
+        "data": {
+          "enabled": "Način omogućen",
+          "label": "Oznaka",
+          "exit_delay": "Odgoda izlaska (sekunde)",
+          "entry_delay": "Odgoda ulaska (sekunde)",
+          "trigger_delay": "Trajanje sirene prije automatskog resetiranja (sekunde)",
+          "trigger_type": "Vrsta okidanja",
+          "auto_reset_after_timeout": "Automatsko resetiranje nakon trajanja sirene",
+          "active_zones": "Zaštićene zone"
+        }
+      },
+      "mode_vacation": {
+        "title": "Način Odmor",
+        "description": "Polja odgode po zoni nazvana su po vašim zonama (ztd_ iza kojeg slijedi ID zone): -1 koristi odgodu načina, 0 je trenutno.",
+        "data": {
+          "enabled": "Način omogućen",
+          "label": "Oznaka",
+          "exit_delay": "Odgoda izlaska (sekunde)",
+          "entry_delay": "Odgoda ulaska (sekunde)",
+          "trigger_delay": "Trajanje sirene prije automatskog resetiranja (sekunde)",
+          "trigger_type": "Vrsta okidanja",
+          "auto_reset_after_timeout": "Automatsko resetiranje nakon trajanja sirene",
+          "active_zones": "Zaštićene zone"
+        }
+      },
+      "mode_custom_bypass": {
+        "title": "Način s prilagođenim premošćivanjem",
+        "description": "Polja odgode po zoni nazvana su po vašim zonama (ztd_ iza kojeg slijedi ID zone): -1 koristi odgodu načina, 0 je trenutno.",
+        "data": {
+          "enabled": "Način omogućen",
+          "label": "Oznaka",
+          "exit_delay": "Odgoda izlaska (sekunde)",
+          "entry_delay": "Odgoda ulaska (sekunde)",
+          "trigger_delay": "Trajanje sirene prije automatskog resetiranja (sekunde)",
+          "trigger_type": "Vrsta okidanja",
+          "auto_reset_after_timeout": "Automatsko resetiranje nakon trajanja sirene",
+          "active_zones": "Zaštićene zone"
+        }
+      },
+      "alarm_modes_ui": {
+        "title": "Prikaz načina",
+        "data": {
+          "hide_disabled_modes": "Sakrij onemogućene načine na kontrolama"
+        }
+      },
+      "zone_select_edit": {
+        "title": "Odaberite zonu za uređivanje",
+        "data": {
+          "zone_key": "Zona"
+        }
+      },
+      "zone_edit": {
+        "title": "Uredi zonu",
+        "data": {
+          "name": "Ime",
+          "sensors": "Senzori"
+        }
+      },
+      "zone_add": {
+        "title": "Dodaj zonu",
+        "data": {
+          "name": "Ime"
+        }
+      },
+      "zone_select_delete": {
+        "title": "Odaberite zonu za brisanje",
+        "data": {
+          "zone_key": "Zona"
+        }
+      },
+      "notifications": {
+        "title": "Obavijesti",
+        "data": {
+          "enabled": "Šalji obavijesti"
+        }
+      },
+      "notifications_devices": {
+        "title": "Uređaji za obavijesti",
+        "data": {
+          "devices": "Uređaji koji primaju obavijesti"
+        }
+      },
+      "notifications_configure_menu": {
+        "title": "Odaberite uređaj",
+        "data": {
+          "device": "Uređaj"
+        }
+      },
+      "notifications_device_settings": {
+        "title": "Postavke obavijesti uređaja",
+        "data": {
+          "language": "Jezik",
+          "notification_mode": "Zadana isporuka",
+          "esc_enabled": "Ponavljaj dok se ne potvrdi",
+          "esc_interval_seconds": "Ponavljaj svakih (sekundi)",
+          "esc_max_repeats": "Najveći broj ponavljanja (0 = bez ograničenja)",
+          "esc_mode_override": "Isporuka ponavljanja"
+        }
+      },
+      "notifications_groups": {
+        "title": "Grupe obavijesti",
+        "data": {
+          "security_admin": "Grupa sigurnosnih administratora"
+        }
+      },
+      "notifications_reminder": {
+        "title": "Podsjetnici alarma",
+        "data": {
+          "reminder_enabled": "Podsjećaj dok se alarm oglašava",
+          "require_new_event": "Podsjeti samo nakon nove aktivnosti senzora",
+          "use_auto_reset_delay": "Koristi odgodu automatskog resetiranja načina",
+          "custom_delay_seconds": "Odgoda podsjetnika (sekunde)"
+        }
+      },
+      "system": {
+        "title": "Postavke sustava",
+        "data": {
+          "show_config_panel": "Prikaži RUBISE ploču u bočnoj traci",
+          "reset_config_lock": "Resetiraj Config Lock (oporavak)",
+          "reset_config_lock_confirmation": "Upišite RESET CONFIG LOCK za potvrdu"
+        }
+      },
+      "sensors_add": {
+        "title": "Dodaj senzor",
+        "data": {
+          "sensor_id": "ID senzora",
+          "sensor_name": "Ime",
+          "sensor_type": "Vrsta",
+          "enabled": "Omogućeno"
+        }
+      },
+      "sensors_select": {
+        "title": "Odaberite senzor",
+        "data": {
+          "sensor_id": "Senzor"
+        }
+      },
+      "sensors_edit": {
+        "title": "Uredi senzor",
+        "data": {
+          "sensor_name": "Ime",
+          "sensor_type": "Vrsta",
+          "enabled": "Omogućeno"
+        }
+      },
+      "sensors_remove": {
+        "title": "Ukloni senzor",
+        "data": {
+          "clear_stats": "Izbriši i njegove statistike"
+        }
+      },
+      "recipes_reaction_add": {
+        "title": "Dodaj reakciju na alarm",
+        "data": {
+          "label": "Ime",
+          "trigger_states": "Pokreni kada alarm postane",
+          "domain": "Domena radnje",
+          "service": "Radnja",
+          "entity_id": "Ciljni entitet"
+        }
+      },
+      "recipes_adapter_add": {
+        "title": "Dodaj ulazni adapter",
+        "data": {
+          "label": "Ime",
+          "entity_id": "Izvorni entitet",
+          "active_states": "Stanja koja se računaju kao aktivna",
+          "target_sensor_id": "RUBISE senzor"
+        }
+      },
+      "recipes_schedule_add": {
+        "title": "Dodaj raspored za odmor",
+        "data": {
+          "label": "Ime",
+          "on_time": "Uključi u",
+          "off_time": "Isključi u",
+          "entity_id": "Entitet",
+          "domain": "Domena",
+          "only_when_armed_vacation": "Samo dok je naoružano u načinu Odmor"
+        }
+      },
+      "sensor_alerts": {
+        "title": "Upozorenja senzora",
+        "data": {
+          "enabled": "Upozorenja senzora omogućena"
+        }
+      },
+      "sensor_alerts_add": {
+        "title": "Dodaj upozorenje senzora",
+        "data": {
+          "name": "Ime",
+          "enabled": "Omogućeno",
+          "type": "Prati",
+          "sensors": "Senzori",
+          "zones": "Zone",
+          "event_types": "Događaji",
+          "cooldown_seconds": "Vrijeme čekanja (sekunde)",
+          "mode_filter_enabled": "Samo u nekim načinima alarma",
+          "mode_filter_modes": "Načini alarma",
+          "target_groups": "Obavijesti grupe",
+          "target_devices": "Obavijesti uređaje"
+        }
+      },
+      "sensor_alerts_select": {
+        "title": "Odaberite upozorenje senzora",
+        "data": {
+          "rule_id": "Upozorenje senzora"
+        }
+      },
+      "sensor_alerts_edit": {
+        "title": "Uredi upozorenje senzora",
+        "data": {
+          "name": "Ime",
+          "enabled": "Omogućeno",
+          "type": "Prati",
+          "sensors": "Senzori",
+          "zones": "Zone",
+          "event_types": "Događaji",
+          "cooldown_seconds": "Vrijeme čekanja (sekunde)",
+          "mode_filter_enabled": "Samo u nekim načinima alarma",
+          "mode_filter_modes": "Načini alarma",
+          "target_groups": "Obavijesti grupe",
+          "target_devices": "Obavijesti uređaje",
+          "delete": "Izbriši ovo upozorenje senzora"
+        }
+      },
+      "init": {
+        "menu_options": {
+          "system_recovery": "⚙️ Oporavak Config Locka",
+          "users": "👥 Upravljanje korisnicima",
+          "alarm_modes": "🛡 Načini alarma",
+          "zones": "📍 Zone senzora",
+          "sensors": "📡 Upravitelj senzora",
+          "recipes": "⚡ Recepti za automatizaciju",
+          "notifications": "🔔 Obavijesti",
+          "sensor_alerts": "🚨 Upozorenja senzora",
+          "system": "⚙️ Postavke sustava"
+        }
+      },
+      "users": {
+        "menu_options": {
+          "users_add": "➕ Dodaj korisnika",
+          "users_select": "✏️ Upravljaj postojećim korisnikom",
+          "users_lockout": "🔒 Postavke zaključavanja",
+          "users_sos": "SOS / način prisile"
+        }
+      },
+      "users_manage": {
+        "menu_options": {
+          "users_edit": "✏️ Uredi podatke o korisniku",
+          "users_change_pin_auth": "🔑 Promijeni PIN",
+          "users_remove": "🗑️ Onemogući / ukloni korisnika"
+        }
+      },
+      "users_sos_source_manage": {
+        "menu_options": {
+          "users_sos_source_edit": "Uredi izvor",
+          "users_sos_source_delete": "Izbriši izvor"
+        }
+      },
+      "alarm_modes": {
+        "menu_options": {
+          "mode_home": "🏠 Kod kuće",
+          "mode_away": "🚶 Odsutan",
+          "mode_night": "🌙 Noć",
+          "mode_vacation": "✈️ Odmor",
+          "mode_custom_bypass": "⚡ Prilagođeno premošćivanje",
+          "alarm_modes_ui": "🖥 Postavke sučelja"
+        }
+      },
+      "sensors_manage": {
+        "menu_options": {
+          "sensors_edit": "✏️ Uredi senzor",
+          "sensors_remove": "🗑️ Izbriši senzor"
+        }
+      },
+      "recipes": {
+        "menu_options": {
+          "recipes_reaction_add": "⚡ Dodaj reakciju na alarm",
+          "recipes_adapter_add": "📡 Dodaj izvor senzora",
+          "recipes_schedule_add": "📅 Dodaj raspored za odmor"
+        }
+      },
+      "sensor_alerts_menu": {
+        "menu_options": {
+          "sensor_alerts_add": "➕ Dodaj pravilo",
+          "sensor_alerts_select": "✏️ Uredi / izbriši pravilo"
+        }
+      },
+      "users_sos": {
+        "menu_options": {
+          "users_sos_settings": "Postavke",
+          "users_sos_change_pin_auth": "Promijeni SOS PIN",
+          "users_sos_clear_policy_auth": "Zatvaranje incidenata",
+          "users_sos_source_add": "Dodaj SOS izvor",
+          "users_sos_test": "Testiraj SOS",
+          "users_sos_source_select": "Upravljaj SOS izvorom",
+          "users_sos_clear_auth": "Poništi aktivni SOS",
+          "users_sos_clear": "Poništi aktivni SOS"
+        }
+      },
+      "zones": {
+        "menu_options": {
+          "zone_add": "➕ Dodaj zonu",
+          "zone_select_edit": "✏️ Uredi zonu",
+          "zone_select_delete": "🗑️ Izbriši zonu"
+        }
+      },
+      "sensors": {
+        "menu_options": {
+          "sensors_add": "➕ Dodaj senzor",
+          "sensors_select": "✏️ Upravljaj postojećim senzorom"
+        }
+      }
+    }
+  },
+  "issues": {
+    "legacy_pin_hashes": {
+      "title": "Neki PIN-ovi koriste stari format pohrane",
+      "description": "Ovi PIN-ovi i dalje su pohranjeni u starijem, slabijem formatu: {holders}. Ako bi pohrana Home Assistanta ikada procurila, kratak PIN u ovom formatu brzo bi se otkrio. Svaki se automatski nadograđuje sljedeći put kad se ispravno unese, na primjer pri razoružavanju. Da ih nadogradite odmah, neka svaka osoba jednom upotrijebi svoj PIN ili postavite novi PIN za njih u Korisnicima ili u SOS / prisila. Ova obavijest nestaje kad ne ostane nijedan PIN u starom formatu."
+    },
+    "native_notifications_blocked": {
+      "title": "RUBISE obavijesti skrivene su na uređaju {device}",
+      "description": "{device} je primio RUBISE obavijest, ali je nije prikazao jer su obavijesti ili odgovarajuća kategorija obavijesti isključene u postavkama telefona. Upozorenja alarma neće se pojavljivati na ovom telefonu dok se ponovno ne uključe. Otvorite RUBISE aplikaciju na tom telefonu i provjerite Obavijesti > Spremnost uređaja. Ova obavijest nestaje kad telefon sljedeći put prikaže RUBISE obavijest."
+    },
+    "native_alarm_channel_blocked": {
+      "title": "{device} ne može prikazati upozorenja alarma",
+      "description": "{device} je pokušao prikazati aktivni alarm tijekom provjere u pozadini, ali Android skriva kategoriju RUBISE obavijesti koju to upozorenje koristi. Upozorenja alarma neće se pojavljivati na ovom telefonu dok se ona ponovno ne uključi. Na tom telefonu otvorite Postavke > Obavijesti > RUBISE ili otvorite RUBISE aplikaciju i provjerite Spremnost uređaja. Ova obavijest nestaje pri sljedećoj provjeri telefona nakon ispravka."
+    },
+    "rubise_app_notify_name_conflict": {
+      "title": "RUBISE aplikacija i druga aplikacija na telefonu dijele {service}",
+      "description": "Registracija RUBISE aplikacije i druga aplikacija na uređaju {device}, obično Home Assistant Companion, registrirale su se u Home Assistantu pod istim nazivom uređaja. Home Assistant dodjeljuje {service} samo jednoj od njih, pa automatizacije koje ga koriste mogu doprijeti do pogrešne aplikacije ili do aplikacije koja je deinstalirana. RUBISE upozorenja nisu zahvaćena: RUBISE uvijek šalje izravno na vlastitu registraciju. Za ispravak opozovite RUBISE registraciju koju više ne koristite u RUBISE > Mobilni uređaji ili preimenujte jedan od telefona u njegovoj aplikaciji i ponovno je otvorite. Ova obavijest nestaje kad se nazivi više ne podudaraju."
+    },
+    "native_location_approximate": {
+      "title": "{device} koristi približnu lokaciju",
+      "description": "Pravilo Odlaska telefona ovisi o uređaju {device}, ali RUBISE na tom telefonu ima samo približnu lokaciju. RUBISE može utvrditi da je telefon otišao tek kad je daleko od kuće, pa bliski odlazak neće naoružati ovo pravilo. Na tom telefonu otvorite RUBISE aplikaciju i provjerite Spremnost telefona ili uključite Koristi preciznu lokaciju za RUBISE u postavkama Androida. Ova obavijest nestaje pri sljedećoj provjeri telefona nakon ispravka ili kad nijedno omogućeno pravilo više ne ovisi o njemu."
+    },
+    "native_phone_check_in_overdue": {
+      "title": "{device} se više ne javlja",
+      "description": "{device} se nije javio Home Assistantu dulje nego što je očekivano, pa je možda isključen, izvan mreže ili ograničen od strane Androida. Trenutna upozorenja ipak mogu doprijeti do njega. Otvorite RUBISE aplikaciju na tom telefonu i provjerite Spremnost uređaja. Ova obavijest nestaje kad se telefon sljedeći put javi."
+    },
+    "native_phone_replaced": {
+      "title": "{device} možda ima staru registraciju",
+      "description": "RUBISE ima dvije registracije za {device}. Jedna se nije javila od {last_seen}, prije nego što je dodana novija, pa je vjerojatno ostala nakon ponovne instalacije aplikacije. RUBISE i dalje šalje alarme na obje. Ako je riječ o istom telefonu, u RUBISE-u otvorite Uređaji > Uređaji za obavijesti > Registracije aplikacije i za stariju odaberite Opozovi. Ako su to dva telefona, otvorite RUBISE aplikaciju na onome koji se ne javlja."
+    },
+    "native_notifications_push_off": {
+      "title": "{device} nema rezervnu isporuku za upozorenja alarma",
+      "description": "{device} nije potvrdio nekoliko posljednjih upozorenja alarma. Rezervna isporuka nije uključena na tom telefonu pa upozorenja stižu samo dok je RUBISE aplikacija povezana s Home Assistantom. Otvorite RUBISE aplikaciju na tom telefonu i odaberite push uslugu u Postavke > Napredno > Spremnost isporuke > Push usluga. Ova obavijest nestaje kad se uključi rezervna isporuka ili kad telefon sljedeći put potvrdi RUBISE obavijest."
+    },
+    "native_notifications_unconfirmed": {
+      "title": "{device} ne potvrđuje upozorenja alarma",
+      "description": "{device} nije potvrdio nekoliko posljednjih upozorenja alarma pa ih možda ne prima. Otvorite RUBISE aplikaciju na tom telefonu i provjerite je li prijavljena i povezana. Ako je telefon zamijenjen ili je aplikacija ponovno instalirana, ponovno dovršite njezino postavljanje. Ova obavijest nestaje kad telefon sljedeći put potvrdi RUBISE obavijest."
+    },
+    "native_notification_store_recovered": {
+      "title": "Pohrana isporuke RUBISE obavijesti je popravljena",
+      "description": "RUBISE je pronašao oštećene podatke o isporuci obavijesti i odbacio {dropped} nečitljivih zapisa kako bi obavijesti aplikacije nastavile raditi. Obavijesti koje su u tom trenutku čekale možda neće biti ponovno poslane. Ako se to nastavi ponavljati, provjerite ispravnost pohrane svog Home Assistant sustava."
+    },
+    "direct_command_receipt_archive_capacity": {
+      "title": "Pohrana potvrda pouzdanih naredbi RUBISE popunjena je {percent}%",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Upravljanje potvrdama pouzdanih naredbi",
+            "description": "RUBISE zadržava {total} zapisa: {terminal} završnih potvrda i {active} aktivnih naredbi. Najstarija potvrda je {oldest}; očekuje se da će {expiring} potvrda isteći u sljedećih 24 sata. Iskorištenost je {percent}% ciljnog broja od {target} zapisa, uz čvrstu gornju granicu od {hard}. Aktivne naredbe nikada se ne uklanjaju.",
+            "data": {
+              "action": "Radnja"
+            }
+          },
+          "confirm_trim": {
+            "title": "Smanjiti završne potvrde?",
+            "description": "Ovo uklanja najstarije dovršene potvrde dok se ne dosegne konfigurirani cilj. Naknadno usklađivanje potvrda za uklonjene naredbe više neće biti dostupno. Aktivne naredbe i naredbe koje se izvršavaju zadržavaju se."
+          },
+          "change_target": {
+            "title": "Promijeni cilj potvrda",
+            "description": "Nove naredbe nastavljaju se iznad ovog upozoravajućeg cilja do čvrste gornje granice od 200%. Veće vrijednosti koriste više prostora na disku.",
+            "data": {
+              "target_records": "Ciljni broj zadržanih zapisa"
+            }
+          }
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarm nije učitan.",
+          "capacity_remains": "Istekle potvrde su očišćene, ali zadržane potvrde i dalje su iznad cilja. Upotrijebite Smanji na cilj ili povećajte cilj."
+        }
+      }
+    },
+    "safety_disclaimer_acceptance": {
+      "title": "Pregledajte i prihvatite RUBISE sigurnosnu napomenu",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Sigurnosna napomena i odricanje od odgovornosti",
+            "description": "RUBISE Home Alarm sada traži od svake instalacije da jednom prihvati svoju sigurnosnu napomenu. RUBISE nije certificirani alarmni sustav niti usluga nadzora. Isporučuje se „kakav jest”, bez ikakvog jamstva, a vi ste jedini odgovorni za svoju instalaciju i njezino testiranje. U najvećoj mjeri dopuštenoj zakonom, RUBISE ne prihvaća nikakvu odgovornost za bilo kakav gubitak ili štetu.\n\nPročitajte cijelu [Sigurnosnu napomenu, odricanje od odgovornosti i ograničenje odgovornosti]({url}). Alarm nastavlja raditi dok je ova napomena otvorena.",
+            "data": {
+              "accept_disclaimer": "Pročitao/la sam sigurnosnu napomenu i odricanje od odgovornosti te ih prihvaćam"
+            }
+          }
+        },
+        "error": {
+          "disclaimer_required": "Označite kućicu za prihvaćanje sigurnosne napomene i odricanja od odgovornosti."
+        },
+        "abort": {
+          "integration_not_loaded": "RUBISE Home Alarm nije učitan."
+        }
+      }
+    },
+    "esphome_firmware_outdated": {
+      "title": "{device} treba novi firmware",
+      "description": "Firmware ovog uređaja prestar je za ovu verziju RUBISE-a, pa ništa što šalje ne stiže. Na RUBISE ploči otvorite ESPHome upravitelj, ponovno generirajte datoteku uređaja i učitajte je. Do tada tipkovnica ili čitač ne može uključiti ni isključiti alarm, a relej ne prosljeđuje svoje senzore od 433 MHz. Ova obavijest nestaje kad se uređaj ponovno poveže s novim firmwareom."
+    }
+  },
+  "selector": {
+    "role": {
+      "options": {
+        "admin": "🔑 Administrator — potpuna kontrola",
+        "user": "👤 Korisnik — naoružavanje i razoružavanje",
+        "guest": "👥 Gost — samo naoružavanje"
+      }
+    },
+    "sos_behavior": {
+      "options": {
+        "silent_disarm": "Tiho razoružavanje",
+        "standalone_sos": "Samostalni SOS"
+      }
+    },
+    "trigger_type": {
+      "options": {
+        "instant": "Trenutno — senzor odmah oglašava alarm",
+        "entry": "Ulaz — odbrojavanje počinje prije oglašavanja alarma"
+      }
+    },
+    "notification_mode": {
+      "options": {
+        "silent": "Tiho — bez upozorenja",
+        "vibrate": "Vibracija — nenametljivo upozorenje",
+        "sound": "Zvuk — potpuno upozorenje"
+      }
+    },
+    "escalation_mode": {
+      "options": {
+        "same": "Isto kao način obavijesti",
+        "silent": "Tiho — bez upozorenja",
+        "vibrate": "Vibracija — nenametljivo upozorenje",
+        "sound": "Zvuk — potpuno upozorenje"
+      }
+    },
+    "sensor_alert_type": {
+      "options": {
+        "sensor": "Određeni senzori",
+        "zone": "Zona (svi senzori u zoni)"
+      }
+    },
+    "sensor_event_type": {
+      "options": {
+        "any": "Bilo koja aktivacija",
+        "motion": "Pokret (PIR)",
+        "contact": "Kontakt (vrata/prozor)",
+        "signal": "RF signal",
+        "vibration": "Vibracija",
+        "smoke": "Dim",
+        "co": "CO",
+        "water": "Voda",
+        "activity": "Opća aktivnost"
+      }
+    },
+    "alarm_mode": {
+      "options": {
+        "disarmed": "Razoružano",
+        "armed_home": "Kod kuće",
+        "armed_away": "Odsutan",
+        "armed_night": "Noć",
+        "armed_vacation": "Odmor",
+        "armed_custom_bypass": "Prilagođeno premošćivanje"
+      }
+    },
+    "notification_group": {
+      "options": {
+        "all": "Svi uređaji",
+        "security_admin": "Sigurnosni administrator"
+      }
+    },
+    "sensor_type": {
+      "options": {
+        "pir": "Pokret (PIR)",
+        "door": "Vrata",
+        "contact": "Kontakt",
+        "window": "Prozor",
+        "rf": "RF signal",
+        "vibration": "Vibracija",
+        "smoke": "Dim",
+        "co": "CO",
+        "water": "Voda",
+        "unknown": "Nepoznato"
+      }
+    },
+    "alarm_state": {
+      "options": {
+        "triggered": "Alarm se oglasio",
+        "armed_home": "Naoružano: kod kuće",
+        "armed_away": "Naoružano: odsutan",
+        "armed_night": "Naoružano: noć",
+        "armed_vacation": "Naoružano: odmor",
+        "armed_custom_bypass": "Naoružano: prilagođeno premošćivanje",
+        "disarmed": "Razoružano",
+        "pending": "Odgoda ulaska",
+        "sos_triggered": "SOS / prisila pokrenuti",
+        "sos_cleared": "SOS / prisila poništeni"
+      }
+    }
+  }
+}

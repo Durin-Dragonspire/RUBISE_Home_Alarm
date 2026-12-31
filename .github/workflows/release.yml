@@ -1,0 +1,40 @@
+name: Release
+
+# When a release is published, attach home_alarm.zip: the contents of
+# custom_components/home_alarm, which HACS downloads instead of the
+# individual files (hacs.json sets zip_release).
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    name: Attach home_alarm.zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the manifest version matches the release tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(jq -r .version custom_components/home_alarm/manifest.json)
+          if [ "$version" != "${TAG#v}" ]; then
+            echo "::error::manifest.json version $version does not match release tag $TAG"
+            exit 1
+          fi
+
+      - name: Build the zip
+        run: |
+          cd custom_components/home_alarm
+          zip -r -9 -X "$GITHUB_WORKSPACE/home_alarm.zip" . -x '*/__pycache__/*' '*.pyc'
+
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" home_alarm.zip --clobber
